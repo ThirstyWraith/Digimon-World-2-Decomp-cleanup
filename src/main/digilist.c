@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/digilist.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -12,15 +14,16 @@
 #include "main/status.h"
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
+#include "main/gamedata.h"
+#include "main/savedata.h"
+#include "main/text.h"
+#include "main/parts.h"
 
-/* Small data this unit defines: initialised ones go to .sdata, the rest to .sbss in
- * game.h's order. Retail reaches them with %gp_rel here. */
 Halves Menu_DigiMsgPos = { 0x10, 0xBA };
 Halves Menu_DigiListCursorTextPos = { 0x21, 0x9E };
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_SetDigiListMode(Actor *a, s16 mode);
+void Menu_SetDigiListMode(Actor *a, s32 argument);
 void Menu_DigiListTask(Actor *a0);
 void Menu_DigiListDraw(Actor *actor);
 
@@ -30,22 +33,22 @@ Pair61900 Menu_DigiListSubTasks[] = { { 0x11, 1 }, { 0x12, 1 }, { 0x10, 6 }, { 0
 Halves Menu_DigiListTitlePos[] = { { 0x0E, 0x32 }, { 0x15, 0x32 } };
 u16 Menu_DigiListRowMasks[] = { 0x0E04, 0x0E04, 0x0C04, 0x0A04, 0x0604 };
 TaskDesc Menu_DigiListDesc = {
-    (TaskInitFn)Menu_SetDigiListMode, Menu_DigiListTask, Task_DefaultDestroy, Menu_DigiListDraw, 0x1A8, 4,
+    Menu_SetDigiListMode, Menu_DigiListTask, Task_DefaultDestroy, Menu_DigiListDraw, 0x1A8, 4,
 };
 
 void Menu_DigiTransferPlace(Actor *a0) {
-    MenuDigiPickWork *w = (MenuDigiPickWork *)a0->work;
-    MenuDigiPickRow *e;
-    DigiRosterSwapRec *g;
-    MenuDigiPickRow *d;
-    DigiRosterSwapRec tmp;
+    MenuDigiListWork *w = (MenuDigiListWork *)a0->work;
+    MenuDigiListRow *e;
+    DigiRosterEntry *g;
+    MenuDigiListRow *d;
+    DigiRosterEntry tmp;
     u8 k;
     s32 id;
     s32 n;
 
-    e = &w->rows[Menu_GridIndexColMajor(w->cursor, w->gridSize)];
+    e = &w->rows[Menu_GridIndexColMajor(w->cursor.values, w->grid.gridSize)];
     n = Pad_State[0].cross;
-    g = (DigiRosterSwapRec *)Menu_Ctx->transferRecord;
+    g = Menu_Ctx->transferRecord;
     if (n > 0) {
         switch (e->kind) {
         case 0:
@@ -53,30 +56,30 @@ void Menu_DigiTransferPlace(Actor *a0) {
             if (g->state >= 3) {
                 id = 0x1FD0111;
             icon:
-                Text_OpenPacked(w->msgText, Cd_GetFileEntry(id), 0x81, Menu_DigiMsgPos);
+                Text_OpenPacked(&w->promptText, Cd_GetFileEntry(id), 0x81, Menu_DigiMsgPos);
                 break;
             }
-            g->state = w->pickedIndices[3] != 0 ? 1 : 2;
-            d = &w->rows[w->cursor[1]];
+            g->state = w->parity != 0 ? 1 : 2;
+            d = &w->rows[w->cursor.values[1]];
             d->kind = 1;
-            d->record = (s32)g;
+            d->digi = g;
             d->pickState = g->state;
-            Text_OpenPacked(w->msgText, Cd_GetFileEntry(0x1FD0110), 0x81, Menu_DigiMsgPos);
+            Text_OpenPacked(&w->promptText, Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x110)), 0x81, Menu_DigiMsgPos);
             Menu_Ctx->transferDone = -1;
-            Menu_DigiListDrawRows((MenuDigiListRowsView *)w, 0);
+            Menu_DigiListDrawRows(w, 0);
             Snd_PlayById(0xE, 0);
             Task_SetState1(a0, 4);
             return;
         case 1:
             k = g->state;
-            tmp = *(DigiRosterSwapRec *)e->record;
+            tmp = *e->digi;
             g->state = tmp.state;
             tmp.state = k;
-            *(DigiRosterSwapRec *)e->record = *g;
+            *e->digi = *g;
             *g = tmp;
-            Text_OpenPacked(w->msgText, Cd_GetFileEntry(0x1FD0112), 0x81, Menu_DigiMsgPos);
+            Text_OpenPacked(&w->promptText, Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x112)), 0x81, Menu_DigiMsgPos);
             Menu_Ctx->transferDone = -1;
-            Menu_DigiListDrawRows((MenuDigiListRowsView *)w, 0);
+            Menu_DigiListDrawRows(w, 0);
             Snd_PlayById(0xE, 0);
             Task_SetState1(a0, 4);
             return;
@@ -85,7 +88,7 @@ void Menu_DigiTransferPlace(Actor *a0) {
                 id = 0x1FD011E;
                 goto icon;
             }
-            Text_OpenPacked(w->msgText, Cd_GetFileEntry(0x1FD011F), 0x81, Menu_DigiMsgPos);
+            Text_OpenPacked(&w->promptText, Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x11F)), 0x81, Menu_DigiMsgPos);
             Task_SetState1(a0, 5);
             return;
         case 2:
@@ -96,14 +99,14 @@ void Menu_DigiTransferPlace(Actor *a0) {
 }
 
 void Menu_DigiTransferPickSrc(Actor *a0) {
-    MenuDigiPickWork *w = (MenuDigiPickWork *)a0->work;
-    MenuDigiPickRow *e = &w->rows[Menu_GridIndexColMajor(w->cursor, w->gridSize)];
+    MenuDigiListWork *w = (MenuDigiListWork *)a0->work;
+    MenuDigiListRow *e = &w->rows[Menu_GridIndexColMajor(w->cursor.values, w->grid.gridSize)];
     s32 k;
 
     if (Pad_State[0].cross > 0) {
         k = 0x10;
         if (e->kind == 1) {
-            Menu_Ctx->transferRecord = e->record;
+            Menu_Ctx->transferRecord = e->digi;
             Menu_Ctx->transferDone = 0;
             w->subTask = 3;
             Task_SetState1(a0, 3);
@@ -114,9 +117,9 @@ void Menu_DigiTransferPickSrc(Actor *a0) {
 }
 
 void Menu_ConfirmMultiPick(Actor *a0) {
-    MenuDigiPickWork *w = (MenuDigiPickWork *)a0->work;
-    s32 k = Menu_GridIndexColMajor(w->cursor, w->gridSize);
-    MenuDigiPickRow *e = &w->rows[k];
+    MenuDigiListWork *w = (MenuDigiListWork *)a0->work;
+    s32 k = Menu_GridIndexColMajor(w->cursor.values, w->grid.gridSize);
+    MenuDigiListRow *e = &w->rows[k];
     s32 i;
 
     if (Pad_State[0].cross > 0) {
@@ -124,17 +127,17 @@ void Menu_ConfirmMultiPick(Actor *a0) {
             Snd_PlayById(0x10, 0);
             return;
         }
-        e->pickState = w->pickedCount + 3;
-        w->pickedIndices[w->pickedCount++] = k;
+        e->pickState = w->pickCount + 3;
+        w->pickedIndices[w->pickCount++] = k;
         Snd_PlayById(0xE, 0);
-        if (w->pickedCount < w->pickMax) {
+        if (w->pickCount < w->pickMax) {
             Task_SetState1(a0, 1);
         } else {
             MenuCtx *d = Menu_Ctx;
             d->pickCount = w->pickMax;
             for (i = 0; i < w->pickMax; i++) {
                 e = &w->rows[w->pickedIndices[i]];
-                d->pickedRecords[i] = e->record;
+                d->pickedRecords[i] = (u8 *)e->digi;
             }
             w->subTask = 2;
             Task_SetState1(a0, 3);
@@ -143,7 +146,7 @@ void Menu_ConfirmMultiPick(Actor *a0) {
 }
 
 void Menu_UndoLastPick(Actor *s0) {
-    MenuPickWork *w = (MenuPickWork *)s0->work;
+    MenuDigiListWork *w = (MenuDigiListWork *)s0->work;
     s16 c = w->pickCount;
     if (c == 0) {
         Snd_PlayById(0xB, 0);
@@ -152,27 +155,30 @@ void Menu_UndoLastPick(Actor *s0) {
         s16 idx = (u16)c - 1;
         s16 v;
         w->pickCount = idx;
-        v = w->picks[idx];
-        ((WorkElem8 *)((u8 *)w + 0x6C))[v].pickState = 2;
-        w->picks[w->pickCount] = 0;
+        v = w->pickedIndices[idx];
+        {
+            MenuDigiListRow *row = &w->rows[v];
+            row->pickState = 2;
+        }
+        w->pickedIndices[w->pickCount] = 0;
         Snd_PlayById(0xB, 0);
         Task_SetState1(s0, 1);
     }
 }
 
 void Menu_UseItemOnDigi(Actor *a0) {
-    MenuDigiPickWork *w = (MenuDigiPickWork *)a0->work;
-    MenuDigiPickRow *e = &w->rows[Menu_GridIndexColMajor(w->cursor, w->gridSize)];
-    TextDescHalves st;
+    MenuDigiListWork *w = (MenuDigiListWork *)a0->work;
+    MenuDigiListRow *e = &w->rows[Menu_GridIndexColMajor(w->cursor.values, w->grid.gridSize)];
+    TextDesc st;
 
     if (Pad_State[0].cross > 0) {
-        if (e->kind == 1 && Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, 0, e->record) != 0) {
+        if (e->kind == 1 && Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, 0, (s32)e->digi) != 0) {
             st.pos = Menu_DigiMsgPos;
             st.color = 0;
             st.packedStyle = 0x81;
-            st.text = (s32)Cd_GetFileEntry(0x1FD00FD);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFD));
             st.strArg0 = Item_GetNameText(Menu_Ctx->itemId);
-            Text_OpenDesc(w->msgText, (TextDesc *)&st);
+            Text_OpenDesc(&w->promptText, &st);
             Snd_PlayById(0x1D, 0);
             Task_SetState1(a0, 4);
         } else {
@@ -182,32 +188,32 @@ void Menu_UseItemOnDigi(Actor *a0) {
 }
 
 void Menu_PickUseItemDirect(Actor *a0) {
-    MenuDigiPickWork *w = (MenuDigiPickWork *)a0->work;
-    TextDescHalves st;
+    MenuDigiListWork *w = (MenuDigiListWork *)a0->work;
+    TextDesc st;
 
     st.pos = Menu_DigiMsgPos;
     st.color = 0;
     st.packedStyle = 0x81;
     if (Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, 0, 0) != 0) {
-        st.text = (s32)Cd_GetFileEntry(0x1FD00FD);
+        st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFD));
         st.strArg0 = Item_GetNameText(Menu_Ctx->itemId);
         Snd_PlayById(0x1D, 0);
     } else {
-        st.text = (s32)Cd_GetFileEntry(0x1FD00A0);
+        st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xA0));
         st.strArg0 = 0;
     }
-    Text_OpenDesc(w->msgText, (TextDesc *)&st);
+    Text_OpenDesc(&w->promptText, &st);
 }
 
 void Menu_ConfirmSinglePick(Actor *a0) {
-    MenuDigiPickWork *w = (MenuDigiPickWork *)a0->work;
+    MenuDigiListWork *w = (MenuDigiListWork *)a0->work;
     s32 k;
     s32 c;
 
     if (Pad_State[0].cross > 0) {
-        k = Menu_GridIndexColMajor(w->cursor, w->gridSize);
+        k = Menu_GridIndexColMajor(w->cursor.values, w->grid.gridSize);
         if ((c = w->rows[k].kind) == 1) {
-            Menu_Ctx->selRecord = (u8 *)w->rows[k].record;
+            Menu_Ctx->selRecord = (u8 *)w->rows[k].digi;
             w->subTask = 0;
             Task_SetState1(a0, 3);
             Menu_Ctx->pickResult = c;
@@ -218,49 +224,49 @@ void Menu_ConfirmSinglePick(Actor *a0) {
     }
 }
 
-void Menu_BuildDigiList(MenuDigiListBuildWork *w) {
-    MenuDigiListBuildRow *r = w->rows;
+void Menu_BuildDigiList(MenuDigiListWork *w) {
+    MenuDigiListRow *r = w->rows;
     DigiRosterEntry *el = Save_GameStatePtr->elems;
     s32 n = 0;
     s32 i;
     s32 ok;
-    MenuDigiListBuildRow *t;
+    MenuDigiListRow *t;
 
     for (i = 0, t = r; i < 0x26; i++) {
         t->pickState = 0;
         t->kind = 0;
         t++;
     }
-    w->gridCols = 1;
+    w->grid.gridSize[0] = 1;
     switch (w->mode) {
     default:
-        w->rowCount = Beetle_GetDigiCapacity();
+        w->grid.gridSize[1] = Beetle_GetDigiCapacity();
         break;
     case 2:
-        w->rowCount = 0x18;
+        w->grid.gridSize[1] = 0x18;
         break;
     case 7:
     case 8:
         if (w->parity == 0) {
-            w->rowCount = Beetle_GetDigiCapacity();
+            w->grid.gridSize[1] = Beetle_GetDigiCapacity();
         } else {
-            w->rowCount = 0x18;
+            w->grid.gridSize[1] = 0x18;
         }
         if (w->mode == 8) {
-            w->rowCount++;
+            w->grid.gridSize[1]++;
             n++;
             r->kind = 3;
-            r->entry = 0;
+            r->digi = 0;
             r->pickState = 0;
             r++;
-            w->cursorRow++;
+            w->cursor.values[1]++;
         }
         break;
     case 6:
-        w->rowCount = Menu_Ctx->pickCount;
+        w->grid.gridSize[1] = Menu_Ctx->pickCount;
         for (i = 0; i < Menu_Ctx->pickCount; i++) {
             r->kind = 1;
-            r->entry = Menu_Ctx->pickedRecords[i];
+            r->digi = (DigiRosterEntry *)Menu_Ctx->pickedRecords[i];
             r->pickState = i + 3;
             r++;
         }
@@ -286,7 +292,7 @@ void Menu_BuildDigiList(MenuDigiListBuildWork *w) {
             }
             if (ok) {
                 r->kind = 1;
-                r->entry = el;
+                r->digi = el;
                 r->pickState = (w->mode == 5) ? 2 : el->state;
                 r++;
                 n++;
@@ -299,7 +305,7 @@ void Menu_BuildDigiList(MenuDigiListBuildWork *w) {
         case 5:
             break;
         default:
-            r = &w->rows[w->rowCount - 1];
+            r = &w->rows[w->grid.gridSize[1] - 1];
             for (i = 0; i < Dung_StatePtr->status.memBugCount; i++, r--) {
                 r->kind = 2;
                 r->bugLevel = Dung_StatePtr->status.memBugLevels[i];
@@ -308,20 +314,20 @@ void Menu_BuildDigiList(MenuDigiListBuildWork *w) {
         }
     }
     if (w->mode == 5) {
-        w->rowCount = n;
+        w->grid.gridSize[1] = n;
         if (n < 4) {
             w->pickMax = n;
         } else {
             w->pickMax = 3;
         }
         w->pickCount = 0;
-        w->pick2 = 0;
-        w->pick1 = 0;
-        w->pick0 = 0;
+        w->pickedIndices[2] = 0;
+        w->pickedIndices[1] = 0;
+        w->pickedIndices[0] = 0;
     }
 }
 
-void Menu_DigiListDrawRows(MenuDigiListRowsView *a0, s32 a1) {
+void Menu_DigiListDrawRows(MenuDigiListWork *a0, s32 a1) {
     s32 i;
     MenuDigiListRow *rec;
     TextDesc st;
@@ -330,63 +336,64 @@ void Menu_DigiListDrawRows(MenuDigiListRowsView *a0, s32 a1) {
     st.packedStyle = a1;
     st.color = 0;
     for (i = 0; i < 16; i++) {
-        Text_Close(&a0->textBoxes[i]);
+        Text_Close(&a0->texts[i]);
     }
-    rec = &a0->entries[a0->scrollTop];
+    rec = &a0->rows[a0->scrollTop];
     for (i = 0; i < 4; i++) {
         switch (rec->kind) {
         case 0:
             break;
         case 1:
-            st.x = 109;
-            st.y = i * 33 + 62;
-            st.text = (s32)Cd_GetFileEntry(0x1FD0082);
-            Text_OpenDesc(&a0->textBoxes[i * 4], &st);
-            st.x = 208;
-            st.y = i * 33 + 62;
-            st.text = (s32)Cd_GetFileEntry(0x1FD00BB);
-            Text_OpenDesc(&a0->textBoxes[i * 4 + 1], &st);
-            st.x = 109;
-            st.y = i * 33 + 50;
+            st.pos.lo = 109;
+            st.pos.hi = i * 33 + 62;
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x82));
+            Text_OpenDesc(&a0->texts[i * 4], &st);
+            st.pos.lo = 208;
+            st.pos.hi = i * 33 + 62;
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xBB));
+            Text_OpenDesc(&a0->texts[i * 4 + 1], &st);
+            st.pos.lo = 109;
+            st.pos.hi = i * 33 + 50;
             st.text = (s32)rec->digi->name;
-            Text_OpenDesc(&a0->textBoxes[i * 4 + 2], &st);
-            st.x = 208;
-            st.y = i * 33 + 50;
+            Text_OpenDesc(&a0->texts[i * 4 + 2], &st);
+            st.pos.lo = 208;
+            st.pos.hi = i * 33 + 50;
             st.text = (s32)Digi_GetDefaultName(rec->digi->digiId);
-            Text_OpenDesc(&a0->textBoxes[i * 4 + 3], &st);
+            Text_OpenDesc(&a0->texts[i * 4 + 3], &st);
             break;
         case 2:
-            st.x = 109;
-            st.y = i * 33 + 50;
-            st.text = (s32)Cd_GetFileEntry(rec->memBugLevel + 0x1FD00F5);
-            Text_OpenDesc(&a0->textBoxes[i * 4 + 2], &st);
+            st.pos.lo = 109;
+            st.pos.hi = i * 33 + 50;
+            st.text = (s32)Cd_GetFileEntry(rec->bugLevel + 0x1FD00F5);
+            Text_OpenDesc(&a0->texts[i * 4 + 2], &st);
             break;
         case 3:
-            st.x = 109;
-            st.y = i * 33 + 50;
-            st.text = (s32)Cd_GetFileEntry(0x1FD0114);
-            Text_OpenDesc(&a0->textBoxes[i * 4 + 2], &st);
+            st.pos.lo = 109;
+            st.pos.hi = i * 33 + 50;
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x114));
+            Text_OpenDesc(&a0->texts[i * 4 + 2], &st);
             break;
         }
         rec++;
     }
 }
 
-void Menu_SetDigiListMode(Actor *a, s16 mode) {
-    MenuDigiListModeWork *w = (MenuDigiListModeWork *)a->work;
+void Menu_SetDigiListMode(Actor *a, s32 argument) {
+    s16 mode = (s16)argument;
+    MenuDigiListWork *w = (MenuDigiListWork *)a->work;
 
     w->mode = mode;
     if (mode == 3 && ((ItemEffect *)Item_GetEffectRec(Menu_Ctx->itemId))->useType == 2) {
         w->mode = 4;
     }
-    w->flag6A = 1;
+    w->showCursor = 1;
     switch (w->mode) {
     default:
-        w->flag6A = 1;
+        w->showCursor = 1;
         break;
     case 4:
     case 6:
-        w->flag6A = 0;
+        w->showCursor = 0;
         break;
     case 7:
     case 8:
@@ -397,7 +404,7 @@ void Menu_SetDigiListMode(Actor *a, s16 mode) {
 
 void Menu_DigiListTask(Actor *a0) {
     MenuDigiListWork *w = (MenuDigiListWork *)a0->work;
-    s32 *slot;
+    Actor **slot;
     s32 r;
     s32 i;
     s32 id;
@@ -408,9 +415,9 @@ void Menu_DigiListTask(Actor *a0) {
     default:
         w->grid = Menu_DigiListGrid;
         w->scrollTop = 0;
-        w->cursor[1] = 0;
-        w->cursor[0] = 0;
-        Menu_BuildDigiList((MenuDigiListBuildWork *)w);
+        w->cursor.values[1] = 0;
+        w->cursor.values[0] = 0;
+        Menu_BuildDigiList(w);
         Mem_FillWordsNeg1(w->texts, 0x14);
         Task_NextState0(a0);
         break;
@@ -418,20 +425,20 @@ void Menu_DigiListTask(Actor *a0) {
         switch (a0->stateLevel1) {
         case 0:
         default:
-            if (Math_RampToOne((s32)a0, &w->scale) != 0) {
+            if (Math_RampToOne(a0, &w->scale) != 0) {
                 break;
             }
-            Menu_DigiListDrawRows((MenuDigiListRowsView *)w, 1);
+            Menu_DigiListDrawRows(w, 1);
             Task_NextState1(a0);
             break;
         case 1:
             switch (w->mode) {
             default:
-                Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(0x1FD00D3), 0x80, Menu_DigiMsgPos);
+                Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xD3)), 0x80, Menu_DigiMsgPos);
                 Task_NextState1(a0);
                 break;
             case 3:
-                Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(0x1FD009E), 0x80, Menu_DigiMsgPos);
+                Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x9E)), 0x80, Menu_DigiMsgPos);
                 Task_NextState1(a0);
                 break;
             case 4:
@@ -443,7 +450,7 @@ void Menu_DigiListTask(Actor *a0) {
                 Task_NextState1(a0);
                 break;
             case 6:
-                Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(0x1FD010C), 0x80, Menu_DigiMsgPos);
+                Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x10C)), 0x80, Menu_DigiMsgPos);
                 Task_SetState1(a0, 5);
                 break;
             case 7:
@@ -458,11 +465,11 @@ void Menu_DigiListTask(Actor *a0) {
                 break;
             }
             if (w->showCursor != 0) {
-                Text_OpenPacked(&w->cursorText, (s32)Cd_GetFileEntry(0x1FD00FA), 0, Menu_DigiListCursorTextPos);
+                Text_OpenPacked(&w->cursorText, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFA)), 0, Menu_DigiListCursorTextPos);
             }
             break;
         case 2:
-            if (Menu_MoveGridCursorP1((s32)w->cursor, (s32)w->grid.gridSize) == 0) {
+            if (Menu_MoveGridCursorP1(w->cursor.values, w->grid.gridSize) == 0) {
                 if (Pad_State[0].triangle > 0) {
                     if (w->mode != 5) {
                         Snd_PlayById(0xB, 0);
@@ -492,18 +499,18 @@ void Menu_DigiListTask(Actor *a0) {
                 }
             } else {
                 Snd_PlayById(0xD, 0);
-                if (w->cursor[1] - w->scrollTop >= 4) {
-                    w->scrollTop = w->cursor[1] - 3;
-                    Menu_DigiListDrawRows((MenuDigiListRowsView *)w, 0);
-                } else if (w->cursor[1] < w->scrollTop) {
-                    w->scrollTop = w->cursor[1];
-                    Menu_DigiListDrawRows((MenuDigiListRowsView *)w, 0);
+                if (w->cursor.values[1] - w->scrollTop >= 4) {
+                    w->scrollTop = w->cursor.values[1] - 3;
+                    Menu_DigiListDrawRows(w, 0);
+                } else if (w->cursor.values[1] < w->scrollTop) {
+                    w->scrollTop = w->cursor.values[1];
+                    Menu_DigiListDrawRows(w, 0);
                 }
                 Task_SetState1(a0, 1);
             }
             break;
         case 3:
-            slot = (s32 *)a0->u34.children;
+            slot = a0->children;
             switch (a0->stateLevel2) {
             case 0:
             default:
@@ -511,7 +518,7 @@ void Menu_DigiListTask(Actor *a0) {
                 Task_NextState2(a0);
                 break;
             case 1:
-                if (Math_RampToZero((s32)a0, &w->scale) != 0) {
+                if (Math_RampToZero(a0, &w->scale) != 0) {
                     break;
                 }
                 Task_NextState2(a0);
@@ -582,7 +589,7 @@ void Menu_DigiListTask(Actor *a0) {
             case 6:
             default:
                 if (r == 1) {
-                    Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(0x1FD010D), 0x81, Menu_DigiMsgPos);
+                    Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x10D)), 0x81, Menu_DigiMsgPos);
                     for (i = 0; i < 0x24; i++) {
                         if (Save_GameStatePtr->elems[i].state >= 3) {
                             Save_GameStatePtr->elems[i].state = 2;
@@ -601,7 +608,7 @@ void Menu_DigiListTask(Actor *a0) {
             case 8:
                 if (r == 1) {
                     p = (u8 *)Menu_Ctx->transferRecord;
-                    Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(0x1FD0113), 0x81, Menu_DigiMsgPos);
+                    Text_OpenPacked(&w->promptText, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x113)), 0x81, Menu_DigiMsgPos);
                     *p = 0;
                     Menu_Ctx->transferDone = -1;
                     Snd_PlayById(0xE, 0);
@@ -622,7 +629,7 @@ void Menu_DigiListTask(Actor *a0) {
             Task_NextState1(a0);
             break;
         case 1:
-            if (Math_RampToZero((s32)a0, &w->scale) == 0) {
+            if (Math_RampToZero(a0, &w->scale) == 0) {
                 Task_SetState0(a0, 3);
             }
             break;
@@ -632,39 +639,39 @@ void Menu_DigiListTask(Actor *a0) {
 }
 
 void Menu_DigiListDraw(Actor *actor) {
-    MenuDigiListDrawView *w = (MenuDigiListDrawView *)actor->work;
+    MenuDigiListWork *w = (MenuDigiListWork *)actor->work;
     s32 *p;
     void *obj;
     s32 i;
     s32 j;
     s32 f;
     u16 m;
-    MenuDigiListDrawRow *r;
-    DigiRosterListView *e;
-    Pair54 tmp;
+    MenuDigiListRow *r;
+    DigiRosterEntry *e;
+    S16Pair tmp;
 
     if (w->scale == 0) {
         return;
     }
-    p = (s32 *)Cd_GetFileEntry(0x513001B);
+    p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x1B));
     for (i = 0; p[i] != 0; i++) {
         obj = Cd_GetFileEntry(p[i]);
         switch (i) {
         case 0:
             if (w->showCursor != 0) {
             tmp = w->cursor;
-            tmp.field_2 = w->cursor.field_2 - w->scrollTop;
-            Menu_SetPartsGridPos(obj, 2, (s32 *)&tmp, &w->gridCols);
+            tmp.values[1] = w->cursor.values[1] - w->scrollTop;
+            Menu_SetPartsGridPos(obj, 2, tmp.values, &w->grid);
             Gfx_SetPartsPalette(obj, 2, (actor->elapsed >> 2) & 3);
             {
                 s32 fl = (w->scrollTop < 1) << 2;
-                if (w->rowCount - w->scrollTop - 4 <= 0) {
+                if (w->grid.gridSize[1] - w->scrollTop - 4 <= 0) {
                     fl |= 8;
                 }
                 Gfx_HidePartsByMask(obj, fl);
             }
-            Gfx_SetPartsNumber(obj, 0x10, 2, w->cursor.field_2 + 1);
-            Gfx_SetPartsNumber(obj, 0x20, 2, w->rowCount);
+            Gfx_SetPartsNumber(obj, 0x10, 2, w->cursor.values[1] + 1);
+            Gfx_SetPartsNumber(obj, 0x20, 2, w->grid.gridSize[1]);
             } else {
                 Gfx_HidePartsByMask(obj, -1);
             }
@@ -672,13 +679,13 @@ void Menu_DigiListDraw(Actor *actor) {
         default:
             r = &w->rows[w->scrollTop + (i - 1)];
             j = i - 1;
-            if (j >= w->rowCount) {
+            if (j >= w->grid.gridSize[1]) {
                 Gfx_HidePartsByMask(obj, -1);
                 break;
             }
             Gfx_HidePartsByMask(obj, 0);
             f = 2;
-            if (w->showCursor != 0 && j == w->cursor.field_2 - w->scrollTop) {
+            if (w->showCursor != 0 && j == w->cursor.values[1] - w->scrollTop) {
                 f = 1;
             }
             switch (r->kind) {
@@ -686,7 +693,7 @@ void Menu_DigiListDraw(Actor *actor) {
                 Gfx_HidePartsByMask(obj, f | 0xFE4);
                 break;
             case 1:
-                e = (DigiRosterListView *)r->digi;
+                e = r->digi;
                 Gfx_HidePartsByMask(obj, f | Menu_DigiListRowMasks[r->pickState - 1]);
                 Gfx_SetPartsNumber(obj, 0x20, 3, e->maxHp);
                 Gfx_SetPartsNumber(obj, 0x40, 3, e->hp);
@@ -713,6 +720,6 @@ void Menu_DigiListDraw(Actor *actor) {
             break;
         }
         Gfx_SetPartsScale(obj, 0x1000, w->scale);
-        Gfx_DrawParts((s32)obj);
+        Gfx_DrawParts(obj);
     }
 }

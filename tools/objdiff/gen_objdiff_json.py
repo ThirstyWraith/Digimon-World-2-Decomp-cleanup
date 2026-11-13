@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
-"""Generate objdiff.json for the DW2 decomp.dev progress report.
-
-Pairs each TARGET object under expected/USA/src (full build, INCLUDE_ASM pulled,
-byte-identical to retail) with its BASE object under build/USA/src (built with
---skip-asm, so only the hand-decompiled C functions are present). objdiff-cli
-diffs them per function symbol: matched functions are identical in both, the
-rest exist only in the target and count as not-yet-decompiled.
-
-Both objects are pre-built by the workflow, so build_base/build_target are false.
-"""
+"""Pair current objects with a frozen, retail-verified reference for objdiff."""
+import argparse
 import json
 import os
+import shutil
+import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 EXPECTED = os.path.join(ROOT, "expected", "USA", "src")
@@ -31,6 +26,23 @@ def categories_for(unit_name):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshot", action="store_true",
+                        help="build and verify retail, then save the initial reference objects")
+    args = parser.parse_args()
+    if args.snapshot:
+        if os.path.exists(EXPECTED):
+            parser.error("expected/USA/src already exists; move it aside before replacing the reference")
+        subprocess.run([os.environ.get('MAKE', 'make'), 'compare', 'PYTHON=' + sys.executable],
+                       cwd=ROOT, check=True)
+        for dirpath, _dirs, files in os.walk(BUILD):
+            for name in files:
+                if name.endswith(".c.o"):
+                    source = os.path.join(dirpath, name)
+                    target = os.path.join(EXPECTED, os.path.relpath(source, BUILD))
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    shutil.copyfile(source, target)
+
     units = []
     for dirpath, _dirs, files in os.walk(EXPECTED):
         for name in sorted(files):
@@ -53,7 +65,7 @@ def main():
                 },
             })
     if not units:
-        raise SystemExit("no target objects under expected/USA/src (build target first)")
+        raise SystemExit("no reference objects; run this script with --snapshot from a matching checkout")
     cats = [CATEGORY]
     stags = sorted({u["name"].split("/")[0] for u in units if u["name"].startswith("stag")})
     if stags:
@@ -61,7 +73,8 @@ def main():
         cats += [{"id": s, "name": s.upper() + ".PRO"} for s in stags]
     config = {
         "build_target": False,
-        "build_base": False,
+        "build_base": True,
+        "custom_make": os.environ.get('MAKE', 'make'),
         "units": units,
         "progress_categories": cats,
     }

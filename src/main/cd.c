@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/cd.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -36,19 +38,16 @@
 #include "main/12550.h"
 #include "main/flags.h"
 #include "main/savedata.h"
-#include "main/mem.h" /* RGB 0x80, 0x80, 0x80 */
+#include "main/mem.h"
 
 s32 Cd_QueueActive = 0;
 /* Unreferenced: the number of CD files (Cd_FileLba entries). */
-s32 Cd_FileCount = 0xE5B;
-/* Unreferenced: pads .sbss to the start of .bss. */
-s32 D_80050794;
-CdCacheEntry Cd_FileCache[0x50];
+s32 Cd_FileCount = CD_FILE_COUNT;
 /* CD file table: start LBA and size in sectors per file id (disc layout). */
 INCLUDE_BIN(Cd_FileLba, "assets/main/cd_file_lba.bin");
 INCLUDE_BIN(Cd_FileSectors, "assets/main/cd_file_sectors.bin");
 
-EntA0 *Cd_GetFileEntry(u32 arg0) {
+void *Cd_GetFileEntry(u32 arg0) {
     u32 index;
     u8 *base;
     if (arg0 == 0) {
@@ -56,7 +55,7 @@ EntA0 *Cd_GetFileEntry(u32 arg0) {
     }
     index = arg0 & 0xFFFF;
     base = (u8 *)Cd_GetFileSync(arg0 >> 16);
-    return (EntA0 *)(((u32 *)base)[index] + (u32)base);
+    return (void *)(((u32 *)base)[index] + (u32)base);
 }
 
 s32 Mem_GetOffsetEntry(s32 arg0, s32 *arg1) {
@@ -70,7 +69,7 @@ s32 Cd_GetFileOrNull(s32 arg0) {
     if (arg0 == 0) {
         return 0;
     }
-    return Cd_GetFileSync(arg0);
+    return (s32)Cd_GetFileSync(arg0);
 }
 
 void Cd_ClearFileCache(void) {
@@ -85,9 +84,7 @@ void Cd_ClearFileCache(void) {
     }
 }
 
-CdCacheEntry *Cd_FindCachedFile(arg0)
-s32 arg0;
-{
+CdCacheEntry *Cd_FindCachedFile(s32 arg0) {
     s32 i;
     CdCacheEntry *p = Cd_FileCache;
     for (i = 0; i < 0x50; i++, p++) {
@@ -105,7 +102,7 @@ CdCacheEntry *Cd_FindFreeCacheSlot(void) {
     return NULL;
 }
 
-CdLruEntry *Cd_FindLruCachedFile(void) {
+CdCacheEntry *Cd_FindLruCachedFile(void) {
     s32 min = Sys_State.frameCount;
     CdCacheEntry *p = Cd_FileCache;
     CdCacheEntry *best = 0;
@@ -118,7 +115,7 @@ CdLruEntry *Cd_FindLruCachedFile(void) {
         min = p->lastUsed;
         best = p;
     }
-    return (CdLruEntry *)best;
+    return best;
 }
 
 s32 Cd_GetFileState(s32 arg0) {
@@ -132,7 +129,7 @@ s32 Cd_GetFileState(s32 arg0) {
 }
 
 void Cd_EvictLruFile(void) {
-    CdLruEntry *p = Cd_FindLruCachedFile();
+    CdCacheEntry *p = Cd_FindLruCachedFile();
     Mem_Free(p->data);
     p->fileId = 0;
     p->data = 0;
@@ -203,7 +200,7 @@ void Cd_LoadFileSync(s32 arg0) {
     } while (Cd_GetFileState(arg0) != 3);
 }
 
-s32 Cd_GetFileSync(s32 arg0) {
+void *Cd_GetFileSync(s32 arg0) {
     CdCacheEntry *p = Cd_FindCachedFile(arg0);
     if (p != 0 && p->state == 3) {
         p->lastUsed = Sys_State.frameCount;
@@ -229,7 +226,7 @@ void Cd_FreeFile(s32 fileId) {
 }
 
 void Cd_LockFile(s32 a0) {
-    CdCacheEntry *p = Cd_FindCachedFile();
+    CdCacheEntry *p = Cd_FindCachedFile(a0);
     if (p != 0) {
         if (p->state == 3) {
             p->locked = 1;
@@ -238,7 +235,7 @@ void Cd_LockFile(s32 a0) {
 }
 
 void Cd_UnlockFile(s32 a0) {
-    CdCacheEntry *p = Cd_FindCachedFile();
+    CdCacheEntry *p = Cd_FindCachedFile(a0);
     if (p != 0) {
         if (p->state == 3) {
             p->locked = 0;
@@ -272,5 +269,5 @@ s32 Cd_GetFileLba(s32 arg0) {
 }
 
 void Cd_GetFilePos(s32 arg0, void *arg1) {
-    CdIntToPos(Cd_FileLba[arg0]);
+    CdIntToPos(Cd_FileLba[arg0], arg1);
 }

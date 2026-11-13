@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/ot.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -13,10 +14,6 @@
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
 
-/* The two ordering tables (Gpu_OtBufs[i + 1] is the end of table i). */
-GpuOtBuf Gpu_OtBufs[2];
-/* OT layout mode (index into Gpu_OtLayerLens); code reads it as Gpu_OtBufs[2].entries[0]. */
-s32 Gpu_OtLayoutMode[2];
 /* Ordering table layout per mode: layer lengths and offsets (8 layers). */
 s32 Gpu_OtLayerLens[][8] = {
     { 15, 15, 15, 4, 15, 15, 15, 0 },
@@ -35,27 +32,27 @@ void Gpu_SetLayerOtPtrs(void) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        Sys_State.otLayerLen[i] = Gpu_OtLayerLens[Gpu_OtBufs[2].entries[0]][i];
-        Sys_State.otLayers.s[i] = &Gpu_OtBufs[Sys_State.bufIndex].entries[Gpu_OtLayerOffsets[Gpu_OtBufs[2].entries[0]][i]];
+        Sys_State.otLayerLen[i] = Gpu_OtLayerLens[Gpu_Ot.layoutMode][i];
+        Sys_State.otLayers.u[i] = &Gpu_Ot.buffers[Sys_State.bufIndex].entries[Gpu_OtLayerOffsets[Gpu_Ot.layoutMode][i]];
     }
 }
 
 void Gpu_SetOtLayout(s32 arg0) {
-    Gpu_OtBufs[2].entries[0] = arg0;
+    Gpu_Ot.layoutMode = arg0;
 }
 
 void Gpu_ClearOt(s32 arg0) {
-    ClearOTagR(&Gpu_OtBufs[arg0], 0x100C);
+    ClearOTagR(Gpu_Ot.buffers[arg0].entries, 0x100C);
 }
 
 s32 Gpu_DrawOt(s32 arg0) {
-    s32 *p = (s32 *)&Gpu_OtBufs[arg0 + 1];
+    u32 *p = &Gpu_Ot.buffers[arg0].entries[0x100C];
     return DrawOTag(&p[-1]);
 }
 
 void Gpu_SkipEmptyOtEntries(s32 arg0) {
-    u32 *ot = (u32 *)&Gpu_OtBufs[arg0 + 1];
-    u32 *end = (u32 *)&Gpu_OtBufs[arg0];
+    u32 *ot = &Gpu_Ot.buffers[arg0].entries[0x100C];
+    u32 *end = Gpu_Ot.buffers[arg0].entries;
     u32 *p;
     u32 *q;
     u32 m;
@@ -65,7 +62,7 @@ void Gpu_SkipEmptyOtEntries(s32 arg0) {
     while (p != end) {
         q = p - 1;
         if ((*p & m) == ((u32)q & m)) {
-            while ((*q & m) == ((u32)(q - 1) & m)) {
+            while ((*q & m) == (((u32)q - sizeof(*q)) & m)) {
                 q--;
             }
             *p = (u32)q & m;

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
 #include "stag2000/mapbg.h"
 #include "stag2000/staticbg.h"
@@ -46,7 +47,7 @@ TaskDesc Stg20_BeetlePartsDesc = {
 };
 
 void Stg20_OpenMsgOrDesc(void *t, s32 id, Halves pos, s32 arg) {
-    Stg20TextArgs args;
+    TextOpenArgs args;
 
     if (id < 1000) {
         args.text = (s32)Cd_GetFileEntry(id + 0x1FD0000);
@@ -335,12 +336,13 @@ void Stg20_CalcBeetleHideMasks(Actor *a) {
 
 void Stg20_BeetlePartsUpdate(Actor *a) {
     Stg20ItemListWork *w = (Stg20ItemListWork *)a->work;
-    s32 *slot = (s32 *)a->u34.children;
+    Actor **slot = a->children;
     GameState *g;
     s32 item;
     s32 i;
     s32 v;
     s32 u;
+    s32 cross;
     s32 k;
 
     switch (a->stateLevel0) {
@@ -412,8 +414,9 @@ void Stg20_BeetlePartsUpdate(Actor *a) {
             if (a->elapsed & 0x10) {
                 u = 0x77;
             }
+            cross = Pad_State[0].cross;
             g->slotItems[18] = u;
-            if (Pad_Cross > 0) {
+            if (cross > 0) {
                 Snd_PlayById(0x14, 0);
                 Text_Close(&w->hdr[1]);
                 Text_Close(&w->hdr[2]);
@@ -635,12 +638,12 @@ void Stg20_BeetlePartsDraw(Actor *a) {
 
     Stg20_CalcBeetleHideMasks(a);
     p = (GfxPart *)Cd_GetFileEntry(Stg20_BodyDiagramParts[0][w->bodyType]);
-    Gfx_HidePartsByMask((GfxPartMaskView *)p, w->hideMask0);
-    Gfx_DrawParts((s32)p);
+    Gfx_HidePartsByMask((GfxPart *)p, w->hideMask0);
+    Gfx_DrawParts(p);
     p = (GfxPart *)Cd_GetFileEntry(Stg20_BodyDiagramParts[1][w->bodyType]);
-    Gfx_HidePartsByMask((GfxPartMaskView *)p, w->hideMask1);
-    Gfx_DrawParts((s32)p);
-    p = (GfxPart *)Cd_GetFileEntry(0xC93000A);
+    Gfx_HidePartsByMask((GfxPart *)p, w->hideMask1);
+    Gfx_DrawParts(p);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TNKCON00, 0xA));
     for (q = p; q->fileId != 0; q++) {
         switch (w->frameMode) {
         case 0:
@@ -661,10 +664,10 @@ void Stg20_BeetlePartsDraw(Actor *a) {
             q->visible = 0;
         }
     }
-    Gfx_DrawParts((s32)p);
-    Gfx_DrawParts((s32)Cd_GetFileEntry(0xC930009));
+    Gfx_DrawParts(p);
+    Gfx_DrawParts(Cd_GetFileEntry(CD_ENTRY(CD_FILE_TNKCON00, 0x9)));
     if (w->listShown != 0) {
-        p = (GfxPart *)Cd_GetFileEntry(0xC93000B);
+        p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TNKCON00, 0xB));
         for (q = p; q->fileId != 0; q++) {
             if (q->groupMask & 2) {
                 q->visible = w->cursorShown != 0;
@@ -679,6 +682,6 @@ void Stg20_BeetlePartsDraw(Actor *a) {
                 q->visible = w->count - 1 >= w->top + 10;
             }
         }
-        Gfx_DrawParts((s32)p);
+        Gfx_DrawParts(p);
     }
 }

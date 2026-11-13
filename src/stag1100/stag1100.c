@@ -8,7 +8,7 @@ TaskDesc Stg11_RootDesc = { 0, Stg11_RootUpdate, Task_DefaultDestroy, 0, 4, 0x10
 
 void Stg11_RootUpdate(Actor *arg0) {
     Stg11MainWork *w = (Stg11MainWork *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
 
     switch (arg0->stateLevel0) {
     case 0:

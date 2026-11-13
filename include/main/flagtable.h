@@ -10,7 +10,7 @@ Blk18 *Flag_GetBranchCondBlock(FlagEntryIdx *arg0, s32 arg1);
 Blk18 *Flag_GetBranchSetBlock(FlagEntryIdx *arg0, s32 arg1);
 s32 Flag_NextPassingEntry(void);
 void Flag_FirstPassingEntry(void);
-FlagBranchEntry *Flag_GetEntry();
+FlagBranchEntry *Flag_GetEntry(s32 index);
 s32 Flag_SelectBranch(s32 arg0);
 s32 Flag_GetTableBase(void);
 Blk12 *Flag_GetEntryPosList(s32);

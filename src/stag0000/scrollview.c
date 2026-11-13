@@ -1,14 +1,15 @@
 #include "common.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/scrollview.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg00_ScrollViewTask(Actor *arg0);
 void Stg00_ScrollViewDraw(Actor *arg0);
 
-TaskDesc Stg00_ScrollViewDesc = { 0, Stg00_ScrollViewTask, Task_DefaultDestroy, Stg00_ScrollViewDraw, 8, 0 };
-/* Stg00_ScrollViewDraw reads this descriptor and the 14 words after it as texture ids
- * (a debug view; the table it meant is not in the overlay). */
-DATA_LABEL(Stg00_ScrollTileTex, Stg00_ScrollViewDesc, 0);
+Stg00ScrollDescriptor Stg00_ScrollViewDesc = { { 0, Stg00_ScrollViewTask, Task_DefaultDestroy, Stg00_ScrollViewDraw, 8, 0 } };
+/* Retail bug: the debug tile view reads 20 words starting at this six-word
+ * descriptor, continuing into the following data. */
+
 
 void Stg00_ScrollViewTask(Actor *arg0) {
     Stg00ScrollWork *w = (Stg00ScrollWork *)arg0->work;
@@ -50,12 +51,12 @@ void Stg00_ScrollViewTask(Actor *arg0) {
     }
 }
 
-void Stg00_InitTileSprt(Stg00Sprt *arg0, GfxPartTexSlot *arg1, s32 arg2, s32 arg3) {
-    arg0->c = *(Col1A9C8 *)&Gfx_NeutralRgb;
+void Stg00_InitTileSprt(Sprt1CE9C *arg0, GfxTexSlot *arg1, s32 arg2, s32 arg3) {
+    arg0->c = Gfx_NeutralRgb;
     arg0->tag.len = 4;
     arg0->c.code = 0x64;
     arg0->x0 = arg2;
-    arg0->u0 = arg1->u;
+    arg0->u0 = arg1->uOffset;
     arg0->w = 0x40;
     arg0->y0 = arg3;
     arg0->v0 = 0;
@@ -67,7 +68,7 @@ void Stg00_ScrollViewDraw(Actor *arg0) {
     Stg00ScrollWork *w = (Stg00ScrollWork *)arg0->work;
     GfxPartOTag *ot = (GfxPartOTag *)Sys_State.otLayers.addr[6];
     GfxPartPkt *p = (GfxPartPkt *)Sys_State.packet.addr;
-    GfxPartTexSlot *t;
+    GfxTexSlot *t;
     s32 i;
     s32 j;
     s32 x;
@@ -75,10 +76,10 @@ void Stg00_ScrollViewDraw(Actor *arg0) {
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 20; j++) {
-            t = (GfxPartTexSlot *)Gfx_FindOrLoadTexSlot(Stg00_ScrollTileTex[j % 10 + (i % 2) * 10]);
+            t = Gfx_FindOrLoadTexSlot(Stg00_ScrollViewDesc.words[j % 10 + (i % 2) * 10]);
             x = w->scrollX - 0xA0;
             y = w->scrollY - 0x78;
-            Stg00_InitTileSprt((Stg00Sprt *)&p->s, t, j * 64 + x, i * 256 + y);
+            Stg00_InitTileSprt(&p->s, t, j * 64 + x, i * 256 + y);
             p->s.tag.addr = ot->addr;
             ot->addr = (u32)p;
             p = (GfxPartPkt *)(&p->s + 1);

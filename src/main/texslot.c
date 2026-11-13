@@ -1,5 +1,7 @@
 #include "common.h"
+#include "main/gpu.h"
 #include "main/game.h"
+#include "main/texslot.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -12,10 +14,6 @@
 #include "main/status.h"
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
-
-/* Declarations the original file made before this code. */
-extern GfxTexSlot *Gfx_FindOrLoadTexSlot(s32);
-GfxTexSlot Gfx_TexSlots[0x40];
 
 GfxTexSlot *Gfx_GetTexSlot(s32 arg0) {
     return &Gfx_TexSlots[arg0];
@@ -35,8 +33,9 @@ void Gfx_InitTexSlots(void) {
     }
 }
 
-s32 Gfx_GetTimPixelMode() {
-    return Cd_GetFileEntry()->packedId & 7;
+s32 Gfx_GetTimPixelMode(u32 fileId) {
+    u32 *header = Cd_GetFileEntry(fileId);
+    return header[1] & 7;
 }
 
 void Gfx_LoadTexSlotImage(GfxTexSlot *a0) {
@@ -58,7 +57,7 @@ void Gfx_LoadTexSlotImage(GfxTexSlot *a0) {
             clut.y = a0->index + 0x1E0;
             clut.w = 0x100;
             clut.h = 1;
-            LoadImage((s32)&clut, (s32)((TimBlk *)p + 1));
+            LoadImage(&clut, (TimBlk *)p + 1);
         }
         p = (u32 *)((u8 *)p + *p);
     }
@@ -66,7 +65,7 @@ void Gfx_LoadTexSlotImage(GfxTexSlot *a0) {
     img.y = a0->vramY;
     img.w = ((TimBlk *)p)->rect.w;
     img.h = ((TimBlk *)p)->rect.h;
-    LoadImage((s32)&img, (s32)((TimBlk *)p + 1));
+    LoadImage(&img, (TimBlk *)p + 1);
 }
 
 GfxTexSlot *Gfx_FindOrLoadTexSlot(s32 id) {
@@ -147,7 +146,7 @@ void Gfx_SetTexSlotCount(s32 arg0) {
     }
 }
 
-s32 Gfx_ReserveTexSlot(void) {
+GfxTexSlot *Gfx_ReserveTexSlot(void) {
     u32 min = -1;
     s32 best = 0;
     s32 i;
@@ -172,11 +171,11 @@ s32 Gfx_ReserveTexSlot(void) {
     p->colorMode = 0;
     p->uOffset = ((p->index & 2) == 0) << 7;
     p->tpage = ((p->vramY & 0x100) >> 4) | ((p->vramX & 0x3FF) >> 6) | ((p->vramY & 0x200) << 2);
-    return (s32)p;
+    return p;
 }
 
-void Gfx_ReleaseTexSlot(s32 *arg0) {
-    if (*arg0 == -2) {
-        *arg0 = 0;
+void Gfx_ReleaseTexSlot(GfxTexSlot *arg0) {
+    if (arg0->fileId == -2) {
+        arg0->fileId = 0;
     }
 }

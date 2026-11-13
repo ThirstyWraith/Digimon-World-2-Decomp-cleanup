@@ -1,14 +1,10 @@
-SECTIONS
-{
-    HIDDEN(__romPos = 0);
-    _gp = 0x800506F8;
-    stag2000_ROM_START = __romPos;
-    stag2000_VRAM = ADDR(.stag2000);
-    .stag2000 0x80063360 : AT(stag2000_ROM_START) SUBALIGN(4)
+/* Overlay member; all members share Ovl_LoadArea at runtime. */
+    .stag2000
     {
+        stag2000_VRAM = .;
+        stag2000_ROM_START = LOADADDR(.stag2000);
         FILL(0x00000000);
         stag2000_RODATA_START = .;
-        build/USA/asm/USA/stag2000/data/stag2000_rodata.rodata.s.o(.rodata);
         build/USA/src/stag2000/mapbg.c.o(.rodata);
         build/USA/src/stag2000/staticbg.c.o(.rodata);
         build/USA/src/stag2000/digilab.c.o(.rodata);
@@ -77,7 +73,6 @@ SECTIONS
         stag2000_TEXT_END = .;
         stag2000_TEXT_SIZE = ABSOLUTE(stag2000_TEXT_END - stag2000_TEXT_START);
         stag2000_DATA_START = .;
-        build/USA/asm/USA/stag2000/data/stag2000_rodata.rodata.s.o(.data);
         build/USA/src/stag2000/mapbg.c.o(.data);
         build/USA/src/stag2000/staticbg.c.o(.data);
         build/USA/src/stag2000/digilab.c.o(.data);
@@ -112,49 +107,10 @@ SECTIONS
         stag2000_DATA_END = .;
         stag2000_DATA_SIZE = ABSOLUTE(stag2000_DATA_END - stag2000_DATA_START);
         stag2000_BSS_START = .;
-        build/USA/asm/USA/stag2000/data/stag2000_rodata.rodata.s.o(.bss);
-        build/USA/src/stag2000/mapbg.c.o(.bss);
-        build/USA/src/stag2000/staticbg.c.o(.bss);
-        build/USA/src/stag2000/digilab.c.o(.bss);
-        build/USA/src/stag2000/itemshop.c.o(.bss);
-        build/USA/src/stag2000/beetleshop.c.o(.bss);
-        build/USA/src/stag2000/stag2000.c.o(.bss);
-        build/USA/src/stag2000/areaselect.c.o(.bss);
-        build/USA/src/stag2000/labmodesel.c.o(.bss);
-        build/USA/src/stag2000/labroster.c.o(.bss);
-        build/USA/src/stag2000/msgwin.c.o(.bss);
-        build/USA/src/stag2000/labcaption.c.o(.bss);
-        build/USA/src/stag2000/labinfo.c.o(.bss);
-        build/USA/src/stag2000/labskills.c.o(.bss);
-        build/USA/src/stag2000/labpair.c.o(.bss);
-        build/USA/src/stag2000/dna.c.o(.bss);
-        build/USA/src/stag2000/shadow.c.o(.bss);
-        build/USA/src/stag2000/labjogbg.c.o(.bss);
-        build/USA/src/stag2000/labdigimodel.c.o(.bss);
-        build/USA/src/stag2000/mapexit.c.o(.bss);
-        build/USA/src/stag2000/walker.c.o(.bss);
-        build/USA/src/stag2000/xastream.c.o(.bss);
-        build/USA/src/stag2000/shopbg.c.o(.bss);
-        build/USA/src/stag2000/shopbits.c.o(.bss);
-        build/USA/src/stag2000/itemshopmenu.c.o(.bss);
-        build/USA/src/stag2000/beetleshopmenu.c.o(.bss);
-        build/USA/src/stag2000/shoplist.c.o(.bss);
-        build/USA/src/stag2000/beetleparts.c.o(.bss);
-        build/USA/src/stag2000/partsupgrade.c.o(.bss);
-        build/USA/src/stag2000/warppad.c.o(.bss);
-        build/USA/src/stag2000/camera.c.o(.bss);
+        build/USA/asm/USA/stag2000/retail_bss.s.o(.bss);
         . = ALIGN(., 4);
         stag2000_BSS_END = .;
         stag2000_BSS_SIZE = ABSOLUTE(stag2000_BSS_END - stag2000_BSS_START);
+        stag2000_VRAM_END = .;
+        stag2000_ROM_END = LOADADDR(.stag2000) + SIZEOF(.stag2000);
     }
-    __romPos += SIZEOF(.stag2000);
-    __romPos = ALIGN(__romPos, 4);
-    . = ALIGN(., 4);
-    stag2000_ROM_END = __romPos;
-    stag2000_VRAM_END = .;
-
-    /DISCARD/ :
-    {
-        *(*);
-    }
-}

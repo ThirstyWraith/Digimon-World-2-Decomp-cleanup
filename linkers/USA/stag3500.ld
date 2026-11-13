@@ -1,14 +1,10 @@
-SECTIONS
-{
-    HIDDEN(__romPos = 0);
-    _gp = 0x800506F8;
-    stag3500_ROM_START = __romPos;
-    stag3500_VRAM = ADDR(.stag3500);
-    .stag3500 0x80063360 : AT(stag3500_ROM_START) SUBALIGN(4)
+/* Overlay member; all members share Ovl_LoadArea at runtime. */
+    .stag3500
     {
+        stag3500_VRAM = .;
+        stag3500_ROM_START = LOADADDR(.stag3500);
         FILL(0x00000000);
         stag3500_RODATA_START = .;
-        build/USA/asm/USA/stag3500/data/stag3500_rodata.rodata.s.o(.rodata);
         build/USA/src/stag3500/bg.c.o(.rodata);
         build/USA/src/stag3500/fightbg.c.o(.rodata);
         build/USA/src/stag3500/actionload.c.o(.rodata);
@@ -53,7 +49,6 @@ SECTIONS
         stag3500_TEXT_END = .;
         stag3500_TEXT_SIZE = ABSOLUTE(stag3500_TEXT_END - stag3500_TEXT_START);
         stag3500_DATA_START = .;
-        build/USA/asm/USA/stag3500/data/stag3500_rodata.rodata.s.o(.data);
         build/USA/src/stag3500/bg.c.o(.data);
         build/USA/src/stag3500/fightbg.c.o(.data);
         build/USA/src/stag3500/actionload.c.o(.data);
@@ -76,37 +71,10 @@ SECTIONS
         stag3500_DATA_END = .;
         stag3500_DATA_SIZE = ABSOLUTE(stag3500_DATA_END - stag3500_DATA_START);
         stag3500_BSS_START = .;
-        build/USA/asm/USA/stag3500/data/stag3500_rodata.rodata.s.o(.bss);
-        build/USA/src/stag3500/bg.c.o(.bss);
-        build/USA/src/stag3500/fightbg.c.o(.bss);
-        build/USA/src/stag3500/actionload.c.o(.bss);
-        build/USA/src/stag3500/stag3500.c.o(.bss);
-        build/USA/src/stag3500/vsmenu.c.o(.bss);
-        build/USA/src/stag3500/matchup.c.o(.bss);
-        build/USA/src/stag3500/battle.c.o(.bss);
-        build/USA/src/stag3500/textrect.c.o(.bss);
-        build/USA/src/stag3500/turn.c.o(.bss);
-        build/USA/src/stag3500/parts.c.o(.bss);
-        build/USA/src/stag3500/fighter.c.o(.bss);
-        build/USA/src/stag3500/roundbanner.c.o(.bss);
-        build/USA/src/stag3500/xaplay.c.o(.bss);
-        build/USA/src/stag3500/hud.c.o(.bss);
-        build/USA/src/stag3500/battlescript.c.o(.bss);
-        build/USA/src/stag3500/camera.c.o(.bss);
-        build/USA/src/stag3500/cmdlist.c.o(.bss);
-        build/USA/src/stag3500/winbanner.c.o(.bss);
+        build/USA/asm/USA/stag3500/retail_bss.s.o(.bss);
         . = ALIGN(., 4);
         stag3500_BSS_END = .;
         stag3500_BSS_SIZE = ABSOLUTE(stag3500_BSS_END - stag3500_BSS_START);
+        stag3500_VRAM_END = .;
+        stag3500_ROM_END = LOADADDR(.stag3500) + SIZEOF(.stag3500);
     }
-    __romPos += SIZEOF(.stag3500);
-    __romPos = ALIGN(__romPos, 4);
-    . = ALIGN(., 4);
-    stag3500_ROM_END = __romPos;
-    stag3500_VRAM_END = .;
-
-    /DISCARD/ :
-    {
-        *(*);
-    }
-}

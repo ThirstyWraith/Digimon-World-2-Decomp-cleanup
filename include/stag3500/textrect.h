@@ -5,8 +5,8 @@
 void Stg35_TextAlloc(Stg35TextHandle *arg0);
 void Stg35_TextFree(Stg35TextHandle *arg0);
 void Stg35_TextSetLayout(Stg35TextHandle *arg0, s32 arg1, s32 arg2, s32 arg3);
-void Stg35_TextSetString(Stg35PartsHandle *arg0, s32 arg1);
-void Stg35_TextSetColor(Stg35PartsHandle *arg0, s32 arg1);
+void Stg35_TextSetString(Stg35TextHandle *arg0, s32 arg1);
+void Stg35_TextSetColor(Stg35TextHandle *arg0, s32 arg1);
 void Stg35_TextSetSysMsg(Stg35TextHandle *arg0, s32 arg1);
 void Stg35_TextSetSkillName(Stg35TextHandle *arg0, s32 arg1);
 void Stg35_TextOpen(Stg35TextHandle *arg0);

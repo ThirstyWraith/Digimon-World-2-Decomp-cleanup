@@ -1,23 +1,12 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
+#include "stag3000/skilleffect.h"
 
 s32 Stg30_CureStatusMasks[] = {
     1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x800, 0x400, 0x100, 0x200, 0x1000, 0x2000, 0x4000, 0x8000, 0x10000,
 };
 s16 Stg30_CureStatusLabels[] = { 2, 4, 6, 0xD, 0, 0, 5, 0x1C, 5, 3, 0x1E, 0x20, 7, 9, 0xB, 0x19, 0, 0 };
 s32 Stg30_RepeatSkillCount = 0;
-
-s16 Stg30_BattleScript[0xC8];
 
 void Stg30_RetargetAction(void) {
     s32 idx = Stg30_TurnOrderGet(0);
@@ -433,10 +422,10 @@ s32 Stg30_ApplySkillDamage(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
         Stg30_Battle.debuffed[target] = 1;
     }
     if ((buff & 0x1000) && type[1] == 0) {
-        Stg30_StatDebuff(&((Stg30CombatCD8 *)Stg30_BattleDigis)->attackBase[target], &t->attack, &((Stg30CombatCD8 *)Stg30_BattleDigis)->attackCur[target]);
-        Stg30_StatDebuff(&((Stg30CombatCD8 *)Stg30_BattleDigis)->defenseBase[target], &t->defense, &((Stg30CombatCD8 *)Stg30_BattleDigis)->defenseCur[target]);
+        Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
+        Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x14;
-        ((Stg30CombatCD8 *)Stg30_BattleDigis)->debuffed[target] = 1;
+        Stg30_Battle.debuffed[target] = 1;
     }
     do {
         if (Stg30_Battle.turns[attacker].turnType == 2 && (flags1 & 1)) {
@@ -638,13 +627,13 @@ s32 Stg30_ApplySkillDamage(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
 }
 
 s32 Stg30_SkillHitCheck(s32 idx, s16 *tgt, s32 n, s32 id) {
-    s32 hp;
+    s32 attackerSpeed;
     s32 min;
     s32 i;
     s32 v;
     s32 chance;
     s32 t;
-    hp = Stg30_Battle.digis[idx].speed;
+    attackerSpeed = Stg30_Battle.digis[idx].speed;
     min = 0x270F;
     if ((Stg30_Battle.isBossFight != 0) && (idx < 3)) {
         if (id == 0xA8) {
@@ -696,10 +685,10 @@ s32 Stg30_SkillHitCheck(s32 idx, s16 *tgt, s32 n, s32 id) {
 
     t = func_8001F0E4(id);
     if (t & 8) {
-        hp *= 10;
+        attackerSpeed *= 10;
     }
     chance = min << 7;
-    chance = chance / (hp * 20);
+    chance = chance / (attackerSpeed * 20);
     return (Rand_Next() & 0x7F) >= chance;
 }
 

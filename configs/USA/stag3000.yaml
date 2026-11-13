@@ -10,8 +10,10 @@ options:
   asm_path: asm/USA/stag3000
   src_path: src/stag3000
   build_path: build/USA
-  ld_script_path: linkers/USA/stag3000.ld
-  elf_path: build/USA/stag3000.elf
+  o_path: build/USA
+  auto_link_sections: [".data", ".rodata"]
+  ld_script_path: build/USA/splat/stag3000.ld
+  elf_path: build/USA/game.elf
   ld_dependencies: False
 
   find_file_boundaries: True
@@ -102,10 +104,6 @@ segments:
       - [0x101B0, .data, result]
       - [0x103D0, .data, skilllearn]
       - [0x10458, .data, joinprompt]
-      - [0x10480, .bss, commandmenu]
-      - [0x10488, .bss, itemmenu]
-      - [0x104A0, .bss, skillmenu]
-      - [0x10530, .bss, skilleffect]
-      - [0x106C0, .bss, battlestate]
-      - [0x10D40, .bss, camera]
+      # Retail BSS storage, independent of C declaration order.
+      - {start: 0x10480, type: o, name: asm/USA/stag3000/retail_bss.s, section: .bss}
   - [0x10D44]

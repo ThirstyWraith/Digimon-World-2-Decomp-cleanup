@@ -6,16 +6,16 @@
 #include "stag1100/cardmenu.h"
 #include "stag1100/card.h"
 
-/* Memory card icon frames (TIM files). */
-INCLUDE_BIN(Stg11_CardIconTim1, "assets/stag1100/card_icon1.tim");
-INCLUDE_BIN(Stg11_CardIconTim2, "assets/stag1100/card_icon2.tim");
-INCLUDE_BIN(Stg11_CardIconTim3, "assets/stag1100/card_icon3.tim");
-DATA_LABEL(Stg11_CardIconImage, Stg11_CardIconTim1, 0x14);
-DATA_LABEL(Stg11_CardIcon2, Stg11_CardIconTim2, 0x40);
-DATA_LABEL(Stg11_CardIcon3, Stg11_CardIconTim3, 0x40);
+/* TIM headers followed by their CLUT/image data. Each symbol owns its bytes. */
+INCLUDE_BIN(Stg11_CardIconTim1, "assets/stag1100/card_icon1_header.bin");
+INCLUDE_BIN(Stg11_CardIconImage, "assets/stag1100/card_icon1_body.bin");
+INCLUDE_BIN(Stg11_CardIconTim2, "assets/stag1100/card_icon2_header.bin");
+INCLUDE_BIN(Stg11_CardIcon2, "assets/stag1100/card_icon2_body.bin");
+INCLUDE_BIN(Stg11_CardIconTim3, "assets/stag1100/card_icon3_header.bin");
+INCLUDE_BIN(Stg11_CardIcon3, "assets/stag1100/card_icon3_body.bin");
 
 TaskDesc Stg11_CardTaskDesc = {
-    (TaskInitFn)Stg11_CardTaskInit, Stg11_CardTaskUpdate, Stg11_CardTaskDestroy, (TaskFn)Stg11_CardTaskDraw,
+    Stg11_CardTaskInit, Stg11_CardTaskUpdate, Stg11_CardTaskDestroy, Stg11_CardTaskDraw,
     0x22044, 0,
 };
 /* Task_DescTable[6]: task ids 0x600-0x606. */
@@ -24,9 +24,7 @@ TaskDesc *Stg11_TaskDescs[] = {
     &Stg11_CardMenuDesc, &Stg11_VsPartyDesc, &Stg11_ModeMenuDesc,
 };
 /* Unreferenced. */
-u8 D_800684A4[4] = "AAA\\";
-Actor *Stg11_CardTask;
-Stg11SaveWork *Stg11_CardWork;
+u8 D_800684A4[4] = { 'A', 'A', 'A', '\\' };
 
 /* Memory card title: "Digimon World 2" in Shift-JIS full-width letters. */
 const u8 Stg11_CardTitle[32] = "\x82\x63\x82\x89\x82\x87\x82\x89\x82\x8D\x82\x8F\x82\x8E"
@@ -399,7 +397,7 @@ void Stg11_CardRunOp(Actor *arg0, s32 arg1) {
     w->result = w->portResult[w->port][0];
 }
 
-void Stg11_CardTaskInit(void) {
+void Stg11_CardTaskInit(Actor *task, s32 argument) {
 }
 
 void Stg11_CardTaskUpdate(Actor *arg0) {
@@ -451,5 +449,5 @@ void Stg11_CardTaskDestroy(Actor *arg0) {
     Task_DefaultDestroy(arg0);
 }
 
-void Stg11_CardTaskDraw(void) {
+void Stg11_CardTaskDraw(Actor *task) {
 }

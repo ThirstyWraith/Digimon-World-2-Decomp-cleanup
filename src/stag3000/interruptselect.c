@@ -1,26 +1,8 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
-#include "stag3000/battlestate.h"
-#include "stag3000/fighter.h"
-#include "stag3000/fightmsg.h"
-#include "stag3000/popup.h"
+#include "stag3000/interruptselect.h"
 
-/* Task callbacks the descriptor below needs (defined further down). */
-void Stg30_InterruptSelectTask(Actor *a0);
-void Stg30_InterruptSelectDraw(Actor *a0);
 
 s32 Stg30_InterruptCursorMasks[] = { 2, 4, 8, 0x10, 0x20, 0x40 };
 TaskDesc Stg30_InterruptSelectDesc = {
@@ -37,7 +19,7 @@ TaskDesc *Stg30_TaskDescs[] = {
 
 void Stg30_InterruptSelectTask(Actor *a0)
 {
-  Stg30Work73358W *w = (Stg30Work73358W *) a0->work;
+  Stg30InterruptSelectWork *w = (Stg30InterruptSelectWork *) a0->work;
   switch (a0->stateLevel0)
   {
     case 0:
@@ -205,13 +187,13 @@ void Stg30_InterruptSelectTask(Actor *a0)
 
 void Stg30_InterruptSelectDraw(Actor *a0) {
     Stg30InterruptSelectWork *w = (Stg30InterruptSelectWork *)a0->work;
-    Stg30Part *p;
-    Stg30Part *q;
-    Stg30Part *r;
+    GfxPart *p;
+    GfxPart *q;
+    GfxPart *r;
     s32 k;
 
     if (a0->stateLevel0 == 1 && a0->stateLevel1 == 0) {
-        p = (Stg30Part *)Cd_GetFileEntry(0x1A10008);
+        p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x8));
         for (q = p; q->fileId != 0; q++) {
             q->scaleX = w->scaleX;
             q->scaleY = w->scaleY;
@@ -248,10 +230,10 @@ void Stg30_InterruptSelectDraw(Actor *a0) {
                 }
             }
         }
-        Gfx_DrawParts((EntA0 *)p);
+        Gfx_DrawParts(p);
     }
     if (Stg30_Battle.interruptActive != 0) {
-        p = (Stg30Part *)Cd_GetFileEntry(0x1A1000B);
+        p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0xB));
         k = w->slot;
         if (Stg30_Battle.turns[k].turnType != 3) {
             k += 3;
@@ -264,7 +246,7 @@ void Stg30_InterruptSelectDraw(Actor *a0) {
                 r->visible = 0;
             }
         }
-        Gfx_DrawParts((EntA0 *)p);
+        Gfx_DrawParts(p);
     }
 }
 

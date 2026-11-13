@@ -8,9 +8,9 @@ void Stg00_LoadDungFile(Actor *arg0, Stg00SelWork *arg1, s32 arg2);
 void Stg00_DungSelPickDungeon(Actor *arg0, Stg00SelWork *arg1);
 void Stg00_DungSelPickFloor(Actor *arg0, Stg00SelWork *arg1_);
 void Stg00_DungSelPickFlag(Actor *arg0, Stg00SelWork *arg1);
-void Stg00_DungSelInit(void);
+void Stg00_DungSelInit(Actor *task, s32 argument);
 void Stg00_DungSelTask(Actor *arg0);
-void Stg00_DungSelDraw(void);
+void Stg00_DungSelDraw(Actor *task);
 void Stg00_DungSelDestroy(Actor *arg0);
 
 #endif /* STAG0000_DUNGSEL_H */

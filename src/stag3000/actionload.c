@@ -1,17 +1,16 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
+#include "stag3000/actionload.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_ActionLoadInit(Actor *a0, s32 *args);
-void Stg30_ActionLoadUpdate(Actor *a0);
-void Stg30_ActionLoadDestroy(Actor *a0);
 
 TaskDesc Stg30_ActionLoadDesc = {
-    (TaskInitFn)Stg30_ActionLoadInit, Stg30_ActionLoadUpdate, Stg30_ActionLoadDestroy, 0, 0x324, 0,
+    Stg30_ActionLoadInit, Stg30_ActionLoadUpdate, Stg30_ActionLoadDestroy, 0, 0x324, 0,
 };
 
-void Stg30_ActionLoadInit(Actor *a0, s32 *args) {
-    ((Stg30WorkWord *)a0->work)->field_0 = args[0];
+void Stg30_ActionLoadInit(Actor *a0, s32 argument) {
+    s16 **args = (s16 **)argument;
+    ((Stg30ActionLoadWork *)a0->work)->script = *args;
 }
 
 void Stg30_ActionLoadAddSorted(Actor *a0, s32 file, s32 lba) {
@@ -43,7 +42,7 @@ void Stg30_ActionLoadUpdate(Actor *a0) {
     s32 k;
     s32 i;
     s32 j;
-    Stg30Part *q;
+    GfxPart *q;
     s16 a[4];
     s16 b[4];
 
@@ -172,14 +171,14 @@ void Stg30_ActionLoadUpdate(Actor *a0) {
             }
         }
         if (w->itemAction != 0) {
-            w->keptFiles[w->keptCount++] = 0xD2D;
-            w->keptFiles[w->keptCount++] = 0xD2B;
+            w->keptFiles[w->keptCount++] = CD_FILE_ITEMPL00;
+            w->keptFiles[w->keptCount++] = CD_FILE_PGFTWN06;
         }
-        w->keptFiles[w->keptCount++] = 0x1A1;
-        w->keptFiles[w->keptCount++] = 0x13B;
-        w->keptFiles[w->keptCount++] = 0x1A0;
-        w->keptFiles[w->keptCount++] = 0x22B;
-        w->keptFiles[w->keptCount++] = 0xCB9;
+        w->keptFiles[w->keptCount++] = CD_FILE_FIGHT000;
+        w->keptFiles[w->keptCount++] = CD_FILE_PGFTWN00;
+        w->keptFiles[w->keptCount++] = CD_FILE_PGFTWN01;
+        w->keptFiles[w->keptCount++] = CD_FILE_PGFTWN02;
+        w->keptFiles[w->keptCount++] = CD_FILE_MODELDT0;
         Task_NextState1(a0);
         break;
     case 2:
@@ -187,8 +186,8 @@ void Stg30_ActionLoadUpdate(Actor *a0) {
             if (Cd_GetFileState(Skill_GetPartsEntry(w->skillId) >> 16) != 3) {
                 break;
             }
-            w->keptFiles[w->keptCount++] = 0x1EF;
-            for (q = (Stg30Part *)Cd_GetFileEntry(Skill_GetPartsEntry(w->skillId)); q->fileId != 0; q++) {
+            w->keptFiles[w->keptCount++] = CD_FILE_WAZANM00;
+            for (q = (GfxPart *)Cd_GetFileEntry(Skill_GetPartsEntry(w->skillId)); q->fileId != 0; q++) {
                 w->tempFiles[w->tempCount++] = q->fileId >> 16;
             }
         }

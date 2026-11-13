@@ -1,5 +1,8 @@
 #include "common.h"
+#include "file_ids.h"
+#include "string.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/areaselect.h"
 #include "stag2000/mapbg.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
@@ -37,20 +40,23 @@ Stg20Cell Stg20_DirCellDelta[4] = { { 0, 1 }, { -1, 0 }, { 0, -1 }, { 1, 0 } };
 s32 Stg20_AreaIconHideMasks[] = { 0x1E0, 0x1D0, 0x1B0, 0x170, 0xF0 };
 s32 Stg20_AreaScreenPartsIds[] = { 0x03D80002, 0x0DF50002, 0x0DF70002, 0x0CD90003, 0x05140003 };
 TaskDesc Stg20_AreaSelectDesc = { 0, Stg20_AreaSelectUpdate, Task_DefaultDestroy, Stg20_AreaSelectDraw, 0x2DC, 0 };
-Stg20Cell Stg20_CellTmp;
-Stg20MenuState Stg20_MenuState;
+
+/* Copy only the retail preset span; the rest of the save stays intact. */
+static inline void Stg20_CopyStartPreset(GameState *save, const Stg20StartBlock *preset) {
+    memcpy(&save->hp, preset, sizeof(*preset));
+}
 
 void Stg20_ApplyStartPreset(s32 arg0) {
     s32 i;
     s32 j;
 
     if (arg0 == 0) {
-        ((Stg20GameInit *)&Save_GameState)->start = Stg20_StartPreset0;
+        Stg20_CopyStartPreset(&Save_GameState, &Stg20_StartPreset0);
         Save_GameState.elems[0].state = 0;
         Save_GameState.elems[1].state = 0;
         Save_GameState.elems[2].state = 0;
     } else {
-        ((Stg20GameInit *)&Save_GameState)->start = Stg20_StartPreset1;
+        Stg20_CopyStartPreset(&Save_GameState, &Stg20_StartPreset1);
         Digi_InitFromTable(0x99, 0, &Save_GameState.elems[0]);
         Save_GameState.elems[0].state = 3;
         Digi_InitFromTable(0x99, 1, &Save_GameState.elems[1]);
@@ -416,7 +422,7 @@ void Stg20_SetSpecialFlag(s32 id, s32 on) {
 }
 
 void Stg20_OpenText(void *t, s32 text, s32 id, Stg20Cell *pos, s32 color) {
-    Stg20TextArgs args;
+    TextOpenArgs args;
 
     if (id == 0) {
         args.text = text;
@@ -425,7 +431,7 @@ void Stg20_OpenText(void *t, s32 text, s32 id, Stg20Cell *pos, s32 color) {
     }
     args.bigFont = 0;
     args.color = color;
-    args.pos = *pos;
+    memcpy(&args.pos, pos, sizeof(args.pos));
     args.charAdvance = 0;
     args.lineAdvance = 0xC;
     args.charDelay = 0;
@@ -433,26 +439,26 @@ void Stg20_OpenText(void *t, s32 text, s32 id, Stg20Cell *pos, s32 color) {
 }
 
 Stg20Cell *Stg20_GetActorCell(Actor *a) {
-    ActorTransformView *t = a->u38.ptr38;
+    ActorTransform *t = a->transform;
 
-    Stg20_CellTmp.x = (t->posX + 0x4500) / 0x600;
-    Stg20_CellTmp.y = 0x16 - (t->posZ + 0x4500) / 0x600;
+    Stg20_CellTmp.x = (t->pos.x + 0x4500) / 0x600;
+    Stg20_CellTmp.y = 0x16 - (t->pos.z + 0x4500) / 0x600;
     return &Stg20_CellTmp;
 }
 
 s32 Stg20_IsOnCellCenter(Actor *a) {
-    ActorTransformView *t = a->u38.ptr38;
+    ActorTransform *t = a->transform;
     s32 m = 0xE6;
     s32 r;
     s32 v;
 
     do {
-        v = (t->posX + 0x12C73) % 0x600;
+        v = (t->pos.x + 0x12C73) % 0x600;
         if (v > m) {
             break;
         }
         r = 1;
-        v = (t->posZ + 0x12C73) % 0x600;
+        v = (t->pos.z + 0x12C73) % 0x600;
         if (v > m) {
             break;
         }
@@ -462,24 +468,24 @@ s32 Stg20_IsOnCellCenter(Actor *a) {
 }
 
 void Stg20_SnapToCell(Actor *a, s32 doX, s32 doZ) {
-    ActorTransformView *t = a->u38.ptr38;
+    ActorTransform *t = a->transform;
 
     if (doX) {
-        t->posX = (t->posX + 0x12F00) / 0x600 * 0x600 - 0x12C00;
+        t->pos.x = (t->pos.x + 0x12F00) / 0x600 * 0x600 - 0x12C00;
     }
     if (doZ) {
-        t->posZ = (t->posZ + 0x12F00) / 0x600 * 0x600 - 0x12C00;
+        t->pos.z = (t->pos.z + 0x12F00) / 0x600 * 0x600 - 0x12C00;
     }
 }
 
 void Stg20_SetMoveParams(Actor *a, s32 i) {
-    Stg20Vec3 *v = &((Stg20Rot *)a->u38.ptr38)->axisMotion2;
+    AxisMotion *v = &a->transform->axisMotion[2];
 
-    if (v->field_0 == 0) {
-        v->field_0 = Stg20_MoveParams[i].field_0;
+    if (v->speed == 0) {
+        v->speed = Stg20_MoveParams[i].field_0;
     }
-    v->field_4 = Stg20_MoveParams[i].field_4;
-    v->field_8 = Stg20_MoveParams[i].field_8;
+    v->accel = Stg20_MoveParams[i].field_4;
+    v->maxSpeed = Stg20_MoveParams[i].field_8;
 }
 
 Stg20Cell *Stg20_GetCellInDir(Actor *a, s32 dir) {
@@ -497,7 +503,7 @@ s32 Stg20_IsCellBlocked(Actor *a, s32 dir) {
         return 0;
     }
     mask = 0xBF;
-    if (((Stg20ModelTask *)a)->walkerKind == 0) {
+    if (a->kind == 0) {
         mask = 0x7F;
     }
     return Stg20_GetGridCell(Stg20_GetCellInDir(a, dir)) & mask;
@@ -530,7 +536,7 @@ found:
 
 void Stg20_TickOccupantMarks(Actor *a, Stg20Marks *m) {
     s32 i;
-    s32 flag = ((Stg20ModelTask *)a)->walkerKind == 0;
+    s32 flag = a->kind == 0;
 
     for (i = 0; i < 5; i++) {
         if (m->timer[i] != 0) {
@@ -702,9 +708,9 @@ void Stg20_AreaSelectDraw(Actor *a) {
                 q->y = w->recs[i].cell.y;
             }
         }
-        Gfx_DrawParts((s32)p);
+        Gfx_DrawParts(p);
     }
-    p = (GfxPart *)Cd_GetFileEntry(0x4100000);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_MAPIC000, 0x0));
     for (q = p; q->fileId != 0; q++) {
         if (q->groupMask & 2) {
             q->palette = Math_CycleRange(a->elapsed, 4, 0, 7);
@@ -712,9 +718,9 @@ void Stg20_AreaSelectDraw(Actor *a) {
             q->y = w->recs[w->index].cell.y;
         }
     }
-    Gfx_HidePartsByMask((GfxPartMaskView *)p, Stg20_AreaIconHideMasks[Sys_State.gameMode - 0x32A]);
+    Gfx_HidePartsByMask((GfxPart *)p, Stg20_AreaIconHideMasks[Sys_State.gameMode - 0x32A]);
     do {
-        Gfx_DrawParts((s32)p);
+        Gfx_DrawParts(p);
     } while (0);
     p = (GfxPart *)Cd_GetFileEntry(Stg20_AreaScreenPartsIds[Sys_State.gameMode - 0x32A]);
     for (q = p; q->fileId != 0; q++) {
@@ -722,7 +728,7 @@ void Stg20_AreaSelectDraw(Actor *a) {
             q->palette = Math_CycleRange(a->elapsed, 4, 0, 0xF);
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }
 
 void Stg20_AreaSelectShowName(Actor *a, s32 open) {

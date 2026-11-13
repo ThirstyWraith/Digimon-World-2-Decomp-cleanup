@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/skill.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -27,16 +29,11 @@
 #include "main/parts.h"
 #include "main/digibase.h"
 
-/* Small data this unit defines (.sbss in game.h's order). Retail reaches the first two
- * with %gp_rel here; Sys_VsPartyConfirmed is only used by overlays. */
-s32 Skill_ShotXaFile;
-s32 Skill_ShotXaChannel;    /* CdlSetfilter channel for Skill_ShotXaFile */
-/* 1 after YES to the stag1100 VS "Digi-Line OK?" prompt: the VS party is copied into the
- * roster, and stag3500 reads it for its mode argument. */
-s32 Sys_VsPartyConfirmed;
+/* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
+SkillShotXa Skill_Xa;
 
 EntED40 *Skill_FindById(s32 id) {
-    EntED40 *p = (EntED40 *)Cd_GetFileEntry(0x25B0000);
+    EntED40 *p = (EntED40 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_WAZADATA, 0x0));
 
     do {
         if (p->u0.id == id) {
@@ -47,7 +44,7 @@ EntED40 *Skill_FindById(s32 id) {
 }
 
 s32 Skill_GetNameText(s32 arg0) {
-    s32 base = Cd_GetFileOrNull(0x25B);
+    s32 base = Cd_GetFileOrNull(CD_FILE_WAZADATA);
     EntED40 *p = Skill_FindById(arg0);
     if (p != 0) {
         return p->nameOffset + base;
@@ -56,7 +53,7 @@ s32 Skill_GetNameText(s32 arg0) {
 }
 
 s32 Skill_GetDescText(s32 arg0) {
-    s32 base = Cd_GetFileOrNull(0x25B);
+    s32 base = Cd_GetFileOrNull(CD_FILE_WAZADATA);
     return Skill_FindById(arg0)->descOffset + base;
 }
 
@@ -72,7 +69,7 @@ s32 Skill_GetPartsEntry(s32 id) {
     return Skill_FindById(id)->partsEntry;
 }
 
-u8 Skill_GetMpCost(s32 id) {
+s32 Skill_GetMpCost(s32 id) {
     return Skill_FindById(id)->mpCost;
 }
 
@@ -91,11 +88,11 @@ s32 Skill_GetTarget(s32 id) {
     return (Skill_FindById(id)->u0.field_0 >> 20) & 0xF;
 }
 
-s16 Skill_GetPower(s32 id) {
+s32 Skill_GetPower(s32 id) {
     return Skill_FindById(id)->power;
 }
 
-u16 Skill_GetSpecialty(s32 id) {
+s32 Skill_GetSpecialty(s32 id) {
     u16 v = Skill_FindById(id)->u0.b0.field_3 & 0xF;
 
     if (v == 6) {
@@ -104,16 +101,16 @@ u16 Skill_GetSpecialty(s32 id) {
     return v;
 }
 
-s32 *Skill_GetShotXa(s32 id) {
+SkillShotXa *Skill_GetShotXa(s32 id) {
     EntED40 *e = Skill_FindById(id);
-    Skill_ShotXaFile = e->shotXaFile;
-    Skill_ShotXaChannel = e->shotXaChannel;
-    return &Skill_ShotXaFile;
+    Skill_Xa.file = e->shotXaFile;
+    Skill_Xa.channel = e->shotXaChannel;
+    return &Skill_Xa;
 }
 
 /* Unnamed: WAZADATA byte 0x10 bit set (8/0x10/0x20/1/2 tested for different battle effects), no
  * single meaning. */
-u8 func_8001F020(s32 id) {
+s32 func_8001F020(s32 id) {
     return Skill_FindById(id)->u10.field_10b;
 }
 

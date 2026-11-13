@@ -1,7 +1,5 @@
-SECTIONS
-{
+/* Main image layout; included by game.ld. */
     HIDDEN(__romPos = 0);
-    _gp = 0x800506F8;
     header_ROM_START = __romPos;
     header_VRAM = ADDR(.header);
     .header : AT(header_ROM_START) SUBALIGN(4)
@@ -22,7 +20,6 @@ SECTIONS
     {
         FILL(0x00000000);
         main_RODATA_START = .;
-        build/USA/asm/USA/main/data/800.rodata.s.o(.rodata);
         build/USA/src/main/156C.c.o(.rodata);
         build/USA/src/main/task.c.o(.rodata);
         build/USA/src/main/cdpreload.c.o(.rodata);
@@ -68,6 +65,7 @@ SECTIONS
         build/USA/src/main/fxmodel.c.o(.rodata);
         build/USA/src/main/psyq.c.o(.rodata);
         . = ALIGN(., 4);
+        build/USA/asm/USA/main/psyq_rodata.s.o(.rodata);
         main_RODATA_END = .;
         main_RODATA_SIZE = ABSOLUTE(main_RODATA_END - main_RODATA_START);
         main_TEXT_START = .;
@@ -119,7 +117,6 @@ SECTIONS
         main_TEXT_END = .;
         main_TEXT_SIZE = ABSOLUTE(main_TEXT_END - main_TEXT_START);
         main_DATA_START = .;
-        build/USA/asm/USA/main/data/800.rodata.s.o(.data);
         build/USA/src/main/156C.c.o(.data);
         build/USA/src/main/task.c.o(.data);
         build/USA/src/main/cdpreload.c.o(.data);
@@ -161,7 +158,6 @@ SECTIONS
         build/USA/src/main/pad.c.o(.data);
         build/USA/src/main/sys.c.o(.data);
         build/USA/src/main/cd.c.o(.data);
-        build/USA/asm/USA/main/data/38110.data.s.o(.data);
         build/USA/src/main/cdread.c.o(.data);
         build/USA/src/main/fxmodel.c.o(.data);
         build/USA/src/main/psyq.c.o(.data);
@@ -186,67 +182,14 @@ SECTIONS
         main_SDATA_END = .;
         main_SDATA_SIZE = ABSOLUTE(main_SDATA_END - main_SDATA_START);
         main_SBSS_START = .;
-        build/USA/src/main/task.c.o(.sbss);
-        build/USA/src/main/cdpreload.c.o(.sbss);
-        build/USA/src/main/itemeffect.c.o(.sbss);
-        build/USA/src/main/topmenu.c.o(.sbss);
-        build/USA/src/main/itemuse.c.o(.sbss);
-        build/USA/src/main/sound.c.o(.sbss);
-        build/USA/src/main/skill.c.o(.sbss);
-        build/USA/src/main/mem.c.o(.sbss);
-        build/USA/src/main/sys.c.o(.sbss);
-        build/USA/src/main/cd.c.o(.sbss);
+        build/USA/asm/USA/main/retail_sbss.s.o(.sbss);
         . = ALIGN(., 4);
         main_SBSS_END = .;
         main_SBSS_SIZE = ABSOLUTE(main_SBSS_END - main_SBSS_START);
         main_BSS_START = .;
-        build/USA/asm/USA/main/data/800.rodata.s.o(.bss);
-        build/USA/src/main/156C.c.o(.bss);
-        build/USA/src/main/task.c.o(.bss);
-        build/USA/src/main/cdpreload.c.o(.bss);
-        build/USA/src/main/portrait.c.o(.bss);
-        build/USA/src/main/faceslot.c.o(.bss);
-        build/USA/src/main/itemeffect.c.o(.bss);
-        build/USA/src/main/nameentry.c.o(.bss);
-        build/USA/src/main/gamemode.c.o(.bss);
-        build/USA/src/main/topmenu.c.o(.bss);
-        build/USA/src/main/submenu.c.o(.bss);
-        build/USA/src/main/status.c.o(.bss);
-        build/USA/src/main/itemuse.c.o(.bss);
-        build/USA/src/main/itemmenu.c.o(.bss);
-        build/USA/src/main/digilist.c.o(.bss);
-        build/USA/src/main/digistatus.c.o(.bss);
-        build/USA/src/main/skilllist.c.o(.bss);
-        build/USA/src/main/spawnlist.c.o(.bss);
-        build/USA/src/main/winframe.c.o(.bss);
-        build/USA/src/main/sound.c.o(.bss);
-        build/USA/src/main/text.c.o(.bss);
-        build/USA/src/main/gpu.c.o(.bss);
-        build/USA/src/main/fade.c.o(.bss);
-        build/USA/src/main/ot.c.o(.bss);
-        build/USA/src/main/primbuf.c.o(.bss);
-        build/USA/src/main/texslot.c.o(.bss);
-        build/USA/src/main/parts.c.o(.bss);
-        build/USA/src/main/digibase.c.o(.bss);
-        build/USA/src/main/gamedata.c.o(.bss);
-        build/USA/src/main/flagtable.c.o(.bss);
-        build/USA/src/main/digidata.c.o(.bss);
-        build/USA/src/main/shadow.c.o(.bss);
-        build/USA/src/main/skill.c.o(.bss);
-        build/USA/src/main/anim.c.o(.bss);
-        build/USA/src/main/model.c.o(.bss);
-        build/USA/src/main/12550.c.o(.bss);
-        build/USA/src/main/flags.c.o(.bss);
-        build/USA/src/main/savedata.c.o(.bss);
-        build/USA/src/main/mem.c.o(.bss);
-        build/USA/src/main/pad.c.o(.bss);
-        build/USA/src/main/sys.c.o(.bss);
-        build/USA/src/main/cd.c.o(.bss);
-        build/USA/src/main/cdread.c.o(.bss);
-        build/USA/src/main/fxmodel.c.o(.bss);
-        build/USA/src/main/psyq.c.o(.bss);
+        build/USA/asm/USA/main/retail_bss.s.o(.bss);
         build/USA/asm/USA/main/data/505D8.data.s.o(.data);
-        build/USA/assets/Ovl_LoadArea.bin.o(.data);
+        build/USA/asm/USA/main/overlay_area.s.o(.data);
         . = ALIGN(., 4);
         main_BSS_END = .;
         main_BSS_SIZE = ABSOLUTE(main_BSS_END - main_BSS_START);
@@ -256,9 +199,3 @@ SECTIONS
     . = ALIGN(., 4);
     main_ROM_END = __romPos;
     main_VRAM_END = .;
-
-    /DISCARD/ :
-    {
-        *(*);
-    }
-}

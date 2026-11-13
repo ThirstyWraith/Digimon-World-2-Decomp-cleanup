@@ -1,16 +1,17 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/cdpreload.h"
 
-/* Small data this file defines (.sbss, reached with %gp_rel here), then its .bss. */
+/* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
 s32 Cd_PreloadCount;
-s32 Cd_PreloadIds[0x40];
 
 void Cd_QueueStag4000Files(void) {
     s32 *p;
     s32 i;
 
     p = Cd_PreloadIds;
-    Cd_QueueFile(0x19A);
+    Cd_QueueFile(CD_FILE_STAG4000);
     for (i = 0; i < Cd_PreloadCount; i++) {
         Cd_QueueFile(*p);
         p++;

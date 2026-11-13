@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labjogbg.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_LabJogBgUpdate(Actor *a);
@@ -12,7 +13,7 @@ void Stg20_LabJogBgUpdate(Actor *a) {
         Actor_InitTransform(a, Gfx_ZeroVector, 0);
         Gfx_AttachModel(a, 0xD14)->otIndex = 5;
         Gfx_ResetModelBones(a);
-        ((Stg20Rot *)a->u38.ptr38)->rotY = 0x200;
+        a->transform->rotY = 0x200;
         Task_NextState0(a);
     }
 }

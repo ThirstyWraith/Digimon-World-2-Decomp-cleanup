@@ -8,8 +8,8 @@ void Stg40_MsgWinClose(s32 i);
 s32 Stg40_MsgWinIsFinished(s32 i);
 s32 Stg40_MsgWinCloseIfDone(s32 i);
 s32 Stg40_MsgWinGetChoice(s32 i);
-void Stg40_MsgWinInit(void);
+void Stg40_MsgWinInit(Actor *task, s32 argument);
 void Stg40_MsgWinUpdate(Actor *a0);
-void Stg40_MsgWinDraw(void);
+void Stg40_MsgWinDraw(Actor *task);
 
 #endif /* STAG4000_MSGWIN_H */

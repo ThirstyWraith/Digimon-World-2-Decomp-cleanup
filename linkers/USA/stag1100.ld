@@ -1,14 +1,10 @@
-SECTIONS
-{
-    HIDDEN(__romPos = 0);
-    _gp = 0x800506F8;
-    stag1100_ROM_START = __romPos;
-    stag1100_VRAM = ADDR(.stag1100);
-    .stag1100 0x80063360 : AT(stag1100_ROM_START) SUBALIGN(4)
+/* Overlay member; all members share Ovl_LoadArea at runtime. */
+    .stag1100
     {
+        stag1100_VRAM = .;
+        stag1100_ROM_START = LOADADDR(.stag1100);
         FILL(0x00000000);
         stag1100_RODATA_START = .;
-        build/USA/asm/USA/stag1100/data/stag1100_rodata.rodata.s.o(.rodata);
         build/USA/src/stag1100/stag1100.c.o(.rodata);
         build/USA/src/stag1100/bg.c.o(.rodata);
         build/USA/src/stag1100/modemenu.c.o(.rodata);
@@ -29,7 +25,6 @@ SECTIONS
         stag1100_TEXT_END = .;
         stag1100_TEXT_SIZE = ABSOLUTE(stag1100_TEXT_END - stag1100_TEXT_START);
         stag1100_DATA_START = .;
-        build/USA/asm/USA/stag1100/data/stag1100_rodata.rodata.s.o(.data);
         build/USA/src/stag1100/stag1100.c.o(.data);
         build/USA/src/stag1100/bg.c.o(.data);
         build/USA/src/stag1100/modemenu.c.o(.data);
@@ -40,25 +35,10 @@ SECTIONS
         stag1100_DATA_END = .;
         stag1100_DATA_SIZE = ABSOLUTE(stag1100_DATA_END - stag1100_DATA_START);
         stag1100_BSS_START = .;
-        build/USA/asm/USA/stag1100/data/stag1100_rodata.rodata.s.o(.bss);
-        build/USA/src/stag1100/stag1100.c.o(.bss);
-        build/USA/src/stag1100/bg.c.o(.bss);
-        build/USA/src/stag1100/modemenu.c.o(.bss);
-        build/USA/src/stag1100/cardmenu.c.o(.bss);
-        build/USA/src/stag1100/vsparty.c.o(.bss);
-        build/USA/src/stag1100/card.c.o(.bss);
+        build/USA/asm/USA/stag1100/retail_bss.s.o(.bss);
         . = ALIGN(., 4);
         stag1100_BSS_END = .;
         stag1100_BSS_SIZE = ABSOLUTE(stag1100_BSS_END - stag1100_BSS_START);
+        stag1100_VRAM_END = .;
+        stag1100_ROM_END = LOADADDR(.stag1100) + SIZEOF(.stag1100);
     }
-    __romPos += SIZEOF(.stag1100);
-    __romPos = ALIGN(__romPos, 4);
-    . = ALIGN(., 4);
-    stag1100_ROM_END = __romPos;
-    stag1100_VRAM_END = .;
-
-    /DISCARD/ :
-    {
-        *(*);
-    }
-}

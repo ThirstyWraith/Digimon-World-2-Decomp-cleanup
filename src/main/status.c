@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/status.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -8,22 +10,24 @@
 #include "main/nameentry.h"
 #include "main/gamemode.h"
 #include "main/topmenu.h"
+#include "main/savedata.h"
+#include "main/12550.h"
 
 /* Declarations the original file made before this code. */
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_StatusInit(Actor *arg0, s16 arg1);
+void Menu_StatusInit(Actor *arg0, s32 argument);
 void Menu_StatusTask(Actor *a0);
 void Menu_StatusDraw(Actor *actor);
 
 TaskDesc Menu_StatusDesc = {
-    (TaskInitFn)Menu_StatusInit, Menu_StatusTask, Task_DefaultDestroy, Menu_StatusDraw, 0xB0, 4,
+    Menu_StatusInit, Menu_StatusTask, Task_DefaultDestroy, Menu_StatusDraw, 0xB0, 4,
 };
 
-void Menu_StatusInit(Actor *arg0, s16 arg1) {
-    arg0->work->field_6C = arg1;
+void Menu_StatusInit(Actor *arg0, s32 argument) {
+    s16 arg1 = (s16)argument;
+    ((MenuStatusWork *)arg0->work)->mode = arg1;
 }
 
 void Menu_StatusTask(Actor *a0) {
@@ -31,7 +35,7 @@ void Menu_StatusTask(Actor *a0) {
     s32 i;
     s32 v;
     s32 id;
-    s32 *p;
+    const void **p;
     s16 *tbl;
     Halves *h;
 
@@ -39,41 +43,41 @@ void Menu_StatusTask(Actor *a0) {
     case 0:
     default:
         w->digiCount = Digi_ListByState(3, (DigiRosterEntry **)w->digiList);
-        Mem_FillWordsNeg1(w, 0x1A);
+        Mem_FillWordsNeg1(w->texts, 0x1A);
         Task_NextState0(a0);
         break;
     case 1:
         switch (a0->stateLevel1) {
         case 0:
         default:
-            if (Math_RampToOne((s32)a0, &w->scale) != 0) {
+            if (Math_RampToOne(a0, &w->scale) != 0) {
                 break;
             }
-            Text_PrintIdList(w->labelTexts, (TextIdListEntry *)Cd_GetFileEntry(0x513000B), 2);
-            w->textArgs[0] = (s32)Save_GameStatePtr->playerName;
-            tbl = (s16 *)Cd_GetFileEntry(0x513000F);
-            w->textArgs[1] = (s32)Cd_GetFileEntry(tbl[Save_GameStatePtr->rankTitleSet * 11 + Save_GameStatePtr->rank] + 0x1FD0000);
-            w->textArgs[2] = (s32)Save_GameStatePtr->beetleName;
+            Text_PrintIdList(w->texts, (TextIdListEntry *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xB)), 2);
+            w->textArgs[0] = Save_GameStatePtr->playerName;
+            tbl = (s16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xF));
+            w->textArgs[1] = Cd_GetFileEntry(tbl[Save_GameStatePtr->rankTitleSet * 11 + Save_GameStatePtr->rank] + 0x1FD0000);
+            w->textArgs[2] = Save_GameStatePtr->beetleName;
             p = &w->textArgs[3];
             for (i = 0; i < w->digiCount; i++) {
-                *p++ = (s32)w->digiList[i]->name;
+                *p++ = w->digiList[i]->name;
             }
             *p = 0;
-            Text_PrintList(w->listTexts, (Halves *)Cd_GetFileEntry(0x513000C), w->textArgs, 2);
+            Text_PrintList(&w->texts[16], (Halves *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xC)), w->textArgs, 2);
             if (Menu_Ctx->flags & 1) {
-                h = (Halves *)Cd_GetFileEntry(0x513000D);
+                h = (Halves *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xD));
                 for (i = 0; i < 4; i++) {
                     v = (i == 3) ? Bug_GetMaxMemBugLevel() : Dung_StatePtr->status.bugLevels[i];
                     if (v != 0) {
                         id = v + 0x1FD00EC;
-                        Text_OpenPacked(&w->bugTexts[i], (s32)Cd_GetFileEntry(i * 3 + id), 1, h[i]);
+                        Text_OpenPacked(&w->texts[22 + i], (s32)Cd_GetFileEntry(i * 3 + id), 1, h[i]);
                     }
                 }
             }
             for (i = w->digiCount; i < 3; i++) {
-                Text_Close(&w->labelTexts[i * 3 + 7]);
-                Text_Close(&w->labelTexts[i * 3 + 8]);
-                Text_Close(&w->labelTexts[i * 3 + 9]);
+                Text_Close(&w->texts[i * 3 + 7]);
+                Text_Close(&w->texts[i * 3 + 8]);
+                Text_Close(&w->texts[i * 3 + 9]);
             }
             Task_NextState1(a0);
             break;
@@ -89,11 +93,11 @@ void Menu_StatusTask(Actor *a0) {
         switch (a0->stateLevel1) {
         case 0:
         default:
-            Text_CloseArray(w, 0x1A);
+            Text_CloseArray(w->texts, 0x1A);
             Task_NextState1(a0);
             break;
         case 1:
-            if (Math_RampToZero((s32)a0, &w->scale) == 0) {
+            if (Math_RampToZero(a0, &w->scale) == 0) {
                 Task_SetState0(a0, 3);
             }
             break;
@@ -112,7 +116,7 @@ void Menu_StatusDraw(Actor *actor) {
     if (w->scale == 0) {
         return;
     }
-    p = (s32 *)Cd_GetFileEntry(0x513000E);
+    p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xE));
     for (i = 0; p[i] != 0; i++) {
         obj = (GfxPart *)Cd_GetFileEntry(p[i]);
         if (i == 0) {
@@ -132,7 +136,7 @@ void Menu_StatusDraw(Actor *actor) {
         } else {
             Gfx_HidePartsByMask(obj, 0xFFFF);
         }
-        Gfx_SetPartsScale((GfxPartScaleView *)obj, 0x1000, w->scale);
-        Gfx_DrawParts((s32)obj);
+        Gfx_SetPartsScale((GfxPart *)obj, 0x1000, w->scale);
+        Gfx_DrawParts(obj);
     }
 }

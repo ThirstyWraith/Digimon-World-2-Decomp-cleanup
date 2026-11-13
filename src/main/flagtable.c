@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/flagtable.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -27,9 +28,6 @@
 #include "main/parts.h"
 #include "main/digibase.h"
 #include "main/gamedata.h"
-
-/* .bss */
-FlagEntryState Flag_EntryIter;
 
 void Flag_SetTableFile(s32 arg0) {
     Flag_EntryIter.fileId = arg0;
@@ -75,9 +73,7 @@ void Flag_FirstPassingEntry(void) {
     Flag_NextPassingEntry();
 }
 
-FlagBranchEntry *Flag_GetEntry(arg0)
-s32 arg0;
-{
+FlagBranchEntry *Flag_GetEntry(s32 arg0) {
     FlagBranchEntry *base = (FlagBranchEntry *)Cd_GetFileEntry(Flag_EntryIter.fileId << 16);
     return &base[arg0];
 }

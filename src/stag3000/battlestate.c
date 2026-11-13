@@ -1,26 +1,6 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
-
-s32 Stg30_TurnOrder[12];
-Stg30FighterBackup Stg30_FighterStateBackup;
-Stg30Battle Stg30_Battle;
-/* Stg30_Battle.digis (0x18) and their names (0x18 + 0x4C) under their own symbols: retail code
- * reaches the fighter block from 0x18 through these (Stg30CombatCD8 / Stg30SlotBlk views). */
-DATA_LABEL(Stg30_BattleDigis, Stg30_Battle, 0x018);
-DATA_LABEL(Stg30_BattleDigiNames, Stg30_Battle, 0x064);
+#include "stag3000/battlestate.h"
 
 s32 Stg30_GetSkillEffectKind(s32 id) {
     s32 r = Skill_GetPower(id);

@@ -4,6 +4,6 @@
 /* Functions src/stag2000/shopbits.c defines. */
 void Stg20_ShopBitsUpdate(Actor *a);
 void Stg20_ShopBitsDestroy(Actor *a);
-void Stg20_ShopBitsDraw(void);
+void Stg20_ShopBitsDraw(Actor *task);
 
 #endif /* STAG2000_SHOPBITS_H */

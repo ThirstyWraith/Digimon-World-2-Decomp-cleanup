@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/vsmenu.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg35_VsMenuUpdate(Actor *arg0);
@@ -12,7 +13,7 @@ TaskDesc Stg35_VsMenuDesc = { 0, Stg35_VsMenuUpdate, Stg35_VsMenuDestroy, Stg35_
 
 void Stg35_VsMenuUpdate(Actor *arg0) {
     Stg35VsMenuWork *w = (Stg35VsMenuWork *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     s32 i;
     u16 pad;
     SysState *g;
@@ -95,14 +96,14 @@ void Stg35_VsMenuUpdate(Actor *arg0) {
             if (w->p1Loaded != 0) {
                 for (i = 0; i < 3; i++) {
                     Stg35_TextSetLayout(&w->text[i + 1], 0, 0x15, i * 0x22 + 0x4E);
-                    Stg35_TextSetString((Stg35PartsHandle *)&w->text[i + 1], (s32)Save_GameState.elems[i].name);
+                    Stg35_TextSetString(&w->text[i + 1], (s32)Save_GameState.elems[i].name);
                     Stg35_TextOpen(&w->text[i + 1]);
                 }
             }
             if (w->p2Loaded != 0) {
                 for (i = 0; i < 3; i++) {
                     Stg35_TextSetLayout(&w->text[i + 4], 0, 0xC9, i * 0x22 + 0x4E);
-                    Stg35_TextSetString((Stg35PartsHandle *)&w->text[i + 4], (s32)Save_GameState.elems[i + 3].name);
+                    Stg35_TextSetString(&w->text[i + 4], (s32)Save_GameState.elems[i + 3].name);
                     Stg35_TextOpen(&w->text[i + 4]);
                 }
             }

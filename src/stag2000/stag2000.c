@@ -1,4 +1,5 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
@@ -6,9 +7,16 @@ void Stg20_StageMain(Actor *a);
 
 TaskDesc Stg20_StageMainDesc = { 0, Stg20_StageMain, Task_DefaultDestroy, 0, 0x10, 0x70 };
 
+static inline void Stg20_QueueSceneExtras(void) {
+    Cd_QueueFile(CD_FILE_SYS_MESS);
+    Cd_QueueFile(CD_FILE_FIGHT000);
+    Cd_QueueFile(CD_FILE_PGFTWN04);
+    Cd_QueueFile(CD_FILE_PGFTWN03);
+}
+
 void Stg20_StageMain(Actor *a) {
     Stg20MainWork *w = (Stg20MainWork *)a->work;
-    s32 *slot = (s32 *)a->u34.children;
+    Actor **slot = a->children;
     Stg20Spawn sp;
     Stg20Start *st;
     Stg20BytePair *src;
@@ -21,7 +29,7 @@ void Stg20_StageMain(Actor *a) {
     case 0:
         Gpu_AllocPacketBufs(0x25800);
         Sys_SetFrameRate30();
-        if (Sys_GameMode[0] != 0x32F) {
+        if (Sys_State.gameMode != 0x32F) {
             Gpu_InitDoubleBuffer(0x140, 0xF0, 0, 0);
         } else {
             Gpu_InitDoubleBuffer(0x140, 0x1E0, 2, 0);
@@ -58,7 +66,7 @@ void Stg20_StageMain(Actor *a) {
             }
             Task_Create(0x304, &slot[26], 0);
             Task_Create(0x301, &slot[2], Stg20_GetMapInfo()->bgFileId);
-            switch (Sys_GameMode[0]) {
+            switch (Sys_State.gameMode) {
             case 0x31D:
                 Task_Create(0x31C, &slot[27], 0);
                 break;
@@ -119,33 +127,33 @@ void Stg20_StageMain(Actor *a) {
                 }
                 w->bgmOn = 1;
             }
-            if (((Stg20BlinkTask *)a)->frameCount == 10) {
-                Cd_QueueFile(0x312);
-                Cd_QueueFile(0x315);
-                Cd_QueueFile(0x325);
+            if (a->frameCount == 10) {
+                Cd_QueueFile(CD_FILE_TALK0000);
+                Cd_QueueFile(CD_FILE_PGTALK00);
+                Cd_QueueFile(CD_FILE_FACE_TIM);
             }
-            if (((Stg20BlinkTask *)a)->frameCount == 15
-                && ((Sys_State.gameMode == 0x307 && Flag_Test(0x320) == 0)
-                    || (Sys_GameMode[0] == 0x301 && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1
-                        && Flag_Test(0x320) == 1 && Flag_Test(0x2336) == 1)
-                    || (Sys_GameMode[0] == 0x304 && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1
-                        && Flag_Test(0x32A) == 1)
-                    || (Sys_GameMode[0] == 0x308 && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1
-                        && Flag_Test(0x320) == 1 && Flag_Test(0x32B) == 1)
-                    || (Sys_GameMode[0] == 0x30C && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1
-                        && Flag_Test(0x32C) == 1))) {
-                Cd_QueueFile(0x1FD);
-                Cd_QueueFile(0x1A1);
-                Cd_QueueFile(0x314);
-                Cd_QueueFile(0x25C);
+            if (a->frameCount == 15) {
+                if (Sys_State.gameMode == 0x307 && Flag_Test(0x320) == 0) {
+                    Stg20_QueueSceneExtras();
+                } else if (Sys_State.gameMode == 0x301 && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1
+                    && Flag_Test(0x320) == 1 && Flag_Test(0x2336) == 1) {
+                    Stg20_QueueSceneExtras();
+                } else if (Sys_State.gameMode == 0x304 && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1 && Flag_Test(0x32A) == 1) {
+                    Stg20_QueueSceneExtras();
+                } else if (Sys_State.gameMode == 0x308 && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1
+                    && Flag_Test(0x320) == 1 && Flag_Test(0x32B) == 1) {
+                    Stg20_QueueSceneExtras();
+                } else if (Sys_State.gameMode == 0x30C && Flag_Test(0x3E8) == 1 && Flag_Test(0x5DD) == 1 && Flag_Test(0x32C) == 1) {
+                    Stg20_QueueSceneExtras();
+                }
             }
-            if (Pad_State[0].circle > 0 && Stg20_MenuState.talkActive == 0 && Sys_GameMode[0] < 0x32F
+            if (Pad_State[0].circle > 0 && Stg20_MenuState.talkActive == 0 && Sys_State.gameMode < 0x32F
                 && Stg20_MenuState.menuAllowed != 0 && Snd_AnySlotLoading() == 0) {
                 Task_Create(0xB, &slot[1], 0);
                 a->childCount = 2;
                 Task_NextState1(a);
                 if (w->areaSelect != 0) {
-                    Stg20_AreaSelectShowName((Actor *)slot[3], 0);
+                    Stg20_AreaSelectShowName(slot[3], 0);
                 }
             }
             break;
@@ -161,7 +169,7 @@ void Stg20_StageMain(Actor *a) {
                     Task_SetState1(a, 0);
                 }
                 if (w->areaSelect != 0) {
-                    Stg20_AreaSelectShowName((Actor *)slot[3], 1);
+                    Stg20_AreaSelectShowName(slot[3], 1);
                 }
             }
             break;
@@ -171,11 +179,11 @@ void Stg20_StageMain(Actor *a) {
 }
 
 Stg20MapFile *Stg20_GetMapInfo(void) {
-    Stg20MapFile *f = (Stg20MapFile *)Cd_GetFileEntry(((Stg20Mode *)&Sys_State.gameMode)->lo + 0x308FFFF);
+    Stg20MapFile *f = (Stg20MapFile *)Cd_GetFileEntry((u8)Sys_State.gameMode + 0x308FFFF);
     s32 base;
 
     if (f->loaded == 0) {
-        base = Cd_GetFileOrNull(0x309);
+        base = Cd_GetFileOrNull(CD_FILE_DATA2000);
         f->loaded = 1;
         f->exits += base;
         f->startRecs += base;

@@ -10,8 +10,10 @@ options:
   asm_path: asm/USA/stag0000
   src_path: src/stag0000
   build_path: build/USA
-  ld_script_path: linkers/USA/stag0000.ld
-  elf_path: build/USA/stag0000.elf
+  o_path: build/USA
+  auto_link_sections: [".data", ".rodata"]
+  ld_script_path: build/USA/splat/stag0000.ld
+  elf_path: build/USA/game.elf
   ld_dependencies: False
 
   find_file_boundaries: True
@@ -88,6 +90,6 @@ segments:
       - [0x5F64, .data, windowtest]
       - [0x5FB8, .data, soundtest]
       - [0x5FE4, .data, camera]
-      - [0x5FFC, .bss, font]
-      - [0x6004, .bss, soundlist]
+      # Retail BSS storage, independent of C declaration order.
+      - {start: 0x5FFC, type: o, name: asm/USA/stag0000/retail_bss.s, section: .bss}
   - [0x6018]

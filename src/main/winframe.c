@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/winframe.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -14,14 +15,13 @@
 #include "main/itemmenu.h"
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
 void Text_WinFrameInit(Actor *arg0, s32 arg1);
 void Text_WinFrameTask(Actor *a0);
 void Text_WinFrameDraw(Actor *arg0);
 /* Window frame part resources (Cd_GetFileEntry ids). */
 s32 Text_WinFrameParts[] = { 0x03120001, 0x03120003, 0x03120000, 0x03120004 };
 TaskDesc Text_WinFrameDesc = {
-    (TaskInitFn)Text_WinFrameInit, Text_WinFrameTask, Task_DefaultDestroy, Text_WinFrameDraw, 2, 0,
+    Text_WinFrameInit, Text_WinFrameTask, Task_DefaultDestroy, Text_WinFrameDraw, 2, 0,
 };
 
 void Text_WinFrameInit(Actor *arg0, s32 arg1) {
@@ -30,7 +30,7 @@ void Text_WinFrameInit(Actor *arg0, s32 arg1) {
 
 void Text_WinFrameTask(Actor *a0) {
     s32 v1 = a0->stateLevel0;
-    u16 *a1 = (u16 *)&a0->work->field_0;
+    u16 *a1 = (u16 *)a0->work;
     switch (v1) {
     case 1:
         if (a0->stateLevel1 == 0 || a0->stateLevel1 != v1) {
@@ -58,8 +58,8 @@ void Text_WinFrameTask(Actor *a0) {
 }
 
 void Text_WinFrameDraw(Actor *arg0) {
-    ActorWork *w = arg0->work;
+    u16 *w = arg0->work;
     void *e = Cd_GetFileEntry(Text_WinFrameParts[arg0->param]);
     Gfx_SetPartsScale(e, 0x1000, *(s16 *)w);
-    Gfx_DrawParts((s32)e);
+    Gfx_DrawParts(e);
 }

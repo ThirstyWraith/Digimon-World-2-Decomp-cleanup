@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/digistatus.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -15,29 +17,29 @@
 #include "main/digilist.h"
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_DigiStatusInit(Actor *a0, s16 a1);
+void Menu_DigiStatusInit(Actor *a0, s32 argument);
 void Menu_DigiStatusTask(Actor *a);
 void Menu_DigiStatusDraw(Actor *actor);
 
 Prm1C Menu_DigiStatusView = { { 0, -0x180, -0x1E00, 0, 0, 0, 0x230 } };
 TaskDesc Menu_DigiStatusDesc = {
-    (TaskInitFn)Menu_DigiStatusInit, Menu_DigiStatusTask, Task_DefaultDestroy, Menu_DigiStatusDraw, 0x150, 4,
+    Menu_DigiStatusInit, Menu_DigiStatusTask, Task_DefaultDestroy, Menu_DigiStatusDraw, 0x150, 4,
 };
 
-void Menu_DigiStatusInit(Actor *a0, s16 a1) {
-    MenuDigiStatusInitWork *w;
+void Menu_DigiStatusInit(Actor *a0, s32 argument) {
+    s16 a1 = (s16)argument;
+    MenuDigiStatusWork *w;
     u8 *p;
     s32 i;
     Blk16 *b;
     s32 *q;
 
-    w = (MenuDigiStatusInitWork *)a0->work;
+    w = (MenuDigiStatusWork *)a0->work;
     w->field_7C = a1;
     p = Menu_Ctx->selRecord;
-    w->digimon = p;
+    w->digimon = (DigiRosterEntry *)p;
     a0->digiId = p[1];
-    Actor_InitTransform((ContC40 *)a0, w->pos, w->initRotY);
+    Actor_InitTransform(a0, &w->pos.x, w->initRotY);
     w->modelFile = Digi_GetModelFile(a0->digiId);
     w->animFile = Digi_GetAnimFile(a0->digiId, 0);
     Gfx_AttachModel(a0, w->modelFile)->otIndex = 3;
@@ -46,14 +48,14 @@ void Menu_DigiStatusInit(Actor *a0, s16 a1) {
     w->modelPhase = 0;
     w->modelScale = 0;
     w->view = Menu_DigiStatusView;
-    GsInitCoordinate2(0, (Coord1F668 *)&w->coord);
+    GsInitCoordinate2(0, &w->coordinate);
     w->field_148 = 1;
-    w->rotSpeedY = 11;
-    w->rotSpeedX = 0;
-    w->rotSpeedZ = 0;
-    w->rotX = -0xE3;
-    b = (Blk16 *)Cd_GetFileEntry(0x513001F);
-    q = (s32 *)Cd_GetFileEntry(0x5130020);
+    w->rotSpeed[1] = 11;
+    w->rotSpeed[0] = 0;
+    w->rotSpeed[2] = 0;
+    w->rot[0] = -0xE3;
+    b = (Blk16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x1F));
+    q = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x20));
     for (i = 0; i < 3; i++) {
         GsSetFlatLight(i, &b[i]);
     }
@@ -64,8 +66,8 @@ void Menu_DigiStatusInit(Actor *a0, s16 a1) {
 void Menu_DigiStatusTask(Actor *a) {
     MenuDigiStatusWork *w = (MenuDigiStatusWork *)a->work;
     Halves *h;
-    MenuDigiStatusEntry *r;
-    u8 **q;
+    DigiRosterEntry *r;
+    const void **q;
     s32 i;
     Actor *t[1];
     s16 *p;
@@ -75,11 +77,11 @@ void Menu_DigiStatusTask(Actor *a) {
     switch (a->stateLevel0) {
     default:
     case 0:
-        w->blk = *(MenuGridLayout *)Cd_GetFileEntry(0x513001C);
-        Mem_FillWordsNeg1(w, 0x1B);
+        w->grid = *(MenuGridLayout *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x1C));
+        Mem_FillWordsNeg1(w->texts, 0x1B);
         GsSetOffset(-0xA0, 0xB4);
         t[0] = a;
-        Task_Create(6, (s32 *)a->u34.children, (s32)t);
+        Task_Create(6, a->children, (s32)t);
         a->childCount = 0;
         Task_NextState0(a);
         break;
@@ -87,26 +89,26 @@ void Menu_DigiStatusTask(Actor *a) {
         switch (a->stateLevel1) {
         default:
         case 0:
-            h = (Halves *)Cd_GetFileEntry(0x513001E);
-            (*(Actor **)a->u34.children)->model->otIndex = 4;
-            if (Math_RampToOne((s32)a, &w->ramp) != 0) {
+            h = (Halves *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x1E));
+            (*(Actor **)a->children)->model->otIndex = 4;
+            if (Math_RampToOne(a, &w->ramp) != 0) {
                 break;
             }
-            Text_PrintIdList((s32 *)w, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0x513001D, 0), 1);
+            Text_PrintIdList(w->texts, Cd_GetFileEntrySubPtr(0x513001D, 0), 1);
             r = w->digimon;
-            Text_OpenPacked(&w->nameText, (s32)r->name, 0x81, h[0]);
-            w->speciesName = Digi_GetDefaultName(r->speciesId);
-            w->typeName = Cd_GetFileEntry(((s32 (*)(s32))Digi_GetType)(r->speciesId) + 0x1FD00C3);
-            w->rankName = Cd_GetFileEntry(((s32 (*)(s32))Digi_GetRank)(r->speciesId) + 0x1FD00C6);
-            w->specialtyName = Cd_GetFileEntry(((s32 (*)(s32))Digi_GetSpecialty)(r->speciesId) + 0x1FD00CA);
-            q = w->parentNames;
+            Text_OpenPacked(&w->texts[20], (s32)r->name, 0x81, h[0]);
+            w->textArgs[0] = Digi_GetDefaultName(r->digiId);
+            w->textArgs[1] = Cd_GetFileEntry(Digi_GetType(r->digiId) + 0x1FD00C3);
+            w->textArgs[2] = Cd_GetFileEntry(Digi_GetRank(r->digiId) + 0x1FD00C6);
+            w->textArgs[3] = Cd_GetFileEntry(Digi_GetSpecialty(r->digiId) + 0x1FD00CA);
+            q = &w->textArgs[4];
             for (i = 0; i < 2; i++) {
-                if (r->parentIds[i] != 0) {
-                    *q++ = Digi_GetDefaultName(r->parentIds[i]);
+                if (r->parents[i] != 0) {
+                    *q++ = Digi_GetDefaultName(r->parents[i]);
                 }
             }
             *q = 0;
-            Text_PrintList(&w->infoTexts, &h[1], (s32 *)&w->speciesName, 1);
+            Text_PrintList(&w->texts[21], &h[1], w->textArgs, 1);
             Task_NextState1(a);
             break;
         case 1:
@@ -115,7 +117,7 @@ void Menu_DigiStatusTask(Actor *a) {
             Task_NextState1(a);
             break;
         case 2:
-            Math_RampToOne((s32)a, &w->modelScale);
+            Math_RampToOne(a, &w->modelScale);
             p = w->rot;
             s = w->rotSpeed;
             a->childCount = 1;
@@ -151,12 +153,12 @@ void Menu_DigiStatusTask(Actor *a) {
         switch (a->stateLevel1) {
         default:
         case 0:
-            Text_CloseArray(w, 0x1B);
+            Text_CloseArray(w->texts, 0x1B);
             Task_NextState1(a);
             break;
         case 1:
-            Math_RampToZero((s32)a, &w->modelScale);
-            if (Math_RampToZero((s32)a, &w->ramp) == 0) {
+            Math_RampToZero(a, &w->modelScale);
+            if (Math_RampToZero(a, &w->ramp) == 0) {
                 GsSetOffset(0, 0);
                 Task_SetState0(a, 3);
             }
@@ -169,18 +171,18 @@ void Menu_DigiStatusTask(Actor *a) {
 extern s32 GsSetRefView2(GsRVIEW2 *);
 
 void Menu_DigiStatusDraw(Actor *actor) {
-    Wk19214 *work;
-    Rec19214 *rec;
+    MenuDigiStatusWork *work;
+    DigiRosterEntry *rec;
     int i;
     s32 *p;
     void *obj;
-    Nd19214 *node;
+    ActorTransform *node;
     GsRVIEW2 ls;
 
-    work = (Wk19214 *)actor->work;
+    work = (MenuDigiStatusWork *)actor->work;
     if (work->ramp) {
-        p = (s32 *)Cd_GetFileEntry(0x5130021);
-        rec = (Rec19214 *)work->digimon;
+        p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x21));
+        rec = (DigiRosterEntry *)work->digimon;
         for (i = 0; p[i] != 0; i++) {
             obj = Cd_GetFileEntry(p[i]);
             Gfx_SetPartsNumber(obj, 0x2, 3, rec->maxHp);
@@ -193,25 +195,25 @@ void Menu_DigiStatusDraw(Actor *actor) {
             Gfx_SetPartsNumber(obj, 0x100, 3, rec->speed);
             Gfx_SetPartsNumber(obj, 0x200, 8, rec->exp);
             Gfx_SetPartsNumber(obj, 0x400, 8, Digi_GetExpToNextLevel(rec->level, rec->maxLevel, rec->exp));
-            Gfx_SetPartsScale((GfxPartScaleView *)obj, 0x1000, work->ramp);
-            Gfx_DrawParts((s32)obj);
+            Gfx_SetPartsScale((GfxPart *)obj, 0x1000, work->ramp);
+            Gfx_DrawParts(obj);
         }
     }
     work->field_148 = 0;
-    RotMatrixYXZ(&work->rot, &work->coordMatrix);
-    work->coordTx = work->posX;
-    work->coordTy = work->posY;
-    work->coordTz = work->posZ;
-    work->coord = 0;
-    ls.vpx = work->vpx;
-    ls.vpy = work->vpy;
-    ls.vpz = work->vpz;
-    ls.vrx = work->vrx;
-    ls.vry = work->vry;
-    ls.vrz = work->vrz;
+    RotMatrixYXZ(work->rot, &work->coordinate.coord);
+    work->coordinate.coord.t[0] = work->pos.x;
+    work->coordinate.coord.t[1] = work->pos.y;
+    work->coordinate.coord.t[2] = work->pos.z;
+    work->coordinate.flg = 0;
+    ls.vpx = work->view.w[0];
+    ls.vpy = work->view.w[1];
+    ls.vpz = work->view.w[2];
+    ls.vrx = work->view.w[3];
+    ls.vry = work->view.w[4];
+    ls.vrz = work->view.w[5];
     ls.rz = 0;
-    ls.super = &work->coord;
-    GsSetProjection(work->projection);
+    ls.super = &work->coordinate;
+    GsSetProjection(work->view.w[6]);
     GsSetRefView2(&ls);
     if (work->modelPhase == 0) {
         return;
@@ -223,7 +225,7 @@ void Menu_DigiStatusDraw(Actor *actor) {
         Anim_SetModelAnim(actor, 0);
         work->modelPhase = work->modelPhase + 1;
     }
-    node = (Nd19214 *)actor->u38.ptr38;
+    node = actor->transform;
     node->scaleX = work->modelScale;
     node->scaleY = work->modelScale;
     node->scaleZ = work->modelScale;

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labskills.h"
 #include "stag2000/areaselect.h"
 #include "stag2000/msgwin.h"
 
@@ -7,10 +9,12 @@
 void Stg20_LabSkillsUpdate(Actor *a);
 void Stg20_LabSkillsDraw(Actor *a);
 
-Halves Stg20_LabSkillsCursorPos[] = { { 0xFF71, 0xFFCB }, { 0xFF8E, 6 }, { 0xFFF9, 0xFFCB }, { 0x16, 6 } };
-Stg20Cell Stg20_LabSkillsTextPos[10] = {
-    { 21, 57 }, { 50, 116 }, { 157, 57 }, { 186, 116 }, { 21, 69 },
-    { 50, 128 }, { 157, 69 }, { 186, 128 }, { 18, 24 }, { 204, 24 },
+/* Four cursor anchors, four headings, four skill rows, then two labels. */
+Stg20Cell Stg20_LabSkillsPositions[14] = {
+    { -143, -53 }, { -114, 6 }, { -7, -53 }, { 22, 6 },
+    { 21, 57 }, { 50, 116 }, { 157, 57 }, { 186, 116 },
+    { 21, 69 }, { 50, 128 }, { 157, 69 }, { 186, 128 },
+    { 18, 24 }, { 204, 24 },
 };
 s32 Stg20_LabSkillsColHideMasks[4] = { 0xAC, 0xCA, 0xB2, 0x12A };
 s32 Stg20_LabSkillsArrowBlinkMasks[4] = { 0xA, 0xA0, 0xA00, 0xA000 };
@@ -47,7 +51,7 @@ void Stg20_LabSkillsGroup(Actor *a) {
 
 void Stg20_LabSkillsSetText(Actor *a) {
     Stg20SkillWork *w = (Stg20SkillWork *)a->work;
-    Stg20TextArgs args;
+    TextOpenArgs args;
     s32 i;
     s32 j;
     s32 s;
@@ -62,8 +66,8 @@ void Stg20_LabSkillsSetText(Actor *a) {
                 args.text = Skill_GetNameText(list[j + top]);
                 args.bigFont = 0;
                 args.color = w->col != i;
-                args.pos.x = Stg20_LabSkillsCursorPos[i + 8].lo;
-                args.pos.y = Stg20_LabSkillsCursorPos[i + 8].hi + j * 11;
+                args.pos.x = (u16)Stg20_LabSkillsPositions[i + 8].x;
+                args.pos.y = (u16)Stg20_LabSkillsPositions[i + 8].y + j * 11;
                 args.charAdvance = 0;
                 args.lineAdvance = 0;
                 args.charDelay = 0;
@@ -100,12 +104,12 @@ void Stg20_LabSkillsUpdate(Actor *a) {
         break;
     case 1:
         if (a->stateLevel1 == 0) {
-            Stg20_OpenText(&w->texts[0], 0, 0xA, &Stg20_LabSkillsTextPos[0], 4);
-            Stg20_OpenText(&w->texts[1], 0, 0xB, &Stg20_LabSkillsTextPos[1], 4);
-            Stg20_OpenText(&w->texts[2], 0, 0xC, &Stg20_LabSkillsTextPos[2], 4);
-            Stg20_OpenText(&w->texts[3], 0, 0xD, &Stg20_LabSkillsTextPos[3], 4);
-            Stg20_OpenText(&w->texts[4], (s32)Save_GameState.elems[Stg20_MenuState.skillRosterIndex].name, 0, &Stg20_LabSkillsTextPos[8], 0);
-            Stg20_OpenText(&w->texts[5], 0, 0xD1, &Stg20_LabSkillsTextPos[9], 0);
+            Stg20_OpenText(&w->texts[0], 0, 0xA, &Stg20_LabSkillsPositions[4], 4);
+            Stg20_OpenText(&w->texts[1], 0, 0xB, &Stg20_LabSkillsPositions[5], 4);
+            Stg20_OpenText(&w->texts[2], 0, 0xC, &Stg20_LabSkillsPositions[6], 4);
+            Stg20_OpenText(&w->texts[3], 0, 0xD, &Stg20_LabSkillsPositions[7], 4);
+            Stg20_OpenText(&w->texts[4], (s32)Save_GameState.elems[Stg20_MenuState.skillRosterIndex].name, 0, &Stg20_LabSkillsPositions[12], 0);
+            Stg20_OpenText(&w->texts[5], 0, 0xD1, &Stg20_LabSkillsPositions[13], 0);
             Task_NextState1(a);
         }
         redraw = snd = 0;
@@ -150,7 +154,7 @@ void Stg20_LabSkillsUpdate(Actor *a) {
         if (snd != 0) {
             Snd_PlayById(0xD, 0);
         }
-        if (redraw != 0 || ((Stg20BlinkTask *)a)->frameCount == 1) {
+        if (redraw != 0 || a->frameCount == 1) {
             Stg20_LabSkillsSetText(a);
         }
         break;
@@ -171,16 +175,16 @@ void Stg20_LabSkillsDraw(Actor *a) {
     s32 i;
     s32 m2;
 
-    p = (GfxPart *)Cd_GetFileEntry(0xD120009);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x9));
     for (q = p; q->fileId != 0; q++) {
         q->visible = (q->groupMask & Stg20_LabSkillsColHideMasks[w->col]) == 0;
         if (q->groupMask & 0x4000) {
-            q->x = Stg20_LabSkillsCursorPos[w->col].lo;
-            q->y = Stg20_LabSkillsCursorPos[w->col].hi + w->cursor[w->col] * 11;
+            q->x = (u16)Stg20_LabSkillsPositions[w->col].x;
+            q->y = (u16)Stg20_LabSkillsPositions[w->col].y + w->cursor[w->col] * 11;
         }
     }
-    Gfx_DrawParts((s32)p);
-    p = (GfxPart *)Cd_GetFileEntry(0xD12000A);
+    Gfx_DrawParts(p);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0xA));
     m = 0;
     bit = 2;
     for (i = 0; i < 4; i++) {
@@ -211,12 +215,12 @@ void Stg20_LabSkillsDraw(Actor *a) {
             bit <<= 1;
         }
     }
-    Gfx_HidePartsByMask((GfxPartMaskView *)p, m);
+    Gfx_HidePartsByMask((GfxPart *)p, m);
     m2 = ~m & Stg20_LabSkillsArrowBlinkMasks[w->col];
     for (q = p; q->fileId != 0; q++) {
         if (q->groupMask & m2) {
             q->palette = Math_PingPongRange(a->elapsed, 4, 0, 3);
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

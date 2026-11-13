@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/nameentry.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -7,8 +9,7 @@
 #include "main/itemeffect.h"
 
 /* Task callbacks the descriptors below name (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_NameEntryInit(Actor *a, MenuNameEntryArg *v);
+void Menu_NameEntryInit(Actor *a, s32 argument);
 void Menu_NameEntryTask(Actor *a0);
 void Menu_NameEntryDrawParts(Actor *a);
 
@@ -16,40 +17,41 @@ void Menu_NameEntryDrawParts(Actor *a);
 s32 Menu_NameEntryRowStride[] = { 6, 6, 3 };
 s32 Menu_NameEntryPageCol[] = { 0, 5, 10 };
 TaskDesc Menu_NameEntryDesc = {
-    (TaskInitFn)Menu_NameEntryInit, Menu_NameEntryTask, Task_DefaultDestroy, Menu_NameEntryDrawParts, 0x30, 0,
+    Menu_NameEntryInit, Menu_NameEntryTask, Task_DefaultDestroy, Menu_NameEntryDrawParts, 0x30, 0,
 };
 
 u8 Menu_NameEntryGetChar(Actor *a0) {
-    ActorWork *w;
+    MenuNameEntryWork *w;
     s32 base;
     s32 k;
     u8 *p;
 
     w = a0->work;
     base = 0x1FD00D4;
-    base += w->field_C;
-    k = w->field_2C >= 10;
-    if (w->field_2C >= 5) {
+    base += w->charTableOfs;
+    k = w->cursorX >= 10;
+    if (w->cursorX >= 5) {
         k++;
     }
     p = (u8 *)Cd_GetFileEntry(base + k);
-    return p[w->field_2E * Menu_NameEntryRowStride[k] + w->field_2C - Menu_NameEntryPageCol[k]];
+    return p[w->cursorY * Menu_NameEntryRowStride[k] + w->cursorX - Menu_NameEntryPageCol[k]];
 }
 
-void Menu_NameEntryInit(Actor *a, MenuNameEntryArg *v) {
-    ActorWork *w = a->work;
+void Menu_NameEntryInit(Actor *a, s32 argument) {
+    MenuNameEntryArg * v = (MenuNameEntryArg *)argument;
+    MenuNameEntryWork *w = a->work;
 
     *(MenuNameEntryArg *)w = *v;
-    switch (w->field_0) {
+    switch (w->mode) {
     case 0:
     default:
-        w->field_8 = 0xD;
+        w->maxLen = 0xD;
         break;
     case 1:
-        w->field_8 = 5;
+        w->maxLen = 5;
         break;
     case 2:
-        w->field_8 = 7;
+        w->maxLen = 7;
         break;
     }
 }
@@ -58,7 +60,7 @@ extern void Snd_SaveCurrentId(void);
 extern void Snd_RestoreSavedId(void);
 
 void Menu_NameEntryTask(Actor *a0) {
-    Wk12974 *w = (Wk12974 *)a0->work;
+    MenuNameEntryWork *w = (MenuNameEntryWork *)a0->work;
     u8 *p;
     u8 *src;
     s32 i;
@@ -130,8 +132,8 @@ void Menu_NameEntryTask(Actor *a0) {
             Text_Close(&w->gridText2);
             Text_Close(&w->nameText);
             arg.text = (s32)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D4);
-            arg.x = 0x28;
-            arg.y = 0x42;
+            arg.pos.x = 0x28;
+            arg.pos.y = 0x42;
             arg.charAdvance = 0x13;
             arg.bigFont = 1;
             arg.color = 0;
@@ -139,14 +141,14 @@ void Menu_NameEntryTask(Actor *a0) {
             arg.charDelay = 0;
             Text_Open(&w->gridText0, &arg);
             arg.text = (s32)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D5);
-            arg.x += 0x65;
+            arg.pos.x += 0x65;
             Text_Open(&w->gridText1, &arg);
             arg.text = (s32)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D6);
-            arg.x += 0x65;
+            arg.pos.x += 0x65;
             Text_Open(&w->gridText2, &arg);
-            arg.x = 0x26;
+            arg.pos.x = 0x26;
             arg.text = (s32)p;
-            arg.y = 0x20;
+            arg.pos.y = 0x20;
             arg.charAdvance = 0;
             arg.lineAdvance = 0;
             arg.charDelay = 0;
@@ -157,7 +159,7 @@ void Menu_NameEntryTask(Actor *a0) {
                 arg2.text = (s32)Digi_GetDefaultName(Save_GameState.elems[w->rosterIndex].digiId);
                 break;
             case 1:
-                arg2.text = (s32)Cd_GetFileEntry(0x1FD0074);
+                arg2.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x74));
                 break;
             L34:
                 w->cursorX = 10;
@@ -168,13 +170,13 @@ void Menu_NameEntryTask(Actor *a0) {
                 Snd_PlayById(0x10, 0);
                 goto keys_done;
             case 2:
-                arg2.text = (s32)Cd_GetFileEntry(0x1FD0072);
+                arg2.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x72));
                 break;
             }
             arg2.color = 4;
-            arg2.x = 0x23;
+            arg2.pos.x = 0x23;
             arg2.bigFont = 0;
-            arg2.y = 0x13;
+            arg2.pos.y = 0x13;
             arg2.charAdvance = 0;
             arg2.lineAdvance = 0;
             arg2.charDelay = 0;
@@ -279,25 +281,25 @@ void Menu_NameEntryTask(Actor *a0) {
 }
 
 void Menu_NameEntryDrawParts(Actor *a) {
-    ActorWork *w = a->work;
-    GfxPart *base = (GfxPart *)Cd_GetFileEntry(0x1A10018);
+    MenuNameEntryWork *w = a->work;
+    GfxPart *base = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x18));
     GfxPart *p;
     s32 v;
     s32 x;
 
-    w->field_28 += Sys_State.frameDelta;
+    w->blinkTimer += Sys_State.frameDelta;
     for (p = base; p->fileId != 0; p++) {
         if (p->groupMask & 0x20) {
             v = w->namePos;
             p->y = -0x48;
             p->x = v * 9 - 0x71;
-            if (w->namePos == w->field_8) {
+            if (w->namePos == w->maxLen) {
                 p->visible = 0;
             } else {
                 p->visible = 1;
             }
         } else if (p->groupMask & 0x40) {
-            v = w->field_2C;
+            v = w->cursorX;
             x = -0x73;
             if (v >= 10) {
                 x = -0x6D;
@@ -306,16 +308,16 @@ void Menu_NameEntryDrawParts(Actor *a) {
                 x += 6;
             }
             p->x = x + v * 19;
-            p->y = w->field_2E * 18 - 0x2F;
+            p->y = w->cursorY * 18 - 0x2F;
         }
         x = 0;
-        if (w->field_2C >= 10 && w->field_2E >= 4) {
-            x = w->field_2E - 3;
+        if (w->cursorX >= 10 && w->cursorY >= 4) {
+            x = w->cursorY - 3;
         }
         if (p->groupMask & 0x7DC) {
             p->visible = 0;
         }
-        if (!(w->field_28 & 0x10)) {
+        if (!(w->blinkTimer & 0x10)) {
             switch (x) {
             case 0:
                 if (p->groupMask & 0x40) {
@@ -344,15 +346,15 @@ void Menu_NameEntryDrawParts(Actor *a) {
                 break;
             }
         }
-        if (w->field_0 == 0 && (p->groupMask & 4)) {
+        if (w->mode == 0 && (p->groupMask & 4)) {
             p->visible = 1;
         }
-        if (w->field_0 == 1 && (p->groupMask & 8)) {
+        if (w->mode == 1 && (p->groupMask & 8)) {
             p->visible = 1;
         }
-        if (w->field_0 == 2 && (p->groupMask & 0x10)) {
+        if (w->mode == 2 && (p->groupMask & 0x10)) {
             p->visible = 1;
         }
     }
-    Gfx_DrawParts((s32)base);
+    Gfx_DrawParts(base);
 }

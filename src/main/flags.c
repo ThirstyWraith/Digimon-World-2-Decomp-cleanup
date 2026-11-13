@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/flags.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"

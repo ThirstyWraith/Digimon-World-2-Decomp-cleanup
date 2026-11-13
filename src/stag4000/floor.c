@@ -22,24 +22,16 @@ Stg40WallSide Stg40_WallSides[] = {
     { 0x0100, 6, 1, 0, 1, 1, 1, 0, 127 },
 };
 TaskDesc Stg40_FloorDesc = {
-    (TaskInitFn)Stg40_FloorInit, Stg40_FloorUpdate, Task_DefaultDestroy, Stg40_FloorDraw, 0x1EA4, 0,
+    Stg40_FloorInit, Stg40_FloorUpdate, Task_DefaultDestroy, Stg40_FloorDraw, 0x1EA4, 0,
 };
-
-Actor *Stg40_FloorTask;
-Stg40FloorWork *Stg40_FloorWork;
 
 const Stg40Quad Stg40_ShadowCorners = { { -0x500, -0x400, 0x500, -0x400, -0x500, 0x400, 0x500, 0x400 } };
 void Stg40_DrawEntityShadow(Stg40Loc *loc) {
     struct {
-        s16 x;
-        s16 y;
+        S16Pair xy;
         u8 _pad4[8];
     } out[4];
-    struct {
-        s16 x;
-        s16 y;
-        s16 z;
-    } vec;
+    GfxQuadVert vec;
     Mat1F668 mtx;
     Stg40Quad quad;
     s32 xoff;
@@ -88,42 +80,42 @@ void Stg40_DrawEntityShadow(Stg40Loc *loc) {
     PushMatrix();
     SetRotMatrix(&mtx);
     SetTransMatrix(&mtx);
-    dz = (loc->posY - Stg40_RootState->viewY) << 11;
+    dz = (s32)(((u32)loc->posY - (u32)Stg40_RootState->viewY) << 11);
     xoff = (loc->posX - Stg40_RootState->viewX) * 40;
     zoff = dz / 64;
     zoff = -zoff;
-    vec.y = 0;
+    vec.vy = 0;
     for (i = 0; i < 4; i++) {
-        vec.x = quad.v[i * 2] + xoff;
-        vec.z = quad.v[i * 2 + 1] + zoff;
-        RotTransPers(&vec, &out[i], 0, 0);
+        vec.vx = quad.v[i * 2] + xoff;
+        vec.vz = quad.v[i * 2 + 1] + zoff;
+        RotTransPers(&vec, out[i].xy.values, 0, 0);
         {
-            s32 x = out[i].x;
+            s32 x = out[i].xy.values[0];
             s32 y;
 
             if (centerX != 0x140) {
                 x >>= 1;
             }
-            out[i].x = x;
-            y = out[i].y;
+            out[i].xy.values[0] = x;
+            y = out[i].xy.values[1];
             if (centerY != 0xF0) {
                 y >>= 1;
             }
-            out[i].y = y;
+            out[i].xy.values[1] = y;
         }
-        count += ((out[i].x < 0 ? -out[i].x : out[i].x) < centerX) && ((out[i].y < 0 ? -out[i].y : out[i].y) < centerY);
+        count += ((out[i].xy.values[0] < 0 ? -out[i].xy.values[0] : out[i].xy.values[0]) < centerX) && ((out[i].xy.values[1] < 0 ? -out[i].xy.values[1] : out[i].xy.values[1]) < centerY);
     }
     if (count != 0) {
         pkt = (Stg40FT4 *)Sys_State.packet.addr;
         *pkt = Stg40_FloorWork->prims[Stg40_ShadowPrimIdx];
-        pkt->x0 = out[0].x;
-        pkt->y0 = out[0].y;
-        pkt->x1 = out[1].x;
-        pkt->y1 = out[1].y;
-        pkt->x2 = out[2].x;
-        pkt->y2 = out[2].y;
-        pkt->x3 = out[3].x;
-        pkt->y3 = out[3].y;
+        pkt->x0 = out[0].xy.values[0];
+        pkt->y0 = out[0].xy.values[1];
+        pkt->x1 = out[1].xy.values[0];
+        pkt->y1 = out[1].xy.values[1];
+        pkt->x2 = out[2].xy.values[0];
+        pkt->y2 = out[2].xy.values[1];
+        pkt->x3 = out[3].xy.values[0];
+        pkt->y3 = out[3].xy.values[1];
         pkt->tag.f.addr = ((Stg40OTag *)Sys_State.otLayers.u[4])->addr;
         ((Stg40OTag *)Sys_State.otLayers.u[4])->addr = (u32)pkt;
         pkt++;
@@ -140,7 +132,7 @@ void Stg40_ScrollFollow(Stg40Loc *loc) {
 void Stg40_ScrollTo(s32 a0, s32 a1, s32 a2) {
     Actor *t = Stg40_FloorTask;
     Stg40B60 *b = Stg40_RootState;
-    Stg40FloorScrollView *w = (Stg40FloorScrollView *)t->work;
+    Stg40FloorWork *w = (Stg40FloorWork *)t->work;
 
     w->scrollGoalX = a0;
     w->scrollGoalY = a1;
@@ -152,7 +144,7 @@ void Stg40_ScrollTo(s32 a0, s32 a1, s32 a2) {
 
 void Stg40_ScrollToFollow(Stg40Loc *loc, s32 a1) {
     Actor *t = Stg40_FloorTask;
-    Stg40FloorScrollView *w = (Stg40FloorScrollView *)t->work;
+    Stg40FloorWork *w = (Stg40FloorWork *)t->work;
     Stg40B60 *b;
 
     w->scrollGoalX = loc->posX;
@@ -166,7 +158,7 @@ void Stg40_ScrollToFollow(Stg40Loc *loc, s32 a1) {
 }
 
 s32 Stg40_IsScrollDone(void) {
-    Stg40FloorScrollView *w = (Stg40FloorScrollView *)Stg40_FloorTask->work;
+    Stg40FloorWork *w = (Stg40FloorWork *)Stg40_FloorTask->work;
     s32 r = 0;
 
     if (Stg40_RootState->viewX == w->scrollGoalX && Stg40_RootState->viewY == w->scrollGoalY) {
@@ -176,7 +168,7 @@ s32 Stg40_IsScrollDone(void) {
 }
 
 void Stg40_ScrollStep(Actor *a0) {
-    Stg40FloorScrollView *w = (Stg40FloorScrollView *)a0->work;
+    Stg40FloorWork *w = (Stg40FloorWork *)a0->work;
     s32 x0 = w->scrollGoalX;
     s32 y0 = w->scrollGoalY;
     s32 n = w->scrollFrames;
@@ -191,7 +183,7 @@ void Stg40_ScrollStep(Actor *a0) {
 }
 
 void Stg40_ScrollUpdate(Actor *a0) {
-    Stg40FloorScrollView *w = (Stg40FloorScrollView *)a0->work;
+    Stg40FloorWork *w = (Stg40FloorWork *)a0->work;
 
     switch (a0->stateLevel1) {
     case 0:
@@ -250,7 +242,7 @@ s32 Stg40_Min4(s32 a, s32 b, s32 c, s32 d) {
 }
 
 void Stg40_ProjectGrid(Stg40FloorWork *w) {
-    Stg40Vec3 vec;
+    GfxQuadVert vec;
     Mat1F668 mtx;
     s32 centerX = Sys_State.centerX.s;
     s32 centerY = Sys_State.centerY.s;
@@ -344,7 +336,7 @@ void Stg40_ProjectGrid(Stg40FloorWork *w) {
     PopMatrix();
 }
 
-void Stg40_FillTileCache(ActorWork *arg0)
+void Stg40_FillTileCache(Stg40FloorWork *arg0)
 {
     Stg40Cell *grid;
     s32 rowCount;
@@ -379,9 +371,9 @@ void Stg40_FillTileCache(ActorWork *arg0)
     }
     mapRow = Stg40_RootState->viewY / 64 - 4;
     for (row = 0; row < rowCount; row++) {
-        tp = ((Stg40FloorWork *)arg0)->tiles[row];
-        v0p = ((Stg40FloorWork *)arg0)->verts[row];
-        v1p = ((Stg40FloorWork *)arg0)->verts[row + 1];
+        tp = arg0->tiles[row];
+        v0p = arg0->verts[row];
+        v1p = arg0->verts[row + 1];
         mapCol = Stg40_RootState->viewX / 64 - 4;
         for (col = 0; col < colCount; col++) {
             tp->texOtz = Stg40_Max4(v0p[0].s[0].otz, v0p[1].s[0].otz, v1p[0].s[0].otz, v1p[1].s[0].otz);
@@ -453,11 +445,11 @@ void Stg40_FillTileCache(ActorWork *arg0)
     }
 }
 
-void Stg40_MapPosToWorld(s32 x, s32 z, s32 y, Stg40Vec3 *out) {
+void Stg40_MapPosToWorld(s32 x, s32 z, s32 y, GfxQuadVert *out) {
     Stg40B60 *b = Stg40_RootState;
     s32 t;
 
-    out->vz = -(((z - b->viewY) << 11) / 64);
+    out->vz = -((s32)(((u32)z - (u32)b->viewY) << 11) / 64);
     t = x - b->viewX;
     out->vy = -y;
     out->vx = t * 40;
@@ -590,7 +582,8 @@ void Stg40_DrawFloorTiles(Stg40FloorWork *w) {
     Sys_State.packet.addr = pkt;
 }
 
-void Stg40_FloorInit(Actor *a0, s32 *ids) {
+void Stg40_FloorInit(Actor *a0, s32 argument) {
+    s32 * ids = (s32 *)argument;
     Stg40FloorWork *w = (Stg40FloorWork *)a0->work;
     GfxTexSlot *slot;
     Stg40TexRec *e;
@@ -642,7 +635,7 @@ void Stg40_FloorInit(Actor *a0, s32 *ids) {
 }
 
 void Stg40_FloorUpdate(Actor *a0) {
-    ActorWork *w = a0->work;
+    Stg40FloorWork *w = a0->work;
 
     switch (a0->stateLevel0) {
     case 0:

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/turn.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -10,9 +11,6 @@
 
 s32 Stg35_GaugeDefPercent[] = { 25, 22, 20, 18, 16, 15, 14 };
 s32 Stg35_DefaultTargets[] = { 3, 4, 5, 0, 1, 2 };
-
-s32 Stg35_TurnOrder[12];
-Stg35Battle Stg35_Battle;
 
 s32 Stg35_ApplySkillDamage(s32 arg0, s32 arg1, s32 arg2) {
     DigiRosterEntry *rec0 = &Stg35_Battle.rec[arg0];

@@ -1,15 +1,18 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag1100/stag1100.h"
+#include "main/topmenu.h"
 #include "stag1100/modemenu.h"
 #include "stag1100/vsparty.h"
 #include "stag1100/card.h"
 
 Halves Stg11_ModeHelpPos = { 0x10, 0xBA };
 TaskDesc Stg11_ModeMenuDesc = {
-    (TaskInitFn)Stg11_ModeMenuInit, Stg11_ModeMenuUpdate, Task_DefaultDestroy, Stg11_ModeMenuDraw, 0x2C, 4,
+    Stg11_ModeMenuInit, Stg11_ModeMenuUpdate, Task_DefaultDestroy, Stg11_ModeMenuDraw, 0x2C, 4,
 };
 
-void Stg11_ModeMenuInit(Actor *arg0, s16 arg1) {
+void Stg11_ModeMenuInit(Actor *arg0, s32 argument) {
+    s16 arg1 = (s16)argument;
     Stg11ModeMenuWork *w = (Stg11ModeMenuWork *)arg0->work;
     Stg11_LoadDone = 0;
     w->mode = arg1;
@@ -18,24 +21,24 @@ void Stg11_ModeMenuInit(Actor *arg0, s16 arg1) {
 
 void Stg11_ModeMenuUpdate(Actor *arg0) {
     Stg11ModeMenuWork *w = (Stg11ModeMenuWork *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     Stg11TaskEntry *tasks;
     s32 idx;
 
     switch (arg0->stateLevel0) {
     case 0:
     default:
-        w->menu.layout = ((MenuGridLayout *)Cd_GetFileEntry(0xD280000))[w->mode - 1];
+        w->menu = ((MenuGridLayout *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x0)))[w->mode - 1];
         Mem_FillWordsNeg1(w->texts, 4);
         Task_NextState0(arg0);
         break;
     case 1:
-        tasks = (Stg11TaskEntry *)Cd_GetFileEntrySubPtr(0xD280003, w->mode - 1);
+        tasks = Cd_GetFileEntrySubPtr(0xD280003, w->mode - 1);
         switch (arg0->stateLevel1) {
         case 0:
         default:
             if (Math_RampToOne(arg0, &w->fade) == 0) {
-                Text_PrintIdList(w->texts, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0xD280001, w->mode - 1), 2);
+                Text_PrintIdList(w->texts, Cd_GetFileEntrySubPtr(0xD280001, w->mode - 1), 2);
                 Text_OpenPacked(&w->texts[3], (s32)Cd_GetFileEntry(w->mode + 0x1FD01A2), 0x81, Stg11_ModeHelpPos);
                 Task_NextState1(arg0);
             }
@@ -104,16 +107,16 @@ void Stg11_ModeMenuDraw(Actor *arg0) {
     s32 *masks;
 
     if (w->fade != 0) {
-        list = (s32 *)Cd_GetFileEntry(0xD280002);
+        list = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x2));
         for (i = 0; list[i] != 0; i++) {
             parts = (GfxPart *)Cd_GetFileEntry(list[i]);
             if (i == 0) {
-                masks = (s32 *)Cd_GetFileEntry(0xD280004);
-                Menu_SetPartsGridPos(parts, 0x20, (s32 *)w->cursor, w->menu.gridSize);
+                masks = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x4));
+                Menu_SetPartsGridPos(parts, 0x20, w->cursor, &w->menu);
                 Gfx_SetPartsPalette(parts, 0x20, (arg0->elapsed >> 2) & 3);
-                Gfx_HidePartsByMask((GfxPartMaskView *)parts, masks[w->mode - 1]);
+                Gfx_HidePartsByMask((GfxPart *)parts, masks[w->mode - 1]);
             }
-            Gfx_SetPartsScale((GfxPartScaleView *)parts, 0x1000, w->fade);
+            Gfx_SetPartsScale((GfxPart *)parts, 0x1000, w->fade);
             Gfx_DrawParts(parts);
         }
     }

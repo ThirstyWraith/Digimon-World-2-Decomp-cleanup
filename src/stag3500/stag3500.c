@@ -7,7 +7,7 @@ void Stg35_RootUpdate(Actor *arg0);
 TaskDesc Stg35_RootDesc = { 0, Stg35_RootUpdate, Task_DefaultDestroy, 0, 0, 4 };
 
 void Stg35_RootUpdate(Actor *arg0) {
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     s32 id;
     SysState *s;
     SysState *t;

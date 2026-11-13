@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/hud.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -43,9 +44,9 @@ void Stg35_HudUpdateSkillList(Actor *arg0) {
             Stg35_TextSetSysMsg(t, 0x1C3);
         }
         if (i == sel) {
-            Stg35_TextSetColor((Stg35PartsHandle *)t, 4);
+            Stg35_TextSetColor(t, 4);
         } else {
-            Stg35_TextSetColor((Stg35PartsHandle *)t, 1);
+            Stg35_TextSetColor(t, 1);
         }
         Stg35_TextOpen(t);
     }
@@ -273,7 +274,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                         Stg35_PartsSetX(&w->load[0], 0x10, -0x4D);
                         Stg35_PartsSetY(&w->load[0], 0x10, 0x2B - (w->gauge[1] / 0x1000) * 14);
                     }
-                    if (((ActorAllocView *)arg0)->frameCount & 4) {
+                    if (arg0->frameCount & 4) {
                         Stg35_PartsShowGroup(load, 4);
                     } else {
                         Stg35_PartsHideGroup(load, 4);
@@ -438,7 +439,7 @@ void Stg35_BattleHudDraw(Actor *arg0) {
 }
 
 void Stg35_HudStartGauge(s32 arg0, s32 *arg1) {
-    Actor *e = (Actor *)Task_FindFirst(0x708, -1, -1);
+    Actor *e = Task_FindFirst(0x708, -1, -1);
     Stg35HudWork *w;
     s32 i;
 
@@ -453,7 +454,7 @@ void Stg35_HudStartGauge(s32 arg0, s32 *arg1) {
 }
 
 s32 Stg35_HudGetGaugeStatus(void) {
-    Actor *e = (Actor *)Task_FindFirst(0x708, -1, -1);
+    Actor *e = Task_FindFirst(0x708, -1, -1);
 
     if (e != NULL && e->stateLevel1 == 2) {
         return 1;
@@ -462,7 +463,7 @@ s32 Stg35_HudGetGaugeStatus(void) {
 }
 
 void Stg35_HudSyncHp(void) {
-    Actor *e = (Actor *)Task_FindFirst(0x708, -1, -1);
+    Actor *e = Task_FindFirst(0x708, -1, -1);
     Stg35HudWork *w;
     s32 i;
 
@@ -476,7 +477,7 @@ void Stg35_HudSyncHp(void) {
 }
 
 s32 Stg35_HudGetGaugeLevel(void) {
-    TaskEntry *e = Task_FindFirst(0x708, -1, -1);
+    Actor *e = Task_FindFirst(0x708, -1, -1);
 
     if (e != NULL) {
         return ((Stg35HudWork *)e->work)->gaugeLevel;
@@ -485,7 +486,7 @@ s32 Stg35_HudGetGaugeLevel(void) {
 }
 
 s32 Stg35_HudPeekGaugeLevel(s32 arg0) {
-    Actor *e = (Actor *)Task_FindFirst(0x708, -1, -1);
+    Actor *e = Task_FindFirst(0x708, -1, -1);
     Stg35HudWork *w;
     s32 n;
 

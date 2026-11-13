@@ -1,49 +1,36 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
-#include "stag3000/battlestate.h"
-#include "stag3000/fighter.h"
-#include "stag3000/fightmsg.h"
-#include "stag3000/popup.h"
-#include "stag3000/interruptselect.h"
+#include "stag3000/fighterhud.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_FighterHudInit(Actor *a0, Stg30Ref **args);
-void Stg30_FighterHudUpdate(Stg30TaskHead *a0);
-void Stg30_FighterHudDestroy(Actor *a0);
-void Stg30_FighterHudDraw(Actor *a0);
 
 s32 Stg30_FighterHudFadeDelay[] = { 5, 11, 17, 5, 11, 17 };
-Stg30XY Stg30_FighterHudNamePos[] = { { 17, 215 }, { 116, 215 }, { 215, 215 }, { 17, 16 }, { 116, 16 }, { 215, 16 } };
+TextPos Stg30_FighterHudNamePos[] = { { 17, 215 }, { 116, 215 }, { 215, 215 }, { 17, 16 }, { 116, 16 }, { 215, 16 } };
 u8 Stg30_OrderLabelMsgs[] = { 0xA, 0xB, 0xC, 0xD, 6 };
 Halves Stg30_OrderLabelPos[] = { { 0x12, 0xAB }, { 0x75, 0xAB }, { 0xD8, 0xAB } };
-s32 Stg30_FighterHudParts[] = { 0x01A10023, 0x01A10024, 0x01A10025, 0x01A10020, 0x01A10021, 0x01A10022 };
+s32 Stg30_FighterHudParts[] = {
+    CD_ENTRY(CD_FILE_FIGHT000, 0x23),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x24),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x25),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x20),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x21),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x22),
+};
 s32 Stg30_StatusIconGroups[] = { 4, 8, 0x10, 0x40000, 0x80000, 0x100000 };
 s32 Stg30_StatusIconFlags[] = { 1, 2, 4, 8, 0x10000, 0x8000 };
-Stg30XY Stg30_StatusIconPos[] = { { -99, 85 }, { 0, 85 }, { 99, 85 }, { -99, -90 }, { 0, -90 }, { 99, -90 } };
+TextPos Stg30_StatusIconPos[] = { { -99, 85 }, { 0, 85 }, { 99, 85 }, { -99, -90 }, { 0, -90 }, { 99, -90 } };
 TaskDesc Stg30_FighterHudDesc = {
-    (TaskInitFn)Stg30_FighterHudInit, (TaskFn)Stg30_FighterHudUpdate, Stg30_FighterHudDestroy,
+    Stg30_FighterHudInit, Stg30_FighterHudUpdate, Stg30_FighterHudDestroy,
     Stg30_FighterHudDraw, 0x14, 0,
 };
 
-void Stg30_FighterHudInit(Actor *a0, Stg30Ref **args) {
+void Stg30_FighterHudInit(Actor *a0, s32 argument) {
+    Actor **args = (Actor **)argument;
     ((Stg30FighterHudWork *)a0->work)->ref = args[0];
     a0->param = args[0]->param;
 }
 
-void Stg30_FighterHudUpdate(Stg30TaskHead *a0) {
+void Stg30_FighterHudUpdate(Actor *a0) {
     Stg30FighterHudWork *w = (Stg30FighterHudWork *)a0->work;
     TextOpenArgs args;
     s32 v;
@@ -52,7 +39,7 @@ void Stg30_FighterHudUpdate(Stg30TaskHead *a0) {
     case 0:
         w->labelSlide = 12;
         Mem_FillWordsNeg1(w->text, 2);
-        Task_NextState0((Actor *)a0);
+        Task_NextState0(a0);
         break;
     case 1:
         switch (a0->stateLevel1) {
@@ -62,20 +49,20 @@ void Stg30_FighterHudUpdate(Stg30TaskHead *a0) {
                 w->openScale += 0x100;
             }
             if (w->openScale == 0x1000) {
-                Task_NextState1((Actor *)a0);
+                Task_NextState1(a0);
             }
             break;
         case 1:
-            args.text = (s32)Stg30_BattleDigiNames[a0->param].name;
+            args.text = (s32)Stg30_Battle.digis[a0->param].name;
             args.bigFont = 0;
             args.color = 0;
-            args.x = Stg30_FighterHudNamePos[a0->param].x;
-            args.y = Stg30_FighterHudNamePos[a0->param].y;
+            args.pos.x = Stg30_FighterHudNamePos[a0->param].x;
+            args.pos.y = Stg30_FighterHudNamePos[a0->param].y;
             args.charDelay = 8;
             args.charAdvance = 0;
             args.lineAdvance = 0;
             Text_Open(&w->text[0], &args);
-            Task_NextState1((Actor *)a0);
+            Task_NextState1(a0);
             break;
         case 2:
             v = Stg30_Battle.turns[a0->param].turnType;
@@ -100,14 +87,14 @@ void Stg30_FighterHudUpdate(Stg30TaskHead *a0) {
             case 0:
             default:
                 Text_CloseArray(w->text, 2);
-                Task_NextState2((Actor *)a0);
+                Task_NextState2(a0);
                 break;
             case 1:
                 break;
             }
             break;
         case 1:
-            Task_SetState01((Actor *)a0, 1, 1);
+            Task_SetState01(a0, 1, 1);
             break;
         }
         break;
@@ -119,7 +106,7 @@ void Stg30_FighterHudDestroy(Actor *a0) {
     Task_DefaultDestroy(a0);
 }
 
-void Stg30_SetGaugeParts(Stg30Part *p, s32 unit, s32 num, s32 den) {
+void Stg30_SetGaugeParts(GfxPart *p, s32 unit, s32 num, s32 den) {
     s32 lv[4];
     s32 masks[4];
     s32 n;
@@ -169,8 +156,8 @@ void Stg30_SetGaugeParts(Stg30Part *p, s32 unit, s32 num, s32 den) {
 
 void Stg30_FighterHudDraw(Actor *a0) {
     Stg30FighterHudWork *w = (Stg30FighterHudWork *)a0->work;
-    Stg30Part *p;
-    Stg30Part *q;
+    GfxPart *p;
+    GfxPart *q;
     DigiRosterEntry *d;
     s32 off;
     s32 j;
@@ -179,7 +166,7 @@ void Stg30_FighterHudDraw(Actor *a0) {
     s32 t;
 
     if (a0->stateLevel0 != 2) {
-        p = (Stg30Part *)Cd_GetFileEntry(Stg30_FighterHudParts[a0->param]);
+        p = (GfxPart *)Cd_GetFileEntry(Stg30_FighterHudParts[a0->param]);
         off = 0;
         for (q = p; q->fileId != 0; q++) {
             j = 0;
@@ -217,21 +204,21 @@ void Stg30_FighterHudDraw(Actor *a0) {
         }
         k = a0->param;
         if (k < 3) {
-            DigiRosterEntry *s = &Stg30_BattleDigis[k];
+            DigiRosterEntry *s = &Stg30_Battle.digis[k];
 
-            Gfx_SetPartsNumber((GfxPart *)p, 0x20, 3, s->maxHp);
-            Gfx_SetPartsNumber((GfxPart *)p, 0x40, 3, s->hp);
-            Gfx_SetPartsNumber((GfxPart *)p, 0x80, 3, s->maxMp);
-            Gfx_SetPartsNumber((GfxPart *)p, 0x100, 3, s->mp);
-            Gfx_SetPartsNumber((GfxPart *)p, 0x200, 2, s->level);
+            Gfx_SetPartsNumber(p, 0x20, 3, s->maxHp);
+            Gfx_SetPartsNumber(p, 0x40, 3, s->hp);
+            Gfx_SetPartsNumber(p, 0x80, 3, s->maxMp);
+            Gfx_SetPartsNumber(p, 0x100, 3, s->mp);
+            Gfx_SetPartsNumber(p, 0x200, 2, s->level);
         }
-        d = &Stg30_BattleDigis[a0->param];
+        d = &Stg30_Battle.digis[a0->param];
         if (a0->param < 3) {
             Stg30_SetGaugeParts(p, 0x400, d->hp, d->maxHp);
             Stg30_SetGaugeParts(p, 0x4000, d->mp, d->maxMp);
         } else {
             Stg30_SetGaugeParts(p, 0x20, d->hp, d->maxHp);
         }
-        Gfx_DrawParts((EntA0 *)p);
+        Gfx_DrawParts(p);
     }
 }

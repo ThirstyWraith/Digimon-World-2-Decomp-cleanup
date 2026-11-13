@@ -4,7 +4,8 @@
 /* Packed MDEC VLC decode table (unpacked by Stg10_BuildVlcTable). */
 INCLUDE_BIN(Stg10_VlcTablePacked, "assets/stag1000/vlc_table_packed.bin");
 
-void Stg10_BuildVlcTable(u8 *dst) {
+void Stg10_BuildVlcTable(void *buffer) {
+    u8 *dst = buffer;
     u8 *src;
     u8 *p;
     s32 back;

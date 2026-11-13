@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/skilllist.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -12,23 +14,24 @@
 #include "main/status.h"
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
+#include "main/skill.h"
+#include "main/parts.h"
 
 /* Small data this file defines (.sdata). Retail reaches it with %gp_rel here. */
 Halves Menu_SkillMsgPos = { 0x10, 0xBA };
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_SkillListInit(Actor *arg0, s16 arg1);
+void Menu_SkillListInit(Actor *arg0, s32 argument);
 void Menu_SkillListTask(Actor *a0);
 void Menu_SkillListDraw(Actor *actor);
 
 u16 Menu_SkillPaneMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
 TaskDesc Menu_SkillListDesc = {
-    (TaskInitFn)Menu_SkillListInit, Menu_SkillListTask, Task_DefaultDestroy, Menu_SkillListDraw, 0x128, 4,
+    Menu_SkillListInit, Menu_SkillListTask, Task_DefaultDestroy, Menu_SkillListDraw, 0x128, 4,
 };
 
 void Menu_SkillListBuildTabs(a)
-Actor194C8 *a;
+MenuSkillListWork *a;
 {
     u8 *tbl;
     s32 i;
@@ -52,18 +55,18 @@ Actor194C8 *a;
     }
 
     for (i = 0; i < 4; i++) {
-        base = Cd_GetFileEntry(0x5130022);
-        a->block64[i] = *(Blk12 *)((u8 *)base + i * 0xC);
-        a->scrollTop[i] = 0;
-        a->slot54[i].v = 0;
-        *(s16 *)((u8 *)&a->block64[i] + 2) = a->records[i].count;
+        base = Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x22));
+        a->grids[i] = ((MenuGridLayout *)base)[i];
+        a->scroll[i] = 0;
+        a->cursors[i].values[0] = 0;
+        a->grids[i].gridSize[1] = a->records[i].count;
     }
 }
 
-void Menu_SkillListOpenNames(Actor194C8 *w, s32 arg1)
+void Menu_SkillListOpenNames(MenuSkillListWork *w, s32 arg1)
 {
   int new_var;
-  TextDescHalves st;
+  TextDesc st;
   s32 i;
   s32 new_var2;
   s32 ch;
@@ -83,8 +86,8 @@ void Menu_SkillListOpenNames(Actor194C8 *w, s32 arg1)
   st.packedStyle = arg1;
   for (ch = 0; ch < 4; ch++)
   {
-    st.pos = ((Halves *) Cd_GetFileEntry(0x5130025))[ch];
-    d0 = w->scrollTop[ch];
+    st.pos = ((Halves *) Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x25)))[ch];
+    d0 = w->scroll[ch];
     d = w->records[ch].count - d0;
     n = 3;
     if (d < 4)
@@ -95,14 +98,14 @@ void Menu_SkillListOpenNames(Actor194C8 *w, s32 arg1)
     {
       i = d0;
       f = 0;
-      if (w->curTab != ch)
+      if (w->activePane != ch)
       {
         f = 1;
       }
       else
       {
         new_var2 = d0;
-        if (w->slot54[ch].row != (j + new_var2))
+        if (w->cursors[ch].values[1] != (j + new_var2))
         {
           f = 1;
         }
@@ -111,23 +114,24 @@ void Menu_SkillListOpenNames(Actor194C8 *w, s32 arg1)
       st.color = f;
       st.text = Skill_GetNameText(w->records[ch].arr[j + i]);
       m = j + 6;
-      Text_OpenDesc(&w->textBoxes[(ch * 3) + m], (TextDesc *) (&st));
+      Text_OpenDesc(&w->textBoxes[(ch * 3) + m], &st);
       st.pos.hi += new_var;
     }
 
-    Text_SetColor(w->textBoxes[ch + 2], w->curTab != ch);
+    Text_SetColor(w->textBoxes[ch + 2], w->activePane != ch);
   }
 
 }
 
-void Menu_SkillListInit(Actor *arg0, s16 arg1) {
-    arg0->work->field_A4 = arg1;
+void Menu_SkillListInit(Actor *arg0, s32 argument) {
+    s16 arg1 = (s16)argument;
+    ((MenuSkillListWork *)arg0->work)->mode = arg1;
 }
 
 void Menu_SkillListTask(Actor *a0) {
-    Actor194C8 *w = (Actor194C8 *)a0->work;
+    MenuSkillListWork *w = (MenuSkillListWork *)a0->work;
     Halves h;
-    TextDescHalves st;
+    TextDesc st;
     s32 i;
     s32 k;
     s32 id;
@@ -140,61 +144,61 @@ void Menu_SkillListTask(Actor *a0) {
     default:
         w->selRecord = Menu_Ctx->selRecord;
         Menu_SkillListBuildTabs(w);
-        w->curTab = 0;
-        Mem_FillWordsNeg1(&w->textBoxes, 0x15);
+        w->activePane = 0;
+        Mem_FillWordsNeg1(w->textBoxes, 0x15);
         Task_NextState0(a0);
         break;
     case 1:
         switch (a0->stateLevel1) {
         case 0:
         default:
-            if (Math_RampToOne((s32)a0, &w->fadeRamp) != 0) {
+            if (Math_RampToOne(a0, &w->ramp) != 0) {
                 break;
             }
-            Text_PrintIdList(&w->textBoxes, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0x5130024, 0), 1);
+            Text_PrintIdList(w->textBoxes, Cd_GetFileEntrySubPtr(0x5130024, 0), 1);
             Menu_SkillListOpenNames(w, 1);
             h.lo = 0x13;
             h.hi = 0x32;
-            Text_OpenPacked(&w->nameText, (s32)&w->selRecord[0x4C], 1, h);
+            Text_OpenPacked(&w->textBoxes[20], (s32)&w->selRecord[0x4C], 1, h);
             Task_NextState1(a0);
             break;
         case 1:
-            i = w->curTab;
-            k = Menu_GridIndexColMajor(&w->slot54[i].v, (s16 *)w->block64[i].data);
-            Text_Close(&w->descText);
-            Text_Close(&w->numberText);
+            i = w->activePane;
+            k = Menu_GridIndexColMajor(&w->cursors[i].values[0], w->grids[i].gridSize);
+            Text_Close(&w->textBoxes[18]);
+            Text_Close(&w->textBoxes[19]);
             if (k < w->records[i].count) {
-                id = w->records[i].arr[w->slot54[i].row];
+                id = w->records[i].arr[w->cursors[i].values[1]];
                 st.pos = Menu_SkillMsgPos;
                 st.packedStyle = 0x80;
                 st.color = 0;
                 st.text = Skill_GetDescText(id);
-                Text_OpenDesc(&w->descText, (TextDesc *)&st);
+                Text_OpenDesc(&w->textBoxes[18], &st);
                 st.pos.hi = 0xCA;
-                st.text = (s32)Cd_GetFileEntry(0x1FD0150);
+                st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x150));
                 Text_FormatNumber(w->numBuf, Skill_GetMpCost(id), -4);
                 st.strArg0 = (s32)w->numBuf;
-                Text_OpenDesc(&w->numberText, (TextDesc *)&st);
+                Text_OpenDesc(&w->textBoxes[19], &st);
             }
             Task_NextState1(a0);
             break;
         case 2:
             t = Pad_State[0].left;
             if (t > 0 || Pad_State[0].right > 0) {
-                n = w->curTab;
+                n = w->activePane;
                 if (t > 0) {
                     n--;
                 } else {
                     n++;
                 }
-                w->curTab = n & 3;
+                w->activePane = n & 3;
                 Snd_PlayById(0xD, 0);
                 Menu_SkillListOpenNames(w, 0);
                 Task_SetState1(a0, 1);
             } else {
-                j = w->curTab;
-                if (Menu_MoveGridCursorP1((s32)&w->slot54[j], (s32)&w->block64[j]) != 0) {
-                    Menu_ScrollToShow(&w->scrollTop[j], w->slot54[j].row, 3);
+                j = w->activePane;
+                if (Menu_MoveGridCursorP1(w->cursors[j].values, w->grids[j].gridSize) != 0) {
+                    Menu_ScrollToShow(&w->scroll[j], w->cursors[j].values[1], 3);
                     Menu_SkillListOpenNames(w, 0);
                     Snd_PlayById(0xD, 0);
                     Task_SetState1(a0, 1);
@@ -216,11 +220,11 @@ void Menu_SkillListTask(Actor *a0) {
         switch (a0->stateLevel1) {
         case 0:
         default:
-            Text_CloseArray(&w->textBoxes, 0x15);
+            Text_CloseArray(w->textBoxes, 0x15);
             Task_NextState1(a0);
             break;
         case 1:
-            if (Math_RampToZero((s32)a0, &w->fadeRamp) == 0) {
+            if (Math_RampToZero(a0, &w->ramp) == 0) {
                 Task_SetState0(a0, 3);
             }
             break;
@@ -230,7 +234,7 @@ void Menu_SkillListTask(Actor *a0) {
 }
 
 void Menu_SkillListDraw(Actor *actor) {
-    Wk19BF4 *w = (Wk19BF4 *)actor->work;
+    MenuSkillListWork *w = (MenuSkillListWork *)actor->work;
     s32 *p;
     s32 *list;
     void *obj;
@@ -239,12 +243,12 @@ void Menu_SkillListDraw(Actor *actor) {
     s32 k;
     s32 m;
     u16 v;
-    Pair54 tmp;
+    S16Pair tmp;
 
     if (w->ramp == 0) {
         return;
     }
-    p = (s32 *)Cd_GetFileEntry(0x5130026);
+    p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x26));
     for (i = 0; p[i] != 0; i++) {
         obj = Cd_GetFileEntry(p[i]);
         switch (i) {
@@ -253,8 +257,8 @@ void Menu_SkillListDraw(Actor *actor) {
             v = Menu_SkillPaneMasks[k];
             if (w->records[k].count != 0) {
                 tmp = w->cursors[k];
-                tmp.field_2 = w->cursors[k].field_2 - w->scroll[k];
-                Menu_SetPartsGridPos(obj, 0x4000, (s32 *)&tmp, &w->grids[k].cols);
+                tmp.values[1] = w->cursors[k].values[1] - w->scroll[k];
+                Menu_SetPartsGridPos(obj, 0x4000, tmp.values, &w->grids[k]);
                 Gfx_SetPartsPalette(obj, 0x4000, (actor->elapsed >> 2) & 3);
             } else {
                 v |= 0x4000;
@@ -271,7 +275,7 @@ void Menu_SkillListDraw(Actor *actor) {
                         m -= 1 << (j * 4 + 2);
                     }
                 }
-                if (w->grids[j].rows - w->scroll[j] >= 4) {
+                if (w->grids[j].gridSize[1] - w->scroll[j] >= 4) {
                     if (w->activePane == j) {
                         m -= 1 << (j * 4 + 3);
                     } else {
@@ -283,6 +287,6 @@ void Menu_SkillListDraw(Actor *actor) {
             break;
         }
         Gfx_SetPartsScale(obj, 0x1000, w->ramp);
-        Gfx_DrawParts((s32)obj);
+        Gfx_DrawParts(obj);
     }
 }

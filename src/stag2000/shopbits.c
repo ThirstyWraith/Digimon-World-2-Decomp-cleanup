@@ -1,13 +1,15 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/shopbits.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_ShopBitsUpdate(Actor *a);
 void Stg20_ShopBitsDestroy(Actor *a);
-void Stg20_ShopBitsDraw(void);
+void Stg20_ShopBitsDraw(Actor *task);
 
 TaskDesc Stg20_ShopBitsDesc = {
-    0, Stg20_ShopBitsUpdate, Stg20_ShopBitsDestroy, (TaskFn)Stg20_ShopBitsDraw, 4, 0,
+    0, Stg20_ShopBitsUpdate, Stg20_ShopBitsDestroy, Stg20_ShopBitsDraw, 4, 0,
 };
 
 const Halves Stg20_BitsLabelPos = { 0xBD, 0x17 };
@@ -26,9 +28,9 @@ void Stg20_ShopBitsDestroy(Actor *a) {
     Task_DefaultDestroy(a);
 }
 
-void Stg20_ShopBitsDraw(void) {
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0xDD60000);
+void Stg20_ShopBitsDraw(Actor *task) {
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SHOP0000, 0x0));
 
     Gfx_SetPartsNumber(p, 2, 8, Save_GameState.bits);
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

@@ -1,17 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-
-/* Task callbacks of the battle descriptor (defined further down). */
-void Stg30_BattleUpdate(Actor *a0);
-void Stg30_BattleDestroy(Actor *a0);
+#include "stag3000/battle.h"
 
 s16 Stg30_JoinChance[][3] = { { 32, 80, 128 }, { 28, 70, 112 }, { 24, 60, 96 }, { 20, 50, 80 } };
 TaskDesc Stg30_BattleDesc = { 0, Stg30_BattleUpdate, Stg30_BattleDestroy, 0, 0xC, 0x4C };
@@ -24,9 +14,9 @@ void Stg30_SetDigiAction(Actor *a0, s32 a1, s32 a2) {
     a0->stateLevel4 = a2;
 }
 
-void Stg30_ShowPartyFighters(Stg30ListOwner *a0) {
+void Stg30_ShowPartyFighters(Actor *a0) {
     s32 i;
-    Stg30BattleChildren *l = a0->list;
+    Stg30BattleChildren *l = a0->children;
 
     for (i = 0; i < 6; i++) {
         if (l->actors[i] != NULL) {
@@ -40,9 +30,9 @@ void Stg30_ShowPartyFighters(Stg30ListOwner *a0) {
     }
 }
 
-void Stg30_ShowAllFighters(Stg30ListOwner *a0) {
+void Stg30_ShowAllFighters(Actor *a0) {
     s32 i;
-    Stg30BattleChildren *l = a0->list;
+    Stg30BattleChildren *l = a0->children;
 
     for (i = 0; i < 6; i++) {
         if (l->actors[i] != NULL) {
@@ -51,9 +41,9 @@ void Stg30_ShowAllFighters(Stg30ListOwner *a0) {
     }
 }
 
-void Stg30_ResetAllFightersHome(Stg30ListOwner *a0) {
+void Stg30_ResetAllFightersHome(Actor *a0) {
     s32 i;
-    Stg30BattleChildren *l = a0->list;
+    Stg30BattleChildren *l = a0->children;
 
     for (i = 0; i < 6; i++) {
         if (l->actors[i] != NULL) {
@@ -81,7 +71,7 @@ s32 Stg30_RankCanLearnSkill(s32 a0, u8 a1) {
 }
 
 void Stg30_BattleWonUpdate(Actor *a0) {
-    Stg30BattleChildren *l = (Stg30BattleChildren *)a0->u34.children;
+    Stg30BattleChildren *l = a0->children;
     Stg30Pair sum;
     Stg30SkillLearnArgs args;
     u8 ids[24];
@@ -112,7 +102,7 @@ void Stg30_BattleWonUpdate(Actor *a0) {
         }
         Task_Create(0x505, &l->bannerTask, 2);
         Stg30_SetCameraShot(0x19);
-        Stg30_ShowPartyFighters((Stg30ListOwner *)a0);
+        Stg30_ShowPartyFighters(a0);
         a0->elapsed = 0;
         Task_NextState2(a0);
     case 1:
@@ -138,13 +128,13 @@ void Stg30_BattleWonUpdate(Actor *a0) {
                 Task_SetState01(l->actors[i], 2, 2);
             }
         }
-        Cd_QueueFile(0x13A);
-        Cd_QueueFile(0x110);
-        Cd_QueueFile(0x25C);
+        Cd_QueueFile(CD_FILE_PGFNTS00);
+        Cd_QueueFile(CD_FILE_PGFNTB01);
+        Cd_QueueFile(CD_FILE_PGFTWN03);
         a0->elapsed = 0;
         Task_NextState2(a0);
     case 2:
-        if (Cd_GetFileState(0x13A) != 3 || Cd_GetFileState(0x110) != 3 || Cd_GetFileState(0x25C) != 3) {
+        if (Cd_GetFileState(CD_FILE_PGFNTS00) != 3 || Cd_GetFileState(CD_FILE_PGFNTB01) != 3 || Cd_GetFileState(CD_FILE_PGFTWN03) != 3) {
             break;
         }
         if (a0->elapsed < 0xF0) {
@@ -291,8 +281,8 @@ void Stg30_BattleWonUpdate(Actor *a0) {
     }
 }
 
-void Stg30_BattleLostUpdate(Stg30ListOwner *a0) {
-    Stg30BattleChildren *l = a0->list;
+void Stg30_BattleLostUpdate(Actor *a0) {
+    Stg30BattleChildren *l = a0->children;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -301,18 +291,18 @@ void Stg30_BattleLostUpdate(Stg30ListOwner *a0) {
         Stg30_ShowPartyFighters(a0);
         Task_Create(0x505, &l->bannerTask, 3);
         Stg30_SetCameraShot(0x19);
-        Task_NextState2((Actor *)a0);
+        Task_NextState2(a0);
     case 1:
         if (l->bannerTask != 0) {
             break;
         }
-        Task_NextState2((Actor *)a0);
+        Task_NextState2(a0);
     case 2:
         switch (a0->stateLevel3) {
         case 0:
         default:
             Gfx_FadeOutToBlack(0xF);
-            Task_NextState3((Actor *)a0);
+            Task_NextState3(a0);
         case 1:
             if (Sys_State.fadeLevel == 0xFF) {
                 if (Stg30_Battle.fromCity != 0) {
@@ -321,7 +311,7 @@ void Stg30_BattleLostUpdate(Stg30ListOwner *a0) {
                 } else {
                     Sys_State.nextGameMode = 0x401;
                 }
-                Task_NextState3((Actor *)a0);
+                Task_NextState3(a0);
             }
         case 2:
             break;
@@ -344,10 +334,10 @@ void Stg30_ResetPartyStats(void) {
 
 void Stg30_BattleUpdate(Actor *a0) {
     Stg30BattleWork *w = (Stg30BattleWork *)a0->work;
-    Stg30BattleChildren *l = (Stg30BattleChildren *)a0->u34.children;
+    Stg30BattleChildren *l = a0->children;
     s32 args[3];
-    Out1DB68 out;
-    TaskEntry *t;
+    EnemySetSummary out;
+    Actor *t;
     s32 i;
     s32 j;
     s32 k;
@@ -402,32 +392,32 @@ void Stg30_BattleUpdate(Actor *a0) {
             Task_Create(0x503, &l->cameraTask, 0);
             Task_Create(0x50A, &l->fightBgTask, 0);
             Task_Create(0x505, &l->bannerTask, 0);
-            Cd_QueueFile(0x1FD);
-            Cd_QueueFile(0x25B);
-            Cd_QueueFile(0xC6C);
-            Cd_QueueFile(0x1A0);
-            Cd_QueueFile(0x22B);
-            Cd_QueueFile(0x45E);
+            Cd_QueueFile(CD_FILE_SYS_MESS);
+            Cd_QueueFile(CD_FILE_WAZADATA);
+            Cd_QueueFile(CD_FILE_DIGIMNDT);
+            Cd_QueueFile(CD_FILE_PGFTWN01);
+            Cd_QueueFile(CD_FILE_PGFTWN02);
+            Cd_QueueFile(CD_FILE_ITEMDATA);
             for (i = 0; i < 3; i++) {
                 Mem_Zero(&Stg30_Battle.digis[i], 0x5C);
                 if (Save_GameState.elems[i].state >= 3) {
                     Stg30_Battle.digis[i] = Save_GameState.elems[i];
                     args[1] = i;
                     args[2] = Stg30_Battle.digis[i].hp == 0;
-                    Task_Create(0x509, (s32 *)&l->actors[i], (s32)args);
+                    Task_Create(0x509, &l->actors[i], (s32)args);
                 }
             }
             for (i = 3; i < 6; i++) {
                 Mem_Zero(&Stg30_Battle.digis[i], 0x5C);
                 Enemy_InitRosterEntry(Sys_State.modeArg, i - 3, &Stg30_Battle.digis[i],
-                              (Out1DDA8 *)&Stg30_Battle.enemyAi[i]);
+                              &Stg30_Battle.enemyAi[i]);
                 if (Stg30_Battle.digis[i].digiId != 0) {
                     args[1] = i;
                     args[2] = 0;
-                    Task_Create(0x509, (s32 *)&l->actors[i], (s32)args);
+                    Task_Create(0x509, &l->actors[i], (s32)args);
                 }
             }
-            Enemy_GetSetSummary((void *)Sys_State.modeArg, &out);
+            Enemy_GetSetSummary(Sys_State.modeArg, &out);
             Stg30_Battle.isBossFight = out.isBossFight;
             for (n1 = 0; n1 < 6; n1++) {
                 Stg30_Battle.attackBase[n1] = Stg30_Battle.attackCur[n1] = Stg30_Battle.digis[n1].attack;
@@ -466,13 +456,13 @@ void Stg30_BattleUpdate(Actor *a0) {
                     Stg30_Battle.digis[n3].defense = Stg30_Battle.defenseCur[n3];
                     Stg30_Battle.digis[n3].speed = Stg30_Battle.speedCur[n3];
                 }
-                Stg30_ResetAllFightersHome((Stg30ListOwner *)a0);
-                Stg30_ShowAllFighters((Stg30ListOwner *)a0);
+                Stg30_ResetAllFightersHome(a0);
+                Stg30_ShowAllFighters(a0);
                 Task_Create(0x50B, &l->commandTask, 0);
                 Task_NextState2(a0);
                 break;
             case 1:
-                Cd_QueueFile(0x22B);
+                Cd_QueueFile(CD_FILE_PGFTWN02);
                 if (l->commandTask != 0) {
                     break;
                 }
@@ -743,7 +733,7 @@ void Stg30_BattleUpdate(Actor *a0) {
             }
             break;
         case 3:
-            Stg30_BattleLostUpdate((Stg30ListOwner *)a0);
+            Stg30_BattleLostUpdate(a0);
             break;
         case 4:
             Stg30_BattleWonUpdate(a0);

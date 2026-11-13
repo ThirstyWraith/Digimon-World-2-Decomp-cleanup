@@ -1,8 +1,11 @@
 #include "common.h"
+#include "main/gpu.h"
+#include "main/mem.h"
 #include "stag1000/stag1000.h"
+#include "stag1000/movie.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg10_MovieInit(s32 arg0, s32 *arg1);
+void Stg10_MovieInit(Actor *arg0, s32 argument);
 void Stg10_MovieUpdate(Actor *a0);
 void Stg10_MovieDestroy(Actor *arg0);
 
@@ -10,23 +13,13 @@ s32 Stg10_StrWidth = 0;
 s32 Stg10_StrHeight = 0;
 RECT Stg10_VramClearRect2 = { 0, 0, 0x400, 0x200 };
 TaskDesc Stg10_MovieDesc = {
-    (TaskInitFn)Stg10_MovieInit, Stg10_MovieUpdate, Stg10_MovieDestroy, 0, 0xC, 0,
+    Stg10_MovieInit, Stg10_MovieUpdate, Stg10_MovieDestroy, 0, 0xC, 0,
 };
 /* Task_DescTable[4]: task ids 0x400-0x403. */
 TaskDesc *Stg10_TaskDescs[] = { &Stg10_StageSetupDesc, &Stg10_TitleDesc, &Stg10_MovieDesc, &Stg10_EndScreenDesc };
 
-u32 *Stg10_StrRingBuf;
-u32 *Stg10_VlcBuf0;
-u32 *Stg10_VlcBuf1;
-u32 *Stg10_ImgBuf0;
-u32 *Stg10_ImgBuf1;
-s32 Stg10_StrEndFlag;
-s32 Stg10_MovieFileId;
-s32 Stg10_MovieEndFrame;
-StrDecEnv Stg10_DecEnv;
-u32 *Stg10_VlcTable;
-
-void Stg10_MovieInit(s32 arg0, s32 *arg1) {
+void Stg10_MovieInit(Actor *arg0, s32 argument) {
+    s32 * arg1 = (s32 *)argument;
     Sys_MovieActive = 1;
     Stg10_MovieFileId = arg1[0];
     Stg10_MovieEndFrame = arg1[1];
@@ -61,10 +54,10 @@ void Stg10_StrKickCd(u8 *arg0) {
     } while (CdRead2(0x1E0) == 0);
 }
 
-void Stg10_StrInit(u8 *arg0, void (*arg1)()) {
+void Stg10_StrInit(u8 *arg0, void (*arg1)(void)) {
     DecDCTReset(0);
     DecDCToutCallback(arg1);
-    StSetRing((s32)Stg10_StrRingBuf, 0x20);
+    StSetRing(Stg10_StrRingBuf, 0x20);
     StSetStream(1, 1, -1, 0, 0);
     Stg10_StrKickCd(arg0);
 }
@@ -137,15 +130,18 @@ void Stg10_StrCallback(void) {
 }
 
 void Stg10_StrSync(StrDecEnv *dec, s32 mode) {
+    s32 done = dec->isdone;
     volatile s32 cnt = 0x800000;
 
-    while (dec->isdone == 0) {
-        if (--cnt == 0) {
-            dec->isdone = 1;
-            dec->rectid = dec->rectid == 0;
-            dec->slice.x = dec->rect[dec->rectid].x;
-            dec->slice.y = dec->rect[dec->rectid].y;
-        }
+    if (done == 0) {
+        do {
+            if (--cnt == 0) {
+                dec->isdone = 1;
+                dec->rectid = dec->rectid == 0;
+                dec->slice.x = dec->rect[dec->rectid].x;
+                dec->slice.y = dec->rect[dec->rectid].y;
+            }
+        } while (dec->isdone == 0);
     }
     dec->isdone = 0;
 }
@@ -169,18 +165,18 @@ void Stg10_MovieDestroy(Actor *arg0) {
 
 void Stg10_MovieUpdate(Actor *a0) {
     s32 st = a0->stateLevel0;
-    ActorWork *work = a0->work;
+    void *work = a0->work;
 
     switch (st) {
     case 0:
         while (Cd_PollRead() != 0) {
         }
-        Stg10_StrRingBuf = (u32 *)Mem_Alloc(0x10000, 2);
-        Stg10_VlcBuf0 = (u32 *)Mem_Alloc(0x28000, 2);
-        Stg10_VlcBuf1 = (u32 *)Mem_Alloc(0x28000, 2);
-        Stg10_ImgBuf0 = (u32 *)Mem_Alloc(0x4E00, 2);
-        Stg10_ImgBuf1 = (u32 *)Mem_Alloc(0x4E00, 2);
-        Stg10_VlcTable = (u32 *)Mem_Alloc(0x11000, 2);
+        Stg10_StrRingBuf = Mem_Alloc(0x10000, 2);
+        Stg10_VlcBuf0 = Mem_Alloc(0x28000, 2);
+        Stg10_VlcBuf1 = Mem_Alloc(0x28000, 2);
+        Stg10_ImgBuf0 = Mem_Alloc(0x4E00, 2);
+        Stg10_ImgBuf1 = Mem_Alloc(0x4E00, 2);
+        Stg10_VlcTable = Mem_Alloc(0x11000, 2);
         Stg10_StrSetDefDecEnv(&Stg10_DecEnv, 0, 0, 0, 0x1A0);
         Cd_GetFilePos(Stg10_MovieFileId, work);
         Stg10_StrInit(work, Stg10_StrCallback);

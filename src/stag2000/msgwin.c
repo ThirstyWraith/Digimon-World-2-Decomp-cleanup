@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/msgwin.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_MsgWinInit(Actor *a, s32 v);
@@ -8,7 +9,7 @@ void Stg20_MsgWinDestroy(Actor *a);
 void Stg20_MsgWinDraw(Actor *a);
 
 TaskDesc Stg20_MsgWinDesc = {
-    (TaskInitFn)Stg20_MsgWinInit, Stg20_MsgWinUpdate, Stg20_MsgWinDestroy, Stg20_MsgWinDraw, 0x20, 0,
+    Stg20_MsgWinInit, Stg20_MsgWinUpdate, Stg20_MsgWinDestroy, Stg20_MsgWinDraw, 0x20, 0,
 };
 
 void Stg20_MsgWinInit(Actor *a, s32 v) {
@@ -16,8 +17,8 @@ void Stg20_MsgWinInit(Actor *a, s32 v) {
 }
 
 void Stg20_MsgWinUpdate(Actor *a) {
-    Stg20NameWork *w = (Stg20NameWork *)a->work;
-    Stg20TextArgs args;
+    Stg20MsgWinWork *w = (Stg20MsgWinWork *)a->work;
+    TextOpenArgs args;
 
     switch (a->stateLevel0) {
     case 0:
@@ -56,23 +57,23 @@ void Stg20_MsgWinDestroy(Actor *a) {
 }
 
 void Stg20_MsgWinDraw(Actor *a) {
-    Stg20Part *p;
-    Stg20Part *q;
+    GfxPart *p;
+    GfxPart *q;
     s32 id;
 
     id = 0x3120003;
     if (a->param != 0) {
         id = 0x3120001;
     }
-    p = (Stg20Part *)Cd_GetFileEntry(id);
+    p = (GfxPart *)Cd_GetFileEntry(id);
     for (q = p; q->fileId != 0; q++) {
         q->unscaled = 1;
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }
 
 void Stg20_MsgWinClear(void) {
-    TaskEntry *e = Task_FindFirst(0x30D, -1, -1);
+    Actor *e = Task_FindFirst(0x30D, -1, -1);
 
     if (e != NULL) {
         Text_Close((s32 *)e->work);
@@ -80,10 +81,10 @@ void Stg20_MsgWinClear(void) {
 }
 
 void Stg20_MsgWinShowSkillDesc(s32 id) {
-    TaskEntry *e = Task_FindFirst(0x30D, -1, -1);
+    Actor *e = Task_FindFirst(0x30D, -1, -1);
 
     if (e != NULL) {
-        Stg20TextWork *w = (Stg20TextWork *)e->work;
+        Stg20MsgWinWork *w = (Stg20MsgWinWork *)e->work;
 
         w->msgText = Skill_GetDescText(id);
         w->msgPending = 1;
@@ -91,10 +92,10 @@ void Stg20_MsgWinShowSkillDesc(s32 id) {
 }
 
 void Stg20_MsgWinShowSysMsg(s32 id) {
-    TaskEntry *e = Task_FindFirst(0x30D, -1, -1);
+    Actor *e = Task_FindFirst(0x30D, -1, -1);
 
     if (e != NULL) {
-        Stg20TextWork *w = (Stg20TextWork *)e->work;
+        Stg20MsgWinWork *w = (Stg20MsgWinWork *)e->work;
 
         w->msgText = (s32)Cd_GetFileEntry(id + 0x1FD0000);
         w->msgPending = 1;
@@ -102,10 +103,10 @@ void Stg20_MsgWinShowSysMsg(s32 id) {
 }
 
 void Stg20_MsgWinShowDigiMsg(s32 text, s32 digi) {
-    TaskEntry *e = Task_FindFirst(0x30D, -1, -1);
+    Actor *e = Task_FindFirst(0x30D, -1, -1);
 
     if (e != NULL) {
-        Stg20NameWork *w = (Stg20NameWork *)e->work;
+        Stg20MsgWinWork *w = (Stg20MsgWinWork *)e->work;
         u8 *name = Digi_GetDefaultName(digi);
         s32 i;
 
@@ -118,10 +119,10 @@ void Stg20_MsgWinShowDigiMsg(s32 text, s32 digi) {
 }
 
 s32 Stg20_MsgWinGetChoice(void) {
-    TaskEntry *e = Task_FindFirst(0x30D, -1, -1);
+    Actor *e = Task_FindFirst(0x30D, -1, -1);
 
     if (e != NULL) {
-        return ((Stg20TextWork *)e->work)->choice;
+        return ((Stg20MsgWinWork *)e->work)->choice;
     }
     return 0;
 }

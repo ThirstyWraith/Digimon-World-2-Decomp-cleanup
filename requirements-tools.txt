@@ -1,0 +1,9 @@
+# Optional decompilation/diff utilities; not needed to build the game.
+pycparser~=2.21
+pyelftools
+colorama
+watchdog
+levenshtein
+cxxfilt
+toml
+graphviz~=0.20.1

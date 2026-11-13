@@ -1,14 +1,16 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/dungsel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg00_DungSelInit(void);
+void Stg00_DungSelInit(Actor *task, s32 argument);
 void Stg00_DungSelTask(Actor *arg0);
 void Stg00_DungSelDestroy(Actor *arg0);
-void Stg00_DungSelDraw(void);
+void Stg00_DungSelDraw(Actor *task);
 
 TaskDesc Stg00_DungSelDesc = {
-    (TaskInitFn)Stg00_DungSelInit, Stg00_DungSelTask, Stg00_DungSelDestroy, (TaskFn)Stg00_DungSelDraw, 0x94, 0,
+    Stg00_DungSelInit, Stg00_DungSelTask, Stg00_DungSelDestroy, Stg00_DungSelDraw, 0x94, 0,
 };
 
 void Stg00_RelocPtr(u32 *arg0, u32 arg1) {
@@ -70,14 +72,13 @@ void Stg00_DungSelPickDungeon(Actor *arg0, Stg00SelWork *arg1) {
     if (Pad_State[0].circle > 0) {
         arg1->floor = 0;
         arg1->lastFloor = -1;
-        e = (Stg00DungEntry *)Cd_GetFileEntry(0xE20000A);
+        e = (Stg00DungEntry *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0xA));
         Stg00_LoadDungFile(arg0, arg1, e[arg1->dungeonIdx].dungFileId);
         Task_SetState1(arg0, 1);
     }
 }
 
-void Stg00_DungSelPickFloor(Actor *arg0, Stg00SelWork *arg1_) {
-    Stg00SelWorkX *arg1 = (Stg00SelWorkX *)arg1_;
+void Stg00_DungSelPickFloor(Actor *arg0, Stg00SelWork *arg1) {
     s32 i;
     s32 j;
     s32 bit;
@@ -241,7 +242,7 @@ void Stg00_DungSelPickFlag(Actor *arg0, Stg00SelWork *arg1) {
     }
 }
 
-void Stg00_DungSelInit(void) {
+void Stg00_DungSelInit(Actor *task, s32 argument) {
 }
 
 void Stg00_DungSelTask(Actor *arg0) {
@@ -280,7 +281,7 @@ void Stg00_DungSelTask(Actor *arg0) {
     }
 }
 
-void Stg00_DungSelDraw(void) {
+void Stg00_DungSelDraw(Actor *task) {
 }
 
 void Stg00_DungSelDestroy(Actor *arg0) {

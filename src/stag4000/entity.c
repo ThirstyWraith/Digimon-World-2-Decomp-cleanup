@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag4000/stag4000.h"
+#include "stag4000/entity.h"
 #include "stag4000/stag4000_funcs.h"
 #include "stag4000/linkedmodel.h"
 #include "stag4000/floor.h"
@@ -16,24 +17,24 @@ void Stg40_GateUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
-    Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 0);
-    if (Stg40_GetCellFlags(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2) & 0x2000) {
+    Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 0);
+    if (Stg40_GetCellFlags(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]) & 0x2000) {
         e->flags |= 0x1000;
     }
     if (e->flags & 0x1000) {
-        Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, -1, -1, e->kind);
+        Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], -1, -1, e->kind);
     }
     if (e->kind == 2) {
-        Stg40_ObjQueueFiles((Stg40ObjQueueView *)w, 0xDF0, 0xDF1);
+        Stg40_ObjQueueFiles((Stg40ActWork *)w, 0xDF0, 0xDF1);
     } else {
-        Stg40_ObjQueueFiles((Stg40ObjQueueView *)w, 0xDF2, 0xDF3);
+        Stg40_ObjQueueFiles((Stg40ActWork *)w, 0xDF2, 0xDF3);
     }
     if (a0->stateLevel1 != 1 && (a0->stateLevel1 < 2 || (a0->stateLevel1 != 4 && a0->stateLevel1 != 9))) {
         Task_SetState1(a0, 1);
     }
 }
 
-void Stg40_ChestQueueModel(Stg40ObjQueueView *a0, s32 a1) {
+void Stg40_ChestQueueModel(Stg40ActWork *a0, s32 a1) {
     s32 x;
     s32 y;
 
@@ -67,15 +68,15 @@ s32 Stg40_ChestUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
-    Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 1);
-    if (Stg40_GetCellFlags(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2) & 0x2000) {
+    Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 1);
+    if (Stg40_GetCellFlags(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]) & 0x2000) {
         e->flags |= 0x1000;
     }
     if (e->flags & 0x1000) {
-        Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, -1, -1, e->kind);
+        Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], -1, -1, e->kind);
     }
     if (e->params[1] >= 1 && e->params[1] <= 5) {
-        Stg40_ChestQueueModel((Stg40ObjQueueView *)w, e->params[1] - 1);
+        Stg40_ChestQueueModel((Stg40ActWork *)w, e->params[1] - 1);
     }
     switch (a0->stateLevel1) {
     case 0:
@@ -95,8 +96,8 @@ s32 Stg40_ChestUpdate(Actor *a0) {
         }
         break;
     case 2:
-        Stg40_ClearCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, e->kind);
+        Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], e->kind);
         e->flags = 0;
         Task_SetState0(a0, 3);
         break;
@@ -141,11 +142,11 @@ s32 Stg40_MineUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
-    Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 0);
+    Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 0);
     if (e->flags & 0x1000) {
-        Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, -1, -1, e->kind);
+        Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], -1, -1, e->kind);
     }
-    Stg40_ChestQueueModel((Stg40ObjQueueView *)w, e->params[1] - 1);
+    Stg40_ChestQueueModel((Stg40ActWork *)w, e->params[1] - 1);
     switch (a0->stateLevel1) {
     case 0:
     case 3:
@@ -159,8 +160,8 @@ s32 Stg40_MineUpdate(Actor *a0) {
     case 1:
         break;
     case 2:
-        Stg40_ClearCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, e->kind);
+        Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], e->kind);
         e->flags = 0;
         Task_SetState0(a0, 3);
         break;
@@ -218,11 +219,11 @@ s32 Stg40_SporeUpdate(Actor *a0) {
     Stg40Ent48 *e = w->ent;
     Stg40Cell *c;
 
-    c = Stg40_GetCell2(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-    Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 1);
+    c = Stg40_GetCell2(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+    Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 1);
     c->flags |= 0x10;
     if (e->flags & 0x1000) {
-        Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, -1, -1, e->kind);
+        Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], -1, -1, e->kind);
     }
     e->heading = e->targetHeading += 0x155;
     switch (a0->stateLevel1) {
@@ -238,8 +239,8 @@ s32 Stg40_SporeUpdate(Actor *a0) {
     case 1:
         break;
     case 2:
-        Stg40_ClearCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, e->kind);
+        Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], e->kind);
         c->flags &= ~0x10;
         e->flags = 0;
         Task_SetState0(a0, 3);
@@ -287,12 +288,12 @@ s32 Stg40_RockUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
-    Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 1);
-    if (Stg40_GetCellFlags(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2) & 0x2000) {
+    Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 1);
+    if (Stg40_GetCellFlags(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]) & 0x2000) {
         e->flags |= 0x1000;
     }
     if (e->flags & 0x1000) {
-        Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, -1, -1, e->kind);
+        Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], -1, -1, e->kind);
     }
     switch (a0->stateLevel1) {
     case 0:
@@ -307,8 +308,8 @@ s32 Stg40_RockUpdate(Actor *a0) {
     case 5:
         break;
     case 2:
-        Stg40_ClearCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, e->kind);
+        Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], e->kind);
         e->flags = 0;
         Task_SetState0(a0, 3);
         break;
@@ -334,9 +335,9 @@ s32 Stg40_BugUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
-    Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 0);
+    Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 0);
     if (e->flags & 0x1000) {
-        Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, -1, -1, e->kind);
+        Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], -1, -1, e->kind);
     }
     switch (a0->stateLevel1) {
     case 0:
@@ -349,8 +350,8 @@ s32 Stg40_BugUpdate(Actor *a0) {
     case 1:
         break;
     case 2:
-        Stg40_ClearCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, e->kind);
+        Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], e->kind);
         e->flags = 0;
         Task_SetState0(a0, 3);
         break;

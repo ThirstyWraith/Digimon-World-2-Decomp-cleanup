@@ -1,0 +1,7 @@
+-Iinclude
+--target=mipsel-none-elf
+-std=gnu89
+-funsigned-char
+-DM2CTX
+-D_LANGUAGE_C
+-DVER_USA

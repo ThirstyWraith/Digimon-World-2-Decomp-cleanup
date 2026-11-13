@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/battlescript.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -15,13 +16,12 @@
 void Stg35_BattleScriptTask(Actor *arg0);
 
 TaskDesc Stg35_BattleScriptDesc = { 0, Stg35_BattleScriptTask, Task_DefaultDestroy, 0, 4, 0x14 };
-s16 Stg35_BattleScript[0xC8];
 
 void Stg35_BattleScriptTask(Actor *arg0) {
     Stg35ScriptWork *w = (Stg35ScriptWork *)arg0->work;
-    Actor **children = (Actor **)arg0->u34.children;
+    Actor **children = arg0->children;
     Actor *e;
-    s32 *q;
+    SkillShotXa *q;
     s32 cont;
     Stg35Arg1 a1;
     Stg35Arg3 a3;
@@ -52,7 +52,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 }
                 break;
             case 1:
-                e = (Actor *)Task_FindFirst(0x707, -1, w->script[1]);
+                e = Task_FindFirst(0x707, -1, w->script[1]);
                 if (e->stateLevel0 == 2) {
                     cont = 0;
                 } else {
@@ -65,7 +65,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 w->script += 2;
                 break;
             case 3:
-                for (e = (Actor *)Task_FindFirst(0x707, -1, -1); e != NULL; e = (Actor *)Task_FindNext()) {
+                for (e = Task_FindFirst(0x707, -1, -1); e != NULL; e = Task_FindNext()) {
                     if (e->param == w->script[1]) {
                         Stg35_FighterSetVisible(e, 1);
                         Stg35_FighterQueueHomeReset(e);
@@ -76,7 +76,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 w->script += 2;
                 break;
             case 4:
-                for (e = (Actor *)Task_FindFirst(0x707, -1, -1); e != NULL; e = (Actor *)Task_FindNext()) {
+                for (e = Task_FindFirst(0x707, -1, -1); e != NULL; e = Task_FindNext()) {
                     if (e->param < 3) {
                         Stg35_FighterSetVisible(e, 1);
                         Stg35_FighterQueueHomeReset(e);
@@ -85,7 +85,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 w->script += 1;
                 break;
             case 5:
-                for (e = (Actor *)Task_FindFirst(0x707, -1, -1); e != NULL; e = (Actor *)Task_FindNext()) {
+                for (e = Task_FindFirst(0x707, -1, -1); e != NULL; e = Task_FindNext()) {
                     if (e->param >= 3) {
                         Stg35_FighterSetVisible(e, 1);
                         Stg35_FighterQueueHomeReset(e);
@@ -94,44 +94,44 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 w->script += 1;
                 break;
             case 6:
-                for (e = (Actor *)Task_FindFirst(0x707, -1, -1); e != NULL; e = (Actor *)Task_FindNext()) {
+                for (e = Task_FindFirst(0x707, -1, -1); e != NULL; e = Task_FindNext()) {
                     Stg35_FighterSetVisible(e, 1);
                     Stg35_FighterQueueHomeReset(e);
                 }
                 w->script += 1;
                 break;
             case 7:
-                e = (Actor *)Task_FindFirst(0x707, -1, w->script[1]);
+                e = Task_FindFirst(0x707, -1, w->script[1]);
                 Task_SetState0(e, 2);
                 Task_SetState1(e, 0);
                 w->script += 2;
                 break;
             case 8:
-                e = (Actor *)Task_FindFirst(0x707, -1, w->script[1]);
+                e = Task_FindFirst(0x707, -1, w->script[1]);
                 Task_SetState0(e, 2);
                 Task_SetState1(e, 1);
                 Task_SetState4(e, (u8)w->script[2]);
                 w->script += 3;
                 break;
             case 9:
-                e = (Actor *)Task_FindFirst(0x707, -1, w->script[1]);
+                e = Task_FindFirst(0x707, -1, w->script[1]);
                 Stg35_SetDigiAction(e, 3, w->script[2]);
                 w->script += 3;
                 break;
             case 10:
-                e = (Actor *)Task_FindFirst(0x707, -1, w->script[1]);
+                e = Task_FindFirst(0x707, -1, w->script[1]);
                 Stg35_HudSyncHp();
                 Stg35_SetDigiAction(e, 4, w->script[2]);
                 w->script += 3;
                 break;
             case 11:
-                e = (Actor *)Task_FindFirst(0x707, -1, w->script[1]);
+                e = Task_FindFirst(0x707, -1, w->script[1]);
                 Stg35_HudSyncHp();
                 Stg35_SetDigiAction(e, 5, w->script[2]);
                 w->script += 3;
                 break;
             case 12:
-                e = (Actor *)Task_FindFirst(0x707, -1, w->script[1]);
+                e = Task_FindFirst(0x707, -1, w->script[1]);
                 Stg35_SetDigiAction(e, 6, w->script[2]);
                 w->script += 3;
                 break;
@@ -146,7 +146,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 break;
             case 17:
                 a1.field_0 = (s32)Stg35_BattleScript;
-                Task_Create(0x70A, (s32 *)&children[3], (s32)&a1);
+                Task_Create(0x70A, &children[3], (s32)&a1);
                 w->script += 1;
                 break;
             case 18:
@@ -161,10 +161,10 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 case 0:
                 default:
                     q = Skill_GetShotXa(w->script[1]);
-                    a3.field_0 = q[0];
-                    a3.field_4 = q[1];
+                    a3.field_0 = q->file;
+                    a3.field_4 = q->channel;
                     a3.field_8 = w->script[2];
-                    Task_Create(0x70B, (s32 *)&children[4], (s32)&a3);
+                    Task_Create(0x70B, &children[4], (s32)&a3);
                     Task_NextState1(arg0);
                 case 1:
                     break;

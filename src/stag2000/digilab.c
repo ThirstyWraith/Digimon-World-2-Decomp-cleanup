@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/digilab.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_DigiLabUpdate(Actor *a);
@@ -9,7 +11,7 @@ TaskDesc Stg20_DigiLabDesc = { 0, Stg20_DigiLabUpdate, Task_DefaultDestroy, Stg2
 
 void Stg20_LabDnaDigivolve(Actor *a) {
     Stg20CtrlWork *w = (Stg20CtrlWork *)a->work;
-    s32 *slot = (s32 *)a->u34.children;
+    Actor **slot = a->children;
     s32 buf[9];
     Stg20WarpFx args;
     DigiRosterEntry nd;
@@ -38,7 +40,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
         case 0:
         default:
             if (slot[1] != 0) {
-                Task_SetState0((Actor *)slot[1], 2);
+                Task_SetState0(slot[1], 2);
             }
             Stg20_MenuState.excludeFirst = 0;
             Task_Create(0x30C, &slot[3], 0);
@@ -47,8 +49,8 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_Create(0x30E, &slot[4], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
-                Task_SetState0((Actor *)slot[4], 2);
+            if (slot[3]->stateLevel0 == 2) {
+                Task_SetState0(slot[4], 2);
                 if (Stg20_MenuState.result != 0) {
                     Task_SetState1(a, 0);
                 } else {
@@ -77,7 +79,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_NextState3(a);
             break;
         case 2:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 switch (Stg20_MenuState.result) {
                 case 0:
                     Task_NextState2(a);
@@ -103,7 +105,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 Task_SetState2(a, 1);
                 Task_SetState3(a, 1);
             }
@@ -114,9 +116,9 @@ void Stg20_LabDnaDigivolve(Actor *a) {
         switch (a->stateLevel3) {
         case 0:
         default:
-            Task_SetState1((Actor *)slot[1], 1);
+            Task_SetState1(slot[1], 1);
             if (slot[2] != 0) {
-                Task_SetState0((Actor *)slot[2], 2);
+                Task_SetState0(slot[2], 2);
             }
             Stg20_MenuState.excludeFirst = 1;
             Task_Create(0x30C, &slot[3], 0);
@@ -125,11 +127,11 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_Create(0x30E, &slot[4], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
-                Task_SetState0((Actor *)slot[4], 2);
+            if (slot[3]->stateLevel0 == 2) {
+                Task_SetState0(slot[4], 2);
                 if (Stg20_MenuState.result != 0) {
                     if (slot[1] != 0) {
-                        Task_SetState0((Actor *)slot[1], 2);
+                        Task_SetState0(slot[1], 2);
                     }
                     Task_SetState2(a, 0);
                 } else {
@@ -159,7 +161,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_NextState3(a);
             break;
         case 2:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 switch (Stg20_MenuState.result) {
                 case 0:
                     Task_NextState2(a);
@@ -170,7 +172,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
                     break;
                 case 2:
                     Task_SetState2(a, 6);
-                    Task_SetState0((Actor *)slot[5], 3);
+                    Task_SetState0(slot[5], 3);
                     break;
                 }
             }
@@ -185,7 +187,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 Task_SetState2(a, 4);
                 Task_SetState3(a, 1);
             }
@@ -229,10 +231,10 @@ void Stg20_LabDnaDigivolve(Actor *a) {
                 Snd_StopById(0x101);
                 break;
             case 1:
-                if (((Actor *)slot[8])->stateLevel0 == 0) {
+                if (slot[8]->stateLevel0 == 0) {
                     break;
                 }
-                Task_SetState0((Actor *)slot[8], 2);
+                Task_SetState0(slot[8], 2);
                 Task_SetState1((Actor *)w->menu, 2);
                 w->timer = 0x5A;
                 w->busy = 1;
@@ -252,8 +254,8 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             args.y = 0;
             args.x = 0;
             Task_Create(7, &slot[6], (s32)&args);
-            Task_SetState1((Actor *)slot[1], 2);
-            Task_SetState1((Actor *)slot[2], 1);
+            Task_SetState1(slot[1], 2);
+            Task_SetState1(slot[2], 1);
             Task_NextState3(a);
             break;
         case 3:
@@ -262,7 +264,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
                 Stg20_MenuState.modelNoGrow = 1;
                 Stg20_MenuState.modelSlide = 0;
                 Task_Create(0x30A, &slot[1], 0);
-                Task_SetState0((Actor *)slot[2], 3);
+                Task_SetState0(slot[2], 3);
                 Task_NextState3(a);
             }
             break;
@@ -402,8 +404,8 @@ void Stg20_LabDnaDigivolve(Actor *a) {
                     nd.learnableSkills[n++] = q->skills[j];
                 }
             }
-            nd.parent0 = p->digiId;
-            nd.parent1 = q->digiId;
+            nd.parents[0] = p->digiId;
+            nd.parents[1] = q->digiId;
             p->state = 0;
             q->state = 0;
             Digi_SortRoster();
@@ -412,7 +414,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
                     break;
                 }
             }
-            Save_GameState.elems[k] = *(DigiRosterEntry *)&nd;
+            Save_GameState.elems[k] = nd;
             Stg20_MenuState.dnaNewSlot = k;
             Task_NextState2(a);
             break;
@@ -448,7 +450,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_NextState3(a);
             break;
         case 2:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 switch (Stg20_MenuState.result) {
                 case 1:
                 case 2:
@@ -475,7 +477,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 Task_SetState2(a, 8);
             }
             break;
@@ -486,7 +488,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
 
 void Stg20_LabDigivolve(Actor *a) {
     Stg20CtrlWork *w = (Stg20CtrlWork *)a->work;
-    s32 *slot = (s32 *)a->u34.children;
+    Actor **slot = a->children;
     s32 buf[5];
     Stg20WarpFx args;
     s32 i;
@@ -502,7 +504,7 @@ void Stg20_LabDigivolve(Actor *a) {
         case 0:
         default:
             if (slot[1] != 0) {
-                Task_SetState0((Actor *)slot[1], 2);
+                Task_SetState0(slot[1], 2);
             }
             Stg20_MenuState.excludeFirst = 0;
             Task_Create(0x30C, &slot[3], 0);
@@ -511,8 +513,8 @@ void Stg20_LabDigivolve(Actor *a) {
             Task_Create(0x30E, &slot[4], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
-                Task_SetState0((Actor *)slot[4], 2);
+            if (slot[3]->stateLevel0 == 2) {
+                Task_SetState0(slot[4], 2);
                 if (Stg20_MenuState.result != 0) {
                     Task_SetState1(a, 0);
                 } else {
@@ -541,7 +543,7 @@ void Stg20_LabDigivolve(Actor *a) {
             Task_NextState3(a);
             break;
         case 2:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 switch (Stg20_MenuState.result) {
                 case 0:
                     Task_NextState2(a);
@@ -551,7 +553,7 @@ void Stg20_LabDigivolve(Actor *a) {
                     Task_SetState2(a, 0);
                     break;
                 case 2:
-                    Task_SetState0((Actor *)slot[5], 3);
+                    Task_SetState0(slot[5], 3);
                     Task_SetState2(a, 3);
                     break;
                 }
@@ -567,7 +569,7 @@ void Stg20_LabDigivolve(Actor *a) {
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 Task_SetState2(a, 1);
                 Task_SetState3(a, 1);
             }
@@ -607,10 +609,10 @@ void Stg20_LabDigivolve(Actor *a) {
                 Snd_StopById(0x101);
                 break;
             case 1:
-                if (((Actor *)slot[8])->stateLevel0 == 0) {
+                if (slot[8]->stateLevel0 == 0) {
                     break;
                 }
-                Task_SetState0((Actor *)slot[8], 2);
+                Task_SetState0(slot[8], 2);
                 Task_SetState1((Actor *)w->menu, 1);
                 w->busy = 1;
                 Task_NextState4(a);
@@ -679,7 +681,7 @@ void Stg20_LabDigivolve(Actor *a) {
             Task_NextState3(a);
             break;
         case 2:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 switch (Stg20_MenuState.result) {
                 case 1:
                 case 2:
@@ -702,7 +704,7 @@ void Stg20_LabDigivolve(Actor *a) {
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
-            if (((Actor *)slot[3])->stateLevel0 == 2) {
+            if (slot[3]->stateLevel0 == 2) {
                 Task_SetState2(a, 4);
             }
             break;
@@ -713,7 +715,7 @@ void Stg20_LabDigivolve(Actor *a) {
 
 void Stg20_DigiLabUpdate(Actor *a) {
     Stg20CtrlWork *w = (Stg20CtrlWork *)a->work;
-    s32 *slot = (s32 *)a->u34.children;
+    Actor **slot = a->children;
 
     switch (a->stateLevel0) {
     case 0:
@@ -775,7 +777,7 @@ void Stg20_DigiLabUpdate(Actor *a) {
 
 void Stg20_DigiLabDraw(Actor *a) {
     Stg20ScrollWork *w = (Stg20ScrollWork *)a->work;
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0xD12000B);
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0xB));
     GfxPart *q;
 
     if (w->on != 0) {
@@ -815,5 +817,5 @@ void Stg20_DigiLabDraw(Actor *a) {
         }
     }
     w->scroll = w->scroll == -0xEC ? 0 : w->scroll - 1;
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

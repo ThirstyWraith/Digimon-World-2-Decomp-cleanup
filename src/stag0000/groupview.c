@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/groupview.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -32,7 +34,7 @@ void Stg00_GroupViewSetVideoMode(Actor *arg0) {
 }
 
 void Stg00_SpawnRandomGroup(Actor *arg0) {
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     Stg00TaskArgs5 args;
     s32 r;
     s32 c;
@@ -154,7 +156,7 @@ void Stg00_GroupViewTask(Actor *arg0) {
 }
 
 void Stg00_GroupViewDraw(Actor *arg0) {
-    EntA0 *e = Cd_GetFileEntry(0x1890000);
+    GfxPart *e = Cd_GetFileEntry(CD_ENTRY(CD_FILE_FGTWIN00, 0x0));
     Gfx_HidePartsByMask(e, Stg00_GroupWinMasks[((Stg00PartsWork *)arg0->work)->winVariant]);
     Gfx_DrawParts(e);
 }

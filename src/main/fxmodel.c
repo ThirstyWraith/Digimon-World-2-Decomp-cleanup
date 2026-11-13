@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/fxmodel.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -45,23 +46,24 @@
 /* The Fx model task: a model played for a fixed time with one animation. */
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Fx_ModelInit(Actor *arg0, Block1C *arg1);
+void Fx_ModelInit(Actor *arg0, s32 argument);
 void Fx_ModelTask(Actor *arg0);
 void Fx_ModelDraw(Actor *arg0);
-TaskDesc Fx_ModelDesc = { (TaskInitFn)Fx_ModelInit, Fx_ModelTask, Task_DefaultDestroy, Fx_ModelDraw, 0x1C, 0 };
+TaskDesc Fx_ModelDesc = { Fx_ModelInit, Fx_ModelTask, Task_DefaultDestroy, Fx_ModelDraw, 0x1C, 0 };
 
-void Fx_ModelInit(Actor *arg0, Block1C *arg1) {
-    *(Block1C *)arg0->work = *arg1;
+void Fx_ModelInit(Actor *arg0, s32 argument) {
+    FxModelWork *arg1 = (FxModelWork *)argument;
+    *(FxModelWork *)arg0->work = *arg1;
 }
 
 void Fx_ModelTask(Actor *arg0) {
-    ActorWork *work = arg0->work;
+    FxModelWork *work = arg0->work;
 
     switch (arg0->stateLevel0) {
     case 0:
-        Actor_InitTransform((ContC40 *)arg0, &work->field_8, work->field_14);
-        Gfx_AttachModel(arg0, work->field_0)->otIndex = 3;
-        Anim_SetModelAnimFile(arg0, 0, work->field_4);
+        Actor_InitTransform(arg0, &work->pos.x, (u16)work->facing);
+        Gfx_AttachModel(arg0, work->modelFile)->otIndex = 3;
+        Anim_SetModelAnimFile(arg0, 0, work->animFile);
         Task_NextState0(arg0);
         break;
     case 1: {
@@ -77,9 +79,9 @@ void Fx_ModelTask(Actor *arg0) {
 }
 
 void Fx_ModelDraw(Actor *arg0) {
-    ActorWork *w = arg0->work;
+    FxModelWork *w = arg0->work;
     if (arg0->stateLevel0 == 1) {
-        Gfx_AttachModel(arg0, w->field_0);
+        Gfx_AttachModel(arg0, w->modelFile);
         Anim_StepModelAnim(arg0);
         Actor_UpdateTransform(arg0);
         Gfx_CalcModelBoneMatrices(arg0);

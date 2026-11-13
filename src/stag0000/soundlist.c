@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/soundlist.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -55,8 +56,6 @@ u8 **Stg00_SoundBanks[] = {
     Stg00_SoundBankShop00, Stg00_SoundBankBoss00, Stg00_SoundBankBoss01, Stg00_SoundBankBoss02, Stg00_SoundBankBoss03, Stg00_SoundBankBoss04, Stg00_SoundBankBoss05,
     Stg00_SoundBankBoss06, Stg00_SoundBankBoss07, Stg00_SoundBankVs2P00, Stg00_SoundBankSeD00, 0,
 };
-
-u8 Stg00_SoundLabelBuf[2][10];
 
 u8 *Stg00_GetSoundLabel(s32 arg0, s32 arg1) {
     u8 *s = Stg00_SoundBanks[arg0][arg1];

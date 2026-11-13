@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/camera.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -24,8 +25,6 @@ s16 Stg35_CloseUpRotY[] = { 682, 0, -682, 1365, 2048, 2730 };
 s16 Stg35_CloseUpVpz[] = { 7495, 7595, 8620, 9064, 9944, 11496, 12728, 14424, 17096 };
 s16 Stg35_CloseUpVry[] = { -304, -304, -572, -596, -728, -832, -888, -1008, -1176 };
 TaskDesc Stg35_CameraDesc = { 0, Stg35_CameraUpdate, Task_DefaultDestroy, Stg35_CameraDraw, 0x84, 0 };
-
-s32 Stg35_CamShotVariant;
 
 s32 Stg35_CamEaseStep(s32 arg0, s32 arg1) {
     s32 neg = 0;
@@ -299,7 +298,7 @@ void Stg35_CameraUpdate(Actor *arg0) {
 
 void Stg35_CameraDraw(Actor *arg0) {
     Stg35CamWork *w = (Stg35CamWork *)arg0->work;
-    Stg35RefView rv;
+    GsRVIEW2 rv;
 
     RotMatrixYXZ(&w->rotX, &w->coord.coord);
     w->coord.coord.t[0] = w->originX;
@@ -319,7 +318,7 @@ void Stg35_CameraDraw(Actor *arg0) {
 }
 
 void Stg35_SetCameraShot(s32 arg0) {
-    Actor *e = (Actor *)Task_FindFirst(0x706, -1, -1);
+    Actor *e = Task_FindFirst(0x706, -1, -1);
 
     if (e != NULL && e->stateLevel0 == 1) {
         Task_SetState1(e, (u8)arg0);

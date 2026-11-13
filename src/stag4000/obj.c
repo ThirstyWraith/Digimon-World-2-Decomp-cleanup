@@ -6,13 +6,13 @@
 #include "stag4000/player.h"
 
 u8 Stg40_FlashPattern[] = { 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0xFF, 0 };
-Stg40Col Stg40_FlashColors[] = {
+CVECTOR Stg40_FlashColors[] = {
     { 0xFF, 0xFF, 0xFF, 0 },
     { 0xFF, 0, 0, 0 },
     { 0xFF, 0, 0xFF, 0 },
 };
 TaskDesc Stg40_ObjDesc = {
-    (TaskInitFn)Stg40_ObjInit, Stg40_ObjUpdate, Task_DefaultDestroy, Stg40_ObjDraw, 0x3C, 4,
+    Stg40_ObjInit, Stg40_ObjUpdate, Task_DefaultDestroy, Stg40_ObjDraw, 0x3C, 4,
 };
 
 void Stg40_SetLights(Blk16 *l, s32 r, s32 g, s32 b) {
@@ -34,16 +34,16 @@ void Stg40_ObjStartFlash(Actor *a0, u8 a1) {
 }
 
 void Stg40_SetModelTint(Actor *a0, u8 on, u8 r, u8 g, u8 b) {
-    Stg40ModelView *m = (Stg40ModelView *)a0->model;
+    ActorModel *m = (ActorModel *)a0->model;
 
     if (on == 0) {
         m->clutRow = 0;
         return;
     }
     m->clutRow = 2;
-    m->fadeR = r;
-    m->fadeG = g;
-    m->fadeB = b;
+    m->flatColor.r = r;
+    m->flatColor.g = g;
+    m->flatColor.b = b;
 }
 
 s32 Stg40_ObjAnimDone(Actor *a0) {
@@ -76,21 +76,21 @@ s32 Stg40_ObjStepMove(Stg40Ent48 *e) {
     if ((s16)e->targetHeading == e->heading && loc->moveFramesLeft != 0 && --loc->moveFramesLeft == 0 && loc->moving == 1) {
         loc->moving = 0;
     }
-    x = loc->u0.pair.field_0 << 6;
-    dx = ((x - (loc->prevTile.field_0 << 6)) * loc->moveFramesLeft) / loc->moveFrames;
-    y = loc->u0.pair.field_2 << 6;
-    dy = ((y - (loc->prevTile.field_2 << 6)) * loc->moveFramesLeft) / loc->moveFrames;
+    x = loc->u0.pair.values[0] << 6;
+    dx = ((x - (loc->prevTile.values[0] << 6)) * loc->moveFramesLeft) / loc->moveFrames;
+    y = loc->u0.pair.values[1] << 6;
+    dy = ((y - (loc->prevTile.values[1] << 6)) * loc->moveFramesLeft) / loc->moveFrames;
     loc->posX = x - dx;
     loc->posY = y - dy;
-    e->roomId = Stg40_GetCell(loc->u0.pair.field_0, loc->u0.pair.field_2)->roomId;
+    e->roomId = Stg40_GetCell(loc->u0.pair.values[0], loc->u0.pair.values[1])->roomId;
     return loc->moveFramesLeft != 0;
 }
 
-void Stg40_ObjInit(Actor *a0, Stg40Ent48 *e)
-{
+void Stg40_ObjInit(Actor *a0, s32 argument) {
   Stg40ActWork *w = (Stg40ActWork *) a0->work;
   Stg40Ent48 *new_var;
   Stg40Loc *loc;
+  Stg40Ent48 *e = (Stg40Ent48 *)argument;
   w->ent = e;
   e->actor = a0;
   if (e->digiId != (-1))
@@ -109,13 +109,13 @@ void Stg40_ObjInit(Actor *a0, Stg40Ent48 *e)
     w->requeueTimer = 0;
   }
   loc = &e->loc;
-  e->loc.u0.pair.field_0 = (loc->prevTile.field_0 = e->loc.u0.pair.field_0);
-  loc->u0.pair.field_2 = (loc->prevTile.field_2 = e->loc.u0.pair.field_2);
+  e->loc.u0.pair.values[0] = (loc->prevTile.values[0] = e->loc.u0.pair.values[0]);
+  loc->u0.pair.values[1] = (loc->prevTile.values[1] = e->loc.u0.pair.values[1]);
   loc->moveFramesLeft = 0;
   loc->moveFrames = 1;
   loc->moving = 0;
-  loc->posX = loc->u0.pair.field_0 << 6;
-  loc->posY = loc->u0.pair.field_2 << 6;
+  loc->posX = loc->u0.pair.values[0] << 6;
+  loc->posY = loc->u0.pair.values[1] << 6;
   if (e->flags & 1)
   {
     Dung_StatePtr->scrollTarget = loc;
@@ -131,7 +131,7 @@ void Stg40_ObjInit(Actor *a0, Stg40Ent48 *e)
 void Stg40_ObjUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Arg207 arg;
-    s32 *slot;
+    Actor **slot;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -154,7 +154,7 @@ void Stg40_ObjUpdate(Actor *a0) {
             }
             w->ent->flags &= ~0x900;
         }
-        Actor_InitTransform(a0, &w->posX, w->rotY);
+        Actor_InitTransform(a0, &w->posX, (u16)w->rotY);
         w->pendingAnim = 0x28;
         w->curAnim = -1;
         w->pendingLinkedModel = -1;
@@ -172,9 +172,9 @@ void Stg40_ObjUpdate(Actor *a0) {
             Stg40_FixtureUpdate(a0);
         }
         if (w->pendingLinkedModel != -1) {
-            slot = (s32 *)a0->u34.children;
+            slot = a0->children;
             if (*slot != 0) {
-                Task_SetState0((Actor *)*slot, 3);
+                Task_SetState0(*slot, 3);
             } else {
                 arg.parent = a0;
                 arg.tableIndex = w->pendingLinkedModel;
@@ -192,7 +192,7 @@ void Stg40_ObjUpdate(Actor *a0) {
 void Stg40_ObjDraw(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
-    Stg40Xform *x;
+    ActorTransform *x;
     s32 dx;
     s32 dy;
     s32 vis;
@@ -230,10 +230,10 @@ void Stg40_ObjDraw(Actor *a0) {
             w->curAnim = w->pendingAnim;
             w->pendingAnim = -1;
         }
-        x = (Stg40Xform *)a0->u38.ptr38;
-        x->posX = (s16)((e->loc.posX - Stg40_RootState->viewX) * 40);
-        x->posZ = (s16)-(((e->loc.posY - Stg40_RootState->viewY) << 11) / 64);
-        x->posY = -(s16)e->loc.height;
+        x = a0->transform;
+        x->pos.x = (s16)((e->loc.posX - Stg40_RootState->viewX) * 40);
+        x->pos.z = (s16)-(((e->loc.posY - Stg40_RootState->viewY) << 11) / 64);
+        x->pos.y = -(s16)e->loc.height;
         x->rotY = e->heading;
         x->scaleX = e->scaleX;
         x->scaleY = e->scaleY;

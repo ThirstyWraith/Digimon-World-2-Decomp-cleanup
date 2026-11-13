@@ -1,4 +1,5 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
 #include "stag2000/mapbg.h"
 #include "stag2000/staticbg.h"
@@ -138,7 +139,7 @@ void Stg20_UpgradeListRefresh(Actor *a) {
 void Stg20_PartsUpgradeUpdate(Actor *task) {
     Stg20ItemWork *w = (Stg20ItemWork *) task->work;
     s32 state = task->stateLevel0;
-    s32 children = task->u34.children;
+    Actor **children = task->children;
     s32 sub;
     s32 st2;
 
@@ -157,7 +158,7 @@ void Stg20_PartsUpgradeUpdate(Actor *task) {
         Text_OpenById(&w->hdr[1], 0x17B, 4, Stg20_UpgradeTextPos[1]);
         Text_OpenById(&w->hdr[2], 0xDE, 0, Stg20_UpgradeTextPos[2]);
         Text_OpenPacked(&w->hdr[3], (s32) &Save_GameState.beetleName, 0, Stg20_UpgradeTextPos[3]);
-        Task_Create(0x30D, (s32 *) children, 0);
+        Task_Create(0x30D, children, 0);
         Stg20_BuildUpgradeList(task);
         w->dirty = 1;
         w->msg = 0x17C;
@@ -285,7 +286,7 @@ void Stg20_PartsUpgradeDestroy(Actor *a) {
 
 void Stg20_PartsUpgradeDraw(Actor *a) {
     Stg20RowWork *w = (Stg20RowWork *)a->work;
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0xC930000);
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TNKCON00, 0x0));
     GfxPart *q;
 
     for (q = p; q->fileId != 0; q++) {
@@ -295,5 +296,5 @@ void Stg20_PartsUpgradeDraw(Actor *a) {
             q->y = w->index * 12 - 0x34;
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

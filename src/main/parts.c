@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/parts.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -17,19 +18,19 @@
 
 /* Gfx_DrawPartsEx's cached rotation/scale and the matrix built from it (identity at boot). */
 GfxPartRotCache Gfx_PartRotCache = {
-    0, 0, { 0 }, 0x1000, 0x1000, 0x1000, { 0 },
+    { { { 0, 0, 0, 0 } } }, 0x1000, 0x1000, 0x1000, { 0 },
     { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } },
 };
 
 void Gfx_DrawPartSprites(GfxPartSprite *s, GfxPartOTag *ot) {
     GfxPartCell *e;
-    GfxPartTexSlot *t;
+    GfxTexSlot *t;
     GfxPartPkt *p;
     u16 tpage;
     s32 y;
 
     e = (GfxPartCell *)Cd_GetFileEntry(s->fileId);
-    t = (GfxPartTexSlot *)Gfx_FindOrLoadTexSlot(s->fileId & 0xFFFF0000);
+    t = Gfx_FindOrLoadTexSlot(s->fileId & 0xFFFF0000);
     p = (GfxPartPkt *)Sys_State.packet.addr;
     for (; e->u != 0xFF; e++) {
         if (e->frame != s->partGroup) {
@@ -45,7 +46,7 @@ void Gfx_DrawPartSprites(GfxPartSprite *s, GfxPartOTag *ot) {
             tpage = t->tpage;
         }
         p->s.x0 = e->x + s->x;
-        p->s.u0 = e->u + t->u;
+        p->s.u0 = e->u + (u8)t->uOffset;
         p->s.w = e->w;
         p->s.y0 = e->y + s->y;
         p->s.v0 = e->v;
@@ -53,12 +54,12 @@ void Gfx_DrawPartSprites(GfxPartSprite *s, GfxPartOTag *ot) {
         if (p->s.h == 0) {
             p->s.h--;
         }
-        if (t->is8bit != 0) {
-            y = t->index + 0x1E0;
+        if (t->colorMode != 0) {
+            y = (u16)t->index + 0x1E0;
             p->s.clut = (e->clutRow + y + s->clutRow) << 6;
         } else {
-            p->s.clut = ((e->clutY + t->clutY + e->clutRow + s->clutRow) << 6) |
-                       (((e->clutX + t->clutX) >> 4) & 0x3F);
+            p->s.clut = ((e->clutY + t->vramY + e->clutRow + s->clutRow) << 6) |
+                       (((e->clutX + t->vramX) >> 4) & 0x3F);
         }
         p->s.tag.addr = ot->addr;
         ot->addr = (u32)p;
@@ -74,16 +75,16 @@ void Gfx_DrawPartSprites(GfxPartSprite *s, GfxPartOTag *ot) {
 
 void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     GfxPartCell *e;
-    GfxPartTexSlot *t;
+    GfxTexSlot *t;
     GfxPartPolyFT4 *p;
-    GfxPartRotXY out;
-    SVec1D104 sv[4];
+    GfxQuadVert out;
+    GfxQuadVert sv[4];
     s32 i;
     s32 u;
     s32 y;
 
     e = (GfxPartCell *)Cd_GetFileEntry(((GfxPartSprite *)arg0)->fileId);
-    t = (GfxPartTexSlot *)Gfx_FindOrLoadTexSlot(((GfxPartSprite *)arg0)->fileId & 0xFFFF0000);
+    t = Gfx_FindOrLoadTexSlot(((GfxPartSprite *)arg0)->fileId & 0xFFFF0000);
     p = (GfxPartPolyFT4 *)Sys_State.packet.addr;
     for (; e->u != 0xFF; e++) {
         if (e->frame != ((GfxPartSprite *)arg0)->partGroup) {
@@ -108,7 +109,7 @@ void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
             p->v[i].x = out.vx + ((GfxPartSprite *)arg0)->x;
             p->v[i].y = out.vy + ((GfxPartSprite *)arg0)->y;
         }
-        u = e->u + t->u;
+        u = e->u + (u8)t->uOffset;
         p->v[0].u = p->v[2].u = u;
         u += e->w;
         p->v[1].u = p->v[3].u = u;
@@ -127,12 +128,12 @@ void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
         if (p->v[2].v == 0) {
             p->v[2].v = p->v[3].v = 0xFF;
         }
-        if (t->is8bit != 0) {
-            y = t->index + 0x1E0;
+        if (t->colorMode != 0) {
+            y = (u16)t->index + 0x1E0;
             p->v[0].extra = (e->clutRow + y + ((GfxPartSprite *)arg0)->clutRow) << 6;
         } else {
-            p->v[0].extra = ((e->clutY + t->clutY + e->clutRow + ((GfxPartSprite *)arg0)->clutRow) << 6) |
-                            (((e->clutX + t->clutX) >> 4) & 0x3F);
+            p->v[0].extra = ((e->clutY + t->vramY + e->clutRow + ((GfxPartSprite *)arg0)->clutRow) << 6) |
+                            (((e->clutX + t->vramX) >> 4) & 0x3F);
         }
         if (arg3 & 1) {
             p->v[0].x *= 2;
@@ -153,11 +154,11 @@ void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
     Sys_State.packet.addr = (s32)p;
 }
 
-void Gfx_HidePartsByMask(GfxPartMaskView *p, s32 mask) {
+void Gfx_HidePartsByMask(GfxPart *p, s32 mask) {
     s32 i;
 
     for (i = 0; p[i].fileId != 0; i++) {
-        if (p[i].partMask & mask) {
+        if (p[i].groupMask & mask) {
             p[i].visible = 0;
         } else {
             p[i].visible = 1;
@@ -165,7 +166,7 @@ void Gfx_HidePartsByMask(GfxPartMaskView *p, s32 mask) {
     }
 }
 
-void Gfx_SetPartsScale(GfxPartScaleView *p, s32 a1, s32 a2) {
+void Gfx_SetPartsScale(GfxPart *p, s32 a1, s32 a2) {
     if (p->fileId == 0) {
         return;
     }
@@ -222,10 +223,10 @@ void Gfx_SetPartsNumber(GfxPart *p, s32 mask, s32 n, s32 val) {
 } /* identity matrix */
 extern void Gfx_DrawPartSprites(GfxPartSprite *, GfxPartOTag *);
 extern void Gfx_DrawPartQuadsRot(void *, void *, s32, s32);
-extern void ScaleMatrix(Obj209 *, s32 *);
+extern void ScaleMatrix(void *, s32 *);
 
 void Gfx_DrawPartsEx(void *arg0, s32 arg1) {
-    Rec1D6B4 *s2 = (Rec1D6B4 *)arg0;
+    GfxPart *s2 = (GfxPart *)arg0;
     s32 s3 = 0;
     s32 s4;
 
@@ -245,9 +246,9 @@ void Gfx_DrawPartsEx(void *arg0, s32 arg1) {
         if (s2->visible != 0) {
             if (s2->unscaled != 0) {
                 if (s3 != 0) {
-                    s2->rotZ = 0;
-                    s2->rotY = 0;
-                    s2->rotX = 0;
+                    s2->rotation.angles.values[2] = 0;
+                    s2->rotation.angles.values[1] = 0;
+                    s2->rotation.angles.values[0] = 0;
                     s2->scaleX = 0x1000;
                     s2->scaleY = 0x1000;
                 } else {
@@ -255,28 +256,28 @@ void Gfx_DrawPartsEx(void *arg0, s32 arg1) {
                     goto Ladv;
                 }
             }
-            if (Gfx_PartRotCache.rotXY == *(s32 *)&s2->rotX &&
-                Gfx_PartRotCache.rotZ == s2->rotZ &&
+            if (Gfx_PartRotCache.rotation.xy == s2->rotation.xy &&
+                Gfx_PartRotCache.rotation.angles.values[2] == s2->rotation.angles.values[2] &&
                 Gfx_PartRotCache.scaleX == s2->scaleX &&
                 Gfx_PartRotCache.scaleY == s2->scaleY) {
             } else {
-                *(Agg1D6B4 *)&Gfx_PartRotCache = *(Agg1D6B4 *)&s2->rotX;
+                Gfx_PartRotCache.rotation.angles = s2->rotation.angles;
                 Gfx_PartRotCache.scaleX = s2->scaleX;
                 Gfx_PartRotCache.scaleY = s2->scaleY;
-                RotMatrixYXZ(&Gfx_PartRotCache, (Obj209 *)&Gfx_PartRotCache.matrix);
-                ScaleMatrix((Obj209 *)&Gfx_PartRotCache.matrix, &Gfx_PartRotCache.scaleX);
+                RotMatrixYXZ(Gfx_PartRotCache.rotation.angles.values, &Gfx_PartRotCache.matrix);
+                ScaleMatrix(&Gfx_PartRotCache.matrix, &Gfx_PartRotCache.scaleX);
             }
             Gfx_DrawPartQuadsRot(s2, &Gfx_PartRotCache.matrix, s4, s3);
         }
     Ladv:
-        s2 = (Rec1D6B4 *)((u8 *)s2 + 0x28);
+        s2 = (GfxPart *)((u8 *)s2 + 0x28);
     } while (s2->fileId != 0);
 }
 
-void Gfx_DrawParts(s32 arg0) {
-    Gfx_DrawPartsEx(arg0, 1);
+void Gfx_DrawParts(void *parts) {
+    Gfx_DrawPartsEx(parts, 1);
 }
 
-void Gfx_DrawPartsNoResScale(s32 arg0) {
-    Gfx_DrawPartsEx(arg0, 0);
+void Gfx_DrawPartsNoResScale(void *parts) {
+    Gfx_DrawPartsEx(parts, 0);
 }

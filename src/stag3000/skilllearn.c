@@ -1,29 +1,8 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
-#include "stag3000/battlestate.h"
-#include "stag3000/fighter.h"
-#include "stag3000/fightmsg.h"
-#include "stag3000/popup.h"
-#include "stag3000/interruptselect.h"
-#include "stag3000/camera.h"
+#include "stag3000/skilllearn.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_SkillLearnInit(Actor *a0, Stg30SkillLearnArgs *args);
-void Stg30_SkillLearnUpdate(Actor *a0);
-void Stg30_SkillLearnDraw(Actor *a0);
 
 Halves Stg30_SkillLearnTextPos[] = {
     { 0x23, 0x13 }, { 0x22, 0x20 }, { 0x23, 0x4E }, { 0xAB, 0x4E }, { 0x23, 0x5A }, { 0x23, 0x65 }, { 0x23, 0x70 },
@@ -32,10 +11,11 @@ Halves Stg30_SkillLearnTextPos[] = {
     { 0xAB, 0xA7 }, { 0xAB, 0xB2 }, { 0xAB, 0xBD }, { 0x29, 0x3A }, { 0x5B, 0x3A }, { 0x9E, 0x3A }, { 0x20, 0xD1 },
 };
 TaskDesc Stg30_SkillLearnDesc = {
-    (TaskInitFn)Stg30_SkillLearnInit, Stg30_SkillLearnUpdate, Task_DefaultDestroy, Stg30_SkillLearnDraw, 0xCC, 0,
+    Stg30_SkillLearnInit, Stg30_SkillLearnUpdate, Task_DefaultDestroy, Stg30_SkillLearnDraw, 0xCC, 0,
 };
 
-void Stg30_SkillLearnInit(Actor *a0, Stg30SkillLearnArgs *args) {
+void Stg30_SkillLearnInit(Actor *a0, s32 argument) {
+    Stg30SkillLearnArgs *args = (Stg30SkillLearnArgs *)argument;
     Stg30SkillLearnWork *w = (Stg30SkillLearnWork *)a0->work;
     s32 i;
 
@@ -141,11 +121,11 @@ void Stg30_SkillLearnUpdate(Actor *a0) {
                 w->count[1]++;
             }
         }
-        Text_OpenPacked(&w->labelTexts[0], (s32)Stg30_BattleDigiNames[w->slot].name, 0x10, Stg30_SkillLearnTextPos[0]);
-        Text_OpenPacked(&w->labelTexts[1], (s32)Cd_GetFileEntry(0x1FD0187), 0x80, Stg30_SkillLearnTextPos[1]);
+        Text_OpenPacked(&w->labelTexts[0], (s32)Stg30_Battle.digis[w->slot].name, 0x10, Stg30_SkillLearnTextPos[0]);
+        Text_OpenPacked(&w->labelTexts[1], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x187)), 0x80, Stg30_SkillLearnTextPos[1]);
         Text_OpenById(&w->labelTexts[2], 0x18B, 4, Stg30_SkillLearnTextPos[2]);
         Text_OpenById(&w->labelTexts[3], 0x18C, 4, Stg30_SkillLearnTextPos[3]);
-        ((void (*)(s32))Stg30_SetCameraShot)(w->slot + 2);
+        Stg30_SetCameraShot(w->slot + 2);
         Task_NextState0(a0);
         break;
     case 1:
@@ -273,11 +253,11 @@ void Stg30_SkillLearnDraw(Actor *a0) {
     GfxPart *q;
     s32 m;
 
-    p = (GfxPart *)Cd_GetFileEntry(0x1A1001B);
-    Gfx_DrawParts((EntA0 *)p);
-    p = (GfxPart *)Cd_GetFileEntry(0x1A1001C);
-    Gfx_DrawParts((EntA0 *)p);
-    p = (GfxPart *)Cd_GetFileEntry(0x1A1001D);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x1B));
+    Gfx_DrawParts(p);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x1C));
+    Gfx_DrawParts(p);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x1D));
     for (q = p; q->fileId != 0; q++) {
         if (q->groupMask & 0x4000) {
             if (w->buttonRowActive != 0) {
@@ -291,8 +271,8 @@ void Stg30_SkillLearnDraw(Actor *a0) {
         }
     }
     Gfx_SetPartsNumber(p, 0x800, 3, w->mpCost);
-    Gfx_DrawParts((EntA0 *)p);
-    p = (GfxPart *)Cd_GetFileEntry(0x1A1001E);
+    Gfx_DrawParts(p);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x1E));
     m = (w->scroll[0] == 0) << 1;
     if (w->scroll[0] + 10 >= w->count[0]) {
         m |= 8;
@@ -303,6 +283,6 @@ void Stg30_SkillLearnDraw(Actor *a0) {
     if (w->scroll[1] + 10 >= w->count[1]) {
         m |= 0x80;
     }
-    Gfx_HidePartsByMask((GfxPartMaskView *)p, m);
-    Gfx_DrawParts((EntA0 *)p);
+    Gfx_HidePartsByMask(p, m);
+    Gfx_DrawParts(p);
 }

@@ -17,12 +17,10 @@
 #include "stag4000/camera.h"
 
 TaskDesc Stg40_CameraDesc = {
-    (TaskInitFn)Stg40_CameraInit, Stg40_CameraUpdate, Task_DefaultDestroy, (TaskFn)Stg40_CameraDraw, 0x274, 0,
+    Stg40_CameraInit, Stg40_CameraUpdate, Task_DefaultDestroy, Stg40_CameraDraw, 0x274, 0,
 };
 /* Unreferenced: 8-byte module alignment (see stag4000.h .bss). */
 s32 D_80072A9C = 0;
-
-Actor *Stg40_CameraTask;
 
 s32 Stg40_CamIsMoving(void) {
     return Stg40_CameraTask->stateLevel1;
@@ -96,7 +94,8 @@ void Stg40_CamMoveStep(Actor *task) {
     task->stateLevel2 = task->stateLevel2 + 1;
 }
 
-void Stg40_CameraInit(Actor *a0, Block1C *a1) {
+void Stg40_CameraInit(Actor *a0, s32 argument) {
+    Block1C * a1 = (Block1C *)argument;
     Stg40CameraWork *w = (Stg40CameraWork *)a0->work;
 
     Stg40_CameraTask = a0;
@@ -107,7 +106,7 @@ void Stg40_CameraInit(Actor *a0, Block1C *a1) {
 
 void Stg40_CameraUpdate(Actor *a0) {
     Stg40CameraWork *w = (Stg40CameraWork *)a0->work;
-    Stg40RView v;
+    GsRVIEW2 v;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -134,12 +133,12 @@ void Stg40_CameraUpdate(Actor *a0) {
         w->coord.coord.t[1] = w->originY;
         w->coord.coord.t[2] = w->originZ;
         w->coord.flg = 0;
-        v.vpvr[0] = w->view.words[0];
-        v.vpvr[1] = w->view.words[1];
-        v.vpvr[2] = w->view.words[2];
-        v.vpvr[3] = w->view.words[3];
-        v.vpvr[4] = w->view.words[4];
-        v.vpvr[5] = w->view.words[5];
+        v.vpx = w->view.words[0];
+        v.vpy = w->view.words[1];
+        v.vpz = w->view.words[2];
+        v.vrx = w->view.words[3];
+        v.vry = w->view.words[4];
+        v.vrz = w->view.words[5];
         v.rz = 0;
         v.super = &w->coord;
         GsSetProjection(w->view.words[6]);
@@ -150,5 +149,5 @@ void Stg40_CameraUpdate(Actor *a0) {
     }
 }
 
-void Stg40_CameraDraw(void) {
+void Stg40_CameraDraw(Actor *task) {
 }

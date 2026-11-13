@@ -3,7 +3,7 @@
 
 /* Functions src/stag3000/joinprompt.c defines. */
 void Stg30_JoinPromptUpdate(Actor *a0);
-void Stg30_JoinPromptInit(Actor *a0, s32 *args);
+void Stg30_JoinPromptInit(Actor *a0, s32 argument);
 void Stg30_JoinCreateDigi(Actor *a0, s32 a1);
 void Stg30_JoinPromptDraw(Actor *a0);
 

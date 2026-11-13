@@ -1,16 +1,18 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/actionload.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg35_ActionLoadInit(Actor *arg0, s32 *arg1);
+void Stg35_ActionLoadInit(Actor *arg0, s32 argument);
 void Stg35_ActionLoadUpdate(Actor *arg0);
 void Stg35_ActionLoadDestroy(Actor *arg0);
 
 TaskDesc Stg35_ActionLoadDesc = {
-    (TaskInitFn)Stg35_ActionLoadInit, Stg35_ActionLoadUpdate, Stg35_ActionLoadDestroy, 0, 0x320, 0,
+    Stg35_ActionLoadInit, Stg35_ActionLoadUpdate, Stg35_ActionLoadDestroy, 0, 0x320, 0,
 };
 
-void Stg35_ActionLoadInit(Actor *arg0, s32 *arg1) {
+void Stg35_ActionLoadInit(Actor *arg0, s32 argument) {
+    s32 * arg1 = (s32 *)argument;
     ((Stg35FighterWork *)arg0->work)->field_0 = *arg1;
 }
 

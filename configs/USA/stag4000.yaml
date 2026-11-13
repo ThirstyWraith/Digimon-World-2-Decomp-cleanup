@@ -10,8 +10,10 @@ options:
   asm_path: asm/USA/stag4000
   src_path: src/stag4000
   build_path: build/USA
-  ld_script_path: linkers/USA/stag4000.ld
-  elf_path: build/USA/stag4000.elf
+  o_path: build/USA
+  auto_link_sections: [".data", ".rodata"]
+  ld_script_path: build/USA/splat/stag4000.ld
+  elf_path: build/USA/game.elf
   ld_dependencies: False
 
   find_file_boundaries: True
@@ -93,12 +95,6 @@ segments:
       - [0xF680, .data, trap]
       - [0xF6F8, .data, status]
       - [0xF724, .data, camera]
-      - [0xF740, .bss, stag4000]
-      - [0xF808, .bss, floor]
-      - [0xF810, .bss, itemmenu]
-      - [0xF818, .bss, enemyinfo]
-      - [0xF820, .bss, msgwin]
-      - [0xF850, .bss, automap]
-      - [0xF858, .bss, cellgrid]
-      - [0xF860, .bss, camera]
+      # Retail BSS storage, independent of C declaration order.
+      - {start: 0xF740, type: o, name: asm/USA/stag4000/retail_bss.s, section: .bss}
   - [0xF864]

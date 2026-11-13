@@ -10,8 +10,10 @@ options:
   asm_path: asm/USA/main
   src_path: src/main
   build_path: build/USA
-  ld_script_path: linkers/USA/main.ld
-  elf_path: build/USA/main.elf
+  o_path: build/USA
+  auto_link_sections: [".data", ".rodata"]
+  ld_script_path: build/USA/splat/main.ld
+  elf_path: build/USA/game.elf
   ld_dependencies: True
 
   find_file_boundaries: True
@@ -62,7 +64,7 @@ segments:
     align: 4
     subalign: 4
     subsegments:
-      - [0x800, rodata, 800]
+      - {start: 0x800, type: o, name: asm/USA/main/psyq_rodata.s, section: .rodata}
       - [0x156C, c, 156C]        # crt0, task runner, Task_Run (asm); -G0
       - [0x187C, c, task]
       - [0x1E44, c, cdpreload]
@@ -133,10 +135,10 @@ segments:
       - [0x31EFC, .data, savedata]
       - [0x31F04, .data, sys]
       - [0x33F94, .data, cd]
-      - [0x38110, data, 38110]   # PsyQ data-only object (rcos/sin_1 tables)
       - [0x395B8, .data, cdread]
       - [0x395D8, .data, fxmodel]
-      - [0x395F0, data, 395F0]   # PsyQ .data
+      # Includes sine-table biased address bases; keep these relative aliases.
+      - {start: 0x395F0, type: o, name: asm/USA/main/data/395F0.data.s, section: .data}
       - [0x40EF8, .sdata, task]
       - [0x40EFC, .sdata, gamemode]
       - [0x40F00, .sdata, itemuse]
@@ -149,29 +151,10 @@ segments:
       - [0x40F24, .sdata, mem]
       - [0x40F2C, .sdata, sys]
       - [0x40F50, .sdata, cd]
-      - [0x40F58, .sbss, task]
-      - [0x40F5C, .sbss, cdpreload]
-      - [0x40F60, .sbss, itemeffect]
-      - [0x40F64, .sbss, topmenu]
-      - [0x40F6C, .sbss, itemuse]
-      - [0x40F74, .sbss, sound]
-      - [0x40F78, .sbss, skill]
-      - [0x40F84, .sbss, mem]
-      - [0x40F8C, .sbss, sys]
-      - [0x40F94, .sbss, cd]
-      - [0x40F98, .bss, task]
-      - [0x41148, .bss, cdpreload]
-      - [0x41248, .bss, sound]
-      - [0x454D0, .bss, text]
-      - [0x454F8, .bss, ot]
-      - [0x4D560, .bss, texslot]
-      - [0x4DD60, .bss, flagtable]
-      - [0x4DDA0, .bss, 12550]
-      - [0x4EE20, .bss, savedata]
-      - [0x4FE78, .bss, pad]
-      - [0x4FF70, .bss, sys]
-      - [0x500C8, .bss, cd]
-      - [0x505C8, .bss, cdread]
+      # Retail SBSS storage, independent of C declaration order.
+      - {start: 0x40F58, type: o, name: asm/USA/main/retail_sbss.s, section: .sbss}
+      # Retail BSS storage, independent of C declaration order.
+      - {start: 0x40F98, type: o, name: asm/USA/main/retail_bss.s, section: .bss}
       # PsyQ .bss from 0x8005FDD8, still data asm
       - {start: 0x505D8, type: data, name: 505D8, linker_section_order: .bss}
       # 0x80063360: overlay load area; the image holds leftover bytes here

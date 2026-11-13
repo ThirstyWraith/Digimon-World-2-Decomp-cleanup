@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/savedata.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -37,9 +38,6 @@
 
 /* Small data this unit defines (.sdata). Retail reaches it with %gp_rel here. */
 GameState *Save_GameStatePtr = (GameState *)&Save_GameState;
-/* .bss: the game state (save data). Code and overlays reach parts of it by their own
- * symbols. */
-GameState Save_GameState;
 
 /* Digimon a Digi-Beetle can carry, by its part 2 item id - 0x2F (Beetle_GetDigiCapacity). */
 u8 Beetle_PartDigiCapacity[] = { 4, 5, 6, 7, 8, 12 };
@@ -81,7 +79,7 @@ void Beetle_SetPartBroken(s32 i, s32 v) {
     p->slotStatus[i] = (p->slotItems[i] != 0) ? v : 0;
 }
 
-u8 Beetle_GetDigiCapacity(void) {
+s32 Beetle_GetDigiCapacity(void) {
     u8 result = 0;
     s32 v = Beetle_GetPart(2) - 0x2F;
     if ((u32)v < 6) {
@@ -118,7 +116,7 @@ void Item_CompactBag(void) {
     for (i = 0; i < 0x30; i++, src++) {
         v = *src;
         *src = 0;
-        if (((s32 (*)(s32))Item_CheckId)(v & 0xFFFF) == 0) {
+        if (Item_CheckId(v & 0xFFFF) == 0) {
             *dst = v;
             if ((v & 0xFFFF) != 0) {
                 dst++;

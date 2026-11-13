@@ -1,5 +1,7 @@
 #include "common.h"
+#include "main/mem.h"
 #include "stag4000/stag4000.h"
+#include "stag4000/spawn.h"
 #include "stag4000/stag4000_funcs.h"
 #include "stag4000/linkedmodel.h"
 #include "stag4000/floor.h"
@@ -51,8 +53,8 @@ s32 Stg40_AddEntity(kind, a1, a2, a3, x, y)
     e->heading = h;
     e->targetHeading = h;
     e->octant = h / 512;
-    e->loc.u0.pair.field_0 = x;
-    e->loc.u0.pair.field_2 = y;
+    e->loc.u0.pair.values[0] = x;
+    e->loc.u0.pair.values[1] = y;
     e->loc.height = 0;
     if (a2 >= 500 && a2 <= 532) {
         e->scaleX = e->scaleY = e->scaleZ = 0xD99;
@@ -106,7 +108,7 @@ s32 Stg40_AddEntity(kind, a1, a2, a3, x, y)
 void Stg40_SpawnEnemyParties(void) {
     Stg40Drop *r;
     Stg40EnemyParty *s;
-    Out1DB68 out;
+    EnemySetSummary out;
     s32 k;
     s32 id;
     s32 i;
@@ -376,7 +378,7 @@ void Stg40_SpawnRandomHazards(void) {
     Stg40DungFloor *m = (Stg40DungFloor *)Stg40_RootState->floorMap;
     Stg40Ids5 ids = Stg40_RandomHazardKinds;
     Stg40MapGen *g = m->hazardGroups;
-    s32 buf;
+    u8 (*buf)[2];
     s32 i;
     s32 j;
     s32 n;
@@ -418,10 +420,10 @@ void Stg40_SpawnRandomHazards(void) {
                 v = g->val3;
                 break;
             }
-            Stg40_SpawnHazardAtRandom((u8 (*)[2])buf, ids.id[i], v);
+            Stg40_SpawnHazardAtRandom(buf, ids.id[i], v);
         }
     }
-    Mem_Free((ActorWork *)buf);
+    Mem_Free(buf);
 }
 
 Stg40Ent48 *Stg40_FindEntAt(s16 x, s16 y) {
@@ -430,7 +432,7 @@ Stg40Ent48 *Stg40_FindEntAt(s16 x, s16 y) {
     s32 i;
 
     for (i = 0; i < 41; i++, e++) {
-        if (e->loc.u0.pair.field_0 == x && e->loc.u0.pair.field_2 == y && (e->flags & 0x8000)) {
+        if (e->loc.u0.pair.values[0] == x && e->loc.u0.pair.values[1] == y && (e->flags & 0x8000)) {
             r = e;
             break;
         }
@@ -453,15 +455,15 @@ s32 Stg40_IsEntAdjacent(Stg40Ent48 *a, Stg40Ent48 *b) {
     s16 dx;
     s16 dy;
 
-    if (a->loc.u0.pair.field_0 - b->loc.u0.pair.field_0 >= 0) {
-        dx = a->loc.u0.pair.field_0 - b->loc.u0.pair.field_0;
+    if (a->loc.u0.pair.values[0] - b->loc.u0.pair.values[0] >= 0) {
+        dx = a->loc.u0.pair.values[0] - b->loc.u0.pair.values[0];
     } else {
-        dx = b->loc.u0.pair.field_0 - a->loc.u0.pair.field_0;
+        dx = b->loc.u0.pair.values[0] - a->loc.u0.pair.values[0];
     }
-    if (a->loc.u0.pair.field_2 - b->loc.u0.pair.field_2 >= 0) {
-        dy = a->loc.u0.pair.field_2 - b->loc.u0.pair.field_2;
+    if (a->loc.u0.pair.values[1] - b->loc.u0.pair.values[1] >= 0) {
+        dy = a->loc.u0.pair.values[1] - b->loc.u0.pair.values[1];
     } else {
-        dy = b->loc.u0.pair.field_2 - a->loc.u0.pair.field_2;
+        dy = b->loc.u0.pair.values[1] - a->loc.u0.pair.values[1];
     }
     return dx < 2 && dy < 2;
 }
@@ -557,8 +559,8 @@ void Stg40_LoadEventTiles(s32 a0) {
         for (n = Flag_FirstPassingEntry(); n != -1; n = Flag_NextPassingEntry()) {
             e = Flag_GetEntryPosList(n);
             b = Stg40_RootState;
-            b->eventTiles[b->eventTileCount].u0.pair.field_0 = e->data[0] - 1;
-            b->eventTiles[b->eventTileCount].u0.pair.field_2 = e->data[1] - 1;
+            b->eventTiles[b->eventTileCount].u0.pair.values[0] = e->data[0] - 1;
+            b->eventTiles[b->eventTileCount].u0.pair.values[1] = e->data[1] - 1;
             b->eventTiles[b->eventTileCount].entry = n;
             b->eventTileCount++;
         }
@@ -575,8 +577,8 @@ s32 Stg40_CheckEventTile(void) {
         i++;
         if (b->playerEnt->loc.u0.tileXY == e->u0.tileXY) {
             b->eventEntry = e->entry;
-            e->u0.pair.field_2 = -1;
-            e->u0.pair.field_0 = -1;
+            e->u0.pair.values[1] = -1;
+            e->u0.pair.values[0] = -1;
             r = -1;
             Dung_StatePtr->freeze = 2;
             break;
@@ -585,7 +587,7 @@ s32 Stg40_CheckEventTile(void) {
     return r;
 }
 
-void Stg40_ObjQueueFiles(Stg40ObjQueueView *a0, s32 a1, s32 a2) {
+void Stg40_ObjQueueFiles(Stg40ActWork *a0, s32 a1, s32 a2) {
     if (a0->drawn == 0) {
         a0->requeueTimer = 0;
         return;
@@ -686,7 +688,7 @@ s32 Stg40_ListUsableItems(Stg40ItemReq *a) {
     return ret;
 }
 
-s16 Stg40_ListPartyDigi(s32 mode) {
+s32 Stg40_ListPartyDigi(s32 mode) {
     DigiRosterEntry *e = Save_GameStatePtr->elems;
     Stg40B60 *b;
     s32 *pi;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/pad.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -37,14 +38,6 @@
 #include "main/flags.h"
 #include "main/savedata.h"
 
-/* .bss (game.h order). */
-Elm678 Pad_PortButtons[2];
-u8 Pad_RecvBufs[0x48];
-PadState Pad_State[2];
-/* Scalar view of Pad_State[0].cross for one read in Stg20_BeetlePartsUpdate: cc1 schedules the
- * store through the Save_GameState pointer before it below the read only when the read is not a
- * struct member (retail order). */
-DATA_LABEL(Pad_Cross, Pad_State, 0x14);
 
 void Pad_Init(void) {
     PadInitDirect(Pad_RecvBufs, Pad_RecvBufs + 0x22);
@@ -52,7 +45,7 @@ void Pad_Init(void) {
 }
 
 void Pad_ResetButtons(PadButtons *arg0) {
-    arg0->connected = 0;
+    arg0->initialized = 0;
     arg0->repeatTimer = 0;
     arg0->repeating = 0;
     arg0->repeat = 0;
@@ -95,11 +88,11 @@ void Pad_PollPort(PadBuf *a0, s32 i) {
         switch (Pad_PortButtons[i].initialized) {
         case 0:
         default:
-            Pad_ResetButtons((PadButtons *)&Pad_PortButtons[i]);
+            Pad_ResetButtons(&Pad_PortButtons[i]);
             Pad_PortButtons[i].initialized = 1;
             break;
         case 1:
-            Pad_UpdateButtons(&Pad_PortButtons[i], a0);
+            Pad_UpdateButtons(&Pad_PortButtons[i], (u8 *)a0);
             break;
         }
         break;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/bg.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg35_BgUpdate(Actor *arg0);

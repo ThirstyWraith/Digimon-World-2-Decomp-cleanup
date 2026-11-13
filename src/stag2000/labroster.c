@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labroster.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_LabRosterUpdate(Actor *a);
@@ -132,7 +134,7 @@ void Stg20_LabRosterDraw(Actor *a) {
     s32 i;
 
     w->timer++;
-    p = (GfxPart *)Cd_GetFileEntry(0xD120002);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x2));
     do {
         for (q = p; q->fileId != 0; q++) {
             if (q->groupMask & 2) {
@@ -147,7 +149,7 @@ void Stg20_LabRosterDraw(Actor *a) {
                 q->visible = Stg20_MenuState.rosterTop + 4 < w->count;
             }
         }
-        Gfx_DrawParts((s32)p);
+        Gfx_DrawParts(p);
         for (i = 0; i < 4; i++) {
             ros = Save_GameState.elems;
             r = (GfxPart *)Cd_GetFileEntry(Stg20_LabRosterPanelIds[i]);
@@ -165,7 +167,7 @@ void Stg20_LabRosterDraw(Actor *a) {
                 }
             }
             Gfx_SetPartsNumber(r, 8, 2, ros[i + Stg20_MenuState.rosterTop].level);
-            Gfx_DrawParts((s32)r);
+            Gfx_DrawParts(r);
         }
     } while (0);
 }

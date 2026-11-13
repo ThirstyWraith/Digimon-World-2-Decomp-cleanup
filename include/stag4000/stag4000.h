@@ -3,13 +3,17 @@
 
 #include "common.h"
 #include "main/156C.h"
+#include "main/task.h"
+
+/* Root-task work; fields not accessed by current code remain unknown. */
+typedef struct {
+    s32 nextGameMode;
+    u8 _pad04[4];
+    s32 musicStarted;
+    u8 _pad0C[8];
+} Stg40RootWork; /* size 0x14 */
 
 /* STAG4000 (Ovl_FileIds id 1, gameMode 0x2xx). */
-
-
-
-
-
 
 /* Output pair written by Stg40_PickRandomPoint. */
 typedef struct {
@@ -88,15 +92,6 @@ typedef struct {
     /* 0x08 */ u32 layouts[8];
 } Stg40DungFloorRel;
 
-/* Actor.work of the draw task Stg40_HudDraw. */
-typedef struct {
-    u8 _pad00[0x0C];
-    /* 0x0C */ s32 scale;        /* scale; 0 = hidden */
-    /* 0x10 */ s16 partMask;       /* part mask */
-    /* 0x12 */ s16 shownHp;
-    /* 0x14 */ s16 shownMp;
-} Stg40HudDrawView;
-
 /* Element of Stg40DungFloor.field_54 (Stg40_SpawnRandomHazards): four random value nibbles, four random count nibbles. */
 typedef struct {
     /* 0x0 */ u32 val0 : 4;
@@ -130,15 +125,12 @@ typedef struct {
     /* 0x54 */ Stg40MapGen hazardGroups[5];
 } Stg40DungFloor;
 
-
-
 /* Element of the grid behind DungState.field_E58 (field_E54 dims; Stg40_GetCellFlags). */
 typedef struct {
     /* 0x00 */ u16 flags;
     /* 0x02 */ u8 roomId;
     /* 0x03 */ u8 wallBits;
 } Stg40Cell;
-
 
 /* Work of the task behind Stg40_ItemMenuTask (init Stg40_ItemMenuInit). */
 typedef struct {
@@ -156,7 +148,7 @@ typedef struct {
 
 /* Init args of Stg40_LinkedModelInit. */
 typedef struct {
-    /* 0x00 */ s32 parent;
+    /* 0x00 */ Actor *parent;
     /* 0x04 */ u16 tableIndex;
 } Stg40LinkedModelArg;
 
@@ -174,7 +166,7 @@ typedef struct {
     /* 0x14 */ s32 modelFile;       /* model file */
     /* 0x18 */ s32 animFile;       /* anim file */
     u8 _pad1C[0x04];
-    /* 0x20 */ s32 parent;
+    /* 0x20 */ Actor *parent;
     /* 0x24 */ u16 tableIndex;       /* index into Stg40_LinkedModelTable */
     u8 _pad26[0x02];
     /* 0x28 */ s32 offsetY;
@@ -207,92 +199,14 @@ typedef struct {
     /* 0x38 */ s16 linkedModel;       /* last child task arg */
 } Stg40ActWork;
 
-/* 0x90-byte transform block behind Actor.u38 (copied whole by Stg40_LinkedModelDraw). */
+/* Automap task work: 16x2 CLUT, 4bpp pixel rows and upload/draw state. */
 typedef struct {
-    u8 _pad00[0x30];
-    /* 0x30 */ s32 posX;
-    /* 0x34 */ s32 posY;
-    /* 0x38 */ s32 posZ;
-    u8 _pad3C[0x04];
-    /* 0x40 */ s16 rotX;
-    /* 0x42 */ s16 rotY;
-    /* 0x44 */ s16 rotZ;
-    u8 _pad46[0x12];
-    /* 0x58 */ s32 scaleX;
-    /* 0x5C */ s32 scaleY;
-    /* 0x60 */ s32 scaleZ;
-    u8 _pad64[0x2C];
-} Stg40Xform;
-
-/* Work of the child object drawn by Stg40_LinkedModelDraw. */
-typedef struct {
-    u8 _pad00[0x14];
-    /* 0x14 */ s32 modelFile;       /* model file */
-    u8 _pad18[0x08];
-    /* 0x20 */ Actor *parent;    /* parent */
-    u8 _pad24[0x04];
-    /* 0x28 */ s32 offsetY;
-} Stg40ChildWork;
-
-/* Actor.model viewed with the bytes Stg40_SetModelTint sets. */
-typedef struct {
-    u8 _pad00[0x34];
-    /* 0x34 */ s16 clutRow;
-    u8 _pad36[0x02];
-    /* 0x38 */ u8 fadeR;
-    /* 0x39 */ u8 fadeG;
-    /* 0x3A */ u8 fadeB;
-} Stg40ModelView;
-
-/* 4-byte colour (copied whole from Stg40_PlayerExitFadeColor by Stg40_PlayerExitFloor). */
-typedef struct {
-    /* 0x0 */ u8 r;
-    /* 0x1 */ u8 g;
-    /* 0x2 */ u8 b;
-    /* 0x3 */ u8 x;
-} Stg40Col;
-
-/* Actor.model viewed with the fade fields Stg40_PlayerExitFloor sets. */
-typedef struct {
-    u8 _pad00[0x34];
-    /* 0x34 */ s16 clutRow;
-    /* 0x36 */ s16 tpageFlags;
-    /* 0x38 */ Stg40Col fadeColor;
-} Stg40ModelFade;
-
-/* Image work: pixel data, its VRAM rect, a texture slot (Stg40_AutomapLoadClut / Stg40_AutomapReleaseTex). */
-typedef struct {
-    /* 0x000 */ u32 data[0x748 / 4];
-    /* 0x748 */ RECT rect;
-    u8 _pad750[0x08];
-    /* 0x758 */ s32 *slot;
-    /* 0x75C */ s32 clutTimer;
-} Stg40ImgWork;
-
-/* Stg40ImgWork viewed with the 16-colour CLUT Stg40_AutomapCycleClut animates at 0x14. */
-typedef struct {
-    u8 _pad000[0x14];
-    /* 0x014 */ u16 clut[8];
-    u8 _pad024[0x75C - 0x24];
-    /* 0x75C */ s32 clutTimer;     /* frame counter */
-} Stg40ImgClut;
-
-/* Stg40AutomapWork viewed as 4bpp pixels, 18 halfwords per row (Stg40_AutomapSetCell). */
-typedef struct {
-    u8 _pad000[0x40];
-    /* 0x040 */ u16 pix[50 * 18];
-    u8 _pad748[0x18];
-    /* 0x760 */ s16 texDirty;
-} Stg40TileGrid;
-
-/* Tile image work: pixel data at 0x40, its VRAM rect, a dirty flag (Stg40_AutomapFlush / Stg40_AutomapInitDims). */
-typedef struct {
-    u8 _pad000[0x40];
-    /* 0x040 */ u32 data[(0x748 - 0x40) / 4];
+    /* 0x000 */ u16 palette[32];
+    /* 0x040 */ u16 pixels[50 * 18];
     /* 0x748 */ RECT clut;
     /* 0x750 */ RECT rect;
     /* 0x758 */ GfxTexSlot *slot;
-    u8 _pad75C[0x04];
+    /* 0x75C */ s32 clutTimer;
     /* 0x760 */ s16 texDirty;
     /* 0x762 */ s16 modeFade[2];
     /* 0x766 */ s16 cols;
@@ -300,13 +214,14 @@ typedef struct {
     /* 0x76A */ s16 field_76A;
     /* 0x76C */ s16 lastPlayerX;     /* last drawn player cell x (Stg40_AutomapRevealAround) */
     /* 0x76E */ s16 lastPlayerY;     /* last drawn player cell y */
+    u8 _reserved770[0x400];
 } Stg40AutomapWork;
 
 /* Element of Stg40B60.field_144 (stride 8, 5 entries; Stg40_CheckEventTile). */
 typedef struct {
     union {
         /* 0x0 */ s32 tileXY;
-        /* 0x0 */ Pair54 pair;
+        /* 0x0 */ S16Pair pair;
     } u0;
     /* 0x4 */ s32 entry;
 } Stg40EventTile;
@@ -370,7 +285,7 @@ typedef struct {
     /* 0x170 */ s32 eventEntry;
     /* 0x174 */ s32 eventText;     /* text handle (Stg40_PlayerRunEvent) */
     /* 0x178 */ s32 cmdDigiId;
-    /* 0x17C */ Pair54 cmdArgs;  /* target cell (Stg40_AiPathToTarget) */
+    /* 0x17C */ S16Pair cmdArgs;  /* target cell (Stg40_AiPathToTarget) */
     /* 0x180 */ s16 cmdBusy;
     u8 _pad182[0x02];
     /* 0x184 */ Actor *cmdActor;
@@ -386,16 +301,6 @@ typedef struct {
     /* 0xC */ s32 msgBase;
 } Stg40ItemReq;
 
-/* Work of the task behind Stg40_FloorTask. */
-typedef struct {
-    u8 _pad0000[0x1E90];
-    /* 0x1E90 */ s32 scrollGoalX;
-    /* 0x1E94 */ s32 scrollGoalY;
-    /* 0x1E98 */ s32 scrollStartX;
-    /* 0x1E9C */ s32 scrollStartY;
-    /* 0x1EA0 */ s32 scrollFrames;
-} Stg40FloorScrollView;
-
 /* 0x20-byte block copied by Stg40_CamStartMove. */
 typedef struct {
     s32 words[8];
@@ -408,13 +313,6 @@ typedef struct {
     /* 0x08 */ s32 rotYDelta;
     /* 0x0C */ Stg40Blk20 goal;
 } Stg40CamCmd;
-
-/* GsRVIEW2-shaped view passed to GsSetRefView2 (Stg40_CameraUpdate). */
-typedef struct {
-    /* 0x00 */ s32 vpvr[6];
-    /* 0x18 */ s32 rz;
-    /* 0x1C */ Coord1F668 *super;
-} Stg40RView;
 
 /* Work of the task initialised by Stg40_CameraInit (Stg40_CameraTask). */
 typedef struct {
@@ -434,13 +332,6 @@ typedef struct {
     /* 0xB8 */ s32 scriptLeft;
     /* 0xBC */ Stg40CamCmd script[1]; /* filled by Stg40_CamLoadScript up to a zero view record; count unknown */
 } Stg40CameraWork;
-
-/* Three halfwords written by Stg40_MapPosToWorld (SVECTOR-like). */
-typedef struct {
-    /* 0x0 */ s16 vx;
-    /* 0x2 */ s16 vy;
-    /* 0x4 */ s16 vz;
-} Stg40Vec3;
 
 /* Three words at Cd_GetFileEntry(0xE200002): ambient r, g, b (Stg40_InitDisplay). */
 typedef struct {
@@ -537,16 +428,14 @@ typedef struct {
     /* 0x1414 */ s32 texCount;   /* count of the three arrays above */
     /* 0x1418 */ s32 texIds[8]; /* texture ids, -1 terminated */
     /* 0x1438 */ s32 primCount;   /* count of prims */
-    /* 0x143C */ Stg40FT4 prims[27]; /* textured tile templates; [26] is semi-transparent */
+    /* 0x143C */ Stg40FT4 prims[66]; /* floor/wall/shadow templates; [26] is semi-transparent */
+    u8 _pad1E8C[4];
+    /* 0x1E90 */ s32 scrollGoalX;
+    /* 0x1E94 */ s32 scrollGoalY;
+    /* 0x1E98 */ s32 scrollStartX;
+    /* 0x1E9C */ s32 scrollStartY;
+    /* 0x1EA0 */ s32 scrollFrames;
 } Stg40FloorWork;
-
-/* arg0 of Stg40_ObjQueueFiles: a file-queue countdown (0x28) gated by 0x34. */
-typedef struct {
-    u8 _pad00[0x28];
-    /* 0x28 */ u8 requeueTimer;
-    u8 _pad29[0x0B];
-    /* 0x34 */ s16 drawn;
-} Stg40ObjQueueView;
 
 /* main exe */
 extern DungState *Dung_StatePtr;
@@ -557,23 +446,17 @@ extern const Blk13 Stg40_FloorSpecialtyByCell;
 extern GameState *Save_GameStatePtr;
 extern s32 Cd_PreloadIds[];
 extern s32 Cd_PreloadCount;
-extern void LoadImage(RECT *rect, u32 *p);
-extern void Gfx_ReleaseTexSlot(s32 *arg0);
-extern void Mem_Free(ActorWork *arg0);
+extern void Gfx_ReleaseTexSlot(GfxTexSlot *arg0);
+extern void Mem_Free(void *arg0);
 extern void Text_Close(s32 *);
 extern s32 Text_IsFinished(s32 id);
 extern s32 Text_WaitYesNo(s32 arg0);
-extern void Task_SetState1(Actor *arg0, u32 arg1);
-extern void Task_DefaultDestroy(Actor *arg0);
-extern void Task_SetState0(Actor *arg0, u32 arg1);
 extern s32 Rand_Next(void);
-extern s32 Mem_Alloc(s32 arg0, s32 arg1);
 extern s32 Beetle_GetPart(s32 i);
 extern s32 Item_GetLevel(s32 item); /* main defines it (void); the overlay passes an item id */
-extern void Task_NextState0(Actor *arg0);
 extern void Gfx_SetPartsNumber(GfxPart *, s32, s32, s32);
-extern void Gfx_SetPartsScale(GfxPartScaleView *, s32, s32);
-extern void Gfx_DrawParts(s32);
+extern void Gfx_SetPartsScale(GfxPart *, s32, s32);
+extern void Gfx_DrawParts(void *parts);
 extern s32 GsSetFlatLight(s32, Blk16 *);
 extern void GsSetAmbient(s32, s32, s32);
 extern void GsSetLightMode(s32);
@@ -588,11 +471,10 @@ extern void Gpu_AllocPacketBufs(s32 a0);
 extern void Text_Open(void *, TextOpenArgs *);
 extern GfxTexSlot *Gfx_FindOrLoadTexSlot(s32);
 extern void Snd_PlayById(s32, s32);
-extern void Task_NextState2(Actor *arg0);
 extern s32 Cd_GetFileOrNull(s32 arg0);
 extern void Flag_SetTableFile(s32 arg0);
 extern s32 Flag_FirstPassingEntry(void); /* main defines it void; its tail call leaves Flag_NextPassingEntry's result in v0 */
-extern Blk12 *Flag_GetEntryPosList(); /* main defines it (void); the overlay passes the entry index */
+extern Blk12 *Flag_GetEntryPosList(s32 index);
 extern s32 Flag_NextPassingEntry(void);
 extern PadState Pad_State[];
 extern s32 Flag_Test(s32 arg0);
@@ -609,7 +491,7 @@ extern u8 Stg40_RandomPartSlots[];
 extern u8 Stg40_HazardRevealChance[];
 extern u8 Stg40_BugNestRevealChance[];
 extern u8 *memset(u8 *s, s32 c, s32 n);
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
 extern s32 Stg40_EnemyInfoParts[];
 void Stg40_AutomapMoveMarker(s32 x, s32 y, s32 ox, s32 oy, s32 dir);
 extern GameState Save_GameState;
@@ -622,12 +504,12 @@ extern s32 Digi_GetModelFile(s32 id);
 extern s32 Digi_GetAnimFile(s32 arg0, s32 arg1);
 void Stg40_TurnQueueAdd(s32 a0);
 Stg40Ent48 *Stg40_FindEntByDigiId(s32 id);
-extern void RotMatrixYXZ(void *, Mat1F668 *);
+extern void RotMatrixYXZ(s16 *, Mat1F668 *);
 extern Mat1F668 GsWSMATRIX;
 extern void PushMatrix(void);
 extern void SetRotMatrix(Mat1F668 *m);
 extern void SetTransMatrix(Mat1F668 *m);
-extern s32 RotTransPers(Stg40Vec3 *v, s16 *out, s32 *dtz, s32 *flag);
+extern s32 RotTransPers(GfxQuadVert *v, s16 *out, s32 *dtz, s32 *flag);
 extern void PopMatrix(void);
 
 /* Four ground-quad corner offsets (x, z) read by Stg40_DrawEntityShadow. */
@@ -639,7 +521,7 @@ extern u8 Stg40_ShadowPrimIdx;          /* tile template index into Stg40FloorWo
 extern const Stg40Quad Stg40_ShadowCorners;
 extern void GsSetProjection(s32);
 extern void GsInitCoordinate2(Coord1F668 *, Coord1F668 *);
-extern s32 GsSetRefView2(Stg40RView *);
+extern s32 GsSetRefView2(GsRVIEW2 *);
 void Stg40_CamNextCommand(Actor *a0);
 void Stg40_CamMoveStep(Actor *a0);
 void Stg40_DamageBeetle(s32 n);
@@ -654,11 +536,11 @@ s32 Stg40_PickRandomPoint(Stg40CellPos *out, Stg40CellPoint *e, u8 key);
 void Stg40_ClearVisitedBits(void);
 void Stg40_SyncVisitedBits(s32 arg0);
 s32 Stg40_GetBeetlePart();
-void Stg40_AutomapReleaseTex(Stg40ImgWork *arg0);
+void Stg40_AutomapReleaseTex(Stg40AutomapWork *arg0);
 void Stg40_ObjSetAnim(); /* K&R definition: callers pass an int unconverted */
 s32 Stg40_ObjWaitAnimOrSkip(Actor *a0);
 s32 Stg40_GetPartLevel(s32 i);
-void Stg40_AutomapDrawModes(ActorWork *w);
+void Stg40_AutomapDrawModes(Stg40AutomapWork *w);
 void Stg40_AllocCellGrid(void);
 void Stg40_FreeCellGrid(void);
 void Stg40_FillCellGrid(void);
@@ -677,7 +559,7 @@ s32 Stg40_SpawnHazard(s32 a0, s32 a1, s32 a2, s32 a3); /* K&R definition (a2, a3
 s32 Stg40_GetRegionCells(u8 (*tbl)[2], s32 n);
 s32 Stg40_CheckEncounter(void);
 void Stg40_ObjSetAnimIfNew(Actor *a0, s32 a1);
-void Stg40_ObjQueueFiles(Stg40ObjQueueView *a0, s32 a1, s32 a2);
+void Stg40_ObjQueueFiles(Stg40ActWork *a0, s32 a1, s32 a2);
 s16 *Stg40_TurnQueueFind(s16 v);
 s16 Stg40_TurnQueueCurrent(void);
 void Stg40_CamStartMove(Stg40Blk20 *blk, s32 a1, s32 a2, s32 a3);
@@ -686,12 +568,12 @@ u16 Stg40_GetCellFlags(s32 x, s32 y);
 void Stg40_AutomapSetCell(s32 idx, s32 row, s32 val);
 void Stg40_ScrollUpdate(Actor *a0);
 void Stg40_ProjectGrid(Stg40FloorWork *w);
-void Stg40_FillTileCache(ActorWork *w);
+void Stg40_FillTileCache(Stg40FloorWork *w);
 s32 Stg40_PlayerTryMove(Stg40Ent48 *e);
 s16 Stg40_TurnQueueNext(void);
 void Stg40_AutomapInitTex(Stg40AutomapWork *w);
 void Stg40_AutomapRevealAround(Stg40AutomapWork *w);
-void Stg40_AutomapCycleClut(Stg40ImgWork *a0);
+void Stg40_AutomapCycleClut(Stg40AutomapWork *a0);
 void Stg40_AutomapFlush(Stg40AutomapWork *a0);
 s16 Stg40_AutomapInitDims(Stg40AutomapWork *a0);
 void Stg40_AutomapRedraw(Stg40AutomapWork *a0);
@@ -702,7 +584,7 @@ void Stg40_RelocPtr(u32 *p, u32 n);
 void Stg40_ObjStartFlash(Actor *a0, u8 a1);
 void Stg40_PlayerShowMsg(Actor *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
 void Stg40_ItemMenuRefresh(void);
-void Stg40_AutomapLoadClut(Stg40ImgWork *a0);
+void Stg40_AutomapLoadClut(Stg40AutomapWork *a0);
 s32 Stg40_PlayerCheckTileEvent(Actor *a0);
 s32 Stg40_PlayerCheckSporeBounce(Actor *a0);
 s32 Stg40_PlayerCheckStepHazard(Actor *a0);
@@ -716,15 +598,14 @@ extern s32 rsin(s32 a);
 extern s32 rcos(s32 a);
 extern u8 Stg40_GiftTakeChance[];
 extern u8 Stg40_GiftPointsByLevel[];
-extern void Actor_InitTransform(Actor *a0, s32 *a1, u16 a2); /* main: ContC40 * */
+extern void Actor_InitTransform(Actor *a0, s32 *a1, s32 a2); /* main: Actor * */
 extern void Anim_SetModelAnim(Actor *, s32);
-extern void Task_NextState1(Actor *arg0);
 s32 Stg40_GetTrapDisarmRank(s32 i);
 s32 Stg40_GetPartState(); /* defined (void); Stg40_PlayerChestTrapPrompt passes 7 (forwarded to Stg40_GetBeetlePart) */
 s32 Stg40_MsgWinGetChoice(s32 i);
 extern Stg40LinkedModelDef Stg40_LinkedModelTable[];
-extern const Stg40Col Stg40_PlayerExitFadeColor;
-extern const Stg40Col Stg40_EnemyFadeColor;
+extern const CVECTOR Stg40_PlayerExitFadeColor;
+extern const CVECTOR Stg40_EnemyFadeColor;
 s32 Stg40_ListUsableItems(Stg40ItemReq *a);
 void Stg40_GateUpdate(Actor *a0); /* void: Stg40_FixtureUpdate returns its leftover v0 through a cast */
 s32 Stg40_ChestUpdate(Actor *a0);
@@ -769,11 +650,8 @@ typedef struct {
 extern Stg40WallSide Stg40_WallSides[];
 extern u8 Stg40_WallPrimIdx[];
 
-typedef struct {
-    s16 x;
-    s16 y;
-} Stg40XY16;
-extern Stg40XY16 Stg40_DirOffsets[];
+/* Interleaved x/y direction deltas, including two wraparound pairs. */
+extern s16 Stg40_DirOffsets[20];
 extern Stg40ItemReq Stg40_ObstacleItemReqs[];
 extern s32 Item_CheckId(s32 arg0);
 extern Stg40Ent48 *Stg40_FindEntAt(s16 x, s16 y);
@@ -782,7 +660,7 @@ extern Stg40Ent48 *Stg40_FindEntAt(s16 x, s16 y);
 typedef struct {
     /* 0x0 */ s16 chars[7];
 } Stg40DigiName;
-void Stg40_FloodFillRoom(s32 buf, s32 a1, s32 x, s32 y, s32 flag);
+void Stg40_FloodFillRoom(Stg40FillPt *buf, s32 a1, s32 x, s32 y, s32 flag);
 void Stg40_LabelFilledCells(void);
 
 /* part 36 salvage */
@@ -793,9 +671,8 @@ extern void Gfx_DrawTexModel(Actor *, s32);
 extern void Anim_StepModelAnim(Actor *);
 void Stg40_ClearCellOccupied(s32 x, s32 y);
 void Stg40_SetCellOccupied(s32 x, s32 y, s32 flag);
-extern void Task_SetState2(Actor *arg0, u32 arg1);
 void Stg40_ScrollStep(Actor *a0);
-extern s32 Gfx_ReserveTexSlot(void);
+extern GfxTexSlot *Gfx_ReserveTexSlot(void);
 extern u16 Stg40_AutomapClut[];
 extern s32 Flag_SelectBranch(s32 arg0);
 extern void Text_OpenMsgClearChoice(void *arg0, s32 arg1);
@@ -826,19 +703,19 @@ typedef struct {
     /* 0x08 */ s32 nameText;   /* text handle */
     /* 0x0C */ s32 scale;   /* scale ramp */
     /* 0x10 */ s16 partMask;  /* part mask */
-    /* 0x12 */ s16 shownHp;  /* cursor x */
-    /* 0x14 */ s16 shownMp;  /* cursor y */
+    /* 0x12 */ s16 shownHp;  /* displayed HP */
+    /* 0x14 */ s16 shownMp;  /* displayed MP */
 } Stg40HudWork;
 
-/* Actor.u34.children container of Stg40_HudUpdate: a child task handle at 0. */
+/* Actor.children container of Stg40_HudUpdate: a child task handle at 0. */
 typedef struct {
     /* 0x0 */ Actor *bitsWinTask;
 } Stg40HudChildren;
 
 extern void Mem_FillWordsNeg1(s32 *arg0, s32 arg1);
 extern void Text_CloseArray(s32 *arg0, s32 arg1);
-extern s32 Math_RampToOne(s32 arg0, s32 *arg1);
-extern s32 Math_RampToZero(s32 arg0, s32 *arg1);
+extern s32 Math_RampToOne(Actor *arg0, s32 *arg1);
+extern s32 Math_RampToZero(Actor *arg0, s32 *arg1);
 extern void Text_OpenById(void *a0, s32 a1, s32 a2, Halves a3);
 extern void Text_SetOtLayer(s32 a0, s32 a1);
 
@@ -850,12 +727,12 @@ s32 Stg40_PlayerCheckEnemyInfo(Actor *a0);
 void Stg40_RevealRoom(Stg40AutomapWork *w, s32 x, s32 y);
 void Stg40_RevealCell(Stg40AutomapWork *w, s32 x, s32 y);
 
-s16 Stg40_ListPartyDigi(s32 mode);
+s32 Stg40_ListPartyDigi(s32 mode);
 
-s32 Stg40_AiPathChase(Stg40Ent48 *e, Pair54 *out);
-s32 Stg40_AiPathFlee(Stg40Ent48 *e, Pair54 *out);
-s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, Pair54 *out);
-s32 Stg40_AiPathToTarget(Stg40Ent48 *e, Pair54 *out);
+s32 Stg40_AiPathChase(Stg40Ent48 *e, S16Pair *out);
+s32 Stg40_AiPathFlee(Stg40Ent48 *e, S16Pair *out);
+s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, S16Pair *out);
+s32 Stg40_AiPathToTarget(Stg40Ent48 *e, S16Pair *out);
 s32 Stg40_DeltaToOctant(s32 dx, s32 dy);
 
 extern s32 Stg40_ShootMsgIds[];
@@ -872,13 +749,12 @@ typedef struct {
     /* 0x4 */ s16 tableIndex;
 } Stg40Arg207;
 
-extern void Task_Create(u32, s32 *, s32);
 void Stg40_PlayerUpdate(Actor *a0);
 void Stg40_EnemyUpdate(Actor *a0);
 s32 Stg40_ObjStepMove(Stg40Ent48 *e);
 Stg40Cell *Stg40_GetCell(s32 x, s32 y);
 
-void Stg40_ChestQueueModel(Stg40ObjQueueView *a0, s32 a1);
+void Stg40_ChestQueueModel(Stg40ActWork *a0, s32 a1);
 
 /* Actor.work of the task behind Stg40_EnemyInfoTask (Stg40_EnemyInfoUpdate). */
 typedef struct {
@@ -929,15 +805,14 @@ void Stg40_PlayerInput(Actor *a0);
 void Stg40_PlayerTriggerTrap(Actor *a0);
 void Stg40_PlayerShootObstacle(Actor *a0);
 
-
-/* Object behind Stg40_RootChildren: a Task_Create slot at 0x10 (Stg40_PlayerItemMenu). */
+/* Fixed prefix of the dungeon root's child slots. */
 typedef struct {
-    u8 _pad00[0x04];
-    /* 0x04 */ s32 menuTask;        /* child task (Actor *) (Stg40_RootUpdate) */
-    /* 0x08 */ s32 hudTask;        /* child task (Actor *) (Stg40_RootUpdate) */
-    u8 _pad0C[0x04];
-    /* 0x10 */ s32 itemMenuTask;       /* child task (Actor *) */
-    /* 0x14 */ s32 enemyInfoTask;       /* child task (Actor *) (Stg40_PlayerEnemyInfo) */
+    Actor *textBoxTask;
+    /* 0x04 */ Actor *menuTask;        /* Stg40_RootUpdate */
+    /* 0x08 */ Actor *hudTask;        /* Stg40_RootUpdate */
+    Actor *reserved0C;
+    /* 0x10 */ Actor *itemMenuTask;
+    /* 0x14 */ Actor *enemyInfoTask;       /* Stg40_PlayerEnemyInfo */
 } Stg40RootTasks;
 
 extern u16 Stg40_FloorBitsPal[10];
@@ -950,12 +825,11 @@ typedef struct {
 extern const Stg40BeetleIdTable Stg40_BeetleDigiIds;
 extern s32 Menu_TopMenuResult;
 extern void Item_CompactBag(void);
-extern void Task_SetState3(Actor *arg0, u32 arg1);
 void Stg40_ScrollToFollow(Stg40Loc *loc, s32 a1);
 void Stg40_ItemMenuMoveCursor(void);
 
 /* p36 agent g */
-extern void Enemy_GetSetSummary(void *a0, Out1DB68 *out);
+extern void Enemy_GetSetSummary(s32 id, EnemySetSummary *out);
 extern u8 Stg40_EnemyAiTable[];
 extern u8 Stg40_EnemyPaceTable[];
 s32 Stg40_IsScrollDone(void);
@@ -963,11 +837,11 @@ extern Stg40ItemReq Stg40_GiftGunReq;
 void Stg40_DrawEntityShadow(Stg40Loc *loc);
 void Stg40_SetModelTint(Actor *a0, u8 on, u8 r, u8 g, u8 b);
 extern u8 Stg40_FlashPattern[];
-extern Stg40Col Stg40_FlashColors[];
+extern CVECTOR Stg40_FlashColors[];
 s32 Stg40_PickRandomPart(void);
 void Beetle_SetPartBroken(s32 i, s32 v);
 extern s32 Digi_CountByState(s32 mode);
-extern u8 Beetle_GetDigiCapacity(void);
+extern s32 Beetle_GetDigiCapacity(void);
 
 /* Task descriptors (Stg40_TaskDescs rows). */
 extern TaskDesc Stg40_RootDesc;
@@ -983,10 +857,8 @@ extern TaskDesc Stg40_AutomapDesc;
 extern TaskDesc Stg40_CameraDesc;
 extern TaskDesc *Stg40_TaskDescs[];
 
-/* .bss of each unit, in retail order. STAG4000.PRO carries its .bss in the file, after all
- * .data. cc1 writes a unit's uninitialised globals in first-declaration order, so this list
- * sets the layout. Retail aspsx padded each file's .bss to 8 and 8-aligned objects of 8 bytes
- * or more; maspsx --bss-align does the same here. */
+/* BSS storage and padding are defined in asm/USA/stag4000/retail_bss.s.
+ * These declarations do not control allocation order. */
 /* stag4000.c */
 extern Actor *Stg40_RootTask;
 extern Stg40RootTasks *Stg40_RootChildren;
@@ -1006,7 +878,7 @@ extern s32 *Stg40_MsgWinTexts;
 extern s32 D_80072B88[2];
 extern u8 Stg40_DigitBufs[4][8];
 /* automap.c */
-extern Stg40TileGrid *Stg40_AutomapWork;
+extern Stg40AutomapWork *Stg40_AutomapWork;
 /* cellgrid.c */
 extern s32 Stg40_LabelRoomsCur;
 /* camera.c */

@@ -1,29 +1,9 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
-#include "stag3000/battlestate.h"
-#include "stag3000/fighter.h"
-#include "stag3000/fightmsg.h"
-#include "stag3000/popup.h"
-#include "stag3000/interruptselect.h"
+#include "stag3000/result.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
-void Stg30_ResultInit(Actor *a0, Stg30Pair *args);
-void Stg30_ResultUpdate(Actor *a0);
-void Stg30_ResultDestroy(Actor *a0);
-void Stg30_ResultDraw(Actor *a0);
 /* Level-up stat gain tables. */
 u16 Stg30_HpMpGrowth[6][3][4] = {
     { { -1, 0, 1, 2 }, { -1, 0, 0, 1 }, { -2, -1, 0, 1 } },
@@ -63,12 +43,20 @@ Stg30TextRec Stg30_ResultTextLayout[] = {
     { 9, 0x5F, 0, 0, { 37, 170 } },
     { 9, 0x60, 0, 1, { 36, 183 } },
 };
-s32 Stg30_ResultParts[] = { 0x01A1000C, 0x01A1000D, 0x01A1000E, 0x01A10010, 0x01A1000F, 0x01A10011 };
+s32 Stg30_ResultParts[] = {
+    CD_ENTRY(CD_FILE_FIGHT000, 0xC),
+    CD_ENTRY(CD_FILE_FIGHT000, 0xD),
+    CD_ENTRY(CD_FILE_FIGHT000, 0xE),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x10),
+    CD_ENTRY(CD_FILE_FIGHT000, 0xF),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x11),
+};
 TaskDesc Stg30_ResultDesc = {
-    (TaskInitFn)Stg30_ResultInit, Stg30_ResultUpdate, Stg30_ResultDestroy, Stg30_ResultDraw, 0x5C, 0,
+    Stg30_ResultInit, Stg30_ResultUpdate, Stg30_ResultDestroy, Stg30_ResultDraw, 0x5C, 0,
 };
 
-void Stg30_ResultInit(Actor *a0, Stg30Pair *args) {
+void Stg30_ResultInit(Actor *a0, s32 argument) {
+    Stg30Pair *args = (Stg30Pair *)argument;
     ((Stg30ResultWork *)a0->work)->pair = *args;
 }
 
@@ -95,6 +83,7 @@ u8 *Stg30_NumToDigits(u8 *out, s32 n) {
 }
 
 void Stg30_LevelUpStats(DigiRosterEntry *e) {
+    /* Read the stored halfwords unsigned, as retail growth arithmetic does. */
     u16 *p;
     s32 r;
     s32 c;
@@ -106,9 +95,9 @@ void Stg30_LevelUpStats(DigiRosterEntry *e) {
     lv = e->level;
     for (k = 0; k < 2; k++) {
         if (k == 0) {
-            p = &e->maxHp;
+            p = (u16 *)&e->maxHp;
         } else {
-            p = &e->maxMp;
+            p = (u16 *)&e->maxMp;
         }
         r = Rand_Next() & 3;
         c = Digi_GetStatGrowth(e->digiId, k);
@@ -137,7 +126,7 @@ void Stg30_LevelUpStats(DigiRosterEntry *e) {
         if (k == 0) {
             p = (u16 *)&e->attack;
         } else {
-            p = &e->defense;
+            p = (u16 *)&e->defense;
         }
         r = Rand_Next() & 3;
         c = Digi_GetStatGrowth(e->digiId, k + 2);
@@ -182,7 +171,7 @@ void Stg30_LevelUpStats(DigiRosterEntry *e) {
 
 void Stg30_ResultUpdate(Actor *a0) {
     Stg30ResultWork *w = (Stg30ResultWork *)a0->work;
-    Stg30TextArgs args;
+    TextOpenArgs args;
     Stg30TextRec *r;
     s32 i;
     s32 j;
@@ -217,9 +206,9 @@ void Stg30_ResultUpdate(Actor *a0) {
                 r = &Stg30_ResultTextLayout[j];
                 if (r->slot == 9 || Stg30_Battle.digis[r->slot].digiId != 0) {
                     if (r->src < 3) {
-                        args.text = (s32)Stg30_BattleDigiNames[r->src].name;
+                        args.text = (s32)Stg30_Battle.digis[r->src].name;
                     } else {
-                        args.text = (s32)Cd_GetFileEntry(r->src | 0x1FD0000);
+                        args.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, r->src));
                     }
                     if (j == 7) {
                         args.strArg0 = (s32)Stg30_NumToDigits(w->buf0, w->pair.field_0);
@@ -233,7 +222,7 @@ void Stg30_ResultUpdate(Actor *a0) {
                     args.charAdvance = 0;
                     args.lineAdvance = 0;
                     args.charDelay = 0;
-                    Text_Open(&w->text[j], (TextOpenArgs *)&args);
+                    Text_Open(&w->text[j], &args);
                 }
             }
             Task_NextState1(a0);
@@ -272,9 +261,9 @@ void Stg30_ResultDraw(Actor *a0) {
                 break;
             }
             if (Stg30_Battle.leveledUp[i] != 0) {
-                Gfx_HidePartsByMask((GfxPartMaskView *)p, 0);
+                Gfx_HidePartsByMask(p, 0);
             } else {
-                Gfx_HidePartsByMask((GfxPartMaskView *)p, 0x10);
+                Gfx_HidePartsByMask(p, 0x10);
             }
             Gfx_SetPartsNumber(p, 1, 8, Stg30_Battle.digis[i].exp);
             Gfx_SetPartsNumber(p, 4, 8, w->expToNext[i]);
@@ -285,7 +274,7 @@ void Stg30_ResultDraw(Actor *a0) {
             break;
         }
         if (draw) {
-            Gfx_DrawParts((EntA0 *)p);
+            Gfx_DrawParts(p);
         }
     }
 }

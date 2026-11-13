@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/windowtest.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -72,33 +74,33 @@ void Stg00_WindowTestTask(Actor *arg0) {
 
 void Stg00_WindowTestDraw(Actor *arg0) {
     Stg00CountWork *w = (Stg00CountWork *)arg0->work;
-    EntA0 *e = Cd_GetFileEntry(0x770000);
-    Stg00Part *p;
+    GfxPart *e = Cd_GetFileEntry(CD_ENTRY(CD_FILE_WINDOW03, 0x0));
+    GfxPart *p;
 
     Gfx_HidePartsByMask(e, Stg00_WindowTestMasks[w->cursor]);
-    p = (Stg00Part *)e;
+    p = e;
     while (p->fileId != 0) {
-        if (p->partMask & Stg00_WindowTestParts[w->cursor].spinMask) {
+        if (p->groupMask & Stg00_WindowTestParts[w->cursor].spinMask) {
             p->unscaled = 0;
             if (w->holdDelay != 0) {
                 w->holdDelay--;
             } else {
-                p->rotX += 0x20;
+                p->rotation.angles.values[0] += 0x20;
             }
         }
-        if (p->partMask & Stg00_WindowTestParts[w->cursor].frontMask) {
-            if ((p->rotX + 0x400) & 0x800) {
+        if (p->groupMask & Stg00_WindowTestParts[w->cursor].frontMask) {
+            if ((p->rotation.angles.values[0] + 0x400) & 0x800) {
                 p->visible = 0;
             }
         }
-        if (p->partMask & Stg00_WindowTestParts[w->cursor].backMask) {
-            if ((p->rotX - 0x418) & 0x800) {
+        if (p->groupMask & Stg00_WindowTestParts[w->cursor].backMask) {
+            if ((p->rotation.angles.values[0] - 0x418) & 0x800) {
                 p->visible = 0;
             }
         }
-        if (p->partMask & Stg00_WindowTestParts[w->cursor].resetMask) {
+        if (p->groupMask & Stg00_WindowTestParts[w->cursor].resetMask) {
             p->unscaled = 1;
-            p->rotX = 0;
+            p->rotation.angles.values[0] = 0;
         }
         p++;
     }

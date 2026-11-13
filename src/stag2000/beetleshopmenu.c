@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/beetleshopmenu.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_BeetleShopMenuUpdate(Actor *a);
@@ -64,7 +66,7 @@ void Stg20_BeetleShopMenuDestroy(Actor *a) {
 }
 
 void Stg20_BeetleShopMenuDraw(Actor *a) {
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0xC930008);
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TNKCON00, 0x8));
     GfxPart *q;
 
     for (q = p; q->fileId != 0; q++) {
@@ -74,5 +76,5 @@ void Stg20_BeetleShopMenuDraw(Actor *a) {
             q->y = -0x62;
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

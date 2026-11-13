@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "main/156C.h"
+#include "main/task.h"
 
 /* STAG3500 (Ovl_FileIds id 6, gameMode 0x7xx). */
 
@@ -17,17 +18,12 @@ typedef struct {
     /* 0x08 */ s32 mask;
 } Stg35Slide;
 
-/* File-load request: field_0 is a Cd file id (Stg35_PartsDraw passes it to Cd_GetFileEntry),
-   field_4 the load mode (1 or 2, switched on by Stg35_PartsDraw), field_C the two
-   part-slide slots (Stg35_TextSetColor writes the first word directly). */
+/* Parts file request and two slide controllers (Stg35_PartsDraw). */
 typedef struct {
     /* 0x00 */ s32 fileId;
     /* 0x04 */ s32 mode;
     /* 0x08 */ s32 scaleY;
-    /* 0x0C */ union {
-        s32 color;
-        Stg35Slide slide[2];
-    } u;
+    /* 0x0C */ Stg35Slide slide[2];
 } Stg35PartsLayout; /* size 0x24 (Stg35_PartsAlloc allocates 0x24) */
 
 /* Handle whose first word points at a Stg35PartsLayout (Stg35_PartsDraw argument). */
@@ -132,7 +128,6 @@ typedef struct {
     /* 0x00 */ Stg35Vec3 field_0;
 } Stg35VecWork;
 
-
 /* Work of the task 0x708 read by Stg35_HudStartGauge .. Stg35_HudPeekGaugeLevel. */
 typedef struct {
     /* 0x00 */ s32 hpTarget;           /* target */
@@ -212,7 +207,6 @@ typedef struct {
     /* 0x34 */ Stg35BattleChildren *children;
 } Stg35ChildOwner;
 
-
 extern GameState Save_GameState;
 
 /* 6-byte entries of the lists pointed to by Stg35_SkillGroups (end at field_0 == 0). */
@@ -261,18 +255,6 @@ typedef struct {
     u8 _pad82[0x02];
 } Stg35CamWork;
 
-/* Stack block passed to GsSetRefView2. */
-typedef struct {
-    /* 0x00 */ s32 vpx;
-    /* 0x04 */ s32 vpy;
-    /* 0x08 */ s32 vpz;
-    /* 0x0C */ s32 vrx;
-    /* 0x10 */ s32 vry;
-    /* 0x14 */ s32 vrz;
-    /* 0x18 */ s32 rz;
-    /* 0x1C */ Coord1F668 *super;
-} Stg35RefView;
-
 /* 7-word argument block passed to Task_Create(7, ...) (Stg35_SpawnSkillHitFx, Stg35_SpawnSkillCastFx). */
 typedef struct {
     /* 0x00 */ s32 modelFile;
@@ -309,28 +291,6 @@ typedef struct {
     /* 0x0C */ s32 start;             /* start sector */
     /* 0x10 */ s32 end;               /* end sector */
 } Stg35CdWork;
-
-/* Actor.u38 transform viewed with the position / vertical speed words. */
-typedef struct {
-    u8 _pad00[0x30];
-    /* 0x30 */ s32 posX;
-    /* 0x34 */ s32 posY;
-    /* 0x38 */ s32 posZ;
-    u8 _pad3C[0x0C];
-    /* 0x48 */ s32 moveDeltaX;
-    /* 0x4C */ s32 moveDeltaY;
-    /* 0x50 */ s32 moveDeltaZ;
-} Stg35Xform;
-
-/* ActorModel viewed with the fade colour bytes at 0x38 (as STAG0000 Stg00ModelFade). */
-typedef struct {
-    u8 _pad00[0x34];
-    /* 0x34 */ s16 clutRow;
-    /* 0x36 */ s16 tpageBits;
-    /* 0x38 */ u8 flatR;
-    /* 0x39 */ u8 flatG;
-    /* 0x3A */ u8 flatB;
-} Stg35ModelFade;
 
 /* Actor.work of the battle script runner Stg35_BattleScriptTask. */
 typedef struct {
@@ -375,15 +335,14 @@ extern s32 Stg35_DefaultTargets[];
 extern Stg35SkillGroupEntry *Stg35_SkillGroups[6];
 extern s32 Gfx_ZeroVector[];
 
-extern void Actor_InitTransform(ContC40 *a0, s32 *a1, u16 a2);
+extern void Actor_InitTransform(Actor *a0, s32 *a1, s32 a2);
 extern void Gfx_ResetModelBones(Actor *);
-extern void Task_SetState1(Actor *arg0, u32 arg1);
 extern void Cd_FreeFile(s32 fileId);
 extern void Text_Open(void *, TextOpenArgs *);
 extern void Gfx_SetPartsNumber(GfxPart *, s32, s32, s32);
 extern void RotMatrixYXZ(s16 *, Mat1F668 *);
 extern void GsSetProjection(s32);
-extern s32 GsSetRefView2(Stg35RefView *);
+extern s32 GsSetRefView2(GsRVIEW2 *);
 extern void Stg35_TextFree(Stg35TextHandle *arg0);
 extern void Stg35_RectFree(Stg35SpriteHandle *arg0);
 extern void Stg35_RectDraw(Stg35SpriteHandle *arg0);
@@ -392,32 +351,28 @@ extern void Stg35_FighterQueueHomeReset(Actor *arg0);
 
 extern void Text_Close(s32 *slot);
 extern void Mem_Zero(void *a0, s32 a1);
-extern void Task_DefaultDestroy(Actor *arg0);
 extern void Stg35_PartsDraw(Stg35PartsHandle *arg0);
 extern void Stg35_BuildSkillScript(s32 arg0);
-extern s32 Mem_Alloc(s32, s32);
-extern void Mem_Free(ActorWork *arg0);
+extern void Mem_Free(void *arg0);
 extern s32 Skill_GetNameText(s32 arg0);
 extern s32 func_8001E8D0(s32 id);
-extern s32 CdControlF(s32, s32);
+extern s32 CdControlF(s32, u8 *);
 extern void Snd_PlayById(s32, s32);
 extern void Gpu_InitDoubleBuffer(s32 w, s32 h, s32 mode, s32 inter);
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
 extern void Anim_SetModelAnim(Actor *, s32);
 extern ActorModel *Gfx_AttachModel(Actor *, s32);
 extern void Actor_UpdateTransform(Actor *);
 extern void Gfx_CalcModelBoneMatrices(Actor *);
 extern void Gfx_DrawTexModel(Actor *, s32);
 extern s32 Math_CycleRange(s32, s32, s32, s32);
-extern void Task_NextState0(Actor *arg0);
-extern TaskEntry *Task_FindFirst(s32 arg0, s32 arg1, s32 arg2);
 extern void Stg35_PartsAlloc(Stg35PartsHandle *arg0);
 extern void Stg35_PartsFree(Stg35PartsHandle *arg0);
 extern void Stg35_PartsSetFile(Stg35PartsHandle *arg0, s32 arg1);
 extern void Stg35_PartsSetPalette(Stg35PartsHandle *arg0, s32 arg1, s32 arg2);
 extern void Stg35_PartsHideByMask(Stg35PartsHandle *arg0, s32 arg1);
 extern void Stg35_TextSetLayout(Stg35TextHandle *arg0, s32 arg1, s32 arg2, s32 arg3);
-extern void Stg35_TextSetColor(Stg35PartsHandle *arg0, s32 arg1);
+extern void Stg35_TextSetColor(Stg35TextHandle *arg0, s32 arg1);
 extern void Stg35_TextSetSysMsg(Stg35TextHandle *arg0, s32 arg1);
 extern void Stg35_TextSetSkillName(Stg35TextHandle *arg0, s32 arg1);
 extern void Stg35_TextOpen(Stg35TextHandle *arg0);
@@ -433,7 +388,7 @@ extern s32 Stg35_ScaleBarLen(s32 arg0, s32 arg1, s32 arg2);
 extern s32 Stg35_ApplySkillDamage(s32 arg0, s32 arg1, s32 arg2);
 extern void Stg35_FindSkillGroup(u8 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4);
 extern void Stg35_TextAlloc(Stg35TextHandle *arg0);
-extern void Stg35_TextSetString(Stg35PartsHandle *arg0, s32 arg1);
+extern void Stg35_TextSetString(Stg35TextHandle *arg0, s32 arg1);
 extern void Stg35_TextClose(Stg35TextHandle *arg0);
 extern void Stg35_RectAlloc(Stg35SpriteHandle *arg0);
 extern void Stg35_TurnOrderClear(void);
@@ -475,15 +430,6 @@ extern void Stg35_ShowWinnerSide(Stg35ChildOwner *arg0, s32 arg1);
 extern void Stg35_ShowAllDigi(Stg35ChildOwner *arg0);
 
 /* Main-exe functions, declared the way this overlay calls them. */
-extern void Task_Create(u32 id, s32 *slot, s32 arg);
-extern void Task_NextState1(Actor *arg0);
-extern void Task_NextState2(Actor *arg0);
-extern void Task_NextState3(Actor *arg0);
-extern void Task_NextState4(Actor *arg0);
-extern void Task_SetState0(Actor *arg0, u32 arg1);
-extern void Task_SetState4(Actor *arg0, u32 arg1);
-extern void Task_SetState01(Actor *arg0, u32 arg1, u32 arg2);
-extern TaskEntry *Task_FindNext(void);
 extern void Gpu_AllocPacketBufs(s32 a0);
 extern void Sys_SetFrameRate30(void);
 extern void Gpu_SetBgClearColor(s32 a0, s32 a1, s32 a2);
@@ -491,15 +437,15 @@ extern void Gpu_ClearScreens(void);
 extern void Gfx_FadeInFromBlack(s32 arg0);
 extern void Gfx_FadeOutToBlack(s32 arg0);
 extern void Gfx_InitLights(void);
-extern void Gfx_DrawParts(s32);
+extern void Gfx_DrawParts(void *parts);
 extern void Gfx_DrawWireModel(Actor *a0, s32 mode, CVECTOR *col);
 extern void SetDrawMode(Stg35DrMode *p, s32 dfe, s32 dtd, s32 tpage, s32 tw);
 extern void GsInitCoordinate2(Coord1F668 *, Coord1F668 *);
 extern void Anim_StepModelAnim(Actor *);
 extern s32 Digi_GetAnimFile(s32 arg0, s32 arg1);
 extern s32 Anim_HasModelAnim(Actor *a0, s32 n);
-extern void Actor_StopAxisMotion(Ctx38 *arg0, s32 arg1);
-extern void Actor_SetAxisMotion(Ctx38 *arg0, s32 arg1, Elem12 *arg2);
+extern void Actor_StopAxisMotion(Actor *arg0, s32 arg1);
+extern void Actor_SetAxisMotion(Actor *arg0, s32 arg1, AxisMotion *arg2);
 extern s32 Digi_GetModelFile(s32 id);
 extern u8 *Digi_GetDefaultName(s32);
 extern s32 Math_PingPongRange(s32 v, s32 div, s32 lo, s32 hi);
@@ -517,16 +463,16 @@ extern s32 CdControlB(u8 com, u8 *param, u8 *result);
 extern u8 *CdIntToPos(s32 i, u8 *p);
 extern s32 CdPosToInt(void *);
 extern s32 CdSync(s32 mode, u8 *result);    /* the main C stub is void(void) */
-extern s32 CdLastCom(void);                 /* main: u8 */
-extern s32 func_8001E79C(s32 id);           /* main: s16 */
-extern s32 Digi_GetHitFxOffsetY(s32 id);           /* main: s16 */
+extern s32 CdLastCom(void);
+extern s32 func_8001E79C(s32 id);
+extern s32 Digi_GetHitFxOffsetY(s32 id);
 extern void Digi_GetCastFxOffsets(s32 a0, void *a1);
 extern void Skill_GetFxSet(s32 id, s32 n, s16 *a, s16 *b);
 extern s32 Skill_GetCastAnim(s32 id);
 extern s32 Skill_GetPartsEntry(s32 id);
-extern s32 *Skill_GetShotXa(s32 id);
-extern s32 Skill_GetPower(s32 id);           /* main: s16 */
-extern u16 Skill_GetSpecialty(s32 id);
+extern SkillShotXa *Skill_GetShotXa(s32 id);
+extern s32 Skill_GetPower(s32 id);
+extern s32 Skill_GetSpecialty(s32 id);
 
 extern SysState Sys_State;
 extern PadState Pad_State[];
@@ -539,9 +485,9 @@ extern s16 Stg35_MatchupLabelMsgs[];
 extern Stg35XY Stg35_MatchupPartyPos[];
 extern Stg35XY Stg35_MatchupTamerPos[];
 extern s32 Stg35_GaugeDefPercent[];
-extern Elem12 Stg35_HitReactHop1Motion;
-extern Elem12 Stg35_HitReactHop2Motion;
-extern Elem12 Stg35_HitReactPushMotion;
+extern AxisMotion Stg35_HitReactHop1Motion;
+extern AxisMotion Stg35_HitReactHop2Motion;
+extern AxisMotion Stg35_HitReactPushMotion;
 extern s32 Stg35_XaTrackStart[];
 extern s32 Stg35_XaTrackLength[];
 extern Stg35XY Stg35_HpBarPosP1[];
@@ -551,7 +497,6 @@ extern s16 Stg35_CloseUpVpz[];
 extern s16 Stg35_CloseUpVry[];
 extern s16 Stg35_BattleScript[];              /* battle script buffer (bss) */
 extern s32 Stg35_CamShotVariant;
-
 
 /* rodata {1, 2, 0x10}: Stg35_RoundBannerTask copies it to the stack as a whole (the local's initializer) */
 typedef struct {

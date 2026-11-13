@@ -1,5 +1,7 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/mapbg.h"
+#include "stag2000/walker.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_MapBgInit(Actor *a, s32 v);
@@ -8,10 +10,8 @@ void Stg20_MapBgDraw(Actor *a);
 
 Stg20Pos2 Stg20_ShakeOffsets[4] = { { -1, -1 }, { 0, 2 }, { 2, -2 }, { 0, 2 } };
 TaskDesc Stg20_MapBgDesc = {
-    (TaskInitFn)Stg20_MapBgInit, Stg20_MapBgUpdate, Task_DefaultDestroy, Stg20_MapBgDraw, 0x38, 0,
+    Stg20_MapBgInit, Stg20_MapBgUpdate, Task_DefaultDestroy, Stg20_MapBgDraw, 0x38, 0,
 };
-
-u8 Stg20_MapGrid[24][24];
 
 void Stg20_BuildMapGrid(Actor *a) {
     s32 x, y;
@@ -89,8 +89,8 @@ void Stg20_MapBgUpdate(Actor *a) {
                 a->elapsed = 0;
                 Task_NextState2(a);
             case 1:
-                w->field_2C += Stg20_ShakeOffsets[((Stg20BlinkTask *)a)->frameCount & 3].x;
-                w->geomY += Stg20_ShakeOffsets[((Stg20BlinkTask *)a)->frameCount & 3].y;
+                w->field_2C += Stg20_ShakeOffsets[a->frameCount & 3].x;
+                w->geomY += Stg20_ShakeOffsets[a->frameCount & 3].y;
                 if (a->elapsed >= 0x78) {
                     Task_SetState1(a, 0);
                 }
@@ -109,10 +109,10 @@ void Stg20_MapBgDraw(Actor *a) {
     s32 gy = 0;
     Stg20LoadWork *w = (Stg20LoadWork *)a->work;
     Actor *e;
-    AllocC40 *t;
+    ActorTransform *t;
     GfxPartPkt *p;
     GfxPartOTag *ot;
-    GfxPartTexSlot *tex;
+    GfxTexSlot *tex;
     GfxPart *parts;
     GfxPart *q;
     s32 n;
@@ -130,7 +130,7 @@ void Stg20_MapBgDraw(Actor *a) {
             n = 0x14;
         }
         for (j = 0; j < n; j++) {
-            t = ((ContC40 *)e)->transform;
+            t = e->transform;
             Actor_ProjectToScreen(e);
             if (t->screenX < -0x18) {
                 w->field_2C += (s16)(-t->screenX - 0x18) >> 3;
@@ -154,9 +154,9 @@ void Stg20_MapBgDraw(Actor *a) {
     p = (GfxPartPkt *)Sys_State.packet.addr;
     for (sx = gx - 0xA0, i = 0; i < 10; i++) {
         if (w->ids[i] != 0) {
-            tex = (GfxPartTexSlot *)Gfx_FindOrLoadTexSlot(w->ids[i]);
+            tex = Gfx_FindOrLoadTexSlot(w->ids[i]);
             do {
-                p->s.c = *(Col1CE9C *)&Gfx_NeutralRgb;
+                p->s.c = Gfx_NeutralRgb;
                 p->s.tag.len = 4;
                 p->s.c.code = 0x64;
                 x = sx + i * 64;
@@ -167,7 +167,7 @@ void Stg20_MapBgDraw(Actor *a) {
                 if (p->s.x0 > 0xA0) {
                     break;
                 }
-                p->s.u0 = tex->u;
+                p->s.u0 = tex->uOffset;
                 p->s.w = 0x40;
                 p->s.y0 = gy - 0x80;
                 p->s.v0 = 0;
@@ -194,12 +194,12 @@ void Stg20_MapBgDraw(Actor *a) {
             q->x = gx + 0xA0;
             q->y = gy;
         }
-        Gfx_DrawParts((s32)parts);
+        Gfx_DrawParts(parts);
     }
 }
 
 void Stg20_StartBgShake(void) {
-    Actor *a = (Actor *)Task_FindFirst(0x301, -1, -1);
+    Actor *a = Task_FindFirst(0x301, -1, -1);
 
     if (a != NULL && a->stateLevel0 == 1) {
         Task_SetState1(a, 1);

@@ -2,7 +2,7 @@
 #define STAG3000_RESULT_H
 
 /* Functions src/stag3000/result.c defines. */
-void Stg30_ResultInit(Actor *a0, Stg30Pair *args);
+void Stg30_ResultInit(Actor *a0, s32 argument);
 u8 *Stg30_NumToDigits(u8 *out, s32 n);
 void Stg30_LevelUpStats(DigiRosterEntry *e);
 void Stg30_ResultUpdate(Actor *a0);

@@ -16,15 +16,13 @@ exactly the lines the compiler reports as "structure has no member named `old'",
 repeating until the file compiles clean. A batch must not rename the same old field name in
 two structs (the error would not say which one it means).
 
-Names never change bytes; run `python tools/build_dw2.py` afterwards.
+Names never change bytes; run `make` afterwards.
 """
 import argparse
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -84,18 +82,9 @@ def struct_span(text, name):
 
 
 def compile_errors(extra):
-    import build_dw2 as B
-    d = tempfile.mkdtemp()
-    try:
-        i = os.path.join(d, "x.i")
-        flags = [x for x in B.CPP_FLAGS if x != "-P"]  # keep line markers to map errors back
-        r = subprocess.run([B.cpp_bin()] + flags + extra + ["-o", i, SRC], capture_output=True, text=True)
-        if r.returncode:
-            sys.exit("cpp failed:\n" + r.stderr[-2000:])
-        r = subprocess.run([B.cc1_bin()] + B.CC1_FLAGS + ["-o", os.path.join(d, "x.s"), i],
-                           capture_output=True, text=True)
-    finally:
-        shutil.rmtree(d, ignore_errors=True)
+    r = subprocess.run([os.environ.get('MAKE', 'make'), '--no-print-directory', 'diagnose',
+                        'SOURCE=' + SRC, 'CPP_EXTRA=' + ' '.join(extra)],
+                       cwd=ROOT, capture_output=True, text=True)
     # cc1 reports source file:line through cpp's line markers
     errs = []
     for l in r.stderr.split("\n"):

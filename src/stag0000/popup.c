@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/popup.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -12,7 +14,7 @@
 #include "stag0000/digimodel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg00_PopupInit(Actor *arg0, Stg00Vec3 *arg1);
+void Stg00_PopupInit(Actor *arg0, s32 argument);
 void Stg00_PopupTask(Actor *arg0);
 void Stg00_PopupDraw(Actor *arg0);
 
@@ -20,17 +22,18 @@ s32 Stg00_PopupItemMasks[] = { 0xB, 0xD, 0xE, 0x7 };
 s32 Stg00_PopupNumMasks[] = { 0x16, 0xD, 0xB };
 s32 Stg00_PopupNumParts[] = { 8, 0x10, 0x10 };
 TaskDesc Stg00_PopupDesc = {
-    (TaskInitFn)Stg00_PopupInit, Stg00_PopupTask, Task_DefaultDestroy, Stg00_PopupDraw, 0x14, 0,
+    Stg00_PopupInit, Stg00_PopupTask, Task_DefaultDestroy, Stg00_PopupDraw, 0x14, 0,
 };
 /* Task_DescTable[1]: task ids 0x100-0x10D. */
 TaskDesc *Stg00_TaskDescs[] = {
     &Stg00_StageSetupDesc, &Stg00_WindowTestDesc, &Stg00_VideoModeDesc, &Stg00_DigiViewDesc,
     &Stg00_GroupViewDesc, &Stg00_DigiModelDesc, &Stg00_FightBgDesc, &Stg00_SoundTestDesc,
     &Stg00_LineupDesc, &Stg00_CameraDesc, &Stg00_DungSelDesc, &Stg00_PopupDesc,
-    &Stg00_XaPlayDesc, &Stg00_ScrollViewDesc,
+    &Stg00_XaPlayDesc, &Stg00_ScrollViewDesc.task,
 };
 
-void Stg00_PopupInit(Actor *arg0, Stg00Vec3 *arg1) {
+void Stg00_PopupInit(Actor *arg0, s32 argument) {
+    Stg00Vec3 * arg1 = (Stg00Vec3 *)argument;
     *(Stg00Vec3 *)arg0->work = *arg1;
 }
 
@@ -82,9 +85,9 @@ void Stg00_PopupTask(Actor *arg0) {
 
 void Stg00_PopupDraw(Actor *arg0) {
     Stg00PanelWork *w = (Stg00PanelWork *)arg0->work;
-    EntA0 *e = NULL;
+    GfxPart *e = NULL;
     s32 draw = 1;
-    Stg00PartScale *p;
+    GfxPart *p;
     s32 id;
 
     switch (w->kind) {
@@ -96,13 +99,13 @@ void Stg00_PopupDraw(Actor *arg0) {
     case 5:
     case 6:
     case 7:
-        e = Cd_GetFileEntry(0xD2D0000);
+        e = Cd_GetFileEntry(CD_ENTRY(CD_FILE_ITEMPL00, 0x0));
         Gfx_HidePartsByMask(e, Stg00_PopupItemMasks[w->kind - 4]);
         break;
     case 1:
     case 2:
     case 3:
-        e = Cd_GetFileEntry(0x1A10000);
+        e = Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x0));
         Gfx_SetPartsNumber(e, Stg00_PopupNumParts[w->kind - 1], 3, w->value);
         Gfx_HidePartsByMask(e, Stg00_PopupNumMasks[w->kind - 1]);
         break;
@@ -111,7 +114,7 @@ void Stg00_PopupDraw(Actor *arg0) {
         break;
     }
     if (draw) {
-        for (p = (Stg00PartScale *)e; p->fileId != 0; p++) {
+        for (p = e; p->fileId != 0; p++) {
             if (w->scale != 0x1000) {
                 p->unscaled = 0;
                 p->scaleX = w->scale;
@@ -137,7 +140,7 @@ void Stg00_PopupDraw(Actor *arg0) {
         }
         e = Cd_GetFileEntry(id);
         Gfx_HidePartsByMask(e, ~(1 << ((u8)w->subPart - 1)));
-        for (p = (Stg00PartScale *)e; p->fileId != 0; p++) {
+        for (p = e; p->fileId != 0; p++) {
             if (w->scale != 0x1000) {
                 p->unscaled = 0;
                 p->scaleX = w->scale;

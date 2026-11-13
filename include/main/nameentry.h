@@ -9,7 +9,7 @@ extern void Snd_SaveCurrentId(void);
 extern void Snd_RestoreSavedId(void);
 extern s32 Snd_AnySlotLoading(void);
 u8 Menu_NameEntryGetChar(Actor *a0);
-void Menu_NameEntryInit(Actor *a, MenuNameEntryArg *v);
+void Menu_NameEntryInit(Actor *a, s32 argument);
 void Menu_NameEntryTask(Actor *a0);
 void Menu_NameEntryDrawParts(Actor *a);
 

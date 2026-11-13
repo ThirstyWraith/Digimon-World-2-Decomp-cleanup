@@ -1,5 +1,7 @@
 #include "common.h"
+#include "main/gpu.h"
 #include "main/game.h"
+#include "main/faceslot.h"
 #include "main/task.h"
 
 /* Task callbacks the descriptors below name (defined further down). */
@@ -16,19 +18,19 @@ s16 Gfx_FaceImageIds[] = {
 TaskDesc Gfx_TexSlotDesc = { 0, Gfx_TexSlotTaskInit, Gfx_TexSlotTaskKill, 0, 0x94, 0 };
 
 void Gfx_TexSlotTaskInit(Actor *arg0) {
-    ActorWork *w = arg0->work;
+    GfxImageCache *w = arg0->work;
     if (arg0->stateLevel0 == 0) {
-        w->field_0 = Gfx_ReserveTexSlot();
+        w->sheet = Gfx_ReserveTexSlot();
         Task_NextState0(arg0);
     }
 }
 
 void Gfx_TexSlotTaskKill(Actor *arg0) {
-    Gfx_ReleaseTexSlot(arg0->work->field_0);
+    Gfx_ReleaseTexSlot(((GfxImageCache *)arg0->work)->sheet);
     Task_DefaultDestroy(arg0);
 }
 
-void Gfx_FindOrLoadImageSlot(s32 id, GfxImageInfo *out, GfxVramPos *pos, GfxVramPos *clut) {
+void Gfx_FindOrLoadImageSlot(s32 id, GfxTexSlot *out, GfxVramPos *pos, GfxVramPos *clut) {
     GfxImageCache *t;
     s32 i;
     s32 k;

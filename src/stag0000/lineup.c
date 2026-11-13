@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/lineup.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -38,7 +40,7 @@ void Stg00_LineupSetVideoMode(Actor *arg0) {
 
 void Stg00_LineupSpawnModels(Actor *arg0) {
     Stg00ListWork *w = (Stg00ListWork *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     Stg00TaskArgs5 args;
     s32 i;
 
@@ -166,7 +168,7 @@ void Stg00_LineupTask(Actor *arg0) {
 }
 
 void Stg00_LineupDraw(Actor *arg0) {
-    EntA0 *e = Cd_GetFileEntry(0x1890000);
+    GfxPart *e = Cd_GetFileEntry(CD_ENTRY(CD_FILE_FGTWIN00, 0x0));
     Gfx_HidePartsByMask(e, Stg00_LineupWinMasks[((Stg00PartsWork *)arg0->work)->winVariant]);
     Gfx_DrawParts(e);
 }

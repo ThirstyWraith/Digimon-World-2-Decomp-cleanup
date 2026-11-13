@@ -1,22 +1,16 @@
 #include "common.h"
+#include "main/mem.h"
 #include "main/game.h"
+#include "main/task.h"
 
-/* Small data this unit defines: initialised ones go to .sdata, the rest to .sbss in
- * game.h's order. Retail reaches the ones this unit uses with %gp_rel. */
 /* Heap start: the fixed end of the overlay load area (memory map). */
 MemBlock *Mem_HeapStart = (MemBlock *)0x80075000;
-/* Unreferenced: the first .sbss word (crt0 clears .sbss/.bss from here). */
-s32 D_80050758;
-/* .bss (game.h order) */
-TaskList Task_List;
-TaskFindFilter Task_FindFilter;
 
 /* Defined further down. */
-void Task_DefaultDestroy(Actor *arg0);
 
-void Task_Create(u32 id, s32 *slot, s32 arg) {
+void Task_Create(u32 id, Actor **slot, s32 arg) {
     TaskDesc *d;
-    ActorAllocView *o;
+    Actor *o;
 
     if (*slot != 0) {
         Task_Destroy(slot);
@@ -28,12 +22,12 @@ void Task_Create(u32 id, s32 *slot, s32 arg) {
     if (arg != 0 && d->init != 0) {
         d->init(o, arg);
     }
-    *slot = (s32)o;
+    *slot = o;
 }
 
-/* Unnamed: calls Task_NextState0() with no argument, no callers, no table ref (dead). */
-void func_80011140(void) {
-    Task_NextState0();
+/* Unreferenced forwarding wrapper retained for retail matching. */
+void func_80011140(Actor *arg0) {
+    Task_NextState0(arg0);
 }
 
 /* Unnamed: empty stub, no callers, no table ref. */
@@ -45,7 +39,7 @@ void func_80011168(void) {
 }
 
 void Task_DefaultDestroy(Actor *arg0) {
-    Task_Free();
+    Task_Free(arg0);
 }
 
 void Task_ClearList(void) {
@@ -56,13 +50,13 @@ void Task_ClearList(void) {
     Task_List.count = 0;
 }
 
-ActorAllocView *Task_Alloc(void) {
-    ActorAllocView *s0 = (ActorAllocView *)Mem_Alloc(0x40, 2);
+Actor *Task_Alloc(void) {
+    Actor *s0 = Mem_Alloc(0x40, 2);
     s32 i;
     Mem_Zero(s0, 0x40);
     for (i = 0; i < 0x64; i++) {
         if (Task_List.entries[i] == 0) {
-            Task_List.entries[i] = (s32)s0;
+            Task_List.entries[i] = s0;
             break;
         }
     }
@@ -72,16 +66,14 @@ ActorAllocView *Task_Alloc(void) {
     return s0;
 }
 
-void Task_Free(arg0)
-TaskFreeView *arg0;
-{
-    ActorModelFreeView *sub;
+void Task_Free(Actor *arg0) {
+    ActorModel *sub;
     s32 i;
-    s32 *p;
+    Actor **p;
     s32 j;
 
     if (arg0->childCount != 0) {
-        s32 *fp = arg0->children;
+        Actor **fp = arg0->children;
         i = 0;
         if (arg0->childCount > 0) {
             p = fp;
@@ -91,7 +83,7 @@ TaskFreeView *arg0;
             } while (++i < arg0->childCount);
             fp = arg0->children;
         }
-        Mem_Free((ActorWork *)fp);
+        Mem_Free(fp);
     }
 
     if (arg0->work != 0) {
@@ -116,55 +108,55 @@ TaskFreeView *arg0;
         if (sub->bones != 0) {
             Mem_Free(sub->bones);
         }
-        Mem_Free((ActorWork *)arg0->model);
+        Mem_Free(arg0->model);
     }
 
     for (j = 0; j < 100; j++) {
-        if (Task_List.entries[j] == (s32)arg0) {
+        if (Task_List.entries[j] == arg0) {
             Task_List.entries[j] = 0;
             break;
         }
     }
 
-    Mem_Free((ActorWork *)arg0);
+    Mem_Free(arg0);
 }
 
-ActorAllocView *Task_AllocWithBuffers(s32 a0, s32 a1) {
-    ActorAllocView *s0 = Task_Alloc();
+Actor *Task_AllocWithBuffers(s32 a0, s32 a1) {
+    Actor *s0 = Task_Alloc();
     if (a0 != 0) {
-        s32 x = Mem_Alloc(a0, 2);
+        void *x = Mem_Alloc(a0, 2);
         s0->work = x;
-        Mem_Zero((void *)x, a0);
+        Mem_Zero(x, a0);
     }
     if (a1 != 0) {
-        s32 y = Mem_Alloc(a1, 2);
+        Actor **y = Mem_Alloc(a1, 2);
         s0->children = y;
-        Mem_Zero((void *)y, a1);
+        Mem_Zero(y, a1);
         s0->childCount = a1 >> 2;
     }
     return s0;
 }
 
-TaskEntry *Task_FindNext(void) {
+Actor *Task_FindNext(void) {
     s32 i;
-    TaskEntry *e;
+    Actor *e;
 
     i = Task_FindFilter.nextIndex;
     while (i < Task_List.count) {
         do {
-            e = (TaskEntry *)Task_List.entries[i];
+            e = Task_List.entries[i];
             if (e != 0) {
                 if (Task_FindFilter.key0 != -1) {
                     if (e->id != Task_FindFilter.key0) break;
                 }
                 if (Task_FindFilter.key1 != -1) {
-                    if (e->field_4 != Task_FindFilter.key1) break;
+                    if (e->kind != Task_FindFilter.key1) break;
                 }
                 if (Task_FindFilter.key2 != -1) {
                     if (e->param != Task_FindFilter.key2) break;
                 }
                 Task_FindFilter.nextIndex = i + 1;
-                return (TaskEntry *)Task_List.entries[i];
+                return Task_List.entries[i];
             }
         } while (0);
         i++;
@@ -172,9 +164,7 @@ TaskEntry *Task_FindNext(void) {
     return 0;
 }
 
-extern TaskEntry *Task_FindNext(void);
-
-TaskEntry *Task_FindFirst(s32 arg0, s32 arg1, s32 arg2) {
+Actor *Task_FindFirst(s32 arg0, s32 arg1, s32 arg2) {
     Task_FindFilter.key0 = arg0;
     Task_FindFilter.key1 = arg1;
     Task_FindFilter.key2 = arg2;

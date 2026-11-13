@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/winbanner.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -23,7 +24,7 @@ void Stg35_WinBannerDestroy(Actor *arg0);
 void Stg35_WinBannerDraw(Actor *arg0);
 
 TaskDesc Stg35_WinBannerDesc = {
-    (TaskInitFn)Stg35_WinBannerInit, Stg35_WinBannerUpdate, Stg35_WinBannerDestroy, Stg35_WinBannerDraw, 8, 0,
+    Stg35_WinBannerInit, Stg35_WinBannerUpdate, Stg35_WinBannerDestroy, Stg35_WinBannerDraw, 8, 0,
 };
 /* Unreferenced: the word before .bss (retail .bss starts 8-aligned). */
 s32 D_8006AA54 = 0;

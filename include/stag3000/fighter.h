@@ -3,7 +3,7 @@
 
 /* Functions src/stag3000/fighter.c defines. */
 void Stg30_FighterSetAnim(Actor *a0, s32 anim);
-void Stg30_FighterInit(Actor *a0, s32 *args);
+void Stg30_FighterInit(Actor *a0, s32 argument);
 void Stg30_SpawnSkillCastFx(Actor *a0, s32 k);
 void Stg30_SpawnSkillHitFx(Actor *a0);
 void Stg30_PlayHitReactSound(Actor *a0);

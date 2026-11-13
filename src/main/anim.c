@@ -1,5 +1,7 @@
 #include "common.h"
+#include "string.h"
 #include "main/game.h"
+#include "main/anim.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -148,7 +150,7 @@ done:
         s32 n;
         for (n = 0; n < s->boneCount; n++, b++) {
             r = &((Rec18 *)s->bonePoseTables[n])[b->keyIndex];
-            b->localMat.m = r->m;
+            memcpy(b->localMat.m, r->m.m, sizeof(r->m));
             for (j = 0; j < 3; j++) {
                 b->localMat.t[j] = r->t[j];
             }
@@ -182,7 +184,7 @@ void Gfx_AddFlatQuad3D(GfxQuadColor *col, GfxQuadVert *v, s32 flags, s32 idx) {
     GsGetLs(&coord, &m);
     GsSetLsMatrix(&m);
     g = &Sys_State;
-    p = (PolyF4_1F668 *)g->packet.work;
+    p = (PolyF4_1F668 *)g->packet.ptr;
     ot = g->otLayers.s[idx];
     p->c = *col;
     SetPolyF4((u8 *)p);
@@ -210,7 +212,7 @@ void Gfx_AddFlatQuad3D(GfxQuadColor *col, GfxQuadVert *v, s32 flags, s32 idx) {
     dm->tag.addr = ((Tag1F668 *)ot)->addr;
     ((Tag1F668 *)ot)->addr = (u32)p;
     p = (PolyF4_1F668 *)(dm + 1);
-    g->packet.work = (ActorWork *)p;
+    g->packet.ptr = (void *)p;
 }
 
 void Gfx_InitLights(void) {
@@ -235,7 +237,7 @@ s32 Gfx_AnimAllowsBlink(s32 arg0) {
 void Gfx_AnimateModelTex(Actor *a0) {
     ActorModel *w = a0->model;
     GfxTexAnimPart *r = (GfxTexAnimPart *)w->texAnimParts;
-    GfxModelTexSlot *pos = w->texSlot;
+    GfxTexSlot *pos = w->texSlot;
     s32 k = 0;
     s32 j;
     s32 i;

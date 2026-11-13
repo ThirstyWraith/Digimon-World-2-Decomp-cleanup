@@ -1,5 +1,7 @@
 #include "common.h"
+#include "string.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/shadow.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_ShadowInit(Actor *a, s32 v);
@@ -7,7 +9,7 @@ void Stg20_ShadowUpdate(Actor *a);
 void Stg20_ShadowDraw(Actor *a);
 
 TaskDesc Stg20_ShadowDesc = {
-    (TaskInitFn)Stg20_ShadowInit, Stg20_ShadowUpdate, Task_DefaultDestroy, Stg20_ShadowDraw, 4, 0,
+    Stg20_ShadowInit, Stg20_ShadowUpdate, Task_DefaultDestroy, Stg20_ShadowDraw, 4, 0,
 };
 
 void Stg20_ShadowInit(Actor *a, s32 v) {
@@ -27,7 +29,8 @@ void Stg20_ShadowUpdate(Actor *a) {
     case 1:
         t = ((Stg20LinkWork *)a->work)->target;
         if (t != NULL && t->stateLevel0 != 0) {
-            ((Stg20PosView *)a->u38.ptr38)->pos = ((Stg20PosView *)t->u38.ptr38)->pos;
+            /* Retail copies XYZ and the following reserved word. */
+            memcpy(&a->transform->pos, &t->transform->pos, sizeof(a->transform->pos) + sizeof(a->transform->_pad3C));
         }
         break;
     case 2:

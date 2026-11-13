@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/matchup.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg35_MatchupUpdate(Actor *arg0);
@@ -16,7 +17,7 @@ TaskDesc Stg35_MatchupDesc = { 0, Stg35_MatchupUpdate, Stg35_MatchupDestroy, Stg
 
 void Stg35_MatchupUpdate(Actor *arg0) {
     Stg35Work1 *w = (Stg35Work1 *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     s32 i;
     s32 j;
     s32 k;
@@ -63,12 +64,12 @@ void Stg35_MatchupUpdate(Actor *arg0) {
                     }
                     for (k = 0; k < 6; k++) {
                         Stg35_TextSetLayout(&w->text[k + 6], 1, Stg35_MatchupPartyPos[k / 3].x, Stg35_MatchupPartyPos[k / 3].y + (k % 3) * 12);
-                        Stg35_TextSetString((Stg35PartsHandle *)&w->text[k + 6], (s32)Digi_GetDefaultName(Save_GameState.elems[k].digiId));
+                        Stg35_TextSetString(&w->text[k + 6], (s32)Digi_GetDefaultName(Save_GameState.elems[k].digiId));
                         Stg35_TextOpen(&w->text[k + 6]);
                     }
                     for (l = 0; l < 2; l++) {
                         Stg35_TextSetLayout(&w->text[l + 12], 1, Stg35_MatchupTamerPos[l].x, Stg35_MatchupTamerPos[l].y);
-                        Stg35_TextSetString((Stg35PartsHandle *)&w->text[l + 12], (s32)Save_GameState.elems[l + 6].name);
+                        Stg35_TextSetString(&w->text[l + 12], (s32)Save_GameState.elems[l + 6].name);
                         Stg35_TextOpen(&w->text[l + 12]);
                     }
                 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/mapexit.h"
 #include "stag2000/mapbg.h"
 #include "stag2000/stag2000_funcs.h"
 

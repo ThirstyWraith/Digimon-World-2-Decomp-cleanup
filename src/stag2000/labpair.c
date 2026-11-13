@@ -1,13 +1,15 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labpair.h"
 #include "stag2000/areaselect.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_LabPairUpdate(Actor *a);
-void Stg20_LabPairDraw(void);
+void Stg20_LabPairDraw(Actor *task);
 
 Stg20Cell Stg20_LabPairNamePos[2] = { { 18, 24 }, { 213, 24 } };
-TaskDesc Stg20_LabPairDesc = { 0, Stg20_LabPairUpdate, Task_DefaultDestroy, (TaskFn)Stg20_LabPairDraw, 8, 0 };
+TaskDesc Stg20_LabPairDesc = { 0, Stg20_LabPairUpdate, Task_DefaultDestroy, Stg20_LabPairDraw, 8, 0 };
 
 void Stg20_LabPairUpdate(Actor *a) {
     s32 *w = (s32 *)a->work;
@@ -28,6 +30,6 @@ void Stg20_LabPairUpdate(Actor *a) {
     }
 }
 
-void Stg20_LabPairDraw(void) {
-    Gfx_DrawParts((s32)Cd_GetFileEntry(0xD120007));
+void Stg20_LabPairDraw(Actor *task) {
+    Gfx_DrawParts(Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x7)));
 }

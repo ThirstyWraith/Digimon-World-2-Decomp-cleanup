@@ -1,12 +1,8 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
+#include "stag3000/targetselect.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_TargetSelectUpdate(Actor *a0);
-void Stg30_TargetSelectDraw(Actor *a0);
 
 s32 Stg30_TargetCursorMasks[] = { ~0x2, ~0x4, ~0x8, ~0x10, ~0x20, ~0x40 };
 s32 Stg30_TargetAllEnemiesMask = ~0x70;
@@ -17,7 +13,7 @@ TaskDesc Stg30_TargetSelectDesc = {
 
 void Stg30_TargetSelectUpdate(Actor *a0) {
     Stg30TargetSelectWork *w = (Stg30TargetSelectWork *)a0->work;
-    TaskEntry *t;
+    Actor *t;
     s32 i;
     s32 old;
     s32 changed;
@@ -170,7 +166,7 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
         switch (w->targetMode) {
         case 1:
         case 5:
-            ((void (*)(s32))Stg30_SetCameraShot)(w->target + 2);
+            Stg30_SetCameraShot(w->target + 2);
             break;
         case 2:
             Stg30_SetCameraShot(8);
@@ -190,7 +186,7 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
 
 void Stg30_TargetSelectDraw(Actor *a0) {
     Stg30TargetSelectWork *w = (Stg30TargetSelectWork *)a0->work;
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0x1A1000A);
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0xA));
     GfxPart *q;
     s32 m;
 
@@ -198,21 +194,21 @@ void Stg30_TargetSelectDraw(Actor *a0) {
     case 0:
     case 1:
     case 5:
-        Gfx_HidePartsByMask((GfxPartMaskView *)p, Stg30_TargetCursorMasks[w->target]);
+        Gfx_HidePartsByMask(p, Stg30_TargetCursorMasks[w->target]);
         break;
     case 2:
         m = Stg30_TargetAllAlliesMask;
         if (Stg30_Battle.digis[2].hp == 0) m |= 8;
         if (Stg30_Battle.digis[1].hp == 0) m |= 4;
         if (Stg30_Battle.digis[0].hp == 0) m |= 2;
-        Gfx_HidePartsByMask((GfxPartMaskView *)p, m);
+        Gfx_HidePartsByMask(p, m);
         break;
     case 6:
         m = Stg30_TargetAllEnemiesMask;
         if (Stg30_Battle.digis[5].hp == 0) m |= 0x40;
         if (Stg30_Battle.digis[4].hp == 0) m |= 0x20;
         if (Stg30_Battle.digis[3].hp == 0) m |= 0x10;
-        Gfx_HidePartsByMask((GfxPartMaskView *)p, m);
+        Gfx_HidePartsByMask(p, m);
         break;
     case 8:
         m = -0x7F;
@@ -231,11 +227,11 @@ void Stg30_TargetSelectDraw(Actor *a0) {
             if (Stg30_Battle.digis[4].hp == 0) m |= 0x20;
             if (Stg30_Battle.digis[5].hp == 0) m |= 0x40;
         }
-        Gfx_HidePartsByMask((GfxPartMaskView *)p, m);
+        Gfx_HidePartsByMask(p, m);
         break;
     }
     for (q = p; q->fileId != 0; q++) {
         q->palette = Math_PingPongRange(a0->elapsed, 8, 0, 3);
     }
-    Gfx_DrawParts((EntA0 *)p);
+    Gfx_DrawParts(p);
 }

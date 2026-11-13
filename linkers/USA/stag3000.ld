@@ -1,14 +1,10 @@
-SECTIONS
-{
-    HIDDEN(__romPos = 0);
-    _gp = 0x800506F8;
-    stag3000_ROM_START = __romPos;
-    stag3000_VRAM = ADDR(.stag3000);
-    .stag3000 0x80063360 : AT(stag3000_ROM_START) SUBALIGN(4)
+/* Overlay member; all members share Ovl_LoadArea at runtime. */
+    .stag3000
     {
+        stag3000_VRAM = .;
+        stag3000_ROM_START = LOADADDR(.stag3000);
         FILL(0x00000000);
         stag3000_RODATA_START = .;
-        build/USA/asm/USA/stag3000/data/stag3000_rodata.rodata.s.o(.rodata);
         build/USA/src/stag3000/banner.c.o(.rodata);
         build/USA/src/stag3000/fightbg.c.o(.rodata);
         build/USA/src/stag3000/actionload.c.o(.rodata);
@@ -65,7 +61,6 @@ SECTIONS
         stag3000_TEXT_END = .;
         stag3000_TEXT_SIZE = ABSOLUTE(stag3000_TEXT_END - stag3000_TEXT_START);
         stag3000_DATA_START = .;
-        build/USA/asm/USA/stag3000/data/stag3000_rodata.rodata.s.o(.data);
         build/USA/src/stag3000/banner.c.o(.data);
         build/USA/src/stag3000/fightbg.c.o(.data);
         build/USA/src/stag3000/actionload.c.o(.data);
@@ -94,43 +89,10 @@ SECTIONS
         stag3000_DATA_END = .;
         stag3000_DATA_SIZE = ABSOLUTE(stag3000_DATA_END - stag3000_DATA_START);
         stag3000_BSS_START = .;
-        build/USA/asm/USA/stag3000/data/stag3000_rodata.rodata.s.o(.bss);
-        build/USA/src/stag3000/banner.c.o(.bss);
-        build/USA/src/stag3000/fightbg.c.o(.bss);
-        build/USA/src/stag3000/actionload.c.o(.bss);
-        build/USA/src/stag3000/commandinput.c.o(.bss);
-        build/USA/src/stag3000/commandmenu.c.o(.bss);
-        build/USA/src/stag3000/itemmenu.c.o(.bss);
-        build/USA/src/stag3000/skillmenu.c.o(.bss);
-        build/USA/src/stag3000/targetselect.c.o(.bss);
-        build/USA/src/stag3000/battle.c.o(.bss);
-        build/USA/src/stag3000/turn.c.o(.bss);
-        build/USA/src/stag3000/skilleffect.c.o(.bss);
-        build/USA/src/stag3000/battlescript.c.o(.bss);
-        build/USA/src/stag3000/itemeffect.c.o(.bss);
-        build/USA/src/stag3000/battlestate.c.o(.bss);
-        build/USA/src/stag3000/fighter.c.o(.bss);
-        build/USA/src/stag3000/fightmsg.c.o(.bss);
-        build/USA/src/stag3000/popup.c.o(.bss);
-        build/USA/src/stag3000/interruptselect.c.o(.bss);
-        build/USA/src/stag3000/xaplay.c.o(.bss);
-        build/USA/src/stag3000/camera.c.o(.bss);
-        build/USA/src/stag3000/fighterhud.c.o(.bss);
-        build/USA/src/stag3000/result.c.o(.bss);
-        build/USA/src/stag3000/skilllearn.c.o(.bss);
-        build/USA/src/stag3000/joinprompt.c.o(.bss);
+        build/USA/asm/USA/stag3000/retail_bss.s.o(.bss);
         . = ALIGN(., 4);
         stag3000_BSS_END = .;
         stag3000_BSS_SIZE = ABSOLUTE(stag3000_BSS_END - stag3000_BSS_START);
+        stag3000_VRAM_END = .;
+        stag3000_ROM_END = LOADADDR(.stag3000) + SIZEOF(.stag3000);
     }
-    __romPos += SIZEOF(.stag3000);
-    __romPos = ALIGN(__romPos, 4);
-    . = ALIGN(., 4);
-    stag3000_ROM_END = __romPos;
-    stag3000_VRAM_END = .;
-
-    /DISCARD/ :
-    {
-        *(*);
-    }
-}

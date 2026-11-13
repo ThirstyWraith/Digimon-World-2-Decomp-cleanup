@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/roundbanner.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -16,7 +17,7 @@ void Stg35_RoundBannerDestroy(Actor *arg0);
 void Stg35_RoundBannerDraw(Actor *arg0);
 
 TaskDesc Stg35_RoundBannerDesc = {
-    (TaskInitFn)Stg35_RoundBannerInit, Stg35_RoundBannerTask, Stg35_RoundBannerDestroy, Stg35_RoundBannerDraw, 8, 0,
+    Stg35_RoundBannerInit, Stg35_RoundBannerTask, Stg35_RoundBannerDestroy, Stg35_RoundBannerDraw, 8, 0,
 };
 /* Task_DescTable[7]: task ids 0x700-0x70D. */
 TaskDesc *Stg35_TaskDescs[] = {
@@ -60,7 +61,7 @@ void Stg35_RoundBannerTask(Actor *arg0) {
             }
             Task_NextState1(arg0);
         case 1:
-            if (((ActorAllocView *)arg0)->frameCount < 8) {
+            if (arg0->frameCount < 8) {
                 break;
             }
             Task_NextState1(arg0);

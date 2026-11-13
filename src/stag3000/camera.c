@@ -1,34 +1,11 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
-#include "stag3000/battlestate.h"
-#include "stag3000/fighter.h"
-#include "stag3000/fightmsg.h"
-#include "stag3000/popup.h"
-#include "stag3000/interruptselect.h"
-
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_CameraUpdate(Actor *arg0);
-void Stg30_CameraDraw(Actor *a0);
+#include "stag3000/camera.h"
 
 s16 Stg30_CloseUpRotY[] = { 682, 0, -682, 1365, 2048, 2730 };
 s16 Stg30_CloseUpVpz[] = { 7495, 7595, 8620, 9064, 9944, 11496, 12728, 14424, 17096 };
 s16 Stg30_CloseUpVry[] = { -304, -304, -572, -596, -728, -832, -888, -1008, -1176 };
 TaskDesc Stg30_CameraDesc = { 0, Stg30_CameraUpdate, Task_DefaultDestroy, Stg30_CameraDraw, 0x84, 0 };
-
-s32 Stg30_CamShotVariant;
 
 s32 Stg30_CamEaseStep(s32 a, s32 b) {
     s32 neg = 0;
@@ -289,7 +266,7 @@ void Stg30_CameraUpdate(Actor *arg0) {
 
 void Stg30_CameraDraw(Actor *a0) {
     Stg30CamWork *w = (Stg30CamWork *)a0->work;
-    Stg30RefView rv;
+    GsRVIEW2 rv;
 
     RotMatrixYXZ(&w->rotX, &w->coord.coord);
     w->coord.coord.t[0] = w->originX;
@@ -308,10 +285,10 @@ void Stg30_CameraDraw(Actor *a0) {
     GsSetRefView2(&rv);
 }
 
-void Stg30_SetCameraShot(u8 state) {
-    Actor *t = (Actor *)Task_FindFirst(0x503, -1, -1);
+void Stg30_SetCameraShot(s32 state) {
+    Actor *t = Task_FindFirst(0x503, -1, -1);
 
     if (t != NULL && t->stateLevel0 == 1) {
-        Task_SetState1(t, state);
+        Task_SetState1(t, (u8)state);
     }
 }

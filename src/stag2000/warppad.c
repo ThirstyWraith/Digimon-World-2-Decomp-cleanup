@@ -1,4 +1,5 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
 #include "stag2000/mapbg.h"
 #include "stag2000/staticbg.h"
@@ -33,13 +34,13 @@ Stg20Warp Stg20_WarpPads[] = {
     { { 0xB, 0xD }, 0x31D, 1 },
     { { 0xB, 0xC }, 0x320, 1 },
 };
-TaskDesc Stg20_WarpPadDesc = { (TaskInitFn)Stg20_WarpPadInit, Stg20_WarpPadUpdate, Task_DefaultDestroy, 0, 4, 4 };
+TaskDesc Stg20_WarpPadDesc = { Stg20_WarpPadInit, Stg20_WarpPadUpdate, Task_DefaultDestroy, 0, 4, 4 };
 
 Stg20FileRec *Stg20_GetMapDest(s32 i) {
     Stg20FileRec *r = (Stg20FileRec *)Cd_GetFileEntry(Sys_State.gameMode + 0xD28FCD6);
 
     if (r[i].relocated == 0) {
-        s32 base = Cd_GetFileOrNull(0xD29);
+        s32 base = Cd_GetFileOrNull(CD_FILE_STMAPDAT);
 
         r[i].relocated = 1;
         r[i].text += base;
@@ -55,17 +56,17 @@ void Stg20_WarpPadUpdate(Actor *a) {
     Stg20LinkWork *w = (Stg20LinkWork *)a->work;
     Stg20Cell c;
     Stg20WarpFx args;
-    Stg20Rot *o;
+    ActorTransform *o;
     s32 ok;
-    s32 *slot;
+    Actor **slot;
     s32 v;
 
     switch (a->stateLevel0) {
     case 0:
         if (++a->stateLevel1 >= 5) {
-            Cd_QueueFile(0xE45);
-            Cd_QueueFile(0xE46);
-            w->target = (Actor *)Task_FindFirst(0x302, 0, -1);
+            Cd_QueueFile(CD_FILE_AWARP000);
+            Cd_QueueFile(CD_FILE_EWARP000);
+            w->target = Task_FindFirst(0x302, 0, -1);
             ok = 0;
             c = *Stg20_GetActorCell(w->target);
             if (c.x == Stg20_WarpPads[a->param].cell.x && c.y == Stg20_WarpPads[a->param].cell.y) {
@@ -86,7 +87,7 @@ void Stg20_WarpPadUpdate(Actor *a) {
         }
         break;
     case 2:
-        o = (Stg20Rot *)w->target->u38.ptr38;
+        o = w->target->transform;
         o->rotY += 0x177;
         o->scaleY += 0x190;
         if (o->scaleX > 100) {
@@ -104,15 +105,15 @@ void Stg20_WarpPadUpdate(Actor *a) {
         case 0:
         default:
             Snd_PlayById(0x32, 0);
-            o = (Stg20Rot *)w->target->u38.ptr38;
-            slot = (s32 *)a->u34.children;
+            o = w->target->transform;
+            slot = a->children;
             args.animFileId = 0xE45;
             args.modelFileId = 0xE46;
             args.rotY = 0;
             args.duration = 0x78;
-            args.x = o->posX;
-            args.y = o->posY;
-            args.z = o->posZ;
+            args.x = o->pos.x;
+            args.y = o->pos.y;
+            args.z = o->pos.z;
             Task_Create(7, slot, (s32)&args);
             Task_NextState1(a);
             a->elapsed = 0;

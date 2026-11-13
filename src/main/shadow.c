@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/shadow.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -31,15 +32,16 @@
  * given at create time; drawn while that actor lives. Created by the digimon status menu and the
  * stag0000 / stag3000 / stag3500 fighters; stag2000 has its own copy (Stg20_ShadowDesc).
  * Task callbacks the descriptor below names (defined further down). */
-void Gfx_ShadowInit(Actor *arg0, s32 *arg1);
+void Gfx_ShadowInit(Actor *arg0, s32 argument);
 void Gfx_ShadowUpdate(Actor *arg0);
 void Gfx_ShadowDraw(Actor *arg0);
 
-TaskDesc Gfx_ShadowDesc = { (TaskInitFn)Gfx_ShadowInit, Gfx_ShadowUpdate, Task_DefaultDestroy, Gfx_ShadowDraw, 8, 0 };
+TaskDesc Gfx_ShadowDesc = { Gfx_ShadowInit, Gfx_ShadowUpdate, Task_DefaultDestroy, Gfx_ShadowDraw, 8, 0 };
 
 /* work field_0 = the actor to follow. */
-void Gfx_ShadowInit(Actor *arg0, s32 *arg1) {
-    arg0->work->field_0 = *arg1;
+void Gfx_ShadowInit(Actor *arg0, s32 argument) {
+    s32 * arg1 = (s32 *)argument;
+    ((GfxShadowWork *)arg0->work)->target = (Actor *)*arg1;
 }
 
 /* Follow the target's root bone XZ at y 0; work field_4 = 1 while the target is alive. */
@@ -48,25 +50,25 @@ void Gfx_ShadowUpdate(Actor *arg0) {
 
     switch (state) {
     case 0:
-        Actor_InitTransform((ContC40 *)arg0, Gfx_ZeroVector, 0);
+        Actor_InitTransform(arg0, Gfx_ZeroVector, 0);
         Gfx_AttachModel(arg0, 0x5B)->otIndex = 4;
         Gfx_ResetModelBones(arg0);
         Task_NextState0(arg0);
         break;
     case 1: {
-        ActorWork *w = arg0->work;
-        Actor *v1 = (Actor *)w->field_0;
-        w->field_4 = 0;
+        GfxShadowWork *w = arg0->work;
+        Actor *v1 = w->target;
+        w->visible = 0;
         if (v1 != 0) {
             s32 st = v1->stateLevel0;
             if (st != 0 && st != 3) {
                 ModelBone *de = v1->model->bones;
-                ActorTransformView *dst = arg0->u38.ptr38;
+                ActorTransform *dst = arg0->transform;
                 s32 t = de->worldTx;
-                dst->posY = 0;
-                dst->posX = t;
-                dst->posZ = de->worldTz;
-                w->field_4 = state;
+                dst->pos.y = 0;
+                dst->pos.x = t;
+                dst->pos.z = de->worldTz;
+                w->visible = state;
             }
         }
         break;
@@ -78,7 +80,7 @@ void Gfx_ShadowUpdate(Actor *arg0) {
 
 /* Draw the shadow model while work field_4 is set. */
 void Gfx_ShadowDraw(Actor *arg0) {
-    if (arg0->work->field_4 != 0) {
+    if (((GfxShadowWork *)arg0->work)->visible != 0) {
         Gfx_AttachModel(arg0, 0x5B);
         Actor_UpdateTransform(arg0);
         Gfx_CalcModelBoneMatrices(arg0);

@@ -1,7 +1,10 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/itemeffect.h"
+#include "main/savedata.h"
 
 /* Small data this file defines (.sbss). Retail reaches it with %gp_rel here. */
+/* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
 u8 Bug_LastZappedLevel;
 
 void Bug_CompactMemBugs(void) {
@@ -18,7 +21,7 @@ void Bug_CompactMemBugs(void) {
     }
 }
 
-s32 *Item_GetEffectRec(s32 id) {
+void *Item_GetEffectRec(s32 id) {
     s32 *base = 0;
     u32 i;
     s32 key;
@@ -45,7 +48,7 @@ s32 Item_GetUseKind(s32 arg0) {
     s32 r = 0;
 /* Unnamed: ITEMDATA word0 bits 30-31, gates Item_GetUseKind; set/clear pattern across items
  * (disks/chips set, antidotes/gifts/parts clear) does not prove "usable". */
-    if (func_8001E134() != 0) {
+    if (func_8001E134(arg0) != 0) {
         u8 *p = Item_GetEffectRec(arg0);
         if (p != 0) {
             u8 b = *p;
@@ -178,13 +181,13 @@ s32 Item_UseOnBeetle(s32 a0, s32 a1, s32 a2, s32 a3) {
 }
 
 s32 Item_ApplyToDigi(s32 a0, s32 a1, s32 a2, s32 a3) {
-    DigiRosterItemView *o = (DigiRosterItemView *)a3;
+    DigiRosterEntry *o = (DigiRosterEntry *)a3;
     ItemEffect *r = (ItemEffect *)Item_GetEffectRec(a0);
     s16 *cur;
     s16 *lim;
     s16 step;
 
-    if (r->useType == 3 && r->amount != ((s32 (*)(s32))Digi_GetType)(o->digiId)) {
+    if (r->useType == 3 && r->amount != Digi_GetType(o->digiId)) {
         return 0;
     }
     if (r->effectType == 3) {
@@ -217,7 +220,7 @@ s32 Item_ApplyToDigi(s32 a0, s32 a1, s32 a2, s32 a3) {
 }
 
 s32 Item_UseStatBoost(s32 a0, s32 a1, s32 a2, s32 a3) {
-    DigiRosterBoostView *dg = (DigiRosterBoostView *)a3;
+    DigiRosterEntry *dg = (DigiRosterEntry *)a3;
     ItemStatEffect *rec;
     s16 *p;
     s32 d;

@@ -1,17 +1,12 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_CommandInputTask(Actor *a0);
+#include "stag3000/commandinput.h"
 
 TaskDesc Stg30_CommandInputDesc = { 0, Stg30_CommandInputTask, Task_DefaultDestroy, 0, 4, 4 };
 
 void Stg30_DimFightersExcept(s32 sel, s32 from, s32 to) {
     s32 i;
-    TaskEntry *t;
+    Actor *t;
 
     for (i = from; i <= to; i++) {
         t = Task_FindFirst(0x509, -1, i);
@@ -27,7 +22,7 @@ void Stg30_DimFightersExcept(s32 sel, s32 from, s32 to) {
 
 void Stg30_UndimPartyFighters(void) {
     s32 i;
-    TaskEntry *t;
+    Actor *t;
 
     for (i = 0; i < 3; i++) {
         t = Task_FindFirst(0x509, -1, i);
@@ -38,9 +33,9 @@ void Stg30_UndimPartyFighters(void) {
 }
 
 void Stg30_CommandInputTask(Actor *a0) {
-    Stg30WorkWord *w = (Stg30WorkWord *)a0->work;
-    s32 *p = (s32 *)a0->u34.children;
-    TaskEntry *t;
+    s32 *slot = a0->work;
+    Actor **p = a0->children;
+    Actor *t;
     s32 i;
     s32 n;
     s32 a;
@@ -81,7 +76,7 @@ void Stg30_CommandInputTask(Actor *a0) {
                 case 0:
                 default:
                     Task_SetState1(a0, 2);
-                    w->field_0 = Stg30_TargetFirst(0, 0, 0);
+                    *slot = Stg30_TargetFirst(0, 0, 0);
                     break;
                 case 1:
                     Task_SetState1(a0, 1);
@@ -156,7 +151,7 @@ void Stg30_CommandInputTask(Actor *a0) {
                         break;
                     }
                     Stg30_Battle.turns[6].target = Stg30_Battle.chosenTarget;
-                    w->field_0 = Stg30_TargetFirst(0, 0, 0);
+                    *slot = Stg30_TargetFirst(0, 0, 0);
                     Task_SetState1(a0, 2);
                     break;
                 }
@@ -167,9 +162,9 @@ void Stg30_CommandInputTask(Actor *a0) {
             switch (a0->stateLevel2) {
             case 0:
             default:
-                Stg30_DimFightersExcept(w->field_0, 0, 2);
-                ((void (*)(s32))Stg30_SetCameraShot)(w->field_0 + 2);
-                Stg30_Battle.inputSlot = w->field_0;
+                Stg30_DimFightersExcept(*slot, 0, 2);
+                Stg30_SetCameraShot(*slot + 2);
+                Stg30_Battle.inputSlot = *slot;
                 Task_Create(0x504, p, 0);
                 Task_NextState2(a0);
             case 1:
@@ -177,9 +172,9 @@ void Stg30_CommandInputTask(Actor *a0) {
                     break;
                 }
                 if (Stg30_Battle.cancelled != 0) {
-                    if (w->field_0 != Stg30_TargetFirst(0, 0, 0)) {
-                        r = Stg30_TargetPrev(0, w->field_0, 0, 0);
-                        w->field_0 = r;
+                    if (*slot != Stg30_TargetFirst(0, 0, 0)) {
+                        r = Stg30_TargetPrev(0, *slot, 0, 0);
+                        *slot = r;
                         Stg30_Battle.turns[r].turnType = 0;
                         Task_SetState1(a0, 2);
                         break;
@@ -191,15 +186,15 @@ void Stg30_CommandInputTask(Actor *a0) {
                     Task_NextState2(a0);
                     break;
                 }
-                Stg30_Battle.turns[w->field_0].turnType = 5;
+                Stg30_Battle.turns[*slot].turnType = 5;
                 Task_SetState2(a0, 4);
                 break;
             case 2:
                 switch (a0->stateLevel3) {
                 case 0:
                 default:
-                    ((void (*)(s32))Stg30_SetCameraShot)(w->field_0 + 2);
-                    Stg30_Battle.inputSlot = w->field_0;
+                    Stg30_SetCameraShot(*slot + 2);
+                    Stg30_Battle.inputSlot = *slot;
                     Task_Create(0x507, p, 0);
                     Task_NextState3(a0);
                 case 1:
@@ -226,19 +221,19 @@ void Stg30_CommandInputTask(Actor *a0) {
                         break;
                     }
                     if (Stg30_Battle.cancelled != 0) {
-                        Stg30_DimFightersExcept(w->field_0, 0, 2);
+                        Stg30_DimFightersExcept(*slot, 0, 2);
                         Task_SetState2(a0, 2);
                         break;
                     }
-                    Stg30_Battle.turns[w->field_0].target = Stg30_Battle.chosenTarget;
+                    Stg30_Battle.turns[*slot].target = Stg30_Battle.chosenTarget;
                     Task_NextState2(a0);
                     break;
                 }
                 break;
             case 4:
-                n = w->field_0;
-                w->field_0 = Stg30_TargetNext(0, n, 0, 0);
-                if (w->field_0 == n) {
+                n = *slot;
+                *slot = Stg30_TargetNext(0, n, 0, 0);
+                if (*slot == n) {
                     Task_NextState1(a0);
                 } else {
                     Task_SetState1(a0, 2);

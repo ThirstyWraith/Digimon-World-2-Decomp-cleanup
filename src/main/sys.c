@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/sys.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -55,25 +56,22 @@ u8 Sys_MovieActive = 0;
 /* Unreferenced. */
 s16 D_80050742 = 0;
 GfxQuadVert Gfx_ZeroSVector[1] = { 0 };
-Halves Gfx_NeutralRgb = { 0x8080, 0x80 };
-s32 Sys_FlipPending;
+CVECTOR Gfx_NeutralRgb = { 0x80, 0x80, 0x80, 0 };
+/* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
+/* Main requests a flip; the VBlank handler clears it after drawing. */
+volatile s32 Sys_FlipPending;
 s32 Rand_Index;
-/* .bss */
-SysState Sys_State;
-/* Scalar view of Sys_State.gameMode for Stg20_StageMain: its other Sys_State reads share one base
- * register, these 7 reads do not (retail code). */
-DATA_LABEL(Sys_GameMode, Sys_State, 0x18);
 
 /* Rand_Next's table of 0x1000 random halfwords. */
 INCLUDE_BIN(Rand_Table, "assets/main/rand_table.bin");
 /* Gfx_ZeroVector and the matrices sit in this unit's data in retail order (E280 and model.c
  * use them). */
 s32 Gfx_ZeroVector[4] = { 0 };
-Blk20 Gfx_IdentityMatrix = { { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } } }, { 0 }, { 0, 0, 0 } };
+Mat1F668 Gfx_IdentityMatrix = { { { 0x1000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 /* Unreferenced: the same with x, y, then x and y scaled by 2. */
-Blk20 Gfx_MatrixScaleX2 = { { { { 0x2000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } } }, { 0 }, { 0, 0, 0 } };
-Blk20 Gfx_MatrixScaleY2 = { { { { 0x1000, 0, 0 }, { 0, 0x2000, 0 }, { 0, 0, 0x1000 } } }, { 0 }, { 0, 0, 0 } };
-Blk20 Gfx_MatrixScaleXY2 = { { { { 0x2000, 0, 0 }, { 0, 0x2000, 0 }, { 0, 0, 0x1000 } } }, { 0 }, { 0, 0, 0 } };
+Mat1F668 Gfx_MatrixScaleX2 = { { { 0x2000, 0, 0 }, { 0, 0x1000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
+Mat1F668 Gfx_MatrixScaleY2 = { { { 0x1000, 0, 0 }, { 0, 0x2000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
+Mat1F668 Gfx_MatrixScaleXY2 = { { { 0x2000, 0, 0 }, { 0, 0x2000, 0 }, { 0, 0, 0x1000 } }, { 0, 0, 0 } };
 
 void Sys_VSyncHandler(void) {
     s32 t = Sys_State.vsyncWait - (Sys_State.vsyncWait != 0);
@@ -95,7 +93,7 @@ void Sys_Main(void) {
     SysClearRect r;
     GsIMAGE tim;
     u8 buf;
-    s32 slot;
+    Actor *slot;
     s32 i;
     s32 t;
     s32 d;
@@ -106,7 +104,7 @@ void Sys_Main(void) {
     VSync(0);
     SetDispMask(0);
     ResetGraph(0);
-    VSyncCallback((s32)Sys_VSyncHandler);
+    VSyncCallback(Sys_VSyncHandler);
     r.x = 0;
     r.y = 0;
     r.w = 0x280;
@@ -123,7 +121,7 @@ void Sys_Main(void) {
     VSync(0);
     GsGetTimInfo((u32 *)(Ovl_LoadAddr + 4), &tim);
     VSync(0);
-    LoadImage((s32)&Sys_BootImageRect, (s32)tim.paddr);
+    LoadImage(&Sys_BootImageRect, tim.paddr);
     DrawSync(0);
     VSync(0);
     SetDispMask(1);
@@ -140,11 +138,11 @@ void Sys_Main(void) {
     Gpu_SetOtLayout(0);
     Gpu_SetLayerOtPtrs();
     Rand_Seed(0);
-    ((void (*)(s32))MemCardInit)(0);
+    MemCardInit(0);
     MemCardStart();
     Pad_Init();
     buf = 0x80;
-    while (((s32 (*)(s32, u8 *, s32))CdControl)(0xE, &buf, 0) == 0) {
+    while (CdControl(0xE, &buf, 0) == 0) {
     }
     VSync(3);
     CdControlB(9, 0, 0);
@@ -184,13 +182,13 @@ void Sys_Main(void) {
         }
         Gfx_DrawFade();
         Sys_State.drawPass = 0;
-        slot = Task_TryRun((void *)slot);
+        slot = Task_TryRun(slot);
         Sys_State.drawPass = 1;
-        slot = Task_TryRun((void *)slot);
+        slot = Task_TryRun(slot);
         Gpu_SkipEmptyOtEntries(Sys_State.bufIndex);
         DrawSync(0);
         Sys_FlipPending = 1;
-        while (*(volatile s32 *)&Sys_FlipPending != 0) {
+        while (Sys_FlipPending != 0) {
         }
         Gpu_ResetPrimBuf();
         Gpu_SetLayerOtPtrs();

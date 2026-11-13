@@ -1,25 +1,17 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
+#include "stag3000/commandmenu.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_CommandMenuUpdate(Actor *a0);
-void Stg30_CommandMenuDestroy(Actor *a0);
-void Stg30_CommandMenuDraw(Actor *a0);
 
 u8 Stg30_CursorBlinkPalettes[] = { 0, 1, 2, 3, 2, 1, 0xFF };
 TaskDesc Stg30_CommandMenuDesc = {
     0, Stg30_CommandMenuUpdate, Stg30_CommandMenuDestroy, Stg30_CommandMenuDraw, 0x14, 0,
 };
 
-s32 Stg30_CommandMenuCursor;
-u8 D_800737E4[4];
-
 const Halves Stg30_TamerNameTextPos = { 0x16, 0x30 };
 void Stg30_CommandMenuUpdate(Actor *a0) {
-    Stg30Work73078 *w = (Stg30Work73078 *)a0->work;
+    Stg30CommandMenuWork *w = (Stg30CommandMenuWork *)a0->work;
     Halves pos;
     TextOpenArgs args;
     s32 i;
@@ -119,9 +111,9 @@ void Stg30_CommandMenuUpdate(Actor *a0) {
                 if (w->text[0] == -1) {
                     args.text = (s32)Stg30_Battle.digis[Stg30_Battle.inputSlot].name;
                     args.color = 4;
-                    args.x = 0x16;
+                    args.pos.x = 0x16;
                     args.bigFont = 0;
-                    args.y = 0x30;
+                    args.pos.y = 0x30;
                     args.charDelay = 0;
                     args.charAdvance = 0;
                     args.lineAdvance = 0;
@@ -161,17 +153,17 @@ void Stg30_CommandMenuUpdate(Actor *a0) {
 }
 
 void Stg30_CommandMenuDestroy(Actor *a0) {
-    Text_CloseArray(((Stg30Work73078 *)a0->work)->text, 4);
+    Text_CloseArray(((Stg30CommandMenuWork *)a0->work)->text, 4);
     Task_DefaultDestroy(a0);
 }
 
 void Stg30_CommandMenuDraw(Actor *a0) {
-    Stg30Work73078 *w = (Stg30Work73078 *)a0->work;
-    Stg30Part *p;
-    Stg30Part *q;
+    Stg30CommandMenuWork *w = (Stg30CommandMenuWork *)a0->work;
+    GfxPart *p;
+    GfxPart *q;
 
-    p = (Stg30Part *)Cd_GetFileEntry(0x1A10009);
-    Gfx_SetPartsScale((GfxPartScaleView *)p, 0x1000, w->scale);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x9));
+    Gfx_SetPartsScale(p, 0x1000, w->scale);
     for (q = p; q->fileId != 0; q++) {
         if (q->groupMask & 2) {
             q->x = -0x92;
@@ -183,5 +175,5 @@ void Stg30_CommandMenuDraw(Actor *a0) {
             q->palette = Stg30_CursorBlinkPalettes[a0->elapsed / 4];
         }
     }
-    Gfx_DrawParts((EntA0 *)p);
+    Gfx_DrawParts(p);
 }

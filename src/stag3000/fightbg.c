@@ -1,9 +1,7 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
+#include "stag3000/fightbg.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_FightBgUpdate(Actor *a0);
-void Stg30_FightBgDraw(Actor *a0);
 
 s32 Stg30_FightBgModels[] = { 0xE2D, 0xE2A, 0xE2C, 0xE29, 0xE2E, 0xE2B };
 s32 Stg30_SpecialFightBgModel = 0xD77;

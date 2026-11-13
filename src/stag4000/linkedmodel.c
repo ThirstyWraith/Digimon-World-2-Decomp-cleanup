@@ -1,8 +1,9 @@
 #include "common.h"
 #include "stag4000/stag4000.h"
+#include "stag4000/linkedmodel.h"
 
 /* Task callbacks this unit defines further down (the descriptor comes first). */
-void Stg40_LinkedModelInit(Actor *a0, Stg40LinkedModelArg *a1);
+void Stg40_LinkedModelInit(Actor *a0, s32 argument);
 void Stg40_LinkedModelUpdate(Actor *a0);
 void Stg40_LinkedModelDraw(Actor *a0);
 
@@ -13,10 +14,11 @@ Stg40LinkedModelDef Stg40_LinkedModelTable[] = {
     { 0x284, 0 }, { 0x285, 0 }, { 0x27D, 1 }, { 0x27C, 1 }, { 0x27B, 1 },
 };
 TaskDesc Stg40_LinkedModelDesc = {
-    (TaskInitFn)Stg40_LinkedModelInit, Stg40_LinkedModelUpdate, Task_DefaultDestroy, Stg40_LinkedModelDraw, 0x2C, 0,
+    Stg40_LinkedModelInit, Stg40_LinkedModelUpdate, Task_DefaultDestroy, Stg40_LinkedModelDraw, 0x2C, 0,
 };
 
-void Stg40_LinkedModelInit(Actor *a0, Stg40LinkedModelArg *a1) {
+void Stg40_LinkedModelInit(Actor *a0, s32 argument) {
+    Stg40LinkedModelArg * a1 = (Stg40LinkedModelArg *)argument;
     Stg40LinkedModelWork *w = (Stg40LinkedModelWork *)a0->work;
 
     w->parent = a1->parent;
@@ -32,7 +34,7 @@ void Stg40_LinkedModelUpdate(Actor *a0) {
     case 0:
     default:
         ent = &Stg40_LinkedModelTable[(s16)w->tableIndex];
-        Actor_InitTransform(a0, w->pos, w->rotY);
+        Actor_InitTransform(a0, w->pos, (u16)w->rotY);
         w->pos[2] = 0;
         w->pos[1] = 0;
         w->pos[0] = 0;
@@ -76,17 +78,17 @@ void Stg40_LinkedModelUpdate(Actor *a0) {
 }
 
 void Stg40_LinkedModelDraw(Actor *a0) {
-    Stg40ChildWork *w = (Stg40ChildWork *)a0->work;
+    Stg40LinkedModelWork *w = (Stg40LinkedModelWork *)a0->work;
     Actor *p = w->parent;
-    Stg40Xform *x;
+    ActorTransform *x;
 
     if (((Stg40ActWork *)p->work)->drawn != 0) {
-        x = (Stg40Xform *)a0->u38.ptr38;
-        *x = *(Stg40Xform *)p->u38.ptr38;
+        x = a0->transform;
+        *x = *p->transform;
         x->rotZ = 0;
         x->rotX = 0;
         x->rotY = 0;
-        x->posY += w->offsetY;
+        x->pos.y += w->offsetY;
         Gfx_AttachModel(a0, w->modelFile)->otIndex = 3;
         Anim_StepModelAnim(a0);
         Actor_UpdateTransform(a0);

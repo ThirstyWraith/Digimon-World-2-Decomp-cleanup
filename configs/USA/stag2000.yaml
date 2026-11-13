@@ -10,8 +10,10 @@ options:
   asm_path: asm/USA/stag2000
   src_path: src/stag2000
   build_path: build/USA
-  ld_script_path: linkers/USA/stag2000.ld
-  elf_path: build/USA/stag2000.elf
+  o_path: build/USA
+  auto_link_sections: [".data", ".rodata"]
+  ld_script_path: build/USA/splat/stag2000.ld
+  elf_path: build/USA/game.elf
   ld_dependencies: False
 
   find_file_boundaries: True
@@ -116,7 +118,6 @@ segments:
       - [0xD344, .data, partsupgrade]
       - [0xD3A4, .data, warppad]
       - [0xD3EC, .data, camera]
-      - [0xD408, .bss, mapbg]
-      - [0xD648, .bss, areaselect]
-      - [0xD6A8, .bss, shoplist]
+      # Retail BSS storage, independent of C declaration order.
+      - {start: 0xD408, type: o, name: asm/USA/stag2000/retail_bss.s, section: .bss}
   - [0xDBEE]

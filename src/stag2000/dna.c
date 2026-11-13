@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/dna.h"
 
 u8 Stg20_DnaTypeIndexTbl[3][3] = { { 0, 0, 2 }, { 0, 1, 1 }, { 2, 1, 2 } };
 /* DNA digivolution result digimon ids by parent type pair and parent stages. */

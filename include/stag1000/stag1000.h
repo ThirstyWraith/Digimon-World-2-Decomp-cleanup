@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "main/156C.h"
+#include "main/task.h"
 
 /* STAG1000: the movie stage (Psy-Q movie sample STR player + libpress). */
 
@@ -15,7 +16,7 @@ typedef struct {
     /* 0x18 */ RECT rect[2];
     /* 0x28 */ s32 rectid;
     /* 0x2C */ RECT slice;
-    /* 0x34 */ s32 isdone;
+    /* 0x34 */ volatile s32 isdone; /* Set by the MDEC output interrupt. */
 } StrDecEnv; /* size 0x38 */
 
 /* STR sector header returned by StGetNext. */
@@ -34,13 +35,6 @@ typedef struct {
     /* 0x0C */ u8 palette;
     u8 _pad0D[0x1B];
 } Stg10EndPart; /* size 0x28 */
-
-/* libpress DECDCTENV: quantization tables and DCT matrix (DecDCTGetEnv/PutEnv). */
-typedef struct {
-    /* 0x00 */ u8 iq_y[64];
-    /* 0x40 */ u8 iq_c[64];
-    /* 0x80 */ s16 dct[64];
-} DecDCTEnv; /* size 0x100 */
 
 /* Work of the title menu task (Stg10_TitleUpdate, Stg10_TitleDraw). */
 typedef struct {
@@ -83,33 +77,26 @@ extern void Gpu_InitDoubleBuffer(s32 w, s32 h, s32 mode, s32 inter);
 extern void Gpu_SetBgClearColor(s32 a0, s32 a1, s32 a2);
 extern void Gfx_FadeInFromBlack(s32 arg0);
 extern void Gfx_FadeClear(void);
-extern void Task_Create(u32, s32 *, s32);
 extern void Snd_StopAll(void);
 extern s32 Cd_GetFileSectors(s32 arg0);
 extern s32 Cd_PollRead(void);
-extern s32 Mem_Alloc(s32, s32);
 extern void Cd_GetFilePos(s32 arg0, void *arg1);
 extern s32 Math_CycleRange(s32, s32, s32, s32);
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
 extern void ResetCallback(void);
 extern u8 Sys_MovieActive;
 extern PadState Pad_State[];
 extern SysState Sys_State;
 extern u8 StCdIntrFlag;              /* s32 in the main exe; read as a byte here (StCdIntrFlag) */
 extern s32 CdControl(s32, u8 *, u8 *);
-extern s32 CdRead2(s32);           /* void in the main exe; returns CdControl's result */
-extern void StSetRing(s32, s32);
+extern s32 CdRead2(s32);
+extern void StSetRing(u32 *buffer, s32 sectors);
 extern void StSetStream(s32, s32, s32, s32, s32);
 extern s32 StFreeRing(u32 *);
 extern s32 StGetNext(u32 **, StrHeader **);
 extern s32 CdControlB(u8, u8 *, u8 *);
 extern void StUnSetRing(void);
-extern void Mem_Free(ActorWork *arg0);
-extern void Task_DefaultDestroy(Actor *arg0);
-extern void Task_NextState0(Actor *arg0);
-extern void Task_NextState1(Actor *arg0);
-extern void Task_NextState2(Actor *arg0);
-extern void Task_SetState1(Actor *arg0, u32 arg1);
+extern void Mem_Free(void *arg0);
 extern void Snd_PlayById(s32 id, s32 set);
 extern void Snd_StopById(s32 id);
 extern void Gfx_FadeOutToBlack(s32 arg0);
@@ -117,9 +104,8 @@ extern void Save_ResetGameState(void);
 extern s32 ResetGraph(s32);
 extern void ClearImage2();
 extern void DrawSync();
-extern void LoadImage();
 extern void Gpu_ClearScreens(void);
-extern void Gfx_DrawPartsNoResScale(s32);
+extern void Gfx_DrawPartsNoResScale(void *parts);
 extern void StCdInterrupt(void);
 
 /* this overlay */
@@ -163,7 +149,7 @@ extern u32 *Stg10_VlcTable;
 u32 *Stg10_StrNext(StrDecEnv *dec);
 void DecDCTReset(s32 arg0);
 void DecDCTout(u32 *buf, s32 size);
-void DecDCToutCallback(void (*func)());
+void DecDCToutCallback(void (*func)(void));
 void MDEC_reset(s32 arg0);
 void MDEC_in(u32 *buf, u32 size);
 void MDEC_out(u32 *buf, u32 size);
@@ -172,12 +158,12 @@ s32 MDEC_out_sync(void);
 s32 func_80064CB4(void);
 s32 func_80064CCC(char *msg);
 void Stg10_StrSetDefDecEnv(StrDecEnv *dec, s16 x0, s16 y0, s16 x1, s16 y1);
-void Stg10_StrInit(u8 *arg0, void (*arg1)());
+void Stg10_StrInit(u8 *arg0, void (*arg1)(void));
 s32 Stg10_StrNextVlc(StrDecEnv *dec);
 void Stg10_StrCallback(void);
 void Stg10_StrSync(StrDecEnv *dec, s32 mode);
 void DecDCTin(u32 *buf, s32 mode);
-void Stg10_BuildVlcTable(u8 *dst);
+void Stg10_BuildVlcTable(void *buffer);
 void DecDCTvlc2(u32 *, u32 *, u32 *);
 
 /* Data one module defines and another uses (R3a split of stag1000.c). */

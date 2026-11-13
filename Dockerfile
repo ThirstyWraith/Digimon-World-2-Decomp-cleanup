@@ -1,26 +1,30 @@
-FROM ubuntu:25.10
+# Toolchain only: mount the checkout at /work when running the container.
+FROM debian:trixie-slim@sha256:d7e12182ce18b85b93007c1dedf31f2d29e01ccf3182cc4017c709b6259bc132
 
-ENV DEBIAN_FRONTEND=noninteractive
-
-RUN apt-get update && apt-get install -y -o APT::Immediate-Configure=false \
-    build-essential \
-    ninja-build \
-    python3 \
-    python3-pip \
-    binutils-mipsel-linux-gnu \
-    binutils-mips-linux-gnu \
-    less make vim git wget curl file \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        binutils-mipsel-linux-gnu gcc-mipsel-linux-gnu make \
+        python3-venv ca-certificates libstdc++6 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN wget http://ftp.de.debian.org/debian/pool/main/g/gcc-14-cross-mipsen/gcc-14-mips-linux-gnu-base_14.2.0-13cross1_amd64.deb \
-    && apt-get install ./gcc-14-mips-linux-gnu-base_14.2.0-13cross1_amd64.deb
+# Keep Python packages outside the bind-mounted checkout and its host venv.
+COPY requirements.txt /opt/dw2/requirements.txt
+RUN python3 -m venv /opt/dw2/venv \
+    && /opt/dw2/venv/bin/pip install --no-cache-dir -r /opt/dw2/requirements.txt
 
-RUN wget http://ftp.de.debian.org/debian/pool/main/g/gcc-14-cross-mipsen/cpp-14-mips-linux-gnu_14.2.0-13cross1_amd64.deb \
-    && apt-get install ./cpp-14-mips-linux-gnu_14.2.0-13cross1_amd64.deb
+# Image-owned executables work even when Windows checkout permissions differ.
+COPY tools/linux/gcc-2.8.1-psx/cc1 /opt/dw2/cc1
+COPY tools/linux/mkpsxiso/mkpsxiso tools/linux/mkpsxiso/dumpsxiso /usr/local/bin/
+RUN chmod 755 /opt/dw2/cc1 /usr/local/bin/mkpsxiso /usr/local/bin/dumpsxiso \
+    && useradd --create-home --uid 1000 builder
 
-RUN wget http://ftp.de.debian.org/debian/pool/main/g/gcc-defaults-mipsen/cpp-mips-linux-gnu_14.2.0-1_amd64.deb \
-    && apt-get install ./cpp-mips-linux-gnu_14.2.0-1_amd64.deb
+ENV PATH="/opt/dw2/venv/bin:$PATH" \
+    PYTHON=python3 \
+    DW2_CPP=/usr/bin/mipsel-linux-gnu-cpp \
+    DW2_CC1=/opt/dw2/cc1 \
+    DW2_BINUTILS=/usr/bin \
+    DW2_CROSS=mipsel-linux-gnu-
 
-COPY rom/image /rom
-
-WORKDIR /app
+WORKDIR /work
+USER builder
+CMD ["make", "-j4"]

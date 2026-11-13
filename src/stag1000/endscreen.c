@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag1000/stag1000.h"
+#include "stag1000/endscreen.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg10_EndScreenUpdate(Actor *arg0);
@@ -44,11 +46,11 @@ void Stg10_EndScreenUpdate(Actor *arg0) {
 
 void Stg10_EndScreenDraw(Actor *arg0) {
     StgWork *w = (StgWork *)arg0->work;
-    Stg10EndPart *e = (Stg10EndPart *)Cd_GetFileEntry(0xD760000);
+    Stg10EndPart *e = (Stg10EndPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_ENDING00_BIN, 0x0));
     Stg10EndPart *p;
 
     for (p = e; p->fileId != 0; p++) {
         p->palette = w->byte;
     }
-    Gfx_DrawPartsNoResScale((s32)e);
+    Gfx_DrawPartsNoResScale(e);
 }

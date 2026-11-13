@@ -8,8 +8,10 @@
 #include "stag4000/obj.h"
 #include "stag4000/player.h"
 
-Stg40XY16 Stg40_DirOffsets[] = {
-    { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 }, { 1, 0 }, { 1, 1 }, { 0, 1 },
+/* Ten x/y pairs: eight directions with duplicated endpoints for adjacent tests. */
+s16 Stg40_DirOffsets[20] = {
+    1, 1,  0, 1,  -1, 1,  -1, 0,  -1, -1,
+    0, -1,  1, -1,  1, 0,  1, 1,  0, 1,
 };
 Stg40ItemReq Stg40_ObstacleItemReqs[] = {
     { 0x0B, { 0x17, 0x21, -1, -1 }, {0}, 0x01FD0024 },
@@ -89,12 +91,12 @@ s32 Stg40_PlayerInteract(Actor *a0)
     if (Pad_State[0].cross <= 0) {
         return 0;
     }
-    found = Stg40_FindEntAt(e->loc.u0.pair.field_0 + ((s16 *)Stg40_DirOffsets)[(e->octant + 1) << 1],
-                          e->loc.u0.pair.field_2 + ((s16 *)Stg40_DirOffsets)[((e->octant + 1) << 1) | 1]);
+    found = Stg40_FindEntAt(e->loc.u0.pair.values[0] + Stg40_DirOffsets[(e->octant + 1) << 1],
+                          e->loc.u0.pair.values[1] + Stg40_DirOffsets[((e->octant + 1) << 1) | 1]);
     if (found == 0) {
         snd2 = 0x1FD000F;
-        r2 = Stg40_GetCellFlags(e->loc.u0.pair.field_0 + ((s16 *)Stg40_DirOffsets)[(e->octant + 1) << 1],
-                          e->loc.u0.pair.field_2 + ((s16 *)Stg40_DirOffsets)[((e->octant + 1) << 1) | 1]) & 0xF;
+        r2 = Stg40_GetCellFlags(e->loc.u0.pair.values[0] + Stg40_DirOffsets[(e->octant + 1) << 1],
+                          e->loc.u0.pair.values[1] + Stg40_DirOffsets[((e->octant + 1) << 1) | 1]) & 0xF;
         if (r2 >= 3) {
             snd2 = r2 + 0x1FD0194;
         }
@@ -222,36 +224,36 @@ s32 Stg40_PlayerTryMove(Stg40Ent48 *e) {
     loc->moveFlags &= 0xFFFE;
     d = dir;
     {
-        s16 *p = (s16 *)Stg40_DirOffsets;
+        s16 *p = Stg40_DirOffsets;
 
-        f = Stg40_GetCellFlags(loc->u0.pair.field_0 + p[d << 1], loc->u0.pair.field_2 + p[(d << 1) | 1]);
+        f = Stg40_GetCellFlags(loc->u0.pair.values[0] + p[d << 1], loc->u0.pair.values[1] + p[(d << 1) | 1]);
     }
     if (!(f & 0x8000) || (f & 0x30) == 0x20) {
         return 0;
     }
     if (f & 0x10) {
         loc->moveFlags |= 1;
-        dir = loc->u0.pair.field_0;
-        nx = dir + ((s16 *)Stg40_DirOffsets)[d << 1];
-        ny = loc->u0.pair.field_2 + ((s16 *)Stg40_DirOffsets)[(d << 1) | 1];
+        dir = loc->u0.pair.values[0];
+        nx = dir + Stg40_DirOffsets[d << 1];
+        ny = loc->u0.pair.values[1] + Stg40_DirOffsets[(d << 1) | 1];
     }
     if ((oct & 1) == 0) {
-        pl = &((s16 *)Stg40_DirOffsets)[(d - 1) << 1];
-        fl = Stg40_GetCellFlags(loc->u0.pair.field_0 + pl[0],
-                           loc->u0.pair.field_2 + ((s16 *)Stg40_DirOffsets)[((d - 1) << 1) | 1]);
-        fr = Stg40_GetCellFlags(loc->u0.pair.field_0 + ((s16 *)Stg40_DirOffsets)[(d + 1) << 1],
-                           loc->u0.pair.field_2 + ((s16 *)Stg40_DirOffsets)[((d + 1) << 1) | 1]);
+        pl = &Stg40_DirOffsets[(d - 1) << 1];
+        fl = Stg40_GetCellFlags(loc->u0.pair.values[0] + pl[0],
+                           loc->u0.pair.values[1] + Stg40_DirOffsets[((d - 1) << 1) | 1]);
+        fr = Stg40_GetCellFlags(loc->u0.pair.values[0] + Stg40_DirOffsets[(d + 1) << 1],
+                           loc->u0.pair.values[1] + Stg40_DirOffsets[((d + 1) << 1) | 1]);
         if (!(fl & 0x8000) || (fl & 0x30) == 0x20 || !(fr & 0x8000) || (fr & 0x30) == 0x20) {
             return 0;
         }
         if (fl & 0x10) {
             loc->moveFlags |= 1;
-            nx = loc->u0.pair.field_0 + pl[0];
-            ny = loc->u0.pair.field_2 + ((s16 *)Stg40_DirOffsets)[((d - 1) << 1) | 1];
+            nx = loc->u0.pair.values[0] + pl[0];
+            ny = loc->u0.pair.values[1] + Stg40_DirOffsets[((d - 1) << 1) | 1];
         } else if (fr & 0x10) {
             loc->moveFlags |= 1;
-            nx = loc->u0.pair.field_0 + ((s16 *)Stg40_DirOffsets)[(d + 1) << 1];
-            ny = loc->u0.pair.field_2 + ((s16 *)Stg40_DirOffsets)[((d + 1) << 1) | 1];
+            nx = loc->u0.pair.values[0] + Stg40_DirOffsets[(d + 1) << 1];
+            ny = loc->u0.pair.values[1] + Stg40_DirOffsets[((d + 1) << 1) | 1];
         }
     }
     if (Dung_StatePtr->status.statusFlags & 1) {
@@ -264,16 +266,16 @@ s32 Stg40_PlayerTryMove(Stg40Ent48 *e) {
         b->targetEnt = te;
         b->targetActor = te->actor;
     }
-    loc->prevTile.field_0 = loc->u0.pair.field_0;
-    loc->prevTile.field_2 = loc->u0.pair.field_2;
-    tbl = (s16 *)Stg40_DirOffsets;
-    loc->u0.pair.field_0 += tbl[(s16)oct << 1];
-    loc->u0.pair.field_2 += tbl[((s16)oct << 1) | 1];
+    loc->prevTile.values[0] = loc->u0.pair.values[0];
+    loc->prevTile.values[1] = loc->u0.pair.values[1];
+    tbl = Stg40_DirOffsets;
+    loc->u0.pair.values[0] += tbl[(s16)oct << 1];
+    loc->u0.pair.values[1] += tbl[((s16)oct << 1) | 1];
     loc->moveFrames = 0xC;
     loc->moveFramesLeft = 0xC;
-    dir = loc->prevTile.field_2;
-    Stg40_ClearCellOccupied(loc->prevTile.field_0, dir);
-    Stg40_SetCellOccupied(loc->u0.pair.field_0, loc->u0.pair.field_2, 1);
+    dir = loc->prevTile.values[1];
+    Stg40_ClearCellOccupied(loc->prevTile.values[0], dir);
+    Stg40_SetCellOccupied(loc->u0.pair.values[0], loc->u0.pair.values[1], 1);
     loc->moving = 1;
     return 1;
 }
@@ -306,7 +308,7 @@ s32 Stg40_PlayerCheckStepHazard(Actor *task) {
     Actor *child;
 
     ret = 0;
-    if ((u32)((dir = Stg40_GetCellFlags(ent->loc.u0.pair.field_0, ent->loc.u0.pair.field_2) & 0xF) - 8) < 5) {
+    if ((u32)((dir = Stg40_GetCellFlags(ent->loc.u0.pair.values[0], ent->loc.u0.pair.values[1]) & 0xF) - 8) < 5) {
         n = dir - 7;
         if (Stg40_GetPartLevel(5) < n) {
             n *= 50;
@@ -381,16 +383,16 @@ s32 Stg40_PlayerCheckSporeBounce(Actor *a0) {
     s16 t;
 
     if (l->moveFramesLeft == l->moveFrames / 2 && (l->moveFlags & 1)) {
-        Stg40_ClearCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-        t = e->loc.u0.pair.field_0;
-        e->loc.u0.pair.field_0 = e->loc.prevTile.field_0;
-        e->loc.prevTile.field_0 = t;
-        t = e->loc.u0.pair.field_2;
-        e->loc.u0.pair.field_2 = e->loc.prevTile.field_2;
-        e->loc.prevTile.field_2 = t;
+        Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+        t = e->loc.u0.pair.values[0];
+        e->loc.u0.pair.values[0] = e->loc.prevTile.values[0];
+        e->loc.prevTile.values[0] = t;
+        t = e->loc.u0.pair.values[1];
+        e->loc.u0.pair.values[1] = e->loc.prevTile.values[1];
+        e->loc.prevTile.values[1] = t;
         e->loc.moveFramesLeft = 0xC;
         e->loc.moveFrames = 0x18;
-        Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 1);
+        Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 1);
         Task_SetState1(a0, 0xF);
         r = -1;
     }
@@ -748,7 +750,7 @@ void Stg40_PlayerBugInvade(Actor *arg0)
             }
             break;
         case 0xB:
-            if (Dung_StatePtr->status.bugLevels[2] != 0 || ((s32 (*)(s32))Stg40_ListPartyDigi)(1) < 2 || Digi_CountByState(1) >= 0x18) {
+            if (Dung_StatePtr->status.bugLevels[2] != 0 || Stg40_ListPartyDigi(1) < 2 || Digi_CountByState(1) >= 0x18) {
                 r = 0;
             } else {
                 r = -1;
@@ -756,8 +758,8 @@ void Stg40_PlayerBugInvade(Actor *arg0)
             }
             break;
         case 0xC:
-            n = ((s32 (*)(void))Beetle_GetDigiCapacity)();
-            n -= ((s32 (*)(s32))Stg40_ListPartyDigi)(0);
+            n = Beetle_GetDigiCapacity();
+            n -= Stg40_ListPartyDigi(0);
             if (n != Dung_StatePtr->status.memBugCount) {
                 Dung_StatePtr->status.memBugLevels[Dung_StatePtr->status.memBugCount] = e->params[1];
                 r = -1;
@@ -877,10 +879,10 @@ void Stg40_PlayerShootGift(Actor *actor) {
         Stg40_RootState->shotAngle = angle & 0xFFF;
         Stg40_RootState->shotStepX = -rsin(Stg40_RootState->shotAngle);
         Stg40_RootState->shotStepY = rcos(Stg40_RootState->shotAngle);
-        Stg40_RootState->shotX = self->loc.u0.pair.field_0 << 14;
-        Stg40_RootState->shotY = self->loc.u0.pair.field_2 << 14;
-        Stg40_RootState->shotTargetX = target->loc.u0.pair.field_0 << 14;
-        Stg40_RootState->shotTargetY = target->loc.u0.pair.field_2 << 14;
+        Stg40_RootState->shotX = self->loc.u0.pair.values[0] << 14;
+        Stg40_RootState->shotY = self->loc.u0.pair.values[1] << 14;
+        Stg40_RootState->shotTargetX = target->loc.u0.pair.values[0] << 14;
+        Stg40_RootState->shotTargetY = target->loc.u0.pair.values[1] << 14;
         Task_NextState2(actor);
         break;
     }
@@ -1159,11 +1161,11 @@ void Stg40_PlayerTriggerTrap(Actor *a0) {
     }
 }
 
-const Stg40Col Stg40_PlayerExitFadeColor = { 0x80, 0x80, 0x80, 0 };
+const CVECTOR Stg40_PlayerExitFadeColor = { 0x80, 0x80, 0x80, 0 };
 void Stg40_PlayerExitFloor(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
-    Stg40ModelFade *m = (Stg40ModelFade *)a0->model;
+    ActorModel *m = (ActorModel *)a0->model;
     s32 v;
     switch (a0->stateLevel2) {
         case 0:
@@ -1182,7 +1184,7 @@ void Stg40_PlayerExitFloor(Actor *a0) {
             }
             m->clutRow = 1;
             m->tpageFlags = 0x20;
-            m->fadeColor = Stg40_PlayerExitFadeColor;
+            m->flatColor = Stg40_PlayerExitFadeColor;
             Stg40_ObjSetAnim(a0, 0x28);
             e->flags |= 0x80;
             w->flashKind = 0;
@@ -1205,10 +1207,10 @@ void Stg40_PlayerExitFloor(Actor *a0) {
     }
     e->scaleX = v;
     e->scaleZ = v;
-    if (m->fadeColor.r != 0xFF) {
-        m->fadeColor.r++;
-        m->fadeColor.g++;
-        m->fadeColor.b++;
+    if (m->flatColor.r != 0xFF) {
+        m->flatColor.r++;
+        m->flatColor.g++;
+        m->flatColor.b++;
     }
 }
 
@@ -1455,7 +1457,7 @@ void Stg40_PlayerRunEvent(Actor *a0) {
 void Stg40_PlayerUpdate(Actor *a0) {
     Stg40Ent48 *e;
 
-    Stg40_SetCellOccupied(((Stg40ActWork *)a0->work)->ent->loc.u0.pair.field_0, ((Stg40ActWork *)a0->work)->ent->loc.u0.pair.field_2, 1);
+    Stg40_SetCellOccupied(((Stg40ActWork *)a0->work)->ent->loc.u0.pair.values[0], ((Stg40ActWork *)a0->work)->ent->loc.u0.pair.values[1], 1);
     switch (a0->stateLevel1) {
     case 0:
     case 24:
@@ -1552,5 +1554,5 @@ void Stg40_PlayerUpdate(Actor *a0) {
         break;
     }
     e = ((Stg40ActWork *)a0->work)->ent;
-    Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, e->loc.prevTile.field_0, e->loc.prevTile.field_2, e->kind);
+    Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], e->loc.prevTile.values[0], e->loc.prevTile.values[1], e->kind);
 }

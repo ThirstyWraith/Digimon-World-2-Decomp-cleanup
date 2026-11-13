@@ -1,30 +1,13 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
+#include "stag3000/fighter.h"
+#include "main/fxmodel.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_FighterInit(Actor *a0, s32 *args);
-void Stg30_FighterTask(Actor *arg0);
-void Stg30_FighterDestroy(Actor *a0);
-void Stg30_FighterDraw(Actor *a0);
-
-Elem12 Stg30_HitReactHop1Motion = { -0x18000, 0x2666, 0x320000 };
-Elem12 Stg30_HitReactHop2Motion = { -0x14000, 0x2666, 0x320000 };
-Elem12 Stg30_HitReactPushMotion = { 0x18000, -0x2000, 0x320000 };
+AxisMotion Stg30_HitReactHop1Motion = { -0x18000, 0x2666, 0x320000 };
+AxisMotion Stg30_HitReactHop2Motion = { -0x14000, 0x2666, 0x320000 };
+AxisMotion Stg30_HitReactPushMotion = { 0x18000, -0x2000, 0x320000 };
 TaskDesc Stg30_FighterDesc = {
-    (TaskInitFn)Stg30_FighterInit, Stg30_FighterTask, Stg30_FighterDestroy, Stg30_FighterDraw, 0x3C, 0x14,
+    Stg30_FighterInit, Stg30_FighterTask, Stg30_FighterDestroy, Stg30_FighterDraw, 0x3C, 0x14,
 };
 
 void Stg30_FighterSetAnim(Actor *a0, s32 anim) {
@@ -36,7 +19,8 @@ void Stg30_FighterSetAnim(Actor *a0, s32 anim) {
     }
 }
 
-void Stg30_FighterInit(Actor *a0, s32 *args) {
+void Stg30_FighterInit(Actor *a0, s32 argument) {
+    s32 *args = (s32 *)argument;
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
     s32 idx = args[1];
     s32 n;
@@ -58,15 +42,15 @@ void Stg30_FighterInit(Actor *a0, s32 *args) {
 
 void Stg30_SpawnSkillCastFx(Actor *a0, s32 k) {
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
-    Stg30SpawnArgs args;
-    s32 *slots;
+    FxModelWork args;
+    Actor **slots;
     s16 a[4];
     s16 b[4];
     Row6 rows[4];
     Row6 *r;
     s32 i;
 
-    slots = (s32 *)a0->u34.children;
+    slots = a0->children;
     Skill_GetFxSet(w->skillId, 0, a, b);
     Digi_GetCastFxOffsets(a0->digiId, rows);
     r = &rows[k];
@@ -75,22 +59,22 @@ void Stg30_SpawnSkillCastFx(Actor *a0, s32 k) {
             args.modelFile = a[i];
             args.animFile = b[i];
             args.facing = w->facing;
-            args.posX = w->homeX;
-            args.posY = w->homeY;
-            args.posZ = w->homeZ;
+            args.pos.x = w->homeX;
+            args.pos.y = w->homeY;
+            args.pos.z = w->homeZ;
             args.duration = 0x78;
             switch (i) {
             case 0:
-                args.posY += -0x280 - func_8001E79C(a0->digiId);
+                args.pos.y += -0x280 - func_8001E79C(a0->digiId);
                 break;
             case 1:
-                args.posY -= r->data[1];
+                args.pos.y -= r->data[1];
                 if (args.facing == 0) {
-                    args.posX += r->data[0];
-                    args.posZ += -0x100 - r->data[2];
+                    args.pos.x += r->data[0];
+                    args.pos.z += -0x100 - r->data[2];
                 } else {
-                    args.posX -= r->data[0];
-                    args.posZ += 0x100 + r->data[2];
+                    args.pos.x -= r->data[0];
+                    args.pos.z += 0x100 + r->data[2];
                 }
                 break;
             case 2:
@@ -103,29 +87,29 @@ void Stg30_SpawnSkillCastFx(Actor *a0, s32 k) {
 
 void Stg30_SpawnSkillHitFx(Actor *a0) {
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
-    Stg30SpawnArgs args;
-    s32 *slots;
+    FxModelWork args;
+    Actor **slots;
     s16 a[4];
     s16 b[4];
     s32 i;
 
-    slots = (s32 *)a0->u34.children;
+    slots = a0->children;
     Skill_GetFxSet(w->skillId, 1, a, b);
     for (i = 0; i < 3; i++) {
         if (a[i] != 0) {
             args.modelFile = a[i];
             args.animFile = b[i];
             args.facing = w->facing;
-            args.posX = w->homeX;
-            args.posY = w->homeY;
-            args.posZ = w->homeZ;
+            args.pos.x = w->homeX;
+            args.pos.y = w->homeY;
+            args.pos.z = w->homeZ;
             args.duration = 0x3C;
             switch (i) {
             case 0:
-                args.posY += -0x280 - func_8001E79C(a0->digiId);
+                args.pos.y += -0x280 - func_8001E79C(a0->digiId);
                 break;
             case 1:
-                args.posY -= Digi_GetHitFxOffsetY(a0->digiId);
+                args.pos.y -= Digi_GetHitFxOffsetY(a0->digiId);
                 break;
             case 2:
                 break;
@@ -140,7 +124,7 @@ void Stg30_PlayHitReactSound(Actor *a0) {
 }
 
 void Stg30_HitReactUpdate(Actor *arg0, s32 arg1) {
-    Stg30Xform *t = (Stg30Xform *)arg0->u38.ptr38;
+    ActorTransform *t = arg0->transform;
 
     if (arg0->stateLevel3 == 0 && arg0->stateLevel4 == 0) {
         Actor_StopAxisMotion(arg0, 1);
@@ -164,10 +148,10 @@ void Stg30_HitReactUpdate(Actor *arg0, s32 arg1) {
             Task_NextState4(arg0);
             return;
         case 1:
-            if (t->posY > 0) {
+            if (t->pos.y > 0) {
                 Actor_StopAxisMotion(arg0, 1);
-                t->posY = 0;
-                t->moveDeltaY = 0;
+                t->pos.y = 0;
+                t->moveDelta.y = 0;
                 Task_NextState3(arg0);
             }
             return;
@@ -186,10 +170,10 @@ void Stg30_HitReactUpdate(Actor *arg0, s32 arg1) {
             Task_NextState4(arg0);
             return;
         case 1:
-            if (t->posY > 0) {
+            if (t->pos.y > 0) {
                 Actor_StopAxisMotion(arg0, 1);
-                t->posY = 0;
-                t->moveDeltaY = 0;
+                t->pos.y = 0;
+                t->moveDelta.y = 0;
                 Task_NextState3(arg0);
             }
             return;
@@ -245,28 +229,28 @@ void Stg30_HitReactUpdate(Actor *arg0, s32 arg1) {
 
 void Stg30_FighterTask(Actor *arg0) {
     Stg30FighterWork *w = (Stg30FighterWork *)arg0->work;
-    Stg30ModelTint *m = (Stg30ModelTint *)arg0->model;
-    Stg30WorkWord a1;
+    ActorModel *m = arg0->model;
+    s32 shadowArgs[1];
     s32 a2;
-    Stg30Xform *t;
-    Stg30ModelTint *m0;
+    ActorTransform *t;
+    ActorModel *m0;
     Actor **ch;
     s32 k;
 
     switch (arg0->stateLevel0) {
     case 0:
         Actor_InitTransform(arg0, &w->homeX, (u16)w->facing);
-        ((Stg30ModelTint *)Gfx_AttachModel(arg0, w->modelFile))->otIndex = 3;
+        Gfx_AttachModel(arg0, w->modelFile)->otIndex = 3;
         w->anim = -1;
         Stg30_FighterSetAnim(arg0, 0);
-        a1.field_0 = (s32)arg0;
-        Task_Create(6, &((s32 *)arg0->u34.children)[4], (s32)&a1);
+        shadowArgs[0] = (s32)arg0;
+        Task_Create(6, &((Actor **)arg0->children)[4], (s32)shadowArgs);
         a2 = (s32)arg0;
-        Task_Create(0x501, (s32 *)arg0->u34.children, (s32)&a2);
-        m0 = (Stg30ModelTint *)arg0->model;
+        Task_Create(0x501, arg0->children, (s32)&a2);
+        m0 = arg0->model;
         w->drawTex = 1;
         w->drawWire = 0;
-        m0->flatR = m0->flatG = m0->flatB = 0x80;
+        m0->flatColor.r = m0->flatColor.g = m0->flatColor.b = 0x80;
         w->color.r = w->color.g = w->color.b = 0;
         w->visible = 1;
         if (w->startDowned != 0) {
@@ -396,21 +380,21 @@ void Stg30_FighterTask(Actor *arg0) {
             w->drawTex = 1;
             w->drawWire = 1;
             m->clutRow = 1;
-            m->tpageBits = 0x20;
-            if (m->flatR > 8) {
-                m->flatR -= 8;
+            m->tpageFlags = 0x20;
+            if (m->flatColor.r > 8) {
+                m->flatColor.r -= 8;
             } else {
-                m->flatR = 0;
+                m->flatColor.r = 0;
             }
-            m->flatG = m->flatB = m->flatR;
+            m->flatColor.g = m->flatColor.b = m->flatColor.r;
             if (w->color.g < 0xEF) {
                 w->color.g += 0x10;
             } else {
                 w->color.g = 0xFF;
             }
-            if (m->flatR == 0 && w->color.g == 0xFF) {
+            if (m->flatColor.r == 0 && w->color.g == 0xFF) {
                 m->clutRow = 0;
-                m->tpageBits = 0;
+                m->tpageFlags = 0;
                 w->drawTex = 0;
                 Task_SetState0(arg0, 1);
             }
@@ -419,21 +403,21 @@ void Stg30_FighterTask(Actor *arg0) {
             w->drawTex = 1;
             w->drawWire = 1;
             m->clutRow = 1;
-            m->tpageBits = 0x20;
-            if (m->flatR < 0x78) {
-                m->flatR += 8;
+            m->tpageFlags = 0x20;
+            if (m->flatColor.r < 0x78) {
+                m->flatColor.r += 8;
             } else {
-                m->flatR = 0x80;
+                m->flatColor.r = 0x80;
             }
-            m->flatG = m->flatB = m->flatR;
+            m->flatColor.g = m->flatColor.b = m->flatColor.r;
             if (w->color.g > 0x10) {
                 w->color.g -= 0x10;
             } else {
                 w->color.g = 0;
             }
-            if (m->flatR == 0x80 && w->color.g == 0) {
+            if (m->flatColor.r == 0x80 && w->color.g == 0) {
                 m->clutRow = 0;
-                m->tpageBits = 0;
+                m->tpageFlags = 0;
                 w->drawWire = 0;
                 Task_SetState0(arg0, 1);
             }
@@ -442,9 +426,9 @@ void Stg30_FighterTask(Actor *arg0) {
             w->visible = 0;
             break;
         case 9:
-            m->flatR = m->flatG = m->flatB = 0x80;
+            m->flatColor.r = m->flatColor.g = m->flatColor.b = 0x80;
             m->clutRow = 0;
-            m->tpageBits = 0;
+            m->tpageFlags = 0;
             w->drawTex = 1;
             w->drawWire = 0;
             w->visible = 1;
@@ -459,7 +443,7 @@ void Stg30_FighterTask(Actor *arg0) {
         arg0->childCount = 4;
     }
     if (w->lastHudFlag != Stg30_Battle.interruptActive) {
-        ch = (Actor **)arg0->u34.children;
+        ch = arg0->children;
         if (Stg30_Battle.interruptActive != 0) {
             if (ch[0]->stateLevel0 == 2) {
                 Task_SetState1(ch[0], 1);
@@ -472,11 +456,11 @@ void Stg30_FighterTask(Actor *arg0) {
         w->lastHudFlag = Stg30_Battle.interruptActive;
     }
     if (w->homeResetTimer != 0 && --w->homeResetTimer == 1) {
-        t = (Stg30Xform *)arg0->u38.ptr38;
-        t->posX = w->homeX;
-        t->posZ = w->homeZ;
-        t->moveDeltaZ = 0;
-        t->moveDeltaX = 0;
+        t = arg0->transform;
+        t->pos.x = w->homeX;
+        t->pos.z = w->homeZ;
+        t->moveDelta.z = 0;
+        t->moveDelta.x = 0;
         Actor_StopAxisMotion(arg0, 2);
     }
 }

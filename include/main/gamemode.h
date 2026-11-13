@@ -8,6 +8,6 @@ extern void Ovl_Load(s32);
 void Ovl_Load(s32 id);
 s32 Ovl_GetCurrentId(void);
 void Sys_GameModeTask(Actor *a0);
-void Sys_GameModeDestroy(void);
+void Sys_GameModeDestroy(Actor *arg0);
 
 #endif /* MAIN_GAMEMODE_H */

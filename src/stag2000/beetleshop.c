@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/beetleshop.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_BeetleShopUpdate(Actor *a);
@@ -25,7 +26,7 @@ void Stg20_RefillBeetleHpEp(void) {
 }
 
 void Stg20_BeetleShopUpdate(Actor *a) {
-    s32 *slot = (s32 *)a->u34.children;
+    Actor **slot = a->children;
 
     switch (a->stateLevel0) {
     case 0:
@@ -51,7 +52,7 @@ void Stg20_BeetleShopUpdate(Actor *a) {
                     if (Stg20_MenuState.result != 0) {
                         Task_NextState0(a);
                     } else if (Stg20_MenuState.menuChoice == 0) {
-                        Task_SetState0((Actor *)slot[1], 3);
+                        Task_SetState0(slot[1], 3);
                         Task_SetState1(a, 1);
                     } else {
                         Task_SetState1(a, 2);

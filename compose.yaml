@@ -1,0 +1,11 @@
+services:
+  builder:
+    build: .
+    image: dw2-build:local
+    platform: linux/amd64
+    working_dir: /work
+    user: "${DW2_UID:-1000}:${DW2_GID:-1000}"
+    volumes:
+      - type: bind
+        source: .
+        target: /work

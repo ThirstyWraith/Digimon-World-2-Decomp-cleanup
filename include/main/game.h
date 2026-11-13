@@ -1,15 +1,16 @@
 #ifndef MAIN_GAME_H
 #define MAIN_GAME_H
 
-/* Declarations shared by the main game translation units (src/main/*.c from
+/* Declarations shared by the main game translation units (main-game C files from
  * Task_Create on). */
 
 #include "common.h"
 #include "main/156C.h"
+#include "main/task.h"
 
-/* Small uninitialised globals (.sbss), in retail order. cc1 writes a unit's tentative
- * definitions (.comm) in first-declaration order, so this block sets their layout. Each
- * one is defined by the unit that reaches it with %gp_rel. */
+/* Retail SBSS storage is defined in asm/USA/main/retail_sbss.s.
+ * Only definitions needed for matching GP-relative code remain in C; their
+ * emitted storage is discarded. Declaration order does not set the layout. */
 extern s32 D_80050758; /* first .sbss word: crt0 clears from here to Ovl_LoadArea */
 extern s32 Cd_PreloadCount;
 extern u8 Bug_LastZappedLevel;
@@ -18,29 +19,26 @@ extern MenuCtx *Menu_Ctx;
 extern u8 *Menu_PartGridSlots;
 extern u8 *Menu_PartGridLabels;
 extern s32 Snd_SavedId;
-extern s32 Skill_ShotXaFile;
-extern s32 Skill_ShotXaChannel;
-extern s32 Sys_VsPartyConfirmed;
-extern s32 Mem_HeapSize;
-extern MemBlock *Mem_HeapHead;
-extern s32 Sys_FlipPending;
+extern SkillShotXa Skill_Xa;
+extern s16 Sys_VsPartyConfirmed; /* Set by the accepted stag1100 VS party prompt. */
+extern MemHeap Mem_Heap;
+extern volatile s32 Sys_FlipPending;
 extern s32 Rand_Index;
 extern s32 D_80050794;
 
-/* Uninitialised globals over the small-data size (.bss), in retail order, same rule. */
+/* Retail BSS storage is defined in asm/USA/main/retail_bss.s. */
 extern TaskList Task_List;
 extern TaskFindFilter Task_FindFilter;
 extern s32 Cd_PreloadIds[];
 extern u8 Snd_SeqAttrTable[176 * 6 * 16];
 extern SndSlot Snd_Slots[3];
 extern TextStack Text_ReturnStack;
-extern GpuOtBuf Gpu_OtBufs[];
-extern s32 Gpu_OtLayoutMode[2];
+extern GpuOtState Gpu_Ot;
 extern GfxTexSlot Gfx_TexSlots[];
 extern FlagEntryState Flag_EntryIter;
 extern DungState Dung_State;
 extern GameState Save_GameState;
-extern Elm678 Pad_PortButtons[];
+extern PadButtons Pad_PortButtons[];
 extern u8 Pad_RecvBufs[];
 extern PadState Pad_State[];
 extern SysState Sys_State;
@@ -60,7 +58,7 @@ extern s32 Sys_VideoMode;
 extern FlagEntryState Flag_EntryIter;
 extern CardState D_80062F80;
 extern u8 Pad_RecvBufs[];
-extern Elm678 Pad_PortButtons[];
+extern PadButtons Pad_PortButtons[];
 extern PadState Pad_State[];
 extern u8 Beetle_PartDigiCapacity[];
 extern GpuFuncTable *D_80048F08;
@@ -71,7 +69,7 @@ extern u8 D_80048F7C[];
 extern TaskFindFilter Task_FindFilter;
 extern s32 Cd_FileLba[];
 extern SysState Sys_State;
-extern ActorWork *Gpu_PrimBufs[];
+extern GpuPacketBuffers Gpu_PrimBufs;
 extern GfxTexSlot Gfx_TexSlots[];
 extern FadeState Gfx_FadeState;
 extern u16 Rand_Table[];
@@ -85,25 +83,24 @@ extern u16 *Sys_IntrMaskPtr;
 extern s32 D_80062FC4;
 extern s32 Spu_InTransfer;
 extern void (*Sys_VSyncCallbacks[])(void);
+extern void (*VSyncCallback(void (*callback)(void)))(void);
 extern TextStack Text_ReturnStack;
 extern TaskList Task_List;
-extern GpuOtBuf Gpu_OtBufs[];
 extern GameState Save_GameState;
 extern s32 D_80062FD8;
 extern void Digi_InitFromTable(s32, s32, DigiRosterEntry *);
 extern void Digi_SortRoster(void);
-extern GpuOtBuf *ClearOTagR(GpuOtBuf *, s32);
+extern u32 *ClearOTagR(u32 *, s32);
 extern void Snd_PlayById(s32, s32);
-extern s32 DrawOTag(void *);
+extern s32 DrawOTag(u32 *);
 extern s32 EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern s32 StartCARD(void);
 extern void ChangeClearPAD(s32);
-extern s32 Gfx_ReserveTexSlot(void);
-extern s32 Mem_TryAlloc(s32, s32);
+extern GfxTexSlot *Gfx_ReserveTexSlot(void);
 extern void Cd_EvictLruFile(void);
 extern void Text_Close(s32 *);
-extern void Mem_Free(ActorWork *);
+extern void Mem_Free(void *);
 extern ActorModel *Gfx_AttachModel(Actor *, s32);
 extern void Gfx_ResetModelBones(Actor *);
 extern s32 Gfx_ZeroVector[];
@@ -114,30 +111,31 @@ extern CdReadState Cd_ReadState;
 extern u8 Cd_SectorHeader[];
 extern s32 CdPosToInt(void *);
 extern s32 CdGetSector(void *, s32);
-extern s32 CdReadyCallback(s32);
-extern s32 CdControlF(s32, s32);
-extern void *CdSyncCallback(void *);
-extern void Cd_ReadSyncCallback();
+extern CdCallback CdReadyCallback(CdCallback callback);
+extern s32 CdControlF(s32, u8 *);
+extern u8 *CdIntToPos(s32, u8 *);
+extern CdCallback CdSyncCallback(CdCallback callback);
+extern void Cd_ReadSyncCallback(s32 ev, u8 *result);
 extern void Anim_StepModelAnim(Actor *);
 extern Blk16 Gfx_FlatLights[];
 extern s32 GsSetFlatLight(s32, Blk16 *);
 extern void GsSetAmbient(s32, s32, s32);
 extern void GsSetLightMode(s32);
-extern s32 func_8001E134(void);
-extern s32 *Item_GetEffectRec(s32);
+extern s32 func_8001E134(s32 itemId);
+extern void *Item_GetEffectRec(s32);
 extern s32 Text_WinFrameParts[];
-extern void Gfx_SetPartsScale(GfxPartScaleView *, s32, s32);
-extern void Gfx_DrawParts(s32);
+extern void Gfx_SetPartsScale(GfxPart *, s32, s32);
+extern void Gfx_DrawParts(void *parts);
 extern void Text_Open(void *, TextOpenArgs *);
 extern void Flag_Set(s32, s32);
 extern void Gfx_SetPartsNumber(GfxPart *, s32, s32, s32);
 extern s32 Digi_GetExpToNextLevel(s32, s32, s32);
-extern void RotMatrixYXZ(void *, Obj209 *);
+extern void RotMatrixYXZ(s16 *, Mat1F668 *);
 extern void GsSetProjection(s32);
 extern void Anim_SetModelAnim(Actor *, s32);
 extern s32 D_8004E6D0;
-extern s32 D_8004E6CC;
-extern void *D_8004E6C8;
+extern CdCallback D_8004E6CC;
+extern CdCallback D_8004E6C8;
 extern s32 _exeque();
 extern void DMACallback();
 extern SpuReverbAttr D_80062C18;
@@ -267,7 +265,6 @@ extern St6191C D_8006191C;
 extern GfxScreenMode D_8006196C;
 extern s16 D_8006198E;
 extern void func_8002AE4C();
-extern s32 Task_Run(s32);
 extern SndProgAtr *D_80062CFC;
 extern s32 _SsVmVSetUp(s16, s16);
 extern s32 D_8004E6E8;
@@ -404,7 +401,7 @@ extern DispEnv D_80061968;
 extern s32 D_80049060;
 extern s8 D_80049071[];
 extern BlkFill618D0 D_800618D0[];
-extern void Cd_ReadFileAsync(s32, s32);
+extern void Cd_ReadFileAsync(s32, void *);
 extern void SsSepStop(s16, s16);
 extern void SsSepClose(s16);
 extern void SsVabClose(s16);
@@ -424,7 +421,7 @@ extern s32 *D_80049034;
 extern Prm1C Menu_DigiStatusView;
 extern s32 Digi_GetModelFile(s32 id);
 extern s32 Digi_GetAnimFile(s32 arg0, s32 arg1);
-extern void Actor_InitTransform(ContC40 *a0, s32 *a1, u16 a2);
+extern void Actor_InitTransform(Actor *a0, s32 *a1, s32 a2);
 extern void GsInitCoordinate2(Coord1F668 *, Coord1F668 *);
 
 extern void Item_SortList(void);
@@ -506,10 +503,8 @@ extern s32 Snd_CurrentId;
 extern s32 Snd_SavedId;
 extern GameState *Save_GameStatePtr;
 extern s32 Ovl_CurrentId;
-extern s32 Skill_ShotXaFile;
-extern s32 Skill_ShotXaChannel;
-extern s32 Mem_HeapSize;
-extern MemBlock *Mem_HeapHead;
+extern SkillShotXa Skill_Xa;
+extern MemHeap Mem_Heap;
 extern s32 Cd_PreloadIds[];
 extern s32 Cd_PreloadCount;
 extern s32 Ovl_FileIds[];
@@ -524,7 +519,6 @@ extern Halves Menu_ItemNamePos;
 extern s32 Cd_QueueActive;
 extern s32 Cd_GetFileSectors(s32 arg0);
 extern DigiSortRank Digi_StateSortRank[];
-extern s32 Sys_FlipPending;
 extern s32 Sys_VSyncsSinceFlip;
 extern Halves Menu_ItemUseMsgPos;
 extern s32 Item_Use(s32, s32, s32, s32);
@@ -544,7 +538,7 @@ extern s32 Digi_CountByState(s32 mode);
 extern void Gfx_FadeInFromBlack(s32 arg0);
 extern void Text_SetColor(s32 a0, s32 a1);
 extern Halves Menu_SkillMsgPos;
-extern void Menu_SkillListOpenNames(Actor194C8 *, s32);
+extern void Menu_SkillListOpenNames(MenuSkillListWork *, s32);
 extern s32 Item_UseOnBeetle(s32, s32, s32, s32);
 extern s32 Item_ApplyToDigi(s32, s32, s32, s32);
 extern s32 Item_UseStatBoost(s32, s32, s32, s32);
@@ -553,10 +547,10 @@ extern Cd4FC48 D_8004FC48;
 extern s32 Snd_TicksPerSec;
 extern s16 Gfx_FaceImageIds[];
 extern GameState *Save_GameStatePtr;
-extern SndBankDesc *Snd_BankDescs[];
+extern u32 *Snd_BankDescs[];
 extern s32 Snd_SlotBufSizes[3];
 extern s32 Cd_GetFileState(s32 arg0);
-extern s32 Cd_GetFileSync(s32 arg0);
+extern void *Cd_GetFileSync(s32 arg0);
 extern void Cd_LockFile(s32 a0);
 extern void Cd_UnlockFile(s32 a0);
 extern s32 Mem_GetOffsetEntry(s32 arg0, s32 *arg1);
@@ -574,7 +568,7 @@ extern SndProgAtr *D_80062C30[];
 extern s32 D_80062D04;
 extern void Mem_Zero(void *a0, s32 a1);
 extern s32 get_alarm(void);
-extern void ApplyMatrixSV(void *, SVec1D104 *, GfxPartRotXY *);
+extern GfxQuadVert *ApplyMatrixSV(const Mat1F668 *, const GfxQuadVert *, GfxQuadVert *);
 extern s32 D_80062F58;
 extern s32 D_80062F5C;
 extern s32 D_80062F60;
@@ -593,7 +587,7 @@ extern void Text_CloseArray(s32 *arg0, s32 arg1);
 extern void Mem_FillWordsNeg1(s32 *arg0, s32 arg1);
 extern void Text_CloseArray(s32 *arg0, s32 arg1);
 extern void GsSetOffset(s32, s32);
-extern u8 Digi_GetType(s32);
+extern s32 Digi_GetType(s32);
 extern s32 Digi_GetRank(s32);
 extern s32 Digi_GetSpecialty(s32);
 extern s32 D_8004E88C[];
@@ -697,7 +691,6 @@ extern s32 _param(s32 arg0);
 extern s32 D_80048E54;
 extern void (*D_80048E48)(void);
 extern void (*D_80048E44)(void);
-extern s32 Pad_SioExchangeByte();
 extern PadPort *D_80048E4C;
 extern s32 (*D_80048E34)(void);
 extern void Pad_SendQueryInfoCmd(Actor *a);
@@ -842,14 +835,14 @@ extern MemBlock *Mem_HeapStart;
 extern RECT Sys_BootImageRect;
 extern s32 Sys_LastVSyncTime;
 extern void Sys_VSyncHandler(void);
-extern void MemCardInit(void);
+extern void MemCardInit(s32);
 extern Pair61900 Menu_ItemSubTasks[];
-extern CoordMatrix GsWSMATRIX;
-extern CoordMatrix D_80061A48;
-extern CoordMatrix D_800619E8;
+extern Mat1F668 GsWSMATRIX;
+extern Mat1F668 D_80061A48;
+extern Mat1F668 D_800619E8;
 extern void GsGetLw();
-extern Halves Gfx_NeutralRgb;
-extern Pair54 Text_PortraitQuadGrid[3][3];
+extern CVECTOR Gfx_NeutralRgb;
+extern S16Pair Text_PortraitQuadGrid[3][3];
 extern u8 D_800632E0[0x80];
 extern CardDirFrame D_800630A0[15];
 extern s32 D_80063280[20];
@@ -883,15 +876,12 @@ extern Coord1F668 *D_80061A64[];
 extern void (*D_80061BF4[])(s16, s16, s16, VagAtr, s32, s32);
 extern GfxQuadVert Gfx_ZeroSVector[]; /* zero vector; retail reaches it with lui/%lo, so not a sized small-data extern */
 extern s32 Gfx_IsOriginOffscreen(void);
-extern s32 Gfx_ProjectModelVerts(Vert6Pmv *, ModelProjView *, s32);
-extern void Gfx_CalcNormalColors(Vert6Pmv *, ModelProjView *);
+extern s32 Gfx_ProjectModelVerts(const GfxVectorBank *, ActorModel *, s32);
+extern void Gfx_CalcNormalColors(const GfxVectorBank *, ActorModel *);
 extern void Gfx_AddQuadsGT4(ModelQuadGT4 *, s32, ActorModel *, s32);
 extern void Gfx_AddTrisGT3(GfxModelTriGT3 *, s32, ActorModel *, s32);
 s16 _SsVmPBVoice(s16, s16, s16, s16, u16);
 void Save_ClearEventFlags(void);
-void Task_RunChildren(TaskChildrenView *a0);
-s32 Task_TryRun(void *arg0);
-void Task_Destroy(s32 *arg0);
 
 typedef struct {
     /* 0x00 */ s32 mode;
@@ -907,136 +897,14 @@ typedef struct {
     /* 0x28 */ s32 blinkTimer;
     /* 0x2C */ s16 cursorX;
     /* 0x2E */ s16 cursorY;
-} Wk12974;
-
-typedef struct {
-    /* 0x00 */ u8 name[0x5C];
-} Nm12974;
-
-
-/* file-local views for Menu_MoveGridCursor */
-typedef struct {
-    s16 x;
-    s16 y;
-} Coord138C0;
-
-typedef struct {
-    s16 h[2];
-} Copy138C0;
-
-/* view of PadState that reads the 0x3C flag word unsigned */
-typedef struct {
-    u8 _p[0x3C];
-    u16 repeat;
-    u8 _p2[0x40 - 0x3E];
-} PadRepeatView;
-
-
-/* View of Actor.work used by Menu_DigiStatusDraw (fields 0x80..0x14C). */
-typedef struct {
-    u8 _pad00[0x80];
-    /* 0x80 */ s32 ramp;
-    /* 0x84 */ s32 *digimon;
-    u8 _pad88[0xB0 - 0x88];
-    /* 0xB0 */ s32 posX;
-    /* 0xB4 */ s32 posY;
-    /* 0xB8 */ s32 posZ;
-    u8 _padBC[0xC0 - 0xBC];
-    /* 0xC0 */ s32 modelFile;
-    u8 _padC4[0xC8 - 0xC4];
-    /* 0xC8 */ s32 modelPhase;
-    /* 0xCC */ s32 vpx;
-    /* 0xD0 */ s32 vpy;
-    /* 0xD4 */ s32 vpz;
-    /* 0xD8 */ s32 vrx;
-    /* 0xDC */ s32 vry;
-    /* 0xE0 */ s32 vrz;
-    /* 0xE4 */ s32 projection;
-    /* 0xE8 */ s32 coord;
-    /* 0xEC */ s32 coordMatrix;
-    u8 _padF0[0x100 - 0xF0];
-    /* 0x100 */ s32 coordTx;
-    /* 0x104 */ s32 coordTy;
-    /* 0x108 */ s32 coordTz;
-    u8 _pad10C[0x138 - 0x10C];
-    /* 0x138 */ s32 rot;
-    u8 _pad13C[0x148 - 0x13C];
-    /* 0x148 */ s32 field_148;
-    /* 0x14C */ s32 modelScale;
-} Wk19214;
-
-/* Record reached through Wk19214.field_84. */
-typedef struct {
-    u8 _pad00[0x0D];
-    /* 0x0D */ u8 level;
-    u8 _padE;
-    /* 0x0F */ u8 maxLevel;
-    /* 0x10 */ s32 exp;
-    /* 0x14 */ s16 maxHp;
-    /* 0x16 */ s16 hp;
-    /* 0x18 */ s16 maxMp;
-    /* 0x1A */ s16 mp;
-    /* 0x1C */ s16 attack;
-    /* 0x1E */ s16 defense;
-    /* 0x20 */ s16 speed;
-} Rec19214;
-
-/* Node reached through Actor.u38.ptr38. */
-typedef struct {
-    u8 _pad00[0x58];
-    /* 0x58 */ s32 scaleX;
-    /* 0x5C */ s32 scaleY;
-    /* 0x60 */ s32 scaleZ;
-} Nd19214;
-
-/* Stack context passed to GsSetRefView2. */
-typedef struct {
-    /* 0x00 */ s32 vpx;
-    /* 0x04 */ s32 vpy;
-    /* 0x08 */ s32 vpz;
-    /* 0x0C */ s32 vrx;
-    /* 0x10 */ s32 vry;
-    /* 0x14 */ s32 vrz;
-    /* 0x18 */ s32 rz;
-    /* 0x1C */ s32 *super;
-} GsRVIEW2;
-
-/* File-local view of an SndSlot element with the fields Snd_Init stamps. */
-typedef struct {
-    /* 0x00 */ s32 contentId;
-    /* 0x04 */ s32 loadState;
-    /* 0x08 */ s16 vabId;
-    /* 0x0A */ s16 sepCount;
-    u8 _padC[0x28 - 0xC];
-    /* 0x28 */ s32 headerBuf;
-} Ew54C48; /* 0x2C */
+} MenuNameEntryWork;
 
 extern u8 Snd_SeqAttrTable[176 * 6 * 16];
 extern s16 Text_SfxIds[];
 extern u8 *Text_BuiltinStrings[];
 
-/* File-local record walked by Gfx_DrawPartsEx (stride 0x28). */
 typedef struct {
-    /* 0x00 */ s32 fileId;
-    u8 _pad04[0xB - 4];
-    /* 0x0B */ u8 otLayer;
-    u8 _pad0C[0xE - 0xC];
-    /* 0x0E */ u8 unscaled;
-    /* 0x0F */ u8 visible;
-    /* 0x10 */ s32 scaleX;
-    /* 0x14 */ s32 scaleY;
-    u8 _pad18[0x20 - 0x18];
-    /* 0x20 */ s16 rotX;
-    /* 0x22 */ s16 rotY;
-    /* 0x24 */ s16 rotZ;
-    /* 0x26 */ s16 _pad26;
-} Rec1D6B4; /* 0x28 */
-
-
-typedef struct {
-    /* 0x00 */ s32 rotXY;
-    /* 0x04 */ s16 rotZ;
-    u8 _pad06[2];
+    /* 0x00 */ GfxPartRotation rotation;
     /* 0x08 */ s32 scaleX;
     /* 0x0C */ s32 scaleY;
     /* 0x10 */ s32 scaleZ; /* scaleX..scaleZ: the VECTOR ScaleMatrix reads */
@@ -1044,15 +912,9 @@ typedef struct {
     /* 0x18 */ Mat1F668 matrix;
 } GfxPartRotCache;
 
-/* 2-byte-aligned aggregate forcing the lwl/lwr + swl/swr block copy. */
-typedef struct {
-    s16 h[4];
-} Agg1D6B4;
-
 extern GfxPartRotCache Gfx_PartRotCache;
 
-
-extern Blk20 Gfx_IdentityMatrix;
+extern Mat1F668 Gfx_IdentityMatrix;
 
 typedef struct {
     s16 id;

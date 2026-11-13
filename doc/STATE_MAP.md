@@ -79,33 +79,27 @@ use this table as its scene list.
 | Input | `Pad_State[2]` (port 1 / 2) | ENGINE | Per client; VS mode reads both ports. |
 | Scene switch | `Sys_State.gameMode` / `nextGameMode` / `modeArg`, `Ovl_CurrentId` | ENGINE | Per client; game mode >> 8 picks the overlay. |
 
-## One layout per object, aliases and kept views
+## Shared layouts
 
-Each object has one struct now; the overlays use the main types:
+The roster, save block, dungeon state, menu grid, task header, transforms, model
+state, CD cache entry and text-opening arguments use shared types across modules.
+The Digimon status menu also shares one work type between all callbacks. See
+[STRUCT_LAYOUT.md](STRUCT_LAYOUT.md) for matching cleanup results and remaining work.
 
-- `GameState` (`Save_GameState`, also each memory card slot image and `Stg11_VsParty.gameState`).
-- `DigiRosterEntry` (the roster, `Stg30_Battle.digis`, `Stg30_FighterStateBackup.digis`, `Stg35_Battle.rec`).
-- `DungState` with `DungStatus` at 0xBA0 (`Dung_State`, main and the overlays).
-- `MenuGridLayout` (gridSize, origin, cellStep) for every 12-byte menu grid record.
+The former field aliases (`Pad_Cross`, `Sys_GameMode`, `Stg30_BattleDigis`,
+`Stg30_BattleDigiNames`) are gone. Memory-card TIM headers and their image data
+are separate contiguous objects, rather than overlapping symbols. The debug scroll
+viewer's descriptor/word interpretation is an explicit union; its retail out-of-bounds
+reads remain unchanged.
 
-Alias symbols (a second name for a field of another object, kept because retail code addresses it as its own
-symbol; on PC they are the field):
+`Sys_VsPartyConfirmed` is consistently declared `s16`, matching its actual accesses.
+`GsWSMATRIX` uses the same matrix type in main and STAG4000.
 
-| Alias | Is | Why kept |
-|---|---|---|
-| `Pad_Cross` | `Pad_State[0].cross` | one scalar load in `Stg20_BeetlePartsUpdate` |
-| `Sys_GameMode` | `Sys_State.gameMode` | scalar loads in `Stg20_StageMain` |
-| `Stg30_BattleDigis` | `Stg30_Battle.digis` | battle code relocates against it (views `Stg30CombatCD8`, `Stg30SlotBlk`) |
-| `Stg30_BattleDigiNames` | `Stg30_Battle.digis[0].name` | name reads (view `Stg30Name5C`) |
-| `Stg00_ScrollTileTex` | `Stg00_ScrollViewDesc` read as s32[20] | debug view reads past a 24-byte TaskDesc (retail bug) |
-| `Stg11_CardIconImage`, `Stg11_CardIcon2`, `Stg11_CardIcon3` | offsets into the card icon TIM blobs | labels into extracted assets |
+`Actor` is the 0x40-byte task header. Its transform and model are separate
+0x90- and 0x7C-byte allocations. The status-menu work allocation is 0x150 bytes.
 
-Views that stay (same bytes as the main type, different C access needed for identical code):
-
-- `Stg20GameInit`: `Save_GameState` from 0x24 as the 0xBE-byte new-game block (`Stg20_ApplyStartPreset`).
-- `Save_ClearEventFlags` walks a `GameState *` one byte per step (retail loop shape).
-- `Sys_VsPartyConfirmed` is `s32` in main and `s16` in stag1100 / stag3500 (the overlays store halfwords).
-- `GsWSMATRIX` (Psy-Q) is a `CoordMatrix` view in main and a MATRIX-shaped `Mat1F668` in stag4000.
+Remaining alternate work/object views still need individual matching checks;
+there is no claim that every inferred layout is original or already consolidated.
 
 ## PLAYER
 
@@ -131,7 +125,7 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
 | `Dung_StatePtr` | main/12550.c | `DungState *` | 0x4 | - | Bug_CompactMemBugs, Bug_GetMaxMemBugLevel, Item_UseOnBeetle, Menu_BuildDigiList, Menu_OpenBugTexts, Menu_StatusTask, Menu_UseBugZapItem, Stg00_DungSelPickFlag +75 | Constant pointer to Dung_State (all users but two stag3000 functions go through it). |
-| `Sys_VsPartyConfirmed` | main/skill.c | `s32` | 0x4 | Stg11_RootUpdate, Stg11_StateVsPartySelect, Stg11_VsPartyUpdate | Stg11_StateVsPartySelect, Stg35_RootUpdate | VS mode: YES to "Digi-Line OK?" (SYS_MESS 0x1AA); stag1100 then copies the picked party into Save_GameState.elems, stag3500 reads it as modeArg. Declared s16 in the overlays. |
+| `Sys_VsPartyConfirmed` | main/skill.c | `s16` | 0x4 reserved | Stg11_RootUpdate, Stg11_StateVsPartySelect, Stg11_VsPartyUpdate | Stg11_StateVsPartySelect, Stg35_RootUpdate | VS mode: YES to "Digi-Line OK?" (SYS_MESS 0x1AA); stag1100 then copies the picked party into Save_GameState.elems, stag3500 reads it as modeArg. Accessed as s16; four bytes reserved in retail SBSS. |
 | `Flag_EntryIter` | main/flagtable.c | `FlagEntryState` | 0x3C | Flag_SetTableFile | Flag_FirstPassingEntry, Flag_GetBranchCondBlock, Flag_GetBranchSetBlock, Flag_GetEntry, Flag_GetEntryCondBlock, Flag_GetEntryPosList, Flag_GetTableBase, Flag_NextPassingEntry +1 | Iterator over the current event flag table file (Flag_SetTableFile): which entry / branch passes the flag tests. Event script state. |
 | `Dung_State` | main/12550.c | `DungState` | 0x1080 | - | Stg30_BattleWonUpdate, Stg30_FightBgUpdate, Stg30_GetFloorSpecialty, Stg30_InitBattle | Dungeon session (DungState, 0x1080): floor, entities ents[41], party status and bugs (DungStatus), chests, hazards, traps, cell grid, automap bits, turn queue, encounters, floor specialty, gift level. |
 
@@ -181,8 +175,6 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | `Stg30_TurnOrder` | stag3000/battlestate.c | `s32[12]` | 0x30 | - | Stg30_TurnOrderClear, Stg30_TurnOrderFind, Stg30_TurnOrderFreeIndex, Stg30_TurnOrderGet, Stg30_TurnOrderInsert, Stg30_TurnOrderRemove | Turn order list of the round (slot ids). |
 | `Stg30_FighterStateBackup` | stag3000/battlestate.c | `Stg30FighterBackup` | 0x270 | - | Stg30_RestoreFighterStates, Stg30_SaveFighterStates | Copy of the fighters, status and stat buffs taken before each action; restored when an interrupt cuts in (Stg30_BattleUpdate). |
 | `Stg30_Battle` | stag3000/battlestate.c | `Stg30Battle` | 0x3E0 | Stg30_BattleUpdate, Stg30_BuildSkillScript, Stg30_CommandInputTask, Stg30_InitBattle, Stg30_InterruptSelectTask, Stg30_ItemMenuUpdate, Stg30_SkillMenuUpdate, Stg30_TargetSelectUpdate | Stg30_ActionLoadUpdate, Stg30_AiCanUseAction, Stg30_AiCheckCondition, Stg30_ApplyItemEffect, Stg30_ApplySkillDamage, Stg30_ApplySkillStatus, Stg30_BannerDraw, Stg30_BattleDestroy +40 | Battle state (Stg30Battle, 0x3E0): command header, digis[6] (0..2 party copies, 3..5 enemies), enemy AI, turns, status, stat buffs, item / target picks, join candidate, boss flag. |
-| `Stg30_BattleDigis` | stag3000/battlestate.c | alias of `Stg30_Battle+0x018` | - | - | Stg30_AiChooseEnemyTurns, Stg30_ApplyItemEffect, Stg30_ApplySkillDamage, Stg30_FighterHudDraw | Alias of Stg30_Battle.digis (Stg30_Battle + 0x18); retail reaches the fighter block through it. |
-| `Stg30_BattleDigiNames` | stag3000/battlestate.c | alias of `Stg30_Battle+0x064` | - | - | Stg30_FighterHudUpdate, Stg30_ResultUpdate, Stg30_SkillLearnUpdate | Alias of Stg30_Battle.digis[0].name (Stg30_Battle + 0x64). |
 
 ### stag3000 (battle), presentation
 
@@ -248,7 +240,7 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
 | `Gfx_FadeState` | main/fade.c | `FadeState` | 0xC | Gfx_DrawFade, Gfx_FadeClear, Gfx_FadeInFromBlack, Gfx_FadeInFromWhite, Gfx_FadeOutToBlack, Gfx_FadeOutToWhite, Gfx_FadeSetBlack | Gfx_DrawFade, Gfx_FadeClear, Gfx_FadeInFromBlack, Gfx_FadeInFromWhite, Gfx_FadeOutToBlack, Gfx_FadeOutToWhite, Gfx_FadeSetBlack | Screen fade (mode, speed, additive / subtractive). |
-| `Gpu_PrimBufs` | main/primbuf.c | `ActorWork *[3]` | 0xC | Gpu_AllocPacketBufs, Gpu_FreePrimBufs | Gpu_AllocPacketBufs, Gpu_FreePrimBufs, Gpu_ResetPrimBuf | Primitive packet buffers (heap, Gpu_AllocPacketBufs). |
+| `Gpu_PrimBufs` | main/primbuf.c | `GpuPacketBuffers` | 0xC | Gpu_AllocPacketBufs, Gpu_FreePrimBufs | Gpu_AllocPacketBufs, Gpu_FreePrimBufs, Gpu_ResetPrimBuf | Primitive packet buffers (heap, Gpu_AllocPacketBufs). |
 | `Gfx_PartRotCache` | main/parts.c | `GfxPartRotCache` | 0x38 | - | Gfx_DrawPartsEx | Cached rotation matrix + scale for Gfx_DrawPartsEx. |
 | `Cd_ReadState` | main/cdread.c | `CdReadState` | 0x20 | Cd_PollRead, Cd_ReadFileAsync, Cd_ReadSectorCallback, Cd_ReadSyncCallback | Cd_CheckNextSector, Cd_PollRead, Cd_ReadFileAsync, Cd_ReadSectorCallback, Cd_ReadSyncCallback | Current async CD read (state, file id, sectors left, destination, next LBA). |
 | `Mem_HeapStart` | main/task.c | `MemBlock *` | 0x4 | - | Sys_Main | Heap start 0x80075000 (memory map constant in .sdata; = _gp symbol address). |
@@ -261,10 +253,8 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | `D_80050758` | main/task.c | `s32` | 0x4 | Sys_Start | Sys_Start | First .sbss word: crt0 (Sys_Start) clears from here to the end of bss. |
 | `Cd_PreloadCount` | main/cdpreload.c | `s32` | 0x4 | Stg40_AddPreloadId, Stg40_ClearPreloadList | Cd_QueueStag4000Files, Stg40_AddPreloadId | Count of Cd_PreloadIds. |
 | `Snd_SavedId` | main/sound.c | `s32` | 0x4 | Snd_SaveCurrentId | Snd_RestoreSavedId | Snd_CurrentId saved around name entry (Snd_SaveCurrentId / Snd_RestoreSavedId). |
-| `Skill_ShotXaFile` | main/skill.c | `s32` | 0x4 | Skill_GetShotXa | Skill_GetShotXa | XA file of the current skill shot (Skill_GetShotXa result, first word). |
-| `Skill_ShotXaChannel` | main/skill.c | `s32` | 0x4 | Skill_GetShotXa | - | XA channel (CdlSetfilter) of Skill_ShotXaFile. |
-| `Mem_HeapSize` | main/mem.c | `s32` | 0x4 | Mem_InitHeap | - | Heap size given to Mem_InitHeap. |
-| `Mem_HeapHead` | main/mem.c | `MemBlock *` | 0x4 | Mem_InitHeap | Mem_FreeTag, Mem_GetLargestFree, Mem_SumSizesByTag, Mem_TryAlloc | First heap block. |
+| `Skill_Xa` | main/skill.c | `SkillShotXa` | 0x8 | Skill_GetShotXa | shot tasks | XA file and channel returned together by Skill_GetShotXa. |
+| `Mem_Heap` | main/mem.c | `MemHeap` | 0x8 | Mem_InitHeap | heap functions | Heap size and first block pointer. |
 | `Sys_FlipPending` | main/sys.c | `s32` | 0x4 | Sys_Main, Sys_VSyncHandler | Sys_Main, Sys_VSyncHandler | A buffer flip waits for the VSync handler. |
 | `Rand_Index` | main/sys.c | `s32` | 0x4 | Rand_Seed, Rand_Step | Rand_Next, Rand_Step | Index into Rand_Table: the one random stream of the game (Rand_Seed / Rand_Step / Rand_Next). |
 | `Task_List` | main/task.c | `TaskList` | 0x1A0 | Task_Alloc, Task_ClearList | Task_Alloc, Task_ClearList, Task_FindNext, Task_Free | The task list: count + 100 entries. |
@@ -272,15 +262,12 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | `Cd_PreloadIds` | main/cdpreload.c | `s32[0x40]` | 0x100 | - | Cd_QueueStag4000Files, Stg40_AddPreloadId, Stg40_ClearPreloadList | CD file ids stag4000 asks main to queue (Cd_QueueStag4000Files). |
 | `Snd_SeqAttrTable` | main/sound.c | `u8[176*6*16]` | 0x4200 | - | Snd_Init | SEQ attribute work area given to the sound library (Snd_Init). |
 | `Snd_Slots` | main/sound.c | `SndSlot[3]` | 0x84 | - | Snd_AnySlotLoading, Snd_Init, Snd_PlayById, Snd_ServiceSlotLoads, Snd_SetSlotContent, Snd_StopAll, Snd_StopById, Snd_UnloadSlot | 3 sound bank slots (content id, load state, VAB id, SEQ ids, VB/VH file ids). |
-| `Gpu_OtBufs` | main/ot.c | `GpuOtBuf[2]` | 0x8060 | - | Gpu_ClearOt, Gpu_DrawOt, Gpu_SetLayerOtPtrs, Gpu_SetOtLayout, Gpu_SkipEmptyOtEntries | Two ordering tables (double buffer), 0x100C words each. |
-| `Gpu_OtLayoutMode` | main/ot.c | `s32[2]` | 0x8 | - | - | OT layout word; code reads it only as Gpu_OtBufs[2].entries[0] (one past the two tables). |
+| `Gpu_Ot` | main/ot.c | `GpuOtState` | 0x8068 | OT functions | OT functions | Two ordering tables, layout mode, and four reserved bytes. |
 | `Gfx_TexSlots` | main/texslot.c | `GfxTexSlot[0x40]` | 0x800 | - | Gfx_FindOrLoadTexSlot, Gfx_GetTexSlot, Gfx_InitTexSlots, Gfx_ReserveTexSlot | 0x40 VRAM texture slots (file id, VRAM x/y, tpage, colour mode, last use). |
 | `Pad_PortButtons` | main/pad.c | `Elm678[2]` | 0x30 | - | Pad_PollPort, Pad_Update | Raw button words per port (Pad_PollPort). |
 | `Pad_RecvBufs` | main/pad.c | `u8[0x48]` | 0x48 | - | Pad_Init, Pad_Update | Pad receive buffers handed to PadInitDirect. |
 | `Pad_State` | main/pad.c | `PadState[2]` | 0x80 | - | Menu_ConfirmMultiPick, Menu_ConfirmSinglePick, Menu_DigiListTask, Menu_DigiStatusTask, Menu_DigiTransferPickSrc, Menu_DigiTransferPlace, Menu_ItemTask, Menu_ItemUseTask +64 | Per port input (PadState[2]): button words, held / pressed / repeat masks, connected. Pad_State[0] = player 1, [1] = player 2. |
-| `Pad_Cross` | main/pad.c | alias of `Pad_State+0x14` | - | - | Stg20_BeetlePartsUpdate | Alias of Pad_State[0].cross (Pad_State + 0x14) kept for one scalar read in Stg20_BeetlePartsUpdate. |
 | `Sys_State` | main/sys.c | `SysState` | 0x158 | Gfx_AddQuadsGT4, Gfx_AddTrisGT3, Gfx_AnimateModelTex, Gfx_DrawPartQuadsRot, Gfx_DrawPartSprites, Gfx_DrawWireQuads, Gfx_DrawWireTris, Gfx_FadeInFromBlack +25 | Anim_StepModelAnim, Cd_FindLruCachedFile, Cd_GetFileState, Cd_GetFileSync, Cd_QueueFile, Cd_ServiceQueue, Digi_InitFromTable, Enemy_InitRosterEntry +90 | Frame and display state (SysState, 0x158): frame counters, frame delta, draw pass, gameMode / nextGameMode / prevGameMode / modeArg (the scene switch), double buffer index, packet cursor, draw/disp envs, OT layer pointers. |
-| `Sys_GameMode` | main/sys.c | alias of `Sys_State+0x18` | - | - | Stg20_StageMain | Alias of Sys_State.gameMode (Sys_State + 0x18) kept for Stg20_StageMain's scalar loads. |
 | `Cd_FileCache` | main/cd.c | `CdCacheEntry[0x50]` | 0x500 | - | Cd_ClearFileCache, Cd_FindCachedFile, Cd_FindFreeCacheSlot, Cd_FindLruCachedFile, Cd_FreeUnlockedFiles, Cd_ServiceQueue | 0x50 loaded file slots (state, lock, file id, last use, data pointer). |
 | `Cd_SectorHeader` | main/cdread.c | `u8[0x10]` | 0x10 | - | Cd_CheckNextSector | Header bytes of the last sector read. |
 
@@ -493,7 +480,7 @@ bss words (`Stg00_FontTextBuf`, `Stg00_FontWork`, `Stg00_SoundLabelBuf`). None o
 
 | Block | Range | Symbols | Used by |
 |---|---|---|---|
-| main 38110.data.s | 0x80047910 .. 0x80048910 | 3 | libgte sin/cos tables |
+| main 395F0.data.s biased bases | 0x80047910, 0x80048110, 0x80048910 | 3 | libgte sin/cos address aliases, relative to the real sine table at 0x80049110; no storage at these bases (they lie inside Cd_FileSectors). Former 38110.data.s was actually the tail of that sector table. |
 | main 395F0.data.s | 0x80048DF0 .. 0x800506E8 | 226 | library .data: interrupt and DMA callbacks, VSync count, video mode, CD, SPU, pad SIO registers, memory card; game wrappers: Cd_IntrCallback, Cd_StartDma, Pad_AllocActPower, Pad_HandleReply, Pad_InitDriverHooks, Pad_IsInitialized, Pad_ParseInfoReply, Pad_SetInitialized, Pad_SetupInfoTables, Pad_SioExchangeByte +9 |
 | main 505D8.data.s | 0x8005FDD8 .. 0x800632E0 | 239 | library .bss: pad driver, libgs (GsWSMATRIX, light matrices), CD streaming (StCdIntrFlag ...), libsnd sequencer (Snd_SeqScores, Snd_MarkCallbacks), libcard task stack (Card_TaskWork, Card_TaskFuncs); game wrappers: Actor_ProjectToScreen, Cd_ClearStreamSlots, Cd_IntrCallback, Gfx_CalcModelBoneMatrices, Gfx_GetLightColorMatrix, Gfx_SetLightColorMatrix, Pad_GetPortBlock, Pad_InitDriverHooks, Pad_IsTimedOut, Pad_ParseTableReply +9 |
 | stag1000 stag1000_libpress.data.s | 0x80065258 .. 0x800653D0 | 17 | libpress (MDEC) .data |

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag4000/stag4000.h"
 #include "stag4000/stag4000_funcs.h"
 #include "stag4000/linkedmodel.h"
@@ -56,13 +57,13 @@ void Stg40_BitsWinUpdate(Actor *a0) {
 }
 
 void Stg40_BitsWinDraw(Actor *a0) {
-    ActorWork *w = a0->work;
-    EntA0 *p;
+    Stg40BitsWinWork *w = a0->work;
+    GfxPart *p;
 
-    if (w->field_4 != 0) {
-        p = Cd_GetFileEntry(0x7D40002);
-        Gfx_SetPartsNumber((GfxPart *)p, 2, 8, w->field_8);
-        Gfx_SetPartsScale((GfxPartScaleView *)p, 0x1000, w->field_4);
-        Gfx_DrawParts((s32)p);
+    if (w->scale != 0) {
+        p = Cd_GetFileEntry(CD_ENTRY(CD_FILE_DGWN0000, 0x2));
+        Gfx_SetPartsNumber((GfxPart *)p, 2, 8, w->shownBits);
+        Gfx_SetPartsScale((GfxPart *)p, 0x1000, w->scale);
+        Gfx_DrawParts(p);
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/soundtest.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -14,14 +15,14 @@
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg00_SoundTestTask(Actor *arg0);
-void Stg00_SoundTestDraw(void);
+void Stg00_SoundTestDraw(Actor *task);
 
 /* "SOUNDTEST  VAB SEQ" in the game's glyph encoding (0x0A 'A', 0xFE space, 0xFF end). */
 u8 Stg00_SoundTestTitle[] = {
     0x1C, 0x18, 0x1E, 0x17, 0x0D, 0x1D, 0x0E, 0x1C, 0x1D, 0xFE, 0xFE, 0x1F, 0x0A, 0x0B, 0xFE, 0x1C, 0x0E, 0x1A, 0xFF,
 };
 TaskDesc Stg00_SoundTestDesc = {
-    0, Stg00_SoundTestTask, Task_DefaultDestroy, (TaskFn)Stg00_SoundTestDraw, 0x1C, 0,
+    0, Stg00_SoundTestTask, Task_DefaultDestroy, Stg00_SoundTestDraw, 0x1C, 0,
 };
 
 void Stg00_SoundTestTask(Actor *arg0) {
@@ -83,8 +84,8 @@ void Stg00_SoundTestTask(Actor *arg0) {
             t.text = (s32)Stg00_SoundTestTitle;
             t.bigFont = 1;
             t.color = 0;
-            t.x = 0x28;
-            t.y = 0x28;
+            t.pos.x = 0x28;
+            t.pos.y = 0x28;
             t.charDelay = 0;
             t.charAdvance = 0xE;
             t.lineAdvance = 0x14;
@@ -92,8 +93,8 @@ void Stg00_SoundTestTask(Actor *arg0) {
             t.text = (s32)Stg00_GetBankLabel(w->bank);
             t.bigFont = 1;
             t.color = 0;
-            t.x = 0x78;
-            t.y = 0x50;
+            t.pos.x = 0x78;
+            t.pos.y = 0x50;
             t.charDelay = 0;
             t.charAdvance = 0xE;
             t.lineAdvance = 0x14;
@@ -101,8 +102,8 @@ void Stg00_SoundTestTask(Actor *arg0) {
             t.text = (s32)Stg00_GetSoundIdLabel(w->bank, w->sound);
             t.bigFont = 1;
             t.color = 0;
-            t.x = 0x78;
-            t.y = 0x64;
+            t.pos.x = 0x78;
+            t.pos.y = 0x64;
             t.charDelay = 0;
             t.charAdvance = 0xE;
             t.lineAdvance = 0x14;
@@ -121,5 +122,5 @@ void Stg00_SoundTestTask(Actor *arg0) {
     }
 }
 
-void Stg00_SoundTestDraw(void) {
+void Stg00_SoundTestDraw(Actor *task) {
 }

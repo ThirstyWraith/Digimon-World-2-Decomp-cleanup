@@ -1,5 +1,7 @@
 #include "common.h"
+#include "main/mem.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/parts.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -9,7 +11,7 @@
 #include "stag3500/battle.h"
 
 void Stg35_PartsAlloc(Stg35PartsHandle *arg0) {
-    Stg35PartsLayout *p = (Stg35PartsLayout *)Mem_Alloc(0x24, 2);
+    Stg35PartsLayout *p = Mem_Alloc(0x24, 2);
 
     arg0->load = p;
     Mem_Zero(p, 0x24);
@@ -74,27 +76,27 @@ void Stg35_PartsDraw(Stg35PartsHandle *arg0) {
         break;
     }
     for (k = 0; k < 2; k++) {
-        if (l->u.slide[k].active != 0) {
+        if (l->slide[k].active != 0) {
             q = p;
             if (q->fileId != 0) {
                 r = q;
                 do {
-                    if (r->groupMask & l->u.slide[k].mask) {
-                        if (l->u.slide[k].dir != 0) {
-                            l->u.slide[k].accum += l->u.slide[k].speed;
-                            r->x += (s16)l->u.slide[k].accum >> 8;
-                            l->u.slide[k].accum = (u8)l->u.slide[k].accum;
-                            c = l->u.slide[k].target > r->x;
+                    if (r->groupMask & l->slide[k].mask) {
+                        if (l->slide[k].dir != 0) {
+                            l->slide[k].accum += l->slide[k].speed;
+                            r->x += (s16)l->slide[k].accum >> 8;
+                            l->slide[k].accum = (u8)l->slide[k].accum;
+                            c = l->slide[k].target > r->x;
                         } else {
-                            l->u.slide[k].accum += l->u.slide[k].speed;
-                            r->x -= (s16)l->u.slide[k].accum >> 8;
-                            l->u.slide[k].accum = (u8)l->u.slide[k].accum;
-                            c = r->x > l->u.slide[k].target;
+                            l->slide[k].accum += l->slide[k].speed;
+                            r->x -= (s16)l->slide[k].accum >> 8;
+                            l->slide[k].accum = (u8)l->slide[k].accum;
+                            c = r->x > l->slide[k].target;
                         }
-                        t = l->u.slide[k].target;
+                        t = l->slide[k].target;
                         if (!c) {
                             r->x = t;
-                            l->u.slide[k].active = 0;
+                            l->slide[k].active = 0;
                         }
                     }
                     q++;
@@ -103,11 +105,11 @@ void Stg35_PartsDraw(Stg35PartsHandle *arg0) {
             }
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }
 
 void Stg35_PartsHideByMask(Stg35PartsHandle *arg0, s32 arg1) {
-    Gfx_HidePartsByMask((GfxPartMaskView *)Cd_GetFileEntry(arg0->load->fileId), arg1);
+    Gfx_HidePartsByMask((GfxPart *)Cd_GetFileEntry(arg0->load->fileId), arg1);
 }
 
 void Stg35_PartsShowGroup(Stg35PartsHandle *arg0, s32 mask) {
@@ -192,15 +194,15 @@ void Stg35_PartsStartSlideX(Stg35PartsHandle *arg0, s32 idx, s32 mask, s32 v, s3
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(l->fileId);
     GfxPart *q;
 
-    l->u.slide[idx].mask = mask;
-    l->u.slide[idx].active = 1;
-    l->u.slide[idx].target = target;
+    l->slide[idx].mask = mask;
+    l->slide[idx].active = 1;
+    l->slide[idx].target = target;
     if (speed < 0) {
-        l->u.slide[idx].dir = 0;
-        l->u.slide[idx].speed = -speed;
+        l->slide[idx].dir = 0;
+        l->slide[idx].speed = -speed;
     } else {
-        l->u.slide[idx].dir = 1;
-        l->u.slide[idx].speed = speed;
+        l->slide[idx].dir = 1;
+        l->slide[idx].speed = speed;
     }
     if (p->fileId != 0) {
         q = p;

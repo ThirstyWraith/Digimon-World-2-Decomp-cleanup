@@ -1,26 +1,15 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
+#include "stag3000/skillmenu.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_SkillMenuUpdate(Actor *a0);
-void Stg30_SkillMenuDraw(Actor *a0);
 
-Stg30XY Stg30_SkillListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 }, { 185, 108 } };
+TextPos Stg30_SkillListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 }, { 185, 108 } };
 Halves Stg30_SkillColumnLabelPos[] = { { 0x15, 0x30 }, { 0x32, 0x61 }, { 0x9C, 0x30 }, { 0xB9, 0x61 } };
 s32 Stg30_SkillMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
-Stg30XY Stg30_SkillMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 }, { 18, -3 } };
+TextPos Stg30_SkillMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 }, { 18, -3 } };
 s32 Stg30_SkillMenuColHideMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
 TaskDesc Stg30_SkillMenuDesc = { 0, Stg30_SkillMenuUpdate, Task_DefaultDestroy, Stg30_SkillMenuDraw, 0x54, 0 };
-s16 Stg30_SkillMenuColumn;
-u8 D_80073802[6];
-s16 Stg30_SkillMenuRow[4];
-s16 Stg30_SkillMenuScroll[4];
-u8 D_80073818[8];
-Stg30SkillList Stg30_SkillMenuLists[4];
-u8 D_8007388C[4];
 
 void Stg30_SkillMenuBuildLists(void) {
     s32 cnt[4];
@@ -103,7 +92,7 @@ void Stg30_SkillMenuBuildLists(void) {
     }
 }
 
-void Stg30_OpenSkillText(void *a0, s32 id, s32 color, Stg30XY pos, s32 name, s32 delay) {
+void Stg30_OpenSkillText(void *a0, s32 id, s32 color, TextPos pos, s32 name, s32 delay) {
     TextOpenArgs args;
 
     if (name == 0) {
@@ -113,15 +102,15 @@ void Stg30_OpenSkillText(void *a0, s32 id, s32 color, Stg30XY pos, s32 name, s32
     }
     args.bigFont = 0;
     args.color = color;
-    args.x = pos.x;
-    args.y = pos.y;
+    args.pos.x = pos.x;
+    args.pos.y = pos.y;
     args.charAdvance = 0;
     args.lineAdvance = 0;
     args.charDelay = delay;
     Text_Open(a0, &args);
 }
 
-const Stg30XY Stg30_SkillDescTextPos = { 0x45, 0x96 };
+const TextPos Stg30_SkillDescTextPos = { 0x45, 0x96 };
 void Stg30_SkillMenuRefreshText(Actor *a0) {
     Stg30SkillMenuWork *w = (Stg30SkillMenuWork *)a0->work;
     s32 i;
@@ -135,7 +124,7 @@ void Stg30_SkillMenuRefreshText(Actor *a0) {
             if (rec->skillIds[off] != 0) {
                 s32 k = j + 6;
                 s32 color;
-                Stg30XY pos = Stg30_SkillListTextPos[i];
+                TextPos pos = Stg30_SkillListTextPos[i];
                 pos.y += j * 0xB;
                 color = (Stg30_SkillMenuColumn ^ i) != 0;
                 Stg30_OpenSkillText(&w->texts[i * 3 + k], rec->skillIds[off], color + rec->disabled[off], pos, 1, 0);
@@ -297,7 +286,7 @@ void Stg30_SkillMenuDraw(Actor *a0) {
         a0->elapsed = a0->elapsed - 0x18;
     }
     if (w->openScale == 0x1000) {
-        p = (GfxPart *)Cd_GetFileEntry(0x1A1001A);
+        p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x1A));
         m = 0;
         bit = 2;
         for (i = 0; i < 4; i++) {
@@ -328,17 +317,17 @@ void Stg30_SkillMenuDraw(Actor *a0) {
                 bit <<= 1;
             }
         }
-        Gfx_HidePartsByMask((GfxPartMaskView *)p, m);
+        Gfx_HidePartsByMask(p, m);
         m2 = ~m & Stg30_SkillMenuArrowBlinkMasks[Stg30_SkillMenuColumn];
         for (q = p; q->fileId != 0; q++) {
             if (q->groupMask & m2) {
                 q->palette = Math_PingPongRange(a0->elapsed, 4, 0, 3);
             }
         }
-        Gfx_DrawParts((EntA0 *)p);
+        Gfx_DrawParts(p);
     }
-    p2 = (GfxPart *)Cd_GetFileEntry(0x1A10019);
-    Gfx_SetPartsScale((GfxPartScaleView *)p2, 0x1000, w->openScale);
+    p2 = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x19));
+    Gfx_SetPartsScale(p2, 0x1000, w->openScale);
     Gfx_SetPartsNumber(p2, 0x1000, 3, w->mpCost);
     for (q2 = p2; q2->fileId != 0; q2++) {
         if (q2->groupMask & 0x4000) {
@@ -347,6 +336,6 @@ void Stg30_SkillMenuDraw(Actor *a0) {
             q2->palette = Math_PingPongRange(a0->elapsed, 4, 0, 3);
         }
     }
-    Gfx_HidePartsByMask((GfxPartMaskView *)p2, Stg30_SkillMenuColHideMasks[Stg30_SkillMenuColumn]);
-    Gfx_DrawParts((EntA0 *)p2);
+    Gfx_HidePartsByMask(p2, Stg30_SkillMenuColHideMasks[Stg30_SkillMenuColumn]);
+    Gfx_DrawParts(p2);
 }

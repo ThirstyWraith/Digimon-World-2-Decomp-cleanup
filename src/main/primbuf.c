@@ -1,5 +1,7 @@
 #include "common.h"
+#include "main/mem.h"
 #include "main/game.h"
+#include "main/primbuf.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -14,10 +16,7 @@
 #include "main/itemmenu.h"
 #include "main/digilist.h"
 
-/* Declarations the original file made before this code. */
-extern s32 Mem_Alloc(s32, s32);
-
-ActorWork *Gpu_PrimBufs[3] = { 0 };
+GpuPacketBuffers Gpu_PrimBufs = { 0 };
 
 /* Unnamed: returns 0, no callers, no table ref. */
 s32 func_8001C92C(void) {
@@ -25,24 +24,23 @@ s32 func_8001C92C(void) {
 }
 
 void Gpu_FreePrimBufs(void) {
-    if (Gpu_PrimBufs[0] != 0) {
-        Mem_Free(Gpu_PrimBufs[0]);
-        Gpu_PrimBufs[0] = 0;
-        Mem_Free(Gpu_PrimBufs[1]);
-        Gpu_PrimBufs[1] = 0;
+    if (Gpu_PrimBufs.buffers[0] != 0) {
+        Mem_Free(Gpu_PrimBufs.buffers[0]);
+        Gpu_PrimBufs.buffers[0] = 0;
+        Mem_Free(Gpu_PrimBufs.buffers[1]);
+        Gpu_PrimBufs.buffers[1] = 0;
     }
     Sys_State.packet.addr = 0;
 }
 
 void Gpu_ResetPrimBuf(void) {
-    Sys_State.packet.work = Gpu_PrimBufs[Sys_State.bufIndex];
+    Sys_State.packet.ptr = Gpu_PrimBufs.buffers[Sys_State.bufIndex];
 }
 
-extern s32 Mem_Alloc(s32, s32);
 
 void Gpu_AllocPacketBufs(s32 a0) {
-    Gpu_PrimBufs[2] = (ActorWork *)a0;
-    Gpu_PrimBufs[0] = (ActorWork *)Mem_Alloc(a0, 2);
-    Gpu_PrimBufs[1] = (ActorWork *)Mem_Alloc(a0, 2);
-    Sys_State.packet.work = Gpu_PrimBufs[Sys_State.bufIndex];
+    Gpu_PrimBufs.size = a0;
+    Gpu_PrimBufs.buffers[0] = Mem_Alloc(a0, 2);
+    Gpu_PrimBufs.buffers[1] = Mem_Alloc(a0, 2);
+    Sys_State.packet.ptr = Gpu_PrimBufs.buffers[Sys_State.bufIndex];
 }

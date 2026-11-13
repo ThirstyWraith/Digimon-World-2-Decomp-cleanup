@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/fightbg.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"

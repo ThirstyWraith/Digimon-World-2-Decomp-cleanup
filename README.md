@@ -1,160 +1,234 @@
-<p align="center">
-  <a href="https://nyen.cc/"><img src="https://nyen.cc/favicon.svg" alt="NYEN logo" width="56" height="56"></a>
-  <br>
-  <sub>Powered by</sub>
-  <br>
-  <a href="https://nyen.cc/"><b>NYEN</b></a>
-</p>
+# Digimon World 2 decompilation
 
-# Digimon World 2 Decompilation
+Matching source for the USA release, `SLUS_011.93`, and its seven `STAG*.PRO` overlays.
+The normal build verifies all eight files against their retail SHA-1 hashes.
+Game code is C; PsyQ libraries, startup code and retail BSS storage use assembly.
+See the [brief glossary](doc/GLOSSARY.md) for terminology used in this decomp.
 
-<!-- PROGRESS:BADGE -->
-![matched](https://img.shields.io/badge/matched-1088%2F1088%20(100.00%25)-1f6feb)
-<!-- /PROGRESS:BADGE -->
-![build](https://img.shields.io/badge/build-byte--identical-2ea043)
-![platform](https://img.shields.io/badge/platform-PS1%20(SLUS--01193)-8957e5)
+## Build
 
-A **matching decompilation** of *Digimon World 2* for the Sony PlayStation.
+Extract your own USA disc with `dumpsxiso -pt` into `dumps/disc/`. It must contain
+`SLUS_011.93` and `AAA/3.PRO/STAG0000.PRO` through `STAG4000.PRO`.
+The `-pt` option is needed because a normal ISO directory walk misses `AAA`.
+Disc files, extracted assets and build output are gitignored.
+Make extracts the required binary blobs from those eight retail files; an
+initial splat/disassembly run is not required.
 
-The goal is to recover readable C that, when compiled with a period-correct toolchain,
-produces a binary **byte-identical** to the original executable, then a moddable full-source
-tree.
+The matching toolchain is GCC 2.8.1 PSX `cc1`, maspsx, MIPS GNU binutils and a C
+preprocessor. GNU Make 4.3+ tracks dependencies; Python 3.9+ runs individual build
+steps without third-party Python packages. Make recipes do not require Bash.
+Bundled Windows compiler/binutils have native paths and do not require WSL.
+Linux needs a working `cpp`, MIPS binutils and a runtime capable of executing the bundled
+32-bit compiler. This cleanup has been verified on Linux; Windows has not been retested.
+On Windows, GNU Make may be named `mingw32-make`; use that executable name
+instead and set `MAKE=mingw32-make` in the environment for the Python utilities.
 
-| Item | Value |
+Set these environment variables when the default paths do not fit your installation:
+
+| Variable | Value |
 |---|---|
-| Platform | PlayStation (PSX / PS1) |
-| Target | USA main executable `SLUS_011.93` + 7 stage overlays |
-| Disc (USA) | `SLUS-01193` |
-| Exe SHA-1 | `e55ed5bf354def07f0cbf4e1fb7fb5f99204f220` (651264 bytes) |
-| Overlays | `STAG0000/1000/1100/2000/3000/3500/4000.PRO`, loaded at `0x80063360` |
-| Compiler | GCC 2.8.1 (PSX `cc1`) + maspsx |
-| Structure | main exe + 7 stage overlays (`AAA/3.PRO/STAG*.PRO`) |
-| License (project code) | CC0 1.0 |
+| `DW2_BINUTILS` | Directory containing `mips-linux-gnu-as`, `ld`, `objcopy` and `objdump` |
+| `DW2_CPP` | C preprocessor executable |
+| `DW2_CC1` | PSX `cc1` executable, or a wrapper that runs it |
 
-> **You must own the game.** This repository contains no ROMs, disc images, or copyrighted
-> assets. `rom/ assets/ build/` are made from *your own* disc and are gitignored. Obtain a
-> legal dump of your own disc.
->
-> `asm/` and `linkers/` are splat output. They are still committed today so the progress CI
-> can build without a disc. That covers only the PsyQ library asm (code and data); the game's
-> data in the exe and the overlays is C. Opaque content inside C units (bitmaps, CLUTs, tables
-> such as the CD file table, a few padding bytes) is copied from your disc at build time
-> (`configs/USA/include_bin.txt`,
-> `configs/USA/image_bytes.txt`). They will move out of the repo (see
-> [issue #6](https://github.com/Wyrelade/Digimon-World-2-Decomp/issues/6)).
+Then run from the repo root:
 
-## Status
-
-**All 1088 game functions are matched C.** The C rebuilds the retail executable and all 7
-stage overlays byte-identical.
-
-Naming is done. Functions, globals and struct fields have real names where the code proves
-them. A few keep their `func_` / `D_` names on purpose (empty stubs, unreferenced filler
-words). The source is split into one file per module, along the retail file boundaries
-(`src/main/sys.c`, `src/main/savedata.c`, `src/stag3000/battle.c`, `src/stag4000/floor.c` ...).
-
-Every global has one layout and a documented owner: [`doc/STATE_MAP.md`](doc/STATE_MAP.md)
-lists each global of the exe and the overlays as player, world, engine, constant or debug
-state, with its writers and readers, the memory map and the game mode to overlay table.
-
-The build is shiftable, and that is the modding build. No code or data holds a fixed address:
-every pointer is a symbol, and the exe and the overlays link against each other by name.
-`python3 tools/build_dw2.py --shift-test` pads main and `STAG1000.PRO` so every address
-moves, and that image boots. So you can change the C, add code or data and relink; the SHA-1
-check then no longer applies. The one fixed limit on growth: the heap starts at `0x80075000`
-(`Mem_HeapStart`), right after the largest overlay (`STAG3000.PRO`), so move it if main and
-that overlay together grow by more than `0xF5C` bytes.
-
-The last two functions:
-
-- `Task_Run` (the task scheduler) runs every update and draw callback on a stack in the
-  scratchpad RAM. C cannot move the stack pointer, so the switch is two small `__asm__`
-  statements around the calls, the rest is plain C. The original most likely did the same.
-- `stag4000:func_8006D418` returns the same field on both sides of a flag test. The test does
-  nothing, but GCC 2.8.1 only merges the two arms after register allocation, and retail's
-  code has exactly that allocation. No form without the test produces it.
-
-A function counts as **matched** only when its C reproduces the retail bytes with the compiler
-setup of its translation unit and no asm rewrites: GCC 2.8.1-psx `-O2`, main game `-G8` with
-maspsx `--aspsx-version=2.81`, overlays `-G0` with 2.77, plus a few per-unit flags in
-`tools/build_dw2.py`. Functions that still need a per-function flag set or asm rewrites are
-listed separately and are not counted. PsyQ library code (PsyQ 4.7 in the exe, libpress 4.6 in
-`STAG1000.PRO`) is not game code and is excluded from progress
-(`configs/USA/psyq_funcs.txt`). Counts come from `tools/strict_report.py`, which builds each
-function with and without the post-processing and compares it against the target. See
-[issue #5](https://github.com/Wyrelade/Digimon-World-2-Decomp/issues/5).
-
-### Progress by component
-
-<!-- PROGRESS:TABLE -->
-| Component | Functions | Matched | Progress | Flags per function | Asm rewrites | Asm |
-|---|---:|---:|---|---:|---:|---:|
-| **Main executable** (`SLUS_011.93`, game code) | 368 | 368 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| **Stage overlays** (`AAA/3.PRO`) | 720 | 720 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| &nbsp;&nbsp;└ `STAG0000.PRO` | 69 | 69 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| &nbsp;&nbsp;└ `STAG1000.PRO` | 17 | 17 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| &nbsp;&nbsp;└ `STAG1100.PRO` | 55 | 55 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| &nbsp;&nbsp;└ `STAG2000.PRO` | 133 | 133 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| &nbsp;&nbsp;└ `STAG3000.PRO` | 123 | 123 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| &nbsp;&nbsp;└ `STAG3500.PRO` | 108 | 108 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| &nbsp;&nbsp;└ `STAG4000.PRO` | 215 | 215 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| **Total (game code)** | 1088 | 1088 | `▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰` 100.00% | 0 | 0 | 0 |
-| PsyQ libraries (not counted) | 558 | | | | | |
-<!-- /PROGRESS:TABLE -->
-
-DW2 has the main exe plus 7 stage overlays on the disc, `AAA/3.PRO/STAG0000.PRO` to
-`STAG4000.PRO`. The main exe loads one at a time to `0x80063360` (`func_80013308`, indexed by
-the game mode), so they share one address range. Each overlay is split into its own unit
-(`src/stagXXXX`, `asm/USA/stagXXXX`) and relinks byte-identical to the retail file.
-
-The `AAA` directory is left out of the disc's root directory record, so a plain ISO extract
-only shows `SLUS_011.93` and `SYSTEM.CNF`. `dumpsxiso -pt` (path table walk) extracts the full
-tree.
-
-PsyQ library code stays as split asm, as in other PS1 decomps. The crt0 startup is the PsyQ
-`SNMAIN` hand asm.
-
-## Layout
-
-| Path | What |
-|------|------|
-| `src/` / `include/` | decompiled C and headers |
-| `configs/` | splat config + symbol maps |
-| `doc/` | `STATE_MAP.md`: global state map, memory map, scene table |
-| `tools/` | gcc-psx, maspsx, m2c, decomp-permuter, asm-differ, mkpsxiso, build scripts |
-
-## Quick start
-
-Supply your own Digimon World 2 (SLUS-01193) disc and extract it with `dumpsxiso -pt` to
-`dumps/disc/` (`SLUS_011.93` plus `AAA/3.PRO/STAG*.PRO`). Then:
-
-```
-python3 -m venv venv                                # venv\Scripts on Windows
-pip install -r requirements.txt
-python3 -m splat split configs/USA/SLUS_011.93.yaml # regenerate asm/ and linkers/
-python3 -m splat split configs/USA/stag1000.yaml    # same for each stagXXXX.yaml
-python3 tools/build_dw2.py                          # expect: SLUS_011.93: OK + 7x STAGxxxx.PRO: OK
+```sh
+make -j4
 ```
 
-`tools/build_dw2.py` preprocesses and compiles `src/**/*.c` through the PSX `cc1` + maspsx
-pipeline, assembles the remaining split asm, links with the splat linker script plus the
-auto-detected hardware and kernel symbols, then checks the SHA-1 against your disc's exe.
-`build/USA/out/SLUS_011.93: OK` means the whole exe still reproduces byte-for-byte. Each
-overlay is then linked with its own script and checked the same way
-(`build/USA/out/STAGxxxx.PRO: OK`); `--overlays-only` builds just the overlays.
+Output is in `build/USA/out/`. Successful verification prints
+`Retail hashes: all eight match.` This builds executables, not a bootable disc image.
 
-## Contributing names
+Useful commands:
 
-1. `python3 tools/rename.py func_XXXXXXXX Module_VerbNoun` renames a main exe function or
-   global everywhere (`--unit stagXXXX` for an overlay, `--batch file` for many).
-   `python3 tools/rename_field.py --batch file` renames struct fields with the compiler as
-   the checker.
-2. Only name what the code proves. A wrong name is worse than `func_`.
-3. Verify with `python3 tools/build_dw2.py`. Only `OK` for every file counts as done.
+- `make objects -j4`: rebuild objects without linking.
+- `make build/USA/src/stag3000/actionload.c.o`: rebuild a specific object.
+- `make VERIFY=0`: build intentional modifications without retail hash checks.
+- `make MODERN_GCC=/path/to/mipsel-none-elf-gcc -j4`: experimental modern build.
+- `make clean`: remove `build/USA/` (keeps disc images, assets and objdiff references).
+- `make help`: list commands. Set `PYTHON=python3` if your Python has that name.
 
-## Credits
+Unchanged builds do not compile or link. C header and assembly include/incbin
+dependencies are tracked, including assembly pulled in through `INCLUDE_ASM`.
+Compiler selection changes invalidate the objects. The executable and overlays
+link together because they reference one another. Generated headers and extracted
+blobs are checked first and only rewritten if their contents changed.
 
-Workflow and toolchain derived from the Parasite Eve 2 decomp. DW2 file-format
-documentation by RmBeastbow. Thanks to ThirstyWraith for pointing out the stage overlays
-(issue #3) and for their STAG3000 battle notes and decomp.me scratches (issue #4), which
-seeded the matches of the battle status and item functions.
+The Makefile contains compiler flags, per-file exceptions, preprocessing,
+compilation, assembly, linking and objcopy commands. One link produces
+`build/USA/game.elf`, containing main and all seven overlays. GNU ld's `OVERLAY`
+gives the overlays separate file images at the same runtime address;
+`NOCROSSREFS` rejects direct references between overlay members. `objcopy`
+extracts the executable and each overlay from this ELF. There are no bootstrap
+links or generated symbol-export lists. `tools/build_data.py` only processes
+extracted bytes, image headers/padding and checksums. It never runs
+a compiler, assembler or linker. The old `tools/build_dw2.py` is removed.
+
+Override tool paths in an untracked `local.mk` or on the Make command line,
+e.g. `DW2_BINUTILS ?= /path/to/binutils`. Use `?=` so the container's environment
+can override host-specific defaults. Compiler intermediates (`.i`, `.s`,
+`.expanded.s`, `.filtered.s`) remain beside each object for inspection.
+
+## Docker build (Linux or Windows)
+
+Install Docker with Compose. On Windows, use Docker Desktop in **Linux containers**
+mode on an x86-64 PC. Its Linux backend may use WSL2 or Hyper-V; you do not need
+to install the build tools in a WSL shell. Docker Desktop must support your
+Windows release: see [Docker's Windows requirements](https://docs.docker.com/desktop/setup/install/windows-install/).
+
+Build the image once on Linux/macOS, then open a container shell:
+
+```sh
+./docker_build.sh
+./docker_run.sh
+```
+
+Or in Windows PowerShell / Command Prompt:
+
+```bat
+.\docker_build.bat
+.\docker_run.bat
+```
+
+`docker_build` builds the image using cached layers. Re-run it when the
+Dockerfile or image dependencies change. `docker_run` starts a shell using that
+image; it does not force an image rebuild. Inside the shell, run `make -j4` to
+compile and verify all eight retail hashes, or `make clean` to remove compiled
+outputs. Type `exit` to leave the container.
+
+The launchers locate the checkout relative to the script, so they also work
+when invoked from another directory. Prepare `dumps/disc/` as described above
+first. Output stays in your checkout's `build/USA/out/`, and later runs rebuild
+only changed inputs.
+
+The image contains the bundled GCC 2.8.1 matching compiler, Debian's MIPS
+binutils/GCC, Python and the pinned splat dependencies. The virtual environment
+and executable tools live inside the image, separate from any host `.venv`.
+Source, retail files and build outputs are bind-mounted, not baked into the
+image; `.dockerignore` limits the image build to toolchain inputs.
+
+Arguments run a command instead of opening the shell. On Windows, use
+`docker_run.bat` instead of `docker_run.sh`:
+
+```sh
+./docker_run.sh make -j4
+./docker_run.sh make compare
+./docker_run.sh make objects -j4
+./docker_run.sh make objdiff
+```
+
+The launchers are thin wrappers for `docker compose build builder` and
+`docker compose run --rm builder`; direct Compose commands remain available.
+Build options can be passed through, e.g. `./docker_build.sh --no-cache`.
+
+The image also installs `dumpsxiso` and `mkpsxiso`. To extract an original disc
+placed under `dumps/` (keep its BIN and CUE together):
+
+```sh
+docker compose run --rm builder dumpsxiso -pt -x dumps/disc -s dumps/disc.xml dumps/game.cue
+```
+
+The shell run launcher uses your UID/GID to preserve host file ownership. The
+batch run launcher defaults to 1000. Set `DW2_UID` / `DW2_GID` to override either
+behavior.
+
+Experimental modern compilation is also available with
+`docker compose run --rm builder make -j4 MODERN_GCC=/usr/bin/mipsel-linux-gnu-gcc`.
+This is Debian's compiler, **not GCC 16.2**; check its version before comparing
+compiler results. Splat commands such as `make split UNIT=stag3000` are optional
+and run only when explicitly requested. `objdiff-cli` and optional decompilation
+utilities are not installed in the image.
+
+## objdiff
+
+Before editing a matching checkout, create a reference:
+
+```sh
+make expected
+```
+
+This runs a retail-verified build, saves reference objects under `expected/USA/src/`
+and creates `objdiff.json`. It refuses to overwrite an existing reference. After editing,
+open `objdiff.json` in objdiff; it can rebuild the current object with Make.
+The saved reference stays fixed. `make objdiff` regenerates only the config.
+`make compare` explicitly checks all eight retail hashes. `make report` requires
+the optional `objdiff-cli` (override its path with `OBJDIFF=...`). These references
+are compiled snapshots from a hash-verified build, not independent retail
+disassembly objects. Creating retail-derived objdiff targets remains separate work.
+
+## Source layout
+
+- `src/`, `include/`: game C, types and declarations.
+- `asm/USA/`: SDK assembly and committed disassembly.
+- `configs/USA/`, `linkers/USA/`: extraction definitions, symbols and linker scripts.
+- `doc/STATE_MAP.md`: game state and memory map.
+
+Retail BSS/SBSS storage lives in `asm/USA/*/retail_bss.s` and
+`asm/USA/main/retail_sbss.s`. Ordinary globals use `extern` declarations in C.
+Small C SBSS definitions remain only for matching GP-relative instructions; their
+emitted storage is discarded by Spyro 1's unchanged
+[`remove_sections.py`](https://github.com/TheMobyCollective/spyro-1/blob/0d228ab704a1e24e65e5180adab062197d123d81/tools/remove_sections.py).
+Adjust assembly reservations when changing global sizes. There is no size-check step.
+The main SDK rodata is kept in `asm/USA/main/psyq_rodata.s`.
+
+For extraction or disassembly regeneration, install `requirements.txt` and run splat
+with the corresponding config, for example:
+
+```sh
+python -m pip install -r requirements.txt
+make split UNIT=main
+make split UNIT=stag3000
+```
+
+Splitting is optional, not part of an ordinary build. Rebuild and verify afterward.
+The configs preserve hand-maintained BSS and SDK rodata. Generated linker layouts
+go to `build/USA/splat/`; the build uses maintained scripts in `linkers/USA/`,
+which splitting no longer overwrites. Compare generated layouts when refining
+file boundaries rather than replacing the maintained scripts blindly.
+Optional decompilation tools under `tools/m2c`, `tools/decomp-permuter` and `tools/asm-differ`
+are not used by the build; their Python dependencies are in `requirements-tools.txt`.
+`tools/rename.py` and `tools/rename_field.py` remain available for symbol and field renames.
+
+## Modding limits
+
+For an experimental GCC 16.2 disc build on Linux from a retail BIN/CUE:
+
+```sh
+./tools/build_modern_disc.sh "/path/to/Digimon World 2 (USA).cue"
+```
+
+This uses `~/.local/opt/ps1-gcc-16.2/bin/mipsel-none-elf-gcc`; override with
+`--gcc /path/to/mipsel-none-elf-gcc` (with matching binutils beside it).
+`dumpsxiso` must be on PATH or supplied with `--dumpsxiso`. The bundled mkpsxiso
+is used by default. Python 3.9+ is required; no additional Python packages are
+needed by the disc builder.
+
+Output: `build/modern-disc/DW2-modern.bin` and `.cue`. Compilation logs and the
+file-by-file LBA/sector-count verification report are in the same directory.
+The build uses an isolated source copy and extraction; matching objects and
+`dumps/disc` are untouched. Each run replaces the previous modern-disc output.
+
+Modern C uses `-Os`, MIPS I/soft float, `-G0`, `-fwrapv` and
+`-fno-strict-aliasing` while portability work is incomplete. The existing
+`NON_MATCHING` path keeps callbacks on the regular stack. Assembly-owned BSS
+remains in use. The script checks overlay/heap overlap, computes the layout,
+and rebuilds with generated LBA and sector-count tables in both ELF and EXE.
+It verifies every packed file payload and preserves the raw XA run's internal
+layout. The staged EXE has its load size padded to whole sectors. Disc validation does not
+establish gameplay correctness with the modern compiler.
+
+For the original compiler, use `python tools/build_disc.py /path/to/retail.cue`.
+Named IDs, grown resources, appended files and reuse of an extracted tree are
+documented in [doc/FILE_IDS.md](doc/FILE_IDS.md).
+
+The overlays share a load address. The executable and overlays link their cross-references
+by symbol.
+The heap starts at `0x80075000` (`Mem_HeapStart`), leaving `0xF5C` bytes beyond the largest
+retail overlay. Growing the image requires checking that boundary.
+
+## Credits and license
+
+Project code is CC0. Third-party tools retain their own licenses.
+The original workflow/toolchain was derived from the Parasite Eve 2 decomp;
+DW2 format documentation is by RmBeastbow, with battle research by ThirstyWraith.

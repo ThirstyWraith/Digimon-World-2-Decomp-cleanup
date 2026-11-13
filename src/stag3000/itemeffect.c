@@ -1,17 +1,6 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
+#include "stag3000/itemeffect.h"
 
 s32 Stg30_CalcCannonDamage(s32 idx, s32 id, s32 lvl) {
     s32 k = (lvl + 1) * 20;
@@ -46,8 +35,8 @@ s32 Stg30_CalcCannonDamage(s32 idx, s32 id, s32 lvl) {
 }
 
 s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
-    DigiRosterEntry *d = &Stg30_BattleDigis[target];
-    s32 *st = &((Stg30CombatCD8 *)Stg30_BattleDigis)->status[target];
+    DigiRosterEntry *d = &Stg30_Battle.digis[target];
+    s32 *st = &Stg30_Battle.statusFlags[target];
     s32 type = Digi_GetType(d->digiId);
     s32 dmg;
 

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labmodesel.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_LabModeSelUpdate(Actor *a);
@@ -66,17 +68,17 @@ void Stg20_LabModeSelUpdate(Actor *a)
 }
 
 void Stg20_LabModeSelDraw(Actor *a) {
-    Stg20BlinkTask *t = (Stg20BlinkTask *)a;
-    Stg20Work *w = t->work;
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0xD120000);
+    Actor *t = a;
+    Stg20Work *w = (Stg20Work *)t->work;
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x0));
     GfxPart *q;
 
     for (q = p; q->fileId != 0; q++) {
         if (q->groupMask & 2) {
             q->x = w->field_0 * 0x36 - 0x8E;
             q->y = -0x60;
-            q->visible = ((t->frameCount >> 4) ^ 1) & 1;
+            q->visible = (((u32)t->frameCount >> 4) ^ 1) & 1;
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

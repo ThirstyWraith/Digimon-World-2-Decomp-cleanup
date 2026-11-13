@@ -2,7 +2,6 @@
 #include "stag1000/stag1000.h"
 
 /* small: STAG1000.PRO has 0x11C bytes free in its last disc sector */
-SHIFT_TEST_PAD(0x10);
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg10_StageSetup(Actor *a0);
@@ -16,7 +15,7 @@ TaskDesc Stg10_StageSetupDesc = { 0, Stg10_StageSetup, Task_DefaultDestroy, 0, 0
 
 void Stg10_StageSetup(Actor *a0) {
     s32 args[2];
-    s32 *slot = (s32 *)a0->u34.children;
+    Actor **slot = a0->children;
 
     if (a0->stateLevel0 != 0) {
         return;

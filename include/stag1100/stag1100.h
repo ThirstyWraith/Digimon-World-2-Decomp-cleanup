@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "main/156C.h"
+#include "main/task.h"
 
 /* STAG1100 (Ovl_FileIds id 5, gameMode 0x6xx): save and menu tasks. */
 
@@ -52,8 +53,6 @@ typedef struct {
     /* 0x00 */ s32 used[3];
     /* 0x0C */ GameState slots[3];
 } Stg11SaveList;
-
-
 
 /* Task work passed as the second argument of the menu handlers (Actor.work of the menu task). */
 /* Five 0x20-byte party rows in Stg11MenuWork at 0x98, built from a
@@ -124,10 +123,7 @@ typedef struct {
     /* 0x38 */ s32 transferTexts[11];
     u8 _pad64[0x04];
     /* 0x68 */ s16 cursor[2];
-    /* 0x6C */ union {
-        MenuGridLayout layout;
-        s16 gridSize[2];
-    } u6C;
+    /* 0x6C */ MenuGridLayout grid;
     /* 0x78 */ s16 menuKind;
     /* 0x7A */ s16 isLoad;
     /* 0x7C */ s16 isVsLoad;
@@ -150,10 +146,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ s32 texts[4];
     /* 0x10 */ s16 cursor[2];
-    /* 0x14 */ union {
-        MenuGridLayout layout;
-        s16 gridSize[2];
-    } menu;
+    /* 0x14 */ MenuGridLayout menu;
     /* 0x20 */ s16 mode;
     u8 _pad22[0x02];
     /* 0x24 */ s16 padIndex;
@@ -176,19 +169,11 @@ typedef struct {
     /* 0x4 */ DigiRosterEntry *entry;
 } Stg11Slot;
 
-typedef struct {
-    /* 0x0 */ s16 x;
-    /* 0x2 */ s16 y;
-} Stg11Pos;
-
 /* Work of the party-select list task (Stg11_VsPartyUpdate, drawn by Stg11_VsPartyDraw). */
 typedef struct {
     /* 0x00 */ s32 texts[0x14];
-    /* 0x50 */ Stg11Pos cursor;
-    /* 0x54 */ union {
-        MenuGridLayout layout;
-        s16 grid[6];
-    } menu;
+    /* 0x50 */ S16Pair cursor;
+    /* 0x54 */ MenuGridLayout menu;
     /* 0x60 */ s16 kind;
     u8 _pad62[0x02];
     /* 0x64 */ s16 padIndex;
@@ -208,10 +193,7 @@ typedef struct {
     u8 _pad118[0x08];
 } Stg11Party;
 
-/* Memory card icon image: CLUT then the first icon frame. The three icon frames are
-   TIM files (16x16 4bpp with CLUT, 0xC0 bytes each) linked into .data with INCLUDE_BIN;
-   the code refers to the CLUT block of the first (from its CLUT data on, this struct)
-   and to the pixels of the other two (DATA_LABEL in card.c). */
+/* First icon asset: CLUT, TIM image header, then 16x16 pixels. */
 typedef struct {
     /* 0x00 */ Stg11Clut clut;
     u8 _pad20[0xC];
@@ -259,17 +241,13 @@ extern void Text_Close(s32 *);
 extern void Text_CloseArray(s32 *arg0, s32 arg1);
 extern s32 Text_IsFinished(s32 id);
 extern void Text_OpenDesc(void *arg0, TextDesc *arg1);
-extern void Task_DefaultDestroy(Actor *arg0);
-extern void Task_NextState0(Actor *arg0);
-extern void Task_SetState0(Actor *arg0, u32 arg1);
-extern void Task_SetState1(Actor *arg0, u32 arg1);
 extern u8 *memset(u8 *s, s32 c, s32 n);
 extern u8 *strcpy(u8 *dst, const u8 *src);
 
 extern Halves Stg11_PromptPos;
 extern Halves Stg11_StatusPos;
-/* .bss of each file, in retail order (cc1 lays tentative definitions out in the order of
- * their first declaration). STAG1100.PRO carries its .bss in the file, after all .data. */
+/* BSS storage and padding are defined in asm/USA/stag1100/retail_bss.s.
+ * These declarations do not control allocation order. */
 extern Stg11Party Stg11_VsParty;
 extern s16 Stg11_LoadDone;
 extern Actor *Stg11_CardTask;
@@ -278,8 +256,6 @@ extern Stg11SaveWork *Stg11_CardWork;
 s32 Stg11_CardGetResult(void);
 void Stg11_CardStartOp(u8 arg0, s32 arg1);
 
-extern void Task_NextState2(Actor *arg0);
-extern void Task_SetState2(Actor *arg0, u32 arg1);
 extern s32 Text_WaitYesNo(s32 arg0);
 extern const u8 Stg11_TransferFileName[];
 extern const u8 Stg11_SaveFileName[];
@@ -305,26 +281,23 @@ extern void Gpu_SetBgClearColor(s32 a0, s32 a1, s32 a2);
 extern void Gpu_ClearScreens(void);
 extern void Gfx_FadeInFromBlack(s32 arg0);
 extern void Gfx_FadeOutToBlack(s32);
-extern void Task_Create(u32, s32 *, s32);
 extern void Snd_StopAll(void);
 extern void Snd_UnloadSlot(s32);
 extern void Snd_SetSlotContent(s32, s32);
 extern s32 Snd_AnySlotLoading(void);
-extern void Task_NextState1(Actor *arg0);
 extern SysState Sys_State;
 extern s16 Sys_VsPartyConfirmed;
 extern Halves Stg11_TransferCountPos;
 s32 Stg11_CardAsyncOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2);
 s32 Stg11_CardFileOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2);
 extern s32 Math_CycleRange(s32, s32, s32, s32);
-extern void Gfx_DrawParts(s32 arg0);
-extern void Menu_SetPartsGridPos(void *, s32, s32 *, s16 *);
+extern void Gfx_DrawParts(void *parts);
 extern void Gfx_SetPartsPalette(GfxPart *, s32, s32);
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
-extern void Gfx_SetPartsScale(GfxPartScaleView *, s32, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
+extern void Gfx_SetPartsScale(GfxPart *, s32, s32);
 extern void Gfx_SetPartsNumber(GfxPart *, s32, s32, s32);
 extern s32 Menu_GridIndexColMajor(s16 *arg0, s16 *arg1);
-extern s32 Menu_MoveGridCursor(s32 a0, s32 a1, s32 a2);
+extern s32 Menu_MoveGridCursor(s16 *a0, s16 *a1, s32 a2);
 typedef struct {
     /* 0x0 */ s32 bgmStarted;
 } Stg11MainWork;
@@ -340,9 +313,8 @@ extern s32 MemCardWriteFile(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4);
 extern void Card_CloseFile(void);
 extern GameState *Save_GameStatePtr;
 extern void Mem_FillWordsNeg1(s32 *arg0, s32 arg1);
-extern s32 Math_RampToOne(s32 arg0, s32 *arg1);
-extern s32 Math_RampToZero(s32 arg0, s32 *arg1);
-extern s32 Cd_GetFileEntrySubPtr(s32 arg0, s32 arg1);
+extern s32 Math_RampToOne(Actor *arg0, s32 *arg1);
+extern s32 Math_RampToZero(Actor *arg0, s32 *arg1);
 extern s32 Text_PrintIdList(s32 *a0, TextIdListEntry *a1, u32 a2);
 extern void Text_OpenPacked(void *arg0, s32 arg1, u32 arg2, Halves arg3);
 extern void Text_SetInputPad(s32 a0, s32 a1);
@@ -365,6 +337,5 @@ extern Halves Stg11_ModeHelpPos;
 extern MenuGridLayout Stg11_VsPartyLayout;
 extern Halves Stg11_VsPromptPos;
 extern Halves D_80068208;
-
 
 #endif

@@ -1,7 +1,10 @@
 #ifndef MAIN_GPU_H
 #define MAIN_GPU_H
 
-#include "main/game.h"
+#include "main/156C.h"
+
+/* SDK upload accepts pixel/CLUT storage; the transfer consumes raw words. */
+s32 LoadImage(const RECT *rect, const void *pixels);
 
 /* Functions src/main/gpu.c defines. */
 void Gpu_ClearScreens(void);

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag4000/stag4000.h"
 #include "stag4000/stag4000_funcs.h"
 #include "stag4000/linkedmodel.h"
@@ -12,11 +13,10 @@ u16 Stg40_EnemyInfoTextPos[] = {
 };
 s32 Stg40_EnemyInfoParts[] = { 0x07D40004, 0x07D40005, 0x07D40006 };
 TaskDesc Stg40_EnemyInfoDesc = {
-    (TaskInitFn)Stg40_EnemyInfoInit, Stg40_EnemyInfoUpdate, Task_DefaultDestroy, Stg40_EnemyInfoDraw, 0x38, 0,
+    Stg40_EnemyInfoInit, Stg40_EnemyInfoUpdate, Task_DefaultDestroy, Stg40_EnemyInfoDraw, 0x38, 0,
 };
-Actor *Stg40_EnemyInfoTask;
 
-void Stg40_EnemyInfoInit(void) {
+void Stg40_EnemyInfoInit(Actor *task, s32 argument) {
 }
 
 void Stg40_EnemyInfoUpdate(Actor *a0) {
@@ -48,13 +48,13 @@ void Stg40_EnemyInfoUpdate(Actor *a0) {
                 args.charDelay = 1;
                 Text_CloseArray(w->texts, 12);
                 for (i = 0; i < info->digiCount * 4; i++) {
-                    args.x = *pos++;
-                    args.y = *pos++;
+                    args.pos.x = *pos++;
+                    args.pos.y = *pos++;
                     k = info->digiIds[i / 4];
                     switch (i % 4) {
                     case 0:
                     default:
-                        args.text = (s32)Cd_GetFileEntry(0x1FD0081);
+                        args.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x81));
                         break;
                     case 1:
                         args.text = (s32)Digi_GetDefaultName(k);
@@ -97,23 +97,23 @@ void Stg40_EnemyInfoUpdate(Actor *a0) {
 }
 
 void Stg40_EnemyInfoDraw(Actor *a0) {
-    ActorWork *w = a0->work;
+    Stg40EnemyInfoWork *w = a0->work;
     Stg40EnemyParty *info;
-    EntA0 *p;
+    GfxPart *p;
     s32 i;
 
-    if (w->field_0 != 0) {
+    if (w->scale != 0) {
         info = (Stg40EnemyParty *)Stg40_RootState->enemyList[Stg40_RootState->enemyIndex]->params;
         for (i = 0; i < 3; i++) {
             p = Cd_GetFileEntry(Stg40_EnemyInfoParts[i]);
             if (i >= info->digiCount) {
-                Gfx_HidePartsByMask((GfxPartMaskView *)p, -1);
+                Gfx_HidePartsByMask((GfxPart *)p, -1);
             } else {
                 Gfx_SetPartsNumber((GfxPart *)p, 2, 2, info->levels[i]);
-                Gfx_HidePartsByMask((GfxPartMaskView *)p, 0);
-                Gfx_SetPartsScale((GfxPartScaleView *)p, 0x1000, w->field_0);
+                Gfx_HidePartsByMask((GfxPart *)p, 0);
+                Gfx_SetPartsScale((GfxPart *)p, 0x1000, w->scale);
             }
-            Gfx_DrawParts((s32)p);
+            Gfx_DrawParts(p);
         }
     }
 }

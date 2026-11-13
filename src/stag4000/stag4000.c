@@ -1,24 +1,20 @@
 #include "common.h"
+#include "file_ids.h"
+#include "main/mem.h"
 #include "stag4000/stag4000.h"
+#include "stag4000/stag4000_funcs.h"
 
-/* Task callbacks this unit defines further down (the descriptors come first). Not
- * stag4000_funcs.h: Stg40_SetupStage calls Stg40_InitDungeonEntry before its K&R definition. */
-void Stg40_RootInit(void);
+/* Task callbacks used by the descriptor below. */
+void Stg40_RootInit(Actor *task, s32 argument);
 void Stg40_RootUpdate(Actor *arg0);
 void Stg40_RootDestroy(Actor *a0);
-void Stg40_RootDraw(void);
+void Stg40_RootDraw(Actor *task);
 
 /* Unreferenced: CD file ids of DGFL0001.BIN and DGFL0002.BIN, -1 ends. */
 s32 Stg40_FloorFileIds[] = { 0x020E0000, 0x020F0000, -1 };
 TaskDesc Stg40_RootDesc = {
-    (TaskInitFn)Stg40_RootInit, Stg40_RootUpdate, Stg40_RootDestroy, (TaskFn)Stg40_RootDraw, 0x14, 0xE0,
+    Stg40_RootInit, Stg40_RootUpdate, Stg40_RootDestroy, Stg40_RootDraw, 0x14, 0xE0,
 };
-
-Actor *Stg40_RootTask;
-Stg40RootTasks *Stg40_RootChildren;
-u8 D_80072AA8[0x18];
-u8 D_80072AC0[0xA0];
-Stg40B60 *Stg40_RootState;
 
 void Stg40_InitDisplay(void) {
     Blk16 *l;
@@ -30,8 +26,8 @@ void Stg40_InitDisplay(void) {
     Gpu_ClearScreens();
     Gfx_FadeInFromBlack(0x20);
     Gpu_AllocPacketBufs(0x19000);
-    l = (Blk16 *)Cd_GetFileEntry(0xE200001);
-    c = (Stg40Rgb *)Cd_GetFileEntry(0xE200002);
+    l = (Blk16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x1));
+    c = (Stg40Rgb *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x2));
     Stg40_SetLights(l, c->r, c->g, c->b);
 }
 
@@ -43,7 +39,7 @@ void Stg40_InitFloorHeader(void) {
     b->floorHdr->rows = 0x30;
 }
 
-void Stg40_InitDungeonEntry() { /* K&R: Stg40_SetupStage passes its work pointer */
+void Stg40_InitDungeonEntry(Stg40RootWork *work) {
     Stg40DungEntry *tbl;
     s32 i;
     Stg40Ent48 *e;
@@ -61,7 +57,7 @@ void Stg40_InitDungeonEntry() { /* K&R: Stg40_SetupStage passes its work pointer
     } else {
         Dung_StatePtr->dungeonIdx = Sys_State.modeArg;
     }
-    tbl = (Stg40DungEntry *)Cd_GetFileEntry(0xE20000A);
+    tbl = (Stg40DungEntry *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0xA));
     Dung_StatePtr->dungeon = tbl[Dung_StatePtr->dungeonIdx];
     Dung_StatePtr->floorTexId0 = tbl[Dung_StatePtr->dungeonIdx].floorTexId0;
     Dung_StatePtr->floorTexId1 = tbl[Dung_StatePtr->dungeonIdx].floorTexId1;
@@ -93,10 +89,10 @@ void Stg40_BuildFloorMap(void) {
 const Stg40BeetleIdTable Stg40_BeetleDigiIds = { { 0x1F8, 0x1FB, 0x1FE, 0x1F5, 0x202, 0x205, 0x1F9, 0x1FC, 0x1F6,
       0x200, 0x203, 0x206, 0x1FA, 0x1FD, 0x1FF, 0x201, 0x204, 0x1F7 } };
 void Stg40_SetupStage(Actor *a0) {
-    ActorWork *work = a0->work;
-    s32 *slots = (s32 *)a0->u34.children;
+    Stg40RootWork *work = a0->work;
+    Actor **slots = a0->children;
     s32 reset = 0;
-    s32 *cur;
+    Actor **cur;
     s32 j;
     Stg40Ent48 *e;
     DungState *blk;
@@ -184,7 +180,7 @@ void Stg40_SetupStage(Actor *a0) {
     Stg40_SyncVisitedBits(1);
     Task_Create(9, slots, 0);
     cur = slots + 6;
-    Task_Create(0x203, cur, (s32)Cd_GetFileEntry(0xE200000));
+    Task_Create(0x203, cur, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x0)));
     cur = slots + 7;
     j = 0;
     e = Dung_StatePtr->ents;
@@ -202,21 +198,21 @@ void Stg40_SetupStage(Actor *a0) {
     cur++;
     Task_Create(0x208, cur, 0);
     if (Dung_StatePtr->entryMode == 2) {
-        Cd_QueueFile(0xE31);
-        Cd_QueueFile(0xE30);
+        Cd_QueueFile(CD_FILE_E645EERS);
+        Cd_QueueFile(CD_FILE_M645EERS);
     }
     Dung_StatePtr->freeze = 1;
     Dung_StatePtr->floorHdr->field_4 = 1;
 }
 
-void Stg40_RootInit(void) {
+void Stg40_RootInit(Actor *task, s32 argument) {
 }
 
 const Blk13 Stg40_FloorSpecialtyByCell = { { 0, 0, 0, 3, 2, 6, 5, 4, 0, 0, 0, 0, 0 } };
 s32 Stg40_BeginTransition(Actor *arg0) {
     Blk13 sp10;
     Stg40Ent48 *e;
-    ActorWork *w = arg0->work;
+    Stg40RootWork *w = arg0->work;
     s16 q;
     s32 a0v;
     s32 a1v;
@@ -229,12 +225,12 @@ s32 Stg40_BeginTransition(Actor *arg0) {
     switch (Dung_StatePtr->transitionReq) {
     case 1:
     default:
-        Stg40_CamLoadScript(Cd_GetFileEntry(0xE200003));
+        Stg40_CamLoadScript(Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x3)));
         Dung_StatePtr->freeze = 1;
-        w->field_0 = 0x500;
+        w->nextGameMode = 0x500;
         e = Dung_StatePtr->encounterList.ents[0];
         sp10 = Stg40_FloorSpecialtyByCell;
-        Dung_StatePtr->floorSpecialty = sp10.b[Stg40_GetCellFlags(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2) & 0xF];
+        Dung_StatePtr->floorSpecialty = sp10.b[Stg40_GetCellFlags(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]) & 0xF];
         slot = &e->params;
         Dung_StatePtr->partyPointsPerLevel = ((Stg40EnemyParty *)e->params)->pointsPerLevel;
         q = ((Stg40EnemyParty *)*slot)->giftPoints / (s16)((Stg40EnemyParty *)*slot)->pointsPerLevel;
@@ -261,12 +257,12 @@ s32 Stg40_BeginTransition(Actor *arg0) {
         Snd_PlayById(0x206, 0);
         Task_SetState1(arg0, 3);
         Gfx_FadeOutToBlack(8);
-        Cd_QueueFile(0x193);
+        Cd_QueueFile(CD_FILE_STAG3000);
         break;
 
     case 2:
-        Stg40_CamLoadScript(Cd_GetFileEntry(0xE200004));
-        w->field_0 = Sys_State.gameMode;
+        Stg40_CamLoadScript(Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x4)));
+        w->nextGameMode = Sys_State.gameMode;
         Task_SetState1(arg0, 3);
         ret = 1;
         Dung_StatePtr->floor = Dung_StatePtr->floor + ret;
@@ -275,19 +271,19 @@ s32 Stg40_BeginTransition(Actor *arg0) {
     case 3:
     case 4:
         if (Dung_StatePtr->fromMode32B == 0) {
-            w->field_0 = 0x301;
+            w->nextGameMode = 0x301;
             Sys_State.modeArg = Dung_StatePtr->beetleDown ? 3 : 4;
         } else if (!Flag_Test(0x81)) {
-            w->field_0 = 0x301;
+            w->nextGameMode = 0x301;
             Sys_State.modeArg = Dung_StatePtr->beetleDown ? 3 : 4;
         } else {
-            w->field_0 = 0x321;
+            w->nextGameMode = 0x321;
             Sys_State.modeArg = Dung_StatePtr->beetleDown ? 2 : 3;
         }
         if (Dung_StatePtr->beetleDown != 0) {
-            Stg40_CamLoadScript(Cd_GetFileEntry(0xE200009));
+            Stg40_CamLoadScript(Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x9)));
         } else {
-            Stg40_CamLoadScript(Cd_GetFileEntry(0xE200004));
+            Stg40_CamLoadScript(Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x4)));
         }
         ret = 1;
         Task_SetState1(arg0, 3);
@@ -297,9 +293,9 @@ s32 Stg40_BeginTransition(Actor *arg0) {
 }
 
 void Stg40_RootUpdate(Actor *arg0) {
-    ActorWork *work = arg0->work;
+    Stg40RootWork *work = arg0->work;
     s32 st;
-    Stg40RootTasks *ctx = (Stg40RootTasks *)arg0->u34.children;
+    Stg40RootTasks *ctx = arg0->children;
     Actor *bt;
     s32 a0v;
     switch (arg0->stateLevel0) {
@@ -307,16 +303,16 @@ void Stg40_RootUpdate(Actor *arg0) {
     case 0:
         Stg40_RootTask = arg0;
         Stg40_RootChildren = ctx;
-        Stg40_RootState = (Stg40B60 *)Mem_Alloc(0x190, 2);
+        Stg40_RootState = Mem_Alloc(0x190, 2);
         Stg40_SetupStage(arg0);
         Task_NextState0(arg0);
         Stg40_RootState->automapMode = 0;
         Snd_SetSlotContent(1, Dung_StatePtr->dungeon.sndSlotContent);
-        work->field_8 = 0;
+        work->musicStarted = 0;
         break;
     case 1:
-        if (work->field_8 == 0 && Snd_AnySlotLoading() == 0) {
-            work->field_8 = 1;
+        if (work->musicStarted == 0 && Snd_AnySlotLoading() == 0) {
+            work->musicStarted = 1;
             Snd_PlayById(Dung_StatePtr->dungeon.bgmId, Dung_StatePtr->dungeon.bgmSet);
             Snd_SetSlotContent(2, 0x19);
         }
@@ -339,9 +335,9 @@ void Stg40_RootUpdate(Actor *arg0) {
                 goto done0;
             load:
                 if (a0v == 1) {
-                    Stg40_CamLoadScript(Cd_GetFileEntry(0xE200006));
+                    Stg40_CamLoadScript(Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x6)));
                 } else {
-                    Stg40_CamLoadScript(Cd_GetFileEntry(0xE200005));
+                    Stg40_CamLoadScript(Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x5)));
                 }
 
                 Task_NextState2(arg0);
@@ -366,12 +362,12 @@ void Stg40_RootUpdate(Actor *arg0) {
                     }
                 } else {
                     if (++arg0->stateLevel3 == 6) {
-                        Cd_QueueFile(0x1FD);
-                        Cd_QueueFile(0x315);
-                        Cd_QueueFile(0x7D4);
-                        Cd_QueueFile(0x457);
-                        Cd_QueueFile(0x6B5);
-                        Cd_QueueFile(0x312);
+                        Cd_QueueFile(CD_FILE_SYS_MESS);
+                        Cd_QueueFile(CD_FILE_PGTALK00);
+                        Cd_QueueFile(CD_FILE_DGWN0000);
+                        Cd_QueueFile(CD_FILE_PGCOMM00);
+                        Cd_QueueFile(CD_FILE_PGCOMM01);
+                        Cd_QueueFile(CD_FILE_TALK0000);
                     }
                 }
                 break;
@@ -391,7 +387,7 @@ void Stg40_RootUpdate(Actor *arg0) {
                 break;
             case 1:
                 if (Dung_StatePtr->freeze == 2) {
-                    Task_SetState0((Actor *)ctx->hudTask, 2);
+                    Task_SetState0(ctx->hudTask, 2);
                     Stg40_RootState->automapMode = 0;
                     Task_SetState1(arg0, 2);
                 } else if (Stg40_BeginTransition(arg0) == st) {
@@ -413,7 +409,7 @@ void Stg40_RootUpdate(Actor *arg0) {
             switch (arg0->stateLevel2) {
             default:
             case 0:
-                Task_SetState0((Actor *)ctx->hudTask, 2);
+                Task_SetState0(ctx->hudTask, 2);
                 Stg40_RootState->automapMode = 0;
                 Gfx_FadeOutToBlack(0x20);
                 Task_NextState2(arg0);
@@ -462,12 +458,12 @@ void Stg40_RootUpdate(Actor *arg0) {
             default:
             case 0:
                 Dung_StatePtr->freeze = 1;
-                Task_SetState0((Actor *)ctx->hudTask, 2);
+                Task_SetState0(ctx->hudTask, 2);
                 Task_NextState2(arg0);
                 break;
             case 1:
                 if (Stg40_CamIsMoving() == 0) {
-                    Sys_State.nextGameMode = work->field_0;
+                    Sys_State.nextGameMode = work->nextGameMode;
                     Task_NextState2(arg0);
                 }
                 break;
@@ -482,13 +478,13 @@ void Stg40_RootUpdate(Actor *arg0) {
     }
 }
 
-void Stg40_RootDraw(void) {
+void Stg40_RootDraw(Actor *task) {
 }
 
 void Stg40_RootDestroy(Actor *a0) {
     Stg40_SyncVisitedBits(0);
     Stg40_FreeCellGrid();
-    Mem_Free((ActorWork *)Stg40_RootState);
+    Mem_Free((Stg40RootWork *)Stg40_RootState);
     Task_DefaultDestroy(a0);
 }
 

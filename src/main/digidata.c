@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/digidata.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -29,12 +31,12 @@
 
 s32 Digi_GetDataFileId(s32 arg0) {
     if (arg0 < 0x12C) {
-        return 0xCB9;
+        return CD_FILE_MODELDT0;
     }
     if ((u32)(arg0 - 0x190) < 0x65) {
-        return 0xCBB;
+        return CD_FILE_MODELDT2;
     }
-    return 0xCBA;
+    return CD_FILE_MODELDT1;
 }
 
 DigiData *Digi_FindDataById(s32 id) {
@@ -73,12 +75,12 @@ u8 *Digi_GetDefaultName(s32 id) {
 /* Unnamed: DigiData field_1E (MODELDTx), subtracted with +0x280 from fx Y, lineup sort key,
  * battle height bucket; values do not track model size (Monzaemon 857, Biyomon 1280), meaning
  * unproven. */
-s16 func_8001E79C(s32 id) {
+s32 func_8001E79C(s32 id) {
     return Digi_FindDataById(id)->field_1E;
 }
 
 /* Y offset of hit-fx slot 1 (the *_SpawnSkillHitFx of stag0000/3000/3500). */
-s16 Digi_GetHitFxOffsetY(s32 id) {
+s32 Digi_GetHitFxOffsetY(s32 id) {
     return Digi_FindDataById(id)->hitFxOffsetY;
 }
 
@@ -101,14 +103,14 @@ s32 func_8001E8D0(s32 id) {
 }
 
 u16 Digi_GetModelListId(s32 idx) {
-    EntA0 *p = Cd_GetFileEntry(0x1F80000) + idx;
-    return (p->packedId >> 1) & 0x7FFF;
+    DigiData *p = (DigiData *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_MODELDAT, 0x0)) + idx;
+    return (p->u4.packedId >> 1) & 0x7FFF;
 }
 
 s32 Digi_GetModelListCount(void) {
-    EntA0 *p = Cd_GetFileEntry(0x1F80000);
+    DigiData *p = Cd_GetFileEntry(CD_ENTRY(CD_FILE_MODELDAT, 0x0));
     s32 i = 0;
-    while ((p->packedId >> 1) & 0x7FFF) {
+    while ((p->u4.packedId >> 1) & 0x7FFF) {
         p++;
         i++;
     }

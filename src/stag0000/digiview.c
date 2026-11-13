@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/digiview.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -36,7 +38,7 @@ TaskDesc Stg00_DigiViewDesc = { 0, Stg00_DigiViewTask, Task_DefaultDestroy, Stg0
 
 void Stg00_DigiViewSpawnModel(Actor *arg0) {
     Stg00NameWork *w = (Stg00NameWork *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     s32 id;
     Stg00TaskArgs5 args;
     TextOpenArgs t;
@@ -56,13 +58,13 @@ void Stg00_DigiViewSpawnModel(Actor *arg0) {
     t.text = (s32)Digi_GetDefaultName(Digi_GetModelListId(w->modelListIdx));
     t.bigFont = 1;
     t.color = 0;
-    t.x = 0x10;
-    t.y = 0xD0;
+    t.pos.x = 0x10;
+    t.pos.y = 0xD0;
     t.charDelay = 0xE;
     t.charAdvance = 0;
     t.lineAdvance = 0;
     Text_Open(&w->nameText, &t);
-    t.y = 0xC6;
+    t.pos.y = 0xC6;
     t.charDelay = 8;
     t.bigFont = 0;
     t.charAdvance = 9;
@@ -94,8 +96,8 @@ void Stg00_DigiViewTask(Actor *arg0)
     return;
   }
   work->panel = 0;
-  work->digiCursor = 0;
-  work->pageCursor = 0;
+  work->cursors[0] = 0;
+  work->cursors[1] = 0;
   work->page = 0;
   work->drawTex = 1;
   Mem_FillWordsNeg1(&work->nameText, 0x10);
@@ -152,7 +154,7 @@ void Stg00_DigiViewTask(Actor *arg0)
 
         if (Pad_State[0].circle > 0)
       {
-        ((Stg00ActorTimer *) arg0)->frameCount = 0;
+        arg0->frameCount = 0;
         Task_NextState1(arg0);
       }
         break;
@@ -218,9 +220,9 @@ void Stg00_DigiViewTask(Actor *arg0)
       }
         if (Pad_State[0].up > 0)
       {
-        if (((Work65E24Slots *) work)->words[work->panel] != 0)
+        if (work->cursors[work->panel] != 0)
         {
-          ((Work65E24Slots *) work)->words[work->panel] -= 1;
+          work->cursors[work->panel] -= 1;
           goto clearElapsed1;
         }
       }
@@ -229,18 +231,18 @@ void Stg00_DigiViewTask(Actor *arg0)
       {
         if (work->panel == 0)
         {
-          if (work->digiCursor != 3)
+          if (work->cursors[0] != 3)
           {
-            work->digiCursor += 1;
+            work->cursors[0] += 1;
             goto clearElapsed1;
           }
         }
         else
         {
           Stg00DigiViewPage *e = &Stg00_DigiViewPages[work->page];
-          if (work->pageCursor != e->maxRow)
+          if (work->cursors[1] != e->maxRow)
           {
-            work->pageCursor += 1;
+            work->cursors[1] += 1;
             clearElapsed1:
             arg0->elapsed = 0;
 
@@ -278,7 +280,7 @@ void Stg00_DigiViewTask(Actor *arg0)
         {
           work->page = 0;
         }
-        work->pageCursor = 0;
+        work->cursors[1] = 0;
       }
         if (Pad_State[0].circle > 0)
       {
@@ -287,11 +289,11 @@ void Stg00_DigiViewTask(Actor *arg0)
           goto findFirstSection;
         }
         count = 1;
-        if (work->digiCursor == 0)
+        if (work->cursors[0] == 0)
         {
           count = 8;
         }
-        if (work->digiCursor == 3)
+        if (work->cursors[0] == 3)
         {
           count = 8;
         }
@@ -300,7 +302,7 @@ void Stg00_DigiViewTask(Actor *arg0)
         {
           do
           {
-            v1 = ((Work65E24Slots *) work)->words[work->panel];
+            v1 = work->cursors[work->panel];
             if (v1 < 0)
             {
               goto rangeElse;
@@ -347,14 +349,14 @@ void Stg00_DigiViewTask(Actor *arg0)
         Stg00_DigiViewSpawnModel(arg0);
         goto afterD700;
         findFirstSection:
-        s1 = (Actor *) Task_FindFirst(0x105, -1, -1);
+        s1 = Task_FindFirst(0x105, -1, -1);
 
         if (s1 != ((void *) 0))
         {
           switch (work->page)
           {
             case 0:
-              Task_SetState01(s1, 2, ((Work65E24Slots *) work)->bytes[work->panel * 4]);
+              Task_SetState01(s1, 2, (u8)work->cursors[work->panel]);
               break;
 
             case 1:
@@ -365,12 +367,12 @@ void Stg00_DigiViewTask(Actor *arg0)
 
             case 2:
               Task_SetState01(s1, 2, 0xFF);
-              Task_SetState2(s1, Stg00_DigiViewPage2Anims[work->pageCursor][0]);
+              Task_SetState2(s1, Stg00_DigiViewPage2Anims[work->cursors[1]][0]);
               break;
 
             case 3:
               Task_SetState01(s1, 2, 0xFF);
-              Task_SetState2(s1, Stg00_DigiViewPage3Anims[work->pageCursor][0]);
+              Task_SetState2(s1, Stg00_DigiViewPage3Anims[work->cursors[1]][0]);
               break;
 
           }
@@ -386,16 +388,16 @@ void Stg00_DigiViewTask(Actor *arg0)
 
     if (Pad_State[0].start > 0)
     {
-      s32 *ch;
+      Actor **ch;
       work = (Stg00DigiViewWork *) arg0->work;
-      ch = (s32 *) arg0->u34.children;
+      ch = arg0->children;
       if (work->drawTex != 0)
       {
-        Task_SetState01((Actor *) ch[0], 2, 8);
+        Task_SetState01(ch[0], 2, 8);
         work->drawTex = 0;
         return;
       }
-      Task_SetState01((Actor *) ch[0], 2, 9);
+      Task_SetState01(ch[0], 2, 9);
       work->drawTex = 1;
     }
   }
@@ -405,7 +407,7 @@ void Stg00_DigiViewTask(Actor *arg0)
 void Stg00_DigiViewDraw(Actor *arg0) {
     s32 period;
     Stg00DigiViewWork *w = (Stg00DigiViewWork *)arg0->work;
-    EntA0 *parts;
+    GfxPart *parts;
     TextOpenArgs args;
     s32 fp = 0;
     s32 e;
@@ -414,7 +416,7 @@ void Stg00_DigiViewDraw(Actor *arg0) {
     s32 s5;
     s32 s6;
     s32 s7;
-    EntA0 *parts2;
+    GfxPart *parts2;
     s32 col;
 
     if (arg0->stateLevel0 == 1 && arg0->stateLevel1 == 0) {
@@ -429,10 +431,10 @@ void Stg00_DigiViewDraw(Actor *arg0) {
             arg0->elapsed = e - period;
         }
     }
-    parts = Cd_GetFileEntry(0x10B0000);
+    parts = Cd_GetFileEntry(CD_ENTRY(CD_FILE_PRVWIN00, 0x0));
     mask = 0;
     if (fp && w->panel == 0) {
-        mask = 1 << (w->digiCursor + 1);
+        mask = 1 << (w->cursors[0] + 1);
     }
     Gfx_HidePartsByMask(parts, mask);
     Gfx_SetPartsNumber(parts, 0x20, 4, Digi_GetModelListId(w->modelListIdx));
@@ -441,7 +443,7 @@ void Stg00_DigiViewDraw(Actor *arg0) {
     parts2 = parts;
     mask = 0;
     if (fp && w->panel == 1) {
-        mask = 1 << (w->pageCursor + 1);
+        mask = 1 << (w->cursors[1] + 1);
     }
     Gfx_HidePartsByMask(parts2, mask);
     Gfx_DrawParts(parts2);
@@ -459,8 +461,8 @@ void Stg00_DigiViewDraw(Actor *arg0) {
         for (col = 0, y = 0x3A; col < 0xE; col++, y += 9) {
             args.text = Skill_GetNameText(Stg00_DigiViewSkills[s6++]);
             args.bigFont = 0;
-            args.x = s7;
-            args.y = y;
+            args.pos.x = s7;
+            args.pos.y = y;
             args.charDelay = 0;
             args.charAdvance = 0;
             args.lineAdvance = 0;

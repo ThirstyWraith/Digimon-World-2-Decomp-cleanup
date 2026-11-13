@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/itemuse.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -9,118 +11,120 @@
 #include "main/gamemode.h"
 #include "main/topmenu.h"
 #include "main/submenu.h"
+#include "main/gamedata.h"
+#include "main/12550.h"
+#include "main/savedata.h"
+#include "main/text.h"
+#include "main/fade.h"
 
 /* Declarations the original file made before this code. */
-extern void Menu_SetPartsGridPos(void *, s32, s32 *, s16 *);
 extern void Gfx_SetPartsPalette(GfxPart *, s32, s32);
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
 
-/* Small data this unit defines: initialised ones go to .sdata, the rest to .sbss in
- * game.h's order. Retail reaches them with %gp_rel here. */
 Halves Menu_ItemUseMsgPos = { 0x10, 0xBA };
+/* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
 u8 *Menu_PartGridSlots;
 u8 *Menu_PartGridLabels;
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_SetItemUseMode(Actor *a, s16 arg);
+void Menu_SetItemUseMode(Actor *a, s32 argument);
 void Menu_ItemUseTask(Actor *a0);
 void Menu_ItemUseDraw(Actor *actor);
 
 TaskDesc Menu_ItemUseDesc = {
-    (TaskInitFn)Menu_SetItemUseMode, Menu_ItemUseTask, Task_DefaultDestroy, Menu_ItemUseDraw, 0xA0, 4,
+    Menu_SetItemUseMode, Menu_ItemUseTask, Task_DefaultDestroy, Menu_ItemUseDraw, 0xA0, 4,
 };
 
 void Menu_UseItemDirect(Actor *a0) {
     MenuItemUseWork *w = (MenuItemUseWork *)a0->work;
-    TextDescHalves st;
+    TextDesc st;
 
     if (Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, 0, 0) != 0) {
         st.pos = Menu_ItemUseMsgPos;
         st.color = 0;
         st.packedStyle = 0x81;
-        st.text = (s32)Cd_GetFileEntry(0x1FD00FD);
+        st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFD));
         st.strArg0 = Item_GetNameText(Menu_Ctx->itemId);
-        Text_OpenDesc(&w->msgText, (TextDesc *)&st);
+        Text_OpenDesc(&w->texts[20], &st);
         Snd_PlayById(0x1D, 0);
     } else {
-        Text_OpenPacked(&w->msgText, (s32)Cd_GetFileEntry(0x1FD00A0), 0x81, Menu_ItemUseMsgPos);
+        Text_OpenPacked(&w->texts[20], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xA0)), 0x81, Menu_ItemUseMsgPos);
     }
 }
 
 void Menu_UseBugZapItem(Actor *a0) {
     MenuItemUseWork *w = (MenuItemUseWork *)a0->work;
     Halves *pos;
-    Sub17D84 *rec;
+    ItemEffect *rec;
     s32 n;
     s32 m;
     s32 r;
-    TextDescHalves st;
+    TextDesc st;
 
-    rec = (Sub17D84 *)Item_GetEffectRec(Menu_Ctx->itemId);
+    rec = (ItemEffect *)Item_GetEffectRec(Menu_Ctx->itemId);
     pos = &Menu_ItemUseMsgPos;
-    n = rec->digiId - 0xC;
+    n = rec->effectType - 0xC;
     m = Dung_StatePtr->status.bugLevels[n];
     st.pos = *pos;
     st.color = 0;
     st.packedStyle = 0x81;
-    switch (rec->digiId) {
+    switch (rec->effectType) {
     case 0xC:
     case 0xD:
     case 0xE:
         r = Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, 0, 0);
         if (r == 0) {
-            Text_OpenPacked(&w->msgText, (s32)Cd_GetFileEntry(0x1FD00A0), 0x81, *pos);
+            Text_OpenPacked(&w->texts[20], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xA0)), 0x81, *pos);
             goto end;
         }
         if (r == 1) {
-            st.text = (s32)Cd_GetFileEntry(0x1FD00B3);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB3));
             r = 0x1FD00EC;
             st.strArg0 = (s32)Cd_GetFileEntry(n * 3 + (m + r));
         } else {
-            st.text = (s32)Cd_GetFileEntry(0x1FD00B4);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB4));
             st.strArg0 = Item_GetNameText(Menu_Ctx->itemId);
         }
-        Text_OpenDesc(&w->msgText, (TextDesc *)&st);
+        Text_OpenDesc(&w->texts[20], &st);
         break;
     case 0xF:
     default:
         r = Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, 0, 0);
         if (r == 0) {
-            Text_OpenPacked(&w->msgText, (s32)Cd_GetFileEntry(0x1FD00A0), 0x81, Menu_ItemUseMsgPos);
+            Text_OpenPacked(&w->texts[20], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xA0)), 0x81, Menu_ItemUseMsgPos);
             goto end;
         }
         if (r == 2) {
-            st.text = (s32)Cd_GetFileEntry(0x1FD00B4);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB4));
             st.strArg0 = Item_GetNameText(Menu_Ctx->itemId);
         } else if (Dung_StatePtr->status.memBugCount != 0) {
-            st.text = (s32)Cd_GetFileEntry(0x1FD00B5);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB5));
             st.strArg0 = 0;
         } else {
-            st.text = (s32)Cd_GetFileEntry(0x1FD00B3);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB3));
             r = 0x1FD00EC;
             st.strArg0 = (s32)Cd_GetFileEntry(n * 3 + (Bug_LastZappedLevel + r));
         }
-        Text_OpenDesc(&w->msgText, (TextDesc *)&st);
+        Text_OpenDesc(&w->texts[20], &st);
         break;
     case 0x10:
         r = Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, 0, 0);
         if (r == 0) {
-            Text_OpenPacked(&w->msgText, (s32)Cd_GetFileEntry(0x1FD00A0), 0x81, *pos);
+            Text_OpenPacked(&w->texts[20], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xA0)), 0x81, *pos);
             goto end;
         }
         if (r == 2) {
-            st.text = (s32)Cd_GetFileEntry(0x1FD00B4);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB4));
             st.strArg0 = Item_GetNameText(Menu_Ctx->itemId);
         } else {
             st.strArg0 = 0;
             if (Dung_StatePtr->status.bugLevels[0] + Dung_StatePtr->status.bugLevels[1] + Dung_StatePtr->status.bugLevels[2] + Dung_StatePtr->status.memBugCount != 0) {
-                st.text = (s32)Cd_GetFileEntry(0x1FD00B7);
+                st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB7));
             } else {
-                st.text = (s32)Cd_GetFileEntry(0x1FD00B6);
+                st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB6));
             }
         }
-        Text_OpenDesc(&w->msgText, (TextDesc *)&st);
+        Text_OpenDesc(&w->texts[20], &st);
         break;
     }
 end:
@@ -136,7 +140,7 @@ void Menu_OpenItemNameTexts(Actor *a0, s32 a1) {
     Halves h;
 
     for (i = 0; i < 20; i++) {
-        img = (s32)Cd_GetFileEntry(0x1FD0098);
+        img = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x98));
         id = Menu_PartGridSlots[i];
         k = 0;
         if (id != 0xFF && Save_GameStatePtr->slotItems[id] != 0) {
@@ -145,10 +149,10 @@ void Menu_OpenItemNameTexts(Actor *a0, s32 a1) {
                 k = 3;
             }
         }
-        h.lo = (i / w->gridSize[1]) * 98 + 0x88;
-        h.hi = (i % w->gridSize[1]) * 12 + 0x32;
-        Text_OpenPacked(&w->itemTexts[i], img, a1, h);
-        Text_SetColor(w->itemTexts[i], k);
+        h.lo = (i / w->grid.gridSize[1]) * 98 + 0x88;
+        h.hi = (i % w->grid.gridSize[1]) * 12 + 0x32;
+        Text_OpenPacked(&w->texts[i], img, a1, h);
+        Text_SetColor(w->texts[i], k);
     }
 }
 
@@ -159,7 +163,7 @@ void Menu_OpenBugTexts(Actor *a0, s32 a1) {
     s32 id;
     s32 v;
 
-    h = (Halves *)Cd_GetFileEntry(0x5130016);
+    h = (Halves *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x16));
     for (i = 0; i < 4; i++) {
         if (i == 3) {
             v = Bug_GetMaxMemBugLevel();
@@ -182,21 +186,21 @@ void Menu_ShowPartSlotInfo(Actor *a0) {
     s32 id;
     Halves h;
 
-    i = Menu_GridIndexColMajor(w->cursor, w->gridSize);
-    Text_Close(&w->msgText);
-    Text_Close(&w->brokenText);
-    Text_Close(&w->labelText);
+    i = Menu_GridIndexColMajor(w->cursor, w->grid.gridSize);
+    Text_Close(&w->texts[20]);
+    Text_Close(&w->texts[21]);
+    Text_Close(&w->texts[22]);
     id = Menu_PartGridSlots[i];
     if (id != 0xFF) {
         h.lo = 0xF;
         h.hi = 0x32;
-        Text_OpenPacked(&w->labelText, (s32)Cd_GetFileEntry(Menu_PartGridLabels[i] | 0x1FD0000), 0, h);
+        Text_OpenPacked(&w->texts[22], (s32)Cd_GetFileEntry(Menu_PartGridLabels[i] | 0x1FD0000), 0, h);
         if (Save_GameStatePtr->slotItems[id] != 0) {
-            Text_OpenPacked(&w->msgText, Item_GetDescText(Save_GameStatePtr->slotItems[id]), 0x80, Menu_ItemUseMsgPos);
+            Text_OpenPacked(&w->texts[20], Item_GetDescText(Save_GameStatePtr->slotItems[id]), 0x80, Menu_ItemUseMsgPos);
             if (Save_GameStatePtr->slotStatus[id] != 0) {
                 h.lo = 0x10;
                 h.hi = 0xCA;
-                Text_OpenPacked(&w->brokenText, (s32)Cd_GetFileEntry(0x1FD0097), 0x80, h);
+                Text_OpenPacked(&w->texts[21], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x97)), 0x80, h);
             }
         }
     }
@@ -206,33 +210,33 @@ void Menu_OpenUseItemTexts(Actor *a0) {
     MenuItemUseWork *w = (MenuItemUseWork *)a0->work;
     Halves h;
 
-    Text_Close(&w->labelText);
-    Text_Close(&w->itemNameText);
+    Text_Close(&w->texts[22]);
+    Text_Close(&w->texts[23]);
     h.lo = 0xF;
     h.hi = 0x32;
-    Text_OpenPacked(&w->labelText, (s32)Cd_GetFileEntry(0x1FD009B), 0, h);
+    Text_OpenPacked(&w->texts[22], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x9B)), 0, h);
     h.lo = 0xF;
     h.hi = 0x47;
-    Text_OpenPacked(&w->itemNameText, Item_GetNameText(Menu_Ctx->itemId), 0, h);
+    Text_OpenPacked(&w->texts[23], Item_GetNameText(Menu_Ctx->itemId), 0, h);
     if (w->useMode == 3) {
-        Text_OpenPacked(&w->msgText, (s32)Cd_GetFileEntry(0x1FD00FB), 0x80, Menu_ItemUseMsgPos);
+        Text_OpenPacked(&w->texts[20], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFB)), 0x80, Menu_ItemUseMsgPos);
     }
 }
 
 void Menu_UseItemOnTarget(Actor *a0) {
     MenuItemUseWork *w = (MenuItemUseWork *)a0->work;
     s32 id;
-    TextDescHalves st;
+    TextDesc st;
 
     if (Pad_State[0].cross > 0) {
-        id = Menu_PartGridSlots[Menu_GridIndexColMajor(w->cursor, w->gridSize)];
+        id = Menu_PartGridSlots[Menu_GridIndexColMajor(w->cursor, w->grid.gridSize)];
         if (id != 0xFF && Item_Use(Menu_Ctx->itemId, Menu_Ctx->bagSlot, id, 0) != 0) {
             st.pos = Menu_ItemUseMsgPos;
             st.color = 0;
             st.packedStyle = 0x81;
-            st.text = (s32)Cd_GetFileEntry(0x1FD00FC);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFC));
             st.strArg0 = Item_GetNameText(Save_GameStatePtr->slotItems[id]);
-            Text_OpenDesc(&w->msgText, (TextDesc *)&st);
+            Text_OpenDesc(&w->texts[20], &st);
             Menu_OpenItemNameTexts(a0, 0);
             Snd_PlayById(0x1D, 0);
             Task_SetState1(a0, 3);
@@ -242,8 +246,9 @@ void Menu_UseItemOnTarget(Actor *a0) {
     }
 }
 
-void Menu_SetItemUseMode(Actor *a, s16 arg) {
-    ActorWork *w = a->work;
+void Menu_SetItemUseMode(Actor *a, s32 argument) {
+    s16 arg = (s16)argument;
+    MenuItemUseWork *w = a->work;
     s32 mode;
     s32 k;
 
@@ -275,23 +280,23 @@ void Menu_ItemUseTask(Actor *a0) {
     s32 id;
     s32 next;
 
-    Menu_PartGridSlots = (u8 *)Cd_GetFileEntry(0x5130014);
-    Menu_PartGridLabels = (u8 *)Cd_GetFileEntry(0x5130015);
+    Menu_PartGridSlots = (u8 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x14));
+    Menu_PartGridLabels = (u8 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x15));
     switch (a0->stateLevel0) {
     case 0:
     default:
-        *(MenuGridLayout *)w->gridSize = *(MenuGridLayout *)Cd_GetFileEntry(0x5130010);
-        Mem_FillWordsNeg1(w->itemTexts, 0x22);
+        w->grid = *(MenuGridLayout *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x10));
+        Mem_FillWordsNeg1(w->texts, 0x22);
         Task_NextState0(a0);
         break;
     case 1:
         switch (a0->stateLevel1) {
         case 0:
         default:
-            if (Math_RampToOne((s32)a0, &w->ramp) != 0) {
+            if (Math_RampToOne(a0, &w->ramp) != 0) {
                 break;
             }
-            Text_PrintIdList(&w->listTexts, (TextIdListEntry *)Cd_GetFileEntry(0x5130011), 2);
+            Text_PrintIdList(&w->texts[28], (TextIdListEntry *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x11)), 2);
             Menu_OpenItemNameTexts(a0, 1);
             if (Menu_Ctx->flags & 1) {
                 Menu_OpenBugTexts(a0, 1);
@@ -333,13 +338,13 @@ id = 0x152;
  next = 4;
 break;
 }
-                Text_OpenPacked(&w->msgText, (s32)Cd_GetFileEntry(id | 0x1FD0000), 0x82, Menu_ItemUseMsgPos);
+                Text_OpenPacked(&w->texts[20], (s32)Cd_GetFileEntry(id | 0x1FD0000), 0x82, Menu_ItemUseMsgPos);
                 Task_SetState1(a0, next);
                 break;
             }
             break;
         case 2:
-            if (Menu_MoveGridCursorP1((s32)w->cursor, (s32)w->gridSize) == 0) {
+            if (Menu_MoveGridCursorP1(w->cursor, w->grid.gridSize) == 0) {
                 if (Pad_State[0].triangle > 0) {
                     Snd_PlayById(0xB, 0);
                     Task_SetState0(a0, 2);
@@ -354,7 +359,7 @@ break;
         case 3:
             switch (a0->stateLevel2) {
             case 0:
-                if (Text_IsFinished(w->msgText) != 0) {
+                if (Text_IsFinished(w->texts[20]) != 0) {
                     Task_NextState2(a0);
                 }
                 break;
@@ -366,7 +371,7 @@ break;
             }
             break;
         case 4:
-            r = Text_WaitYesNo(w->msgText);
+            r = Text_WaitYesNo(w->texts[20]);
             switch (r) {
             case 1:
                 Gfx_FadeOutToBlack(0x20);
@@ -384,11 +389,11 @@ break;
         switch (a0->stateLevel1) {
         case 0:
         default:
-            Text_CloseArray(w->itemTexts, 0x22);
+            Text_CloseArray(w->texts, 0x22);
             Task_NextState1(a0);
             break;
         case 1:
-            if (Math_RampToZero((s32)a0, &w->ramp) == 0) {
+            if (Math_RampToZero(a0, &w->ramp) == 0) {
                 Task_SetState0(a0, 3);
             }
             break;
@@ -398,23 +403,23 @@ break;
 }
 
 void Menu_ItemUseDraw(Actor *actor) {
-    ActorWork *w = actor->work;
+    MenuItemUseWork *w = actor->work;
     s32 *p;
     void *obj;
     s32 i;
     s32 k;
     s32 mask;
 
-    if (w->useRamp) {
-        p = (s32 *)Cd_GetFileEntry(0x5130012);
+    if (w->ramp) {
+        p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x12));
         for (i = 0; p[i] != 0; i++) {
             obj = Cd_GetFileEntry(p[i]);
             mask = 1 << i;
-            if (((s32 *)Cd_GetFileEntry(0x5130013))[w->useMode - 1] & mask) {
+            if (((s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x13)))[w->useMode - 1] & mask) {
                 switch (i) {
                 case 0:
                     if (w->useMode == 1 || w->useMode == 3) {
-                        Menu_SetPartsGridPos(obj, 2, &w->useCursor, &w->useGridSize);
+                        Menu_SetPartsGridPos(obj, 2, w->cursor, &w->grid);
                         Gfx_SetPartsPalette(obj, 2, (actor->elapsed >> 2) & 3);
                         Gfx_HidePartsByMask(obj, 0);
                     } else {
@@ -439,8 +444,8 @@ void Menu_ItemUseDraw(Actor *actor) {
                     Gfx_HidePartsByMask(obj, 0);
                     break;
                 }
-                Gfx_SetPartsScale(obj, 0x1000, w->useRamp);
-                Gfx_DrawParts((s32)obj);
+                Gfx_SetPartsScale(obj, 0x1000, w->ramp);
+                Gfx_DrawParts(obj);
             }
         }
     }

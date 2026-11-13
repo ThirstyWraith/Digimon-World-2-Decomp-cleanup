@@ -1,16 +1,18 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/xastream.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
-void Stg20_XaStreamInit(Actor *a, Stg20Vec3 *v);
+void Stg20_XaStreamInit(Actor *a, s32 argument);
 void Stg20_XaStreamUpdate(Actor *a);
 void Stg20_XaStreamDestroy(Actor *a);
 
 TaskDesc Stg20_XaStreamDesc = {
-    (TaskInitFn)Stg20_XaStreamInit, Stg20_XaStreamUpdate, Stg20_XaStreamDestroy, 0, 0x14, 0,
+    Stg20_XaStreamInit, Stg20_XaStreamUpdate, Stg20_XaStreamDestroy, 0, 0x14, 0,
 };
 
-void Stg20_XaStreamInit(Actor *a, Stg20Vec3 *v) {
+void Stg20_XaStreamInit(Actor *a, s32 argument) {
+    Stg20Vec3 * v = (Stg20Vec3 *)argument;
     *(Stg20Vec3 *)a->work = *v;
 }
 
@@ -36,7 +38,7 @@ void Stg20_XaStreamUpdate(Actor *a) {
             mode[0] = 0xC8;
             CdControlB(0xE, mode, 0);
             CdIntToPos(w->start, pos);
-            CdControlF(0x15, (s32)pos);
+            CdControlF(0x15, pos);
             Task_NextState1(a);
             break;
         case 1:
@@ -63,7 +65,7 @@ void Stg20_XaStreamUpdate(Actor *a) {
             }
             break;
         case 1:
-            if ((((Stg20BlinkTask *)a)->frameCount & 0x1F) == 0) {
+            if ((a->frameCount & 0x1F) == 0) {
                 switch (CdSync(1, res2)) {
                 case 5:
                     Task_SetState0(a, 3);

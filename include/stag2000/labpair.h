@@ -3,6 +3,6 @@
 
 /* Functions src/stag2000/labpair.c defines. */
 void Stg20_LabPairUpdate(Actor *a);
-void Stg20_LabPairDraw(void);
+void Stg20_LabPairDraw(Actor *task);
 
 #endif /* STAG2000_LABPAIR_H */

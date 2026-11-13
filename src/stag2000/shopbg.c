@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/shopbg.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_ShopBgUpdate(Actor *a);
@@ -18,14 +20,14 @@ void Stg20_ShopBgDraw(Actor *a) {
     GfxPart *q;
 
     if (Sys_State.gameMode < 0x333) {
-        p = (GfxPart *)Cd_GetFileEntry(0xDD60001);
+        p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SHOP0000, 0x1));
     } else {
-        p = (GfxPart *)Cd_GetFileEntry(0xC930001);
+        p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TNKCON00, 0x1));
     }
     for (q = p; q->fileId != 0; q++) {
         if (q->groupMask == 2) {
             q->palette = Math_CycleRange(a->elapsed, 6, 0, 7);
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

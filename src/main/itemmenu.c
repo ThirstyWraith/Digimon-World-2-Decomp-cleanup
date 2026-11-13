@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/itemmenu.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -11,21 +13,24 @@
 #include "main/submenu.h"
 #include "main/status.h"
 #include "main/itemuse.h"
+#include "main/gamedata.h"
+#include "main/savedata.h"
+#include "main/text.h"
+#include "main/parts.h"
 
 /* Small data this unit defines (.sdata). Retail reaches it with %gp_rel here. */
 Halves Menu_ItemMsgPos = { 0x10, 0xBA };
 Halves Menu_ItemNamePos = { 0x67, 0x32 };
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_ItemInit(Actor *arg0, s16 arg1);
+void Menu_ItemInit(Actor *arg0, s32 argument);
 void Menu_ItemTask(Actor *a0);
 void Menu_ItemDraw(Actor *actor);
 
 /* Sub tasks the item menu opens: { task id, Task_Create argument }. */
 Pair61900 Menu_ItemSubTasks[] = { { 0x0E, 2 }, { 0x10, 3 } };
 TaskDesc Menu_ItemDesc = {
-    (TaskInitFn)Menu_ItemInit, Menu_ItemTask, Task_DefaultDestroy, Menu_ItemDraw, 0x744, 4,
+    Menu_ItemInit, Menu_ItemTask, Task_DefaultDestroy, Menu_ItemDraw, 0x744, 4,
 };
 
 void Item_BuildMenuList(MenuItemWork *w) {
@@ -87,19 +92,19 @@ void Menu_DrawItemGrid(MenuItemWork *a0, s32 a1) {
     s32 base;
     s32 img;
     Halves h;
-    TextDescHalves st;
+    TextDesc st;
 
     base = a0->scrollRow * 8;
     n = a0->itemCount - base;
     n = (n > 16) ? 16 : n;
     for (i = 0; i < 16; i++) {
-        Text_Close(&a0->cellTextSlots[i]);
+        Text_Close(&a0->texts[i]);
     }
     for (i = 0; i < n; i++) {
         h.lo = (i / 8) * 113 + 30;
         h.hi = (i % 8) * 12 + 71;
         if (a0->cells[base + i].itemId == 0) {
-            img = (s32)Cd_GetFileEntry(0x1FD0098);
+            img = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x98));
         } else {
             img = Item_GetNameText(a0->cells[base + i].itemId);
         }
@@ -107,13 +112,13 @@ void Menu_DrawItemGrid(MenuItemWork *a0, s32 a1) {
             st.pos = h;
             st.packedStyle = a1;
             st.color = 0;
-            st.text = (s32)Cd_GetFileEntry(0x1FD0125);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x125));
             st.strArg0 = img;
-            st.strArg1 = a0->countText[i];
+            st.strArg1 = (s32)a0->countText[i];
             Text_FormatNumber(a0->countText[i], a0->cells[base + i].count, -2);
-            Text_OpenDesc(&a0->cellTextSlots[i], (TextDesc *)&st);
+            Text_OpenDesc(&a0->texts[i], &st);
         } else {
-            Text_OpenPacked(&a0->cellTextSlots[i], img, a1, h);
+            Text_OpenPacked(&a0->texts[i], img, a1, h);
         }
     }
 }
@@ -122,9 +127,9 @@ void Item_MoveToStorage(Actor *a0, MenuItemWork *w) {
     MenuItemCell *c;
     s32 id;
     s32 snd;
-    TextDescHalves st;
+    TextDesc st;
 
-    c = &w->cells[Menu_GridIndexColMajor(w->cursor, w->gridLayout.gridSize)];
+    c = &w->cells[Menu_GridIndexColMajor(w->cursor.values, w->gridLayout.gridSize)];
     if (c->itemId == 0) {
         snd = 0x10;
     } else {
@@ -135,8 +140,8 @@ void Item_MoveToStorage(Actor *a0, MenuItemWork *w) {
         st.packedStyle = 0x81;
         st.color = 0;
         st.strArg0 = Item_GetNameText(id);
-        st.text = (s32)Cd_GetFileEntry(0x1FD0122);
-        Text_OpenDesc(&w->msgTextSlot, (TextDesc *)&st);
+        st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x122));
+        Text_OpenDesc(&w->texts[16], &st);
         Item_BuildMenuList(w);
         Menu_DrawItemGrid(w, 0);
         Task_SetState1(a0, 2);
@@ -151,12 +156,12 @@ void Item_TakeFromStorage(Actor *a0, MenuItemWork *w) {
     s32 i;
     s32 t;
     s32 snd;
-    TextDescHalves st;
+    TextDesc st;
 
-    c = &w->cells[Menu_GridIndexColMajor(w->cursor, w->gridLayout.gridSize)];
+    c = &w->cells[Menu_GridIndexColMajor(w->cursor.values, w->gridLayout.gridSize)];
     if (c->itemId == 0) {
         snd = 0x10;
-    } else if (Menu_GridIndexColMajor(w->cursor, w->gridLayout.gridSize) >= w->itemCount) {
+    } else if (Menu_GridIndexColMajor(w->cursor.values, w->gridLayout.gridSize) >= w->itemCount) {
         snd = 0x10;
     } else {
         n = Item_GetBagCapacity();
@@ -166,7 +171,7 @@ void Item_TakeFromStorage(Actor *a0, MenuItemWork *w) {
             }
         }
         if (i == n) {
-            Text_OpenPacked(&w->msgTextSlot, (s32)Cd_GetFileEntry(0x1FD0124), 0x81, Menu_ItemMsgPos);
+            Text_OpenPacked(&w->texts[16], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x124)), 0x81, Menu_ItemMsgPos);
             snd = 0x10;
         } else {
             Save_GameStatePtr->bagItems[i] = c->itemId;
@@ -175,14 +180,14 @@ void Item_TakeFromStorage(Actor *a0, MenuItemWork *w) {
             st.packedStyle = 0x81;
             st.color = 0;
             st.strArg0 = Item_GetNameText(c->itemId);
-            st.text = (s32)Cd_GetFileEntry(0x1FD0123);
-            Text_OpenDesc(&w->msgTextSlot, (TextDesc *)&st);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x123));
+            Text_OpenDesc(&w->texts[16], &st);
             Item_BuildMenuList(w);
-            if (w->cursor[0] >= w->gridLayout.gridSize[0]) {
-                w->cursor[0] = w->gridLayout.gridSize[0] - 1;
+            if (w->cursor.values[0] >= w->gridLayout.gridSize[0]) {
+                w->cursor.values[0] = w->gridLayout.gridSize[0] - 1;
             }
-            if (w->cursor[1] >= w->gridLayout.gridSize[1]) {
-                w->cursor[1] = w->gridLayout.gridSize[1] - 1;
+            if (w->cursor.values[1] >= w->gridLayout.gridSize[1]) {
+                w->cursor.values[1] = w->gridLayout.gridSize[1] - 1;
             }
             t = w->gridLayout.gridSize[0] - 2;
             if (t < 0) {
@@ -201,9 +206,9 @@ void Item_TakeFromStorage(Actor *a0, MenuItemWork *w) {
     Snd_PlayById(snd, 0);
 }
 
-void Menu_PickItemToUse(Actor *a0, MenuItemPickWork *o) {
-    s16 *pos = o->cursor;
-    s16 *size = o->gridSize;
+void Menu_PickItemToUse(Actor *a0, MenuItemWork *o) {
+    s16 *pos = o->cursor.values;
+    s16 *size = o->gridLayout.gridSize;
     s32 id = o->cells[Menu_GridIndexColMajor(pos, size)].itemId;
     s32 r;
     Halves h;
@@ -215,78 +220,79 @@ void Menu_PickItemToUse(Actor *a0, MenuItemPickWork *o) {
         }
         h.lo = 0x10;
         h.hi = 0xBA;
-        Text_OpenPacked(o->descText, Cd_GetFileEntry(0x1FD00A1), 0x81, h);
+        Text_OpenPacked(&o->texts[17], Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xA1)), 0x81, h);
     }
     Snd_PlayById(0x10, 0);
     return;
 found:
     Menu_Ctx->itemId = id;
-    Menu_Ctx->bagSlot = o->cells[Menu_GridIndexColMajor(pos, size)].bagSlot;
+    Menu_Ctx->bagSlot = (u16)o->cells[Menu_GridIndexColMajor(pos, size)].bagSlot;
     o->nextTaskIdx = r == 1;
     Snd_PlayById(0xE, 0);
     Task_NextState1(a0);
 }
 
-void Menu_ItemGridSelect(Actor *a0, GridMenu *m) {
-    u16 v = m->cells[Menu_GridIndexColMajor(m->cursor, m->gridSize)].itemId;
+void Menu_ItemGridSelect(Actor *a0, MenuItemWork *m) {
+    u16 v = m->cells[Menu_GridIndexColMajor(m->cursor.values, m->gridLayout.gridSize)].itemId;
 
     if (v == 0) {
         Snd_PlayById(0x10, 0);
     } else {
         Snd_PlayById(0xE, 0);
         Menu_Ctx->itemId = v;
-        Menu_Ctx->bagSlot = Menu_GridIndexColMajor(m->cursor, m->gridSize);
+        Menu_Ctx->bagSlot = Menu_GridIndexColMajor(m->cursor.values, m->gridLayout.gridSize);
         Task_SetState1(a0, 4);
     }
 }
 
-void Menu_ShowSelItemText(Actor *a0, MenuItemPickWork *o) {
+void Menu_ShowSelItemText(Actor *a0, MenuItemWork *o) {
     s32 idx;
     u16 id;
 
-    idx = Menu_GridIndexColMajor(o->cursor, o->gridSize);
-    Text_Close(&o->nameText);
-    Text_Close((s32 *)o->descText);
+    idx = Menu_GridIndexColMajor(o->cursor.values, o->gridLayout.gridSize);
+    Text_Close(&o->texts[16]);
+    Text_Close(&o->texts[17]);
     id = o->cells[idx].itemId;
     if (id != 0) {
         if (o->menuMode != 5) {
-            Text_OpenPacked(&o->nameText, Item_GetNameText(id), 0, Menu_ItemNamePos);
+            Text_OpenPacked(&o->texts[16], Item_GetNameText(id), 0, Menu_ItemNamePos);
         }
-        Text_OpenPacked(o->descText, Item_GetDescText(id), 0x80, Menu_ItemMsgPos);
+        Text_OpenPacked(&o->texts[17], Item_GetDescText(id), 0x80, Menu_ItemMsgPos);
     }
 }
 
-void Menu_ItemInit(Actor *arg0, s16 arg1) {
-    arg0->work->menuMode = arg1;
+void Menu_ItemInit(Actor *arg0, s32 argument) {
+    s16 arg1 = (s16)argument;
+    ((MenuItemWork *)arg0->work)->menuMode = arg1;
 }
 
 void Menu_ItemTask(Actor *a0) {
     MenuItemWork *w = (MenuItemWork *)a0->work;
-    s32 *slot;
+    Actor **slot;
     s32 r;
     s32 id;
-    TextDescHalves st;
+    TextDesc st;
 
     switch (a0->stateLevel0) {
     case 0:
     default:
-        w->gridLayout = *(MenuGridLayout *)Cd_GetFileEntry(0x5130017);
+        w->gridLayout = *(MenuGridLayout *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x17));
         Item_SortList();
         w->scrollRow = 0;
-        w->cursor[1] = 0;
-        w->cursor[0] = 0;
+        w->cursor.values[1] = 0;
+        w->cursor.values[0] = 0;
         Item_BuildMenuList(w);
-        Mem_FillWordsNeg1(w->cellTextSlots, 0x15);
+        Mem_FillWordsNeg1(w->texts, 0x15);
         Task_NextState0(a0);
         break;
     case 1:
         switch (a0->stateLevel1) {
         case 0:
         default:
-            if (Math_RampToOne((s32)a0, &w->fade) != 0) {
+            if (Math_RampToOne(a0, &w->fade) != 0) {
                 break;
             }
-            Text_PrintIdList(&w->labelTexts, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0x5130018, w->menuMode - 1), 2);
+            Text_PrintIdList(&w->texts[19], Cd_GetFileEntrySubPtr(0x5130018, w->menuMode - 1), 2);
             Item_BuildMenuList(w);
             Menu_DrawItemGrid(w, 1);
             Task_NextState1(a0);
@@ -294,14 +300,14 @@ void Menu_ItemTask(Actor *a0) {
         case 1:
             switch (w->menuMode) {
             default:
-                Menu_ShowSelItemText(a0, (MenuItemPickWork *)w);
+                Menu_ShowSelItemText(a0, w);
                 break;
             case 5:
                 if (w->itemCount == 0) {
                     id = 0x1FD0151;
                     goto msg;
                 }
-                Menu_ShowSelItemText(a0, (MenuItemPickWork *)w);
+                Menu_ShowSelItemText(a0, w);
                 Task_NextState1(a0);
                 return;
             case 3:
@@ -311,19 +317,19 @@ void Menu_ItemTask(Actor *a0) {
                         goto full;
                     }
                 }
-                Text_OpenPacked(&w->msgTextSlot, (s32)Cd_GetFileEntry(((s32)((u16)w->menuMode << 16) >> 16) + 0x1FD011D), 0x80, Menu_ItemMsgPos);
+                Text_OpenPacked(&w->texts[16], (s32)Cd_GetFileEntry(((s32)((u32)(u16)w->menuMode << 16) >> 16) + 0x1FD011D), 0x80, Menu_ItemMsgPos);
                 break;
             }
             Task_NextState1(a0);
             break;
         case 2:
-            if (Menu_MoveGridCursorP1((s32)w->cursor, (s32)w->gridLayout.gridSize) != 0) {
+            if (Menu_MoveGridCursorP1(w->cursor.values, w->gridLayout.gridSize) != 0) {
                 Snd_PlayById(0xD, 0);
-                if (w->cursor[0] - w->scrollRow >= 2) {
-                    w->scrollRow = w->cursor[0] - 1;
+                if (w->cursor.values[0] - w->scrollRow >= 2) {
+                    w->scrollRow = w->cursor.values[0] - 1;
                     Menu_DrawItemGrid(w, 0);
-                } else if (w->cursor[0] < w->scrollRow) {
-                    w->scrollRow = w->cursor[0];
+                } else if (w->cursor.values[0] < w->scrollRow) {
+                    w->scrollRow = w->cursor.values[0];
                     Menu_DrawItemGrid(w, 0);
                 }
                 Task_SetState1(a0, 1);
@@ -333,10 +339,10 @@ void Menu_ItemTask(Actor *a0) {
             } else if (Pad_State[0].cross > 0) {
                 switch (w->menuMode) {
                 case 1:
-                    Menu_PickItemToUse(a0, (MenuItemPickWork *)w);
+                    Menu_PickItemToUse(a0, w);
                     break;
                 case 2:
-                    Menu_ItemGridSelect(a0, (GridMenu *)w);
+                    Menu_ItemGridSelect(a0, w);
                     break;
                 case 3:
                     Item_MoveToStorage(a0, w);
@@ -348,15 +354,15 @@ void Menu_ItemTask(Actor *a0) {
             }
             break;
         case 3:
-            slot = (s32 *)a0->u34.children;
+            slot = a0->children;
             switch (a0->stateLevel2) {
             case 0:
             default:
-                Text_CloseArray(w->cellTextSlots, 0x15);
+                Text_CloseArray(w->texts, 0x15);
                 Task_NextState2(a0);
                 break;
             case 1:
-                if (Math_RampToZero((s32)a0, &w->fade) != 0) {
+                if (Math_RampToZero(a0, &w->fade) != 0) {
                     break;
                 }
                 Task_Create(Menu_ItemSubTasks[w->nextTaskIdx].field_0, slot, Menu_ItemSubTasks[w->nextTaskIdx].field_2);
@@ -378,17 +384,17 @@ void Menu_ItemTask(Actor *a0) {
             switch (a0->stateLevel2) {
             case 0:
             default:
-                st.text = (s32)Cd_GetFileEntry(0x1FD00B9);
-                Text_OpenDesc(&w->descText, (TextDesc *)&st);
+                st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xB9));
+                Text_OpenDesc(&w->texts[17], &st);
                 Task_NextState2(a0);
                 break;
             case 1:
-                r = Text_WaitYesNo(w->descText);
+                r = Text_WaitYesNo(w->texts[17]);
                 switch (r) {
                 case 1:
                     Item_RemoveFromBag(Menu_Ctx->bagSlot);
-                    st.text = (s32)Cd_GetFileEntry(0x1FD00BA);
-                    Text_OpenDesc(&w->descText, (TextDesc *)&st);
+                    st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xBA));
+                    Text_OpenDesc(&w->texts[17], &st);
                     Item_BuildMenuList(w);
                     Menu_DrawItemGrid(w, 0);
                     Task_SetState1(a0, 2);
@@ -403,7 +409,7 @@ void Menu_ItemTask(Actor *a0) {
         case 5:
             switch (a0->stateLevel2) {
             case 0:
-                if (Text_IsFinished(w->msgTextSlot) != 0) {
+                if (Text_IsFinished(w->texts[16]) != 0) {
                     Task_NextState2(a0);
                 }
                 break;
@@ -415,13 +421,13 @@ void Menu_ItemTask(Actor *a0) {
             }
             break;
         case 6:
-            if (Text_IsFinished(w->msgTextSlot) == 0) {
+            if (Text_IsFinished(w->texts[16]) == 0) {
                 break;
             }
         full:
             id = 0x1FD0127;
         msg:
-            Text_OpenPacked(&w->msgTextSlot, (s32)Cd_GetFileEntry(id), 0x81, Menu_ItemMsgPos);
+            Text_OpenPacked(&w->texts[16], (s32)Cd_GetFileEntry(id), 0x81, Menu_ItemMsgPos);
             Task_SetState1(a0, 5);
             break;
         }
@@ -431,11 +437,11 @@ void Menu_ItemTask(Actor *a0) {
         case 0:
         default:
             Item_SortList();
-            Text_CloseArray(w->cellTextSlots, 0x15);
+            Text_CloseArray(w->texts, 0x15);
             Task_NextState1(a0);
             break;
         case 1:
-            if (Math_RampToZero((s32)a0, &w->fade) == 0) {
+            if (Math_RampToZero(a0, &w->fade) == 0) {
                 Task_SetState0(a0, 3);
             }
             break;
@@ -445,32 +451,32 @@ void Menu_ItemTask(Actor *a0) {
 }
 
 void Menu_ItemDraw(Actor *actor) {
-    ActorWork *w = actor->work;
+    MenuItemWork *w = actor->work;
     s32 *p;
     void *obj;
     s32 i;
     s32 k;
     s32 f;
     u16 m;
-    Pair54 tmp;
+    S16Pair tmp;
 
     if (w->fade == 0) {
         return;
     }
-    p = (s32 *)Cd_GetFileEntry(0x5130019);
+    p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x19));
     for (i = 0; p[i] != 0; i++) {
         obj = Cd_GetFileEntry(p[i]);
         switch (i) {
         case 0:
-            tmp = w->itemCursor;
-            f = w->itemCursor.field_0 + 1;
+            tmp = w->cursor;
+            f = w->cursor.values[0] + 1;
             Gfx_SetPartsNumber(obj, 0x10, 2, f ? f : 1);
-            Gfx_SetPartsNumber(obj, 0x20, 2, w->itemGridSize ? w->itemGridSize : 1);
-            tmp.field_0 = w->itemCursor.field_0 - w->scrollRow;
-            Menu_SetPartsGridPos(obj, 2, (s32 *)&tmp, &w->itemGridSize);
+            Gfx_SetPartsNumber(obj, 0x20, 2, w->gridLayout.gridSize[0] ? w->gridLayout.gridSize[0] : 1);
+            tmp.values[0] = w->cursor.values[0] - w->scrollRow;
+            Menu_SetPartsGridPos(obj, 2, tmp.values, &w->gridLayout);
             Gfx_SetPartsPalette(obj, 2, (actor->elapsed >> 2) & 3);
             k = Menu_BlinkOrHideParts(obj, 8, w->scrollRow);
-            k |= Menu_BlinkOrHideParts(obj, 4, w->itemGridSize - w->scrollRow - 2);
+            k |= Menu_BlinkOrHideParts(obj, 4, w->gridLayout.gridSize[0] - w->scrollRow - 2);
             if (w->hasItems == 0) {
                 k |= 0xE;
             }
@@ -496,6 +502,6 @@ void Menu_ItemDraw(Actor *actor) {
             break;
         }
         Gfx_SetPartsScale(obj, 0x1000, w->fade);
-        Gfx_DrawParts((s32)obj);
+        Gfx_DrawParts(obj);
     }
 }

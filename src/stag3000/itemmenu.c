@@ -1,28 +1,17 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
+#include "stag3000/itemmenu.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_ItemMenuInit(Actor *a0, s32 *args);
-void Stg30_ItemMenuUpdate(Actor *a0);
-void Stg30_ItemMenuDraw(Actor *a0);
 
-Stg30XY Stg30_ItemListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 } };
+TextPos Stg30_ItemListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 } };
 Halves Stg30_ItemColumnLabelPos[] = { { 0x15, 0x30 }, { 0x32, 0x61 }, { 0x9C, 0x30 } };
 s32 Stg30_ItemMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
 s32 Stg30_ItemMenuColHideMasks[] = { 0xAC, 0x12A, 0xB2 };
-Stg30XY Stg30_ItemMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 } };
+TextPos Stg30_ItemMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 } };
 TaskDesc Stg30_ItemMenuDesc = {
-    (TaskInitFn)Stg30_ItemMenuInit, Stg30_ItemMenuUpdate, Task_DefaultDestroy, Stg30_ItemMenuDraw, 0xF8, 0,
+    Stg30_ItemMenuInit, Stg30_ItemMenuUpdate, Task_DefaultDestroy, Stg30_ItemMenuDraw, 0xF8, 0,
 };
-s16 Stg30_ItemMenuColumn;
-u8 D_800737EA[6];
-s16 Stg30_ItemMenuRow[3];
-u8 D_800737F6[2];
-s16 Stg30_ItemMenuScroll[3];
-u8 D_800737FE[2];
 
 void Stg30_ItemMenuBuildLists(Actor *a0) {
     Stg30ItemMenuWork *w = (Stg30ItemMenuWork *)a0->work;
@@ -84,7 +73,7 @@ void Stg30_ItemMenuBuildLists(Actor *a0) {
     }
 }
 
-void Stg30_OpenItemText(void *a0, s32 id, s32 color, Stg30XY pos, s32 name, s32 delay) {
+void Stg30_OpenItemText(void *a0, s32 id, s32 color, TextPos pos, s32 name, s32 delay) {
     TextOpenArgs args;
 
     if (name == 0) {
@@ -94,28 +83,27 @@ void Stg30_OpenItemText(void *a0, s32 id, s32 color, Stg30XY pos, s32 name, s32 
     }
     args.bigFont = 0;
     args.color = color;
-    args.x = pos.x;
-    args.y = pos.y;
+    args.pos.x = pos.x;
+    args.pos.y = pos.y;
     args.charAdvance = 0;
     args.lineAdvance = 0;
     args.charDelay = delay;
     Text_Open(a0, &args);
 }
 
-const Stg30XY Stg30_ItemDescTextPos = { 0x5D, 0x96 };
+const TextPos Stg30_ItemDescTextPos = { 0x5D, 0x96 };
 void Stg30_ItemMenuRefreshText(Actor *a0) {
     Stg30ItemMenuWork *w = (Stg30ItemMenuWork *)a0->work;
     s32 i;
     s32 j;
     s32 item;
-    s32 cat;
 
     for (i = 0; i < 3; i++) {
         u8 *row = w->itemLists[i];
         for (j = 0; j < 3; j++) {
             u8 *p = &row[j + Stg30_ItemMenuScroll[i]];
             if (*p != 0) {
-                Stg30XY pos = Stg30_ItemListTextPos[i];
+                TextPos pos = Stg30_ItemListTextPos[i];
                 pos.y += j * 0xB;
                 Stg30_OpenItemText(&w->texts[i][j], *p, (Stg30_ItemMenuColumn ^ i) != 0, pos, 1, 0);
             }
@@ -151,8 +139,9 @@ s32 Stg30_ItemToSkillId(s32 c) {
     return c + 0x85;
 }
 
-void Stg30_ItemMenuInit(Actor *a0, s32 *args) {
-    ((Stg30WorkWord *)a0->work)->field_0 = args[0];
+void Stg30_ItemMenuInit(Actor *a0, s32 argument) {
+    s32 *args = (s32 *)argument;
+    ((Stg30ItemMenuWork *)a0->work)->field_0 = args[0];
 }
 
 const Halves Stg30_ItemMenuTitlePos = { 0x14, 0x96 };
@@ -306,18 +295,18 @@ void Stg30_ItemMenuUpdate(Actor *a0) {
 
 void Stg30_ItemMenuDraw(Actor *a0) {
     Stg30ItemMenuWork *w = (Stg30ItemMenuWork *)a0->work;
-    Stg30Part *p;
-    Stg30Part *q;
-    Stg30Part *s;
-    Stg30Part *r;
+    GfxPart *p;
+    GfxPart *q;
+    GfxPart *s;
+    GfxPart *r;
     s32 m;
     s32 bit;
     s32 i;
     s32 m2;
-    Stg30Part *p2;
-    Stg30Part *p3;
+    GfxPart *p2;
+    GfxPart *p3;
 
-    p = (Stg30Part *)Cd_GetFileEntry(0x1A10016);
+    p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x16));
     for (r = p; r->fileId != 0; r++) {
         r->visible = 0;
         switch (r->groupMask) {
@@ -365,7 +354,7 @@ void Stg30_ItemMenuDraw(Actor *a0) {
             case 0x80:
             case 0x200:
             case 0x800:
-                r->rotZ = 0x9F;
+                r->rotation.angles.values[2] = 0x9F;
                 break;
             case 0x4:
             case 0x10:
@@ -373,14 +362,14 @@ void Stg30_ItemMenuDraw(Actor *a0) {
             case 0x100:
             case 0x400:
             case 0x1000:
-                r->rotZ = -0x9F;
+                r->rotation.angles.values[2] = -0x9F;
                 break;
             }
         }
     }
-    Gfx_DrawParts((EntA0 *)p);
+    Gfx_DrawParts(p);
     if (w->openScale == 0x1000) {
-        p2 = (Stg30Part *)Cd_GetFileEntry(0x1A10015);
+        p2 = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x15));
         m = 0;
         bit = 2;
         for (i = 0; i < 3; i++) {
@@ -411,18 +400,18 @@ void Stg30_ItemMenuDraw(Actor *a0) {
                 bit <<= 1;
             }
         }
-        Gfx_HidePartsByMask((GfxPartMaskView *)p2, m);
+        Gfx_HidePartsByMask(p2, m);
         m2 = ~m & Stg30_ItemMenuArrowBlinkMasks[Stg30_ItemMenuColumn];
         for (q = p2; q->fileId != 0; q++) {
             if (q->groupMask & m2) {
                 q->palette = Math_PingPongRange(a0->elapsed, 4, 0, 3);
             }
         }
-        Gfx_DrawParts((EntA0 *)p2);
+        Gfx_DrawParts(p2);
     }
-    p3 = (Stg30Part *)Cd_GetFileEntry(0x1A10014);
-    Gfx_SetPartsScale((GfxPartScaleView *)p3, 0x1000, w->openScale);
-    Gfx_HidePartsByMask((GfxPartMaskView *)p3, Stg30_ItemMenuColHideMasks[Stg30_ItemMenuColumn]);
+    p3 = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x14));
+    Gfx_SetPartsScale(p3, 0x1000, w->openScale);
+    Gfx_HidePartsByMask(p3, Stg30_ItemMenuColHideMasks[Stg30_ItemMenuColumn]);
     for (s = p3; s->fileId != 0; s++) {
         if (s->groupMask & 0x4000) {
             if (w->columnEnabled[Stg30_ItemMenuColumn] != 0 && w->columnBroken[Stg30_ItemMenuColumn] == 0) {
@@ -435,5 +424,5 @@ void Stg30_ItemMenuDraw(Actor *a0) {
             }
         }
     }
-    Gfx_DrawParts((EntA0 *)p3);
+    Gfx_DrawParts(p3);
 }

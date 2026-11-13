@@ -3,6 +3,6 @@
 
 /* Functions src/stag2000/labcaption.c defines. */
 void Stg20_LabCaptionUpdate(Actor *a);
-void Stg20_LabCaptionDraw(void);
+void Stg20_LabCaptionDraw(Actor *task);
 
 #endif /* STAG2000_LABCAPTION_H */

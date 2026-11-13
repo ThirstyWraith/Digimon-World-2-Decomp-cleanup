@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labinfo.h"
 #include "stag2000/areaselect.h"
 #include "stag2000/msgwin.h"
 
@@ -30,7 +32,7 @@ void Stg20_LabInfoUpdate(Actor *a) {
     switch (a->stateLevel0) {
     case 0:
         Mem_FillWordsNeg1(w->texts, 0xD);
-        w->digi = (DigiRosterEntry *)&Save_GameState.elems[Stg20_MenuState.infoRosterIndex];
+        w->digi = &Save_GameState.elems[Stg20_MenuState.infoRosterIndex];
         Task_NextState0(a);
         break;
     case 1:
@@ -42,11 +44,11 @@ void Stg20_LabInfoUpdate(Actor *a) {
             Stg20_OpenText(&w->texts[2], 0, Digi_GetType(w->digi->digiId) + 0xC3, &Stg20_LabInfoTextPos[2], 0);
             Stg20_OpenText(&w->texts[3], 0, Digi_GetRank(w->digi->digiId) + 0xC6, &Stg20_LabInfoTextPos[3], 0);
             Stg20_OpenText(&w->texts[4], 0, Digi_GetSpecialty(w->digi->digiId) + 0xCA, &Stg20_LabInfoTextPos[4], 0);
-            if (w->digi->parent0 != 0) {
-                Stg20_OpenText(&w->texts[5], (s32)Digi_GetDefaultName(w->digi->parent0), 0, &Stg20_LabInfoTextPos[5], 0);
+            if (w->digi->parents[0] != 0) {
+                Stg20_OpenText(&w->texts[5], (s32)Digi_GetDefaultName(w->digi->parents[0]), 0, &Stg20_LabInfoTextPos[5], 0);
             }
-            if (w->digi->parent1 != 0) {
-                Stg20_OpenText(&w->texts[6], (s32)Digi_GetDefaultName(w->digi->parent1), 0, &Stg20_LabInfoTextPos[6], 0);
+            if (w->digi->parents[1] != 0) {
+                Stg20_OpenText(&w->texts[6], (s32)Digi_GetDefaultName(w->digi->parents[1]), 0, &Stg20_LabInfoTextPos[6], 0);
             }
             Stg20_OpenText(&w->texts[7], 0, 0x105, &Stg20_LabInfoTextPos[7], 0);
             Stg20_OpenText(&w->texts[8], 0, 0x106, &Stg20_LabInfoTextPos[8], 0);
@@ -169,8 +171,8 @@ void Stg20_LabInfoUpdate(Actor *a) {
 }
 
 void Stg20_LabInfoDraw(Actor *a) {
-    Stg20StatusWork *w = (Stg20StatusWork *)a->work;
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0xD120008);
+    Stg20InfoWork *w = (Stg20InfoWork *)a->work;
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x8));
 
     Gfx_SetPartsNumber(p, 2, 3, w->digi->maxHp);
     Gfx_SetPartsNumber(p, 4, 3, w->digi->hp);
@@ -183,5 +185,5 @@ void Stg20_LabInfoDraw(Actor *a) {
     Gfx_SetPartsNumber(p, 0x200, 8, w->digi->exp);
     Gfx_SetPartsNumber(p, 0x400, 8, Digi_GetExpToNextLevel(w->digi->level, w->digi->maxLevel, w->digi->exp));
     Gfx_SetPartsNumber(p, 0x800, 2, w->digi->dp);
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

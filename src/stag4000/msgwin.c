@@ -5,12 +5,8 @@
 #include "stag4000/msgwin.h"
 
 TaskDesc Stg40_MsgWinDesc = {
-    (TaskInitFn)Stg40_MsgWinInit, Stg40_MsgWinUpdate, Task_DefaultDestroy, (TaskFn)Stg40_MsgWinDraw, 0x28, 0,
+    Stg40_MsgWinInit, Stg40_MsgWinUpdate, Task_DefaultDestroy, Stg40_MsgWinDraw, 0x28, 0,
 };
-Actor *Stg40_MsgWinTask;
-s32 *Stg40_MsgWinTexts;
-s32 D_80072B88[2];
-u8 Stg40_DigitBufs[4][8];
 
 u8 *Stg40_NumToDigits(s32 i, s32 v) {
     s32 d = 10000;
@@ -42,8 +38,8 @@ void Stg40_MsgWinOpen(s32 i, s32 file, s32 a2, s32 a3) {
 
     arg.bigFont = 1;
     arg.color = 0;
-    arg.x = 0;
-    arg.y = 0;
+    arg.pos.x = 0;
+    arg.pos.y = 0;
     arg.charAdvance = 0;
     arg.lineAdvance = 0xF;
     arg.text = (s32)Cd_GetFileEntry(file);
@@ -81,7 +77,7 @@ s32 Stg40_MsgWinGetChoice(s32 i) {
     return Text_WaitYesNo(*p);
 }
 
-void Stg40_MsgWinInit(void) {
+void Stg40_MsgWinInit(Actor *task, s32 argument) {
 }
 
 void Stg40_MsgWinUpdate(Actor *a0) {
@@ -106,5 +102,5 @@ void Stg40_MsgWinUpdate(Actor *a0) {
     }
 }
 
-void Stg40_MsgWinDraw(void) {
+void Stg40_MsgWinDraw(Actor *task) {
 }

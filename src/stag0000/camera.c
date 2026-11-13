@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/camera.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -12,15 +13,16 @@
 #include "stag0000/digimodel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg00_CameraInit(Actor *arg0, Stg00CameraArg *arg1);
+void Stg00_CameraInit(Actor *arg0, s32 argument);
 void Stg00_CameraTask(Actor *arg0);
 void Stg00_CameraDraw(Actor *arg0);
 
 TaskDesc Stg00_CameraDesc = {
-    (TaskInitFn)Stg00_CameraInit, Stg00_CameraTask, Task_DefaultDestroy, Stg00_CameraDraw, 0x88, 0,
+    Stg00_CameraInit, Stg00_CameraTask, Task_DefaultDestroy, Stg00_CameraDraw, 0x88, 0,
 };
 
-void Stg00_CameraInit(Actor *arg0, Stg00CameraArg *arg1) {
+void Stg00_CameraInit(Actor *arg0, s32 argument) {
+    Stg00CameraArg * arg1 = (Stg00CameraArg *)argument;
     *(Stg00CameraArg *)arg0->work = *arg1;
 }
 
@@ -35,7 +37,7 @@ void Stg00_CameraTask(Actor *arg0) {
 
 void Stg00_CameraDraw(Actor *arg0) {
     Stg00CameraWork *w = (Stg00CameraWork *)arg0->work;
-    Stg00RefView rv;
+    GsRVIEW2 rv;
 
     RotMatrixYXZ(&w->rotX, &w->coord.coord);
     w->coord.coord.t[0] = w->originX;
@@ -54,7 +56,7 @@ void Stg00_CameraDraw(Actor *arg0) {
     GsSetRefView2(&rv);
 }
 
-TaskEntry *Stg00_FindCamera(void) {
+Actor *Stg00_FindCamera(void) {
     return Task_FindFirst(0x109, -1, -1);
 }
 

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/battle.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg35_BattleUpdate(Actor *arg0);
@@ -56,7 +58,7 @@ void Stg35_ShowAllDigi(Stg35ChildOwner *arg0) {
 
 void Stg35_BattleUpdate(Actor *arg0) {
     Stg35BattleWork *w = (Stg35BattleWork *)arg0->work;
-    Actor **c = (Actor **)arg0->u34.children;
+    Actor **c = arg0->children;
     Stg35Arg3 a;
     s32 buf[6];
     s32 cnt[2];
@@ -84,14 +86,14 @@ void Stg35_BattleUpdate(Actor *arg0) {
         Gpu_SetBgClearColor(0, 0, 0);
         Gpu_ClearScreens();
         Gfx_FadeInFromBlack(0x40);
-        Task_Create(9, (s32 *)&c[0], 0);
-        Task_Create(0x706, (s32 *)&c[4], 0);
-        Task_Create(0x704, (s32 *)&c[5], 0);
-        Cd_QueueFile(0x1FD);
-        Cd_QueueFile(0x25B);
-        Cd_QueueFile(0xD3F);
-        Cd_QueueFile(0xD41);
-        Cd_QueueFile(0xD93);
+        Task_Create(9, &c[0], 0);
+        Task_Create(0x706, &c[4], 0);
+        Task_Create(0x704, &c[5], 0);
+        Cd_QueueFile(CD_FILE_SYS_MESS);
+        Cd_QueueFile(CD_FILE_WAZADATA);
+        Cd_QueueFile(CD_FILE_VSBT0000);
+        Cd_QueueFile(CD_FILE_PG2PBT03);
+        Cd_QueueFile(CD_FILE_PG2PBT04);
         for (k = 0; k < 6; k++) {
             Stg35_Battle.rec[k] = Save_GameState.elems[k];
         }
@@ -99,7 +101,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
             a.field_8 = 0;
             a.field_0 = Stg35_Battle.rec[j].digiId;
             a.field_4 = j;
-            Task_Create(0x707, (s32 *)&c[11 + j], (s32)&a);
+            Task_Create(0x707, &c[11 + j], (s32)&a);
         }
         for (j = 0; j < 6; j++) {
             Stg35_BuildCommandList(j);
@@ -111,7 +113,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
         case 0:
         default:
             if (c[4]->stateLevel0 == 1 && c[4]->stateLevel1 == 1) {
-                Task_Create(0x708, (s32 *)&c[19], 0);
+                Task_Create(0x708, &c[19], 0);
                 Task_NextState1(arg0);
             }
             break;
@@ -122,13 +124,13 @@ void Stg35_BattleUpdate(Actor *arg0) {
                 Stg35_ShowAllDigi((Stg35ChildOwner *)arg0);
                 Stg35_SetCameraShot(0x18);
                 Stg35_BuildTurnOrder();
-                e2 = (Actor *)Task_FindFirst(0x708, -1, -1);
+                e2 = Task_FindFirst(0x708, -1, -1);
                 if (e2 != NULL) {
                     Task_SetState1(e2, 1);
                 }
                 Task_NextState2(arg0);
             case 2:
-                Task_Create(0x70C, (s32 *)&c[17], w->round);
+                Task_Create(0x70C, &c[17], w->round);
                 Task_NextState2(arg0);
             case 3:
                 if (c[17] == NULL) {
@@ -151,7 +153,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
                 case 0:
                 default:
                     Stg35_SetCameraShot(Stg35_TurnOrderGet(0) + 0xA);
-                    for (e = (Actor *)Task_FindFirst(0x707, -1, -1); e != NULL; e = (Actor *)Task_FindNext()) {
+                    for (e = Task_FindFirst(0x707, -1, -1); e != NULL; e = Task_FindNext()) {
                         if (e->param == Stg35_TurnOrderGet(0)) {
                             Stg35_FighterSetVisible(e, 1);
                             Stg35_FighterQueueHomeReset(e);
@@ -181,7 +183,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
                 break;
             case 2:
                 if (Stg35_PrepareAction(Stg35_TurnOrderGet(0)) != 0) {
-                    Task_Create(0x709, (s32 *)&c[18], 1);
+                    Task_Create(0x709, &c[18], 1);
                 }
                 Task_NextState2(arg0);
             case 3:
@@ -303,7 +305,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
             if (arg0->elapsed < 0x78) {
                 break;
             }
-            Task_Create(0x70D, (s32 *)&c[10], w->winnerSide);
+            Task_Create(0x70D, &c[10], w->winnerSide);
             Task_NextState1(arg0);
         case 3:
             if (arg0->elapsed < 0x78) {

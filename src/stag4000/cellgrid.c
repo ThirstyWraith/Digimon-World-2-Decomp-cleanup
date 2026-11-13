@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/mem.h"
 #include "stag4000/stag4000.h"
 #include "stag4000/stag4000_funcs.h"
 #include "stag4000/linkedmodel.h"
@@ -21,12 +22,11 @@ u16 Stg40_SpecialFloorValues[6] = { 4, 3, 7, 6, 5, 2 };
 s32 Stg40_FillNeighbours[8] = { 0, -1, 0, 1, -1, 0, 1, 0 };
 
 /* Room Stg40_LabelRooms is labeling (written only). */
-s32 Stg40_LabelRoomsCur;
 
 void Stg40_AllocCellGrid(void) {
     Stg40FloorHeader *d = Dung_StatePtr->floorHdr;
 
-    Dung_StatePtr->cells = (ActorWork *)Mem_Alloc(d->cols * (d->rows << 2), 2);
+    Dung_StatePtr->cells = Mem_Alloc(d->cols * (d->rows << 2), 2);
 }
 
 void Stg40_FreeCellGrid(void) {
@@ -155,7 +155,7 @@ Stg40Cell *Stg40_GetCell(s32 x, s32 y) {
     return r;
 }
 
-void Stg40_FloodFillRoom(s32 buf, s32 p1, s32 x, s32 y, s32 fill)
+void Stg40_FloodFillRoom(Stg40FillPt *buf, s32 p1, s32 x, s32 y, s32 fill)
 {
     Stg40Cell *grid = (Stg40Cell *)Dung_StatePtr->cells;
     s32 width = Dung_StatePtr->floorHdr->cols;
@@ -170,16 +170,16 @@ void Stg40_FloodFillRoom(s32 buf, s32 p1, s32 x, s32 y, s32 fill)
         return;
     }
     count = 1;
-    ((Stg40FillPt *)buf)[0].x = x;
-    ((Stg40FillPt *)buf)[0].y = y;
+    buf[0].x = x;
+    buf[0].y = y;
     grid[width * y + x].flags |= fill;
     do {
         if (maxRun < count) {
             maxRun = count;
         }
         count--;
-        x = ((Stg40FillPt *)buf)[count].x;
-        y = ((Stg40FillPt *)buf)[count].y;
+        x = buf[count].x;
+        y = buf[count].y;
         for (k = 0; k < 4; k++) {
             nx = Stg40_FillNeighbours[k * 2] + x;
             ny = Stg40_FillNeighbours[k * 2 + 1] + y;
@@ -194,8 +194,8 @@ void Stg40_FloodFillRoom(s32 buf, s32 p1, s32 x, s32 y, s32 fill)
                 continue;
             }
             grid[width * ny + nx].flags |= fill;
-            ((Stg40FillPt *)buf)[count].x = nx;
-            ((Stg40FillPt *)buf)[count].y = ny;
+            buf[count].x = nx;
+            buf[count].y = ny;
             count++;
         }
     } while (count != 0);
@@ -236,7 +236,7 @@ void Stg40_LabelFilledCells(void) {
 
 void Stg40_LabelRooms(void) {
     s32 w = Dung_StatePtr->floorHdr->cols;
-    s32 buf = Mem_Alloc(0x3FF8, 2);
+    Stg40FillPt *buf = Mem_Alloc(0x3FF8, 2);
     s32 i;
 
     Stg40_RootState->roomCount = 0;
@@ -245,7 +245,7 @@ void Stg40_LabelRooms(void) {
         Stg40_LabelFilledCells();
         Stg40_RootState->roomCount++;
     }
-    Mem_Free((ActorWork *)buf);
+    Mem_Free(buf);
 }
 
 Stg40Cell *Stg40_GetCell2(s32 x, s32 y) {

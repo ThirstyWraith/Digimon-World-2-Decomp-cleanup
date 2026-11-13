@@ -6,9 +6,8 @@
 
 s32 Stg40_ItemMenuParts[] = { 0x07D40003, 0x07D40007 };
 TaskDesc Stg40_ItemMenuDesc = {
-    (TaskInitFn)Stg40_ItemMenuInit, Stg40_ItemMenuUpdate, Task_DefaultDestroy, Stg40_ItemMenuDraw, 0x48, 0,
+    Stg40_ItemMenuInit, Stg40_ItemMenuUpdate, Task_DefaultDestroy, Stg40_ItemMenuDraw, 0x48, 0,
 };
-Actor *Stg40_ItemMenuTask;
 
 void Stg40_ItemMenuSetCursor(a0, a1, a2)
     u8 a0;
@@ -27,7 +26,8 @@ s32 *Stg40_ItemMenuGetTextIds(void) {
     return ((Stg40ItemMenuWork *)Stg40_ItemMenuTask->work)->rowTextIds;
 }
 
-void Stg40_ItemMenuInit(Actor *a0, s32 *a1) {
+void Stg40_ItemMenuInit(Actor *a0, s32 argument) {
+    s32 * a1 = (s32 *)argument;
     Stg40ItemMenuWork *w = (Stg40ItemMenuWork *)a0->work;
 
     Stg40_ItemMenuTask = a0;
@@ -57,8 +57,8 @@ void Stg40_ItemMenuUpdate(Actor *a0) {
         case 0:
         default:
             if (Math_RampToOne(a0, &w->scale) == 0) {
-                args.x = 0x1B;
-                args.y = 0x33;
+                args.pos.x = 0x1B;
+                args.pos.y = 0x33;
                 args.bigFont = 0;
                 args.color = 0;
                 args.charAdvance = 0;
@@ -68,13 +68,13 @@ void Stg40_ItemMenuUpdate(Actor *a0) {
                     args.text = w->rowTextIds[i];
                     Text_Open(&w->rowTexts[i], &args);
                     Text_SetOtLayer(w->rowTexts[i], 2);
-                    args.y += 0xC;
+                    args.pos.y += 0xC;
                 }
                 if (w->hasDesc != 0) {
                     args.bigFont = 1;
                     args.text = w->descTextId;
-                    args.x = 0x10;
-                    args.y = 0x8A;
+                    args.pos.x = 0x10;
+                    args.pos.y = 0x8A;
                     args.charAdvance = 0;
                     args.lineAdvance = 0;
                     Text_Open(&w->descText, &args);
@@ -140,14 +140,14 @@ void Stg40_ItemMenuDraw(Actor *a0) {
                         q->palette = (a0->elapsed >> 2) & 3;
                     }
                 }
-                Gfx_HidePartsByMask((GfxPartMaskView *)p, mask);
+                Gfx_HidePartsByMask((GfxPart *)p, mask);
                 break;
             case 1:
-                Gfx_HidePartsByMask((GfxPartMaskView *)p, 0);
+                Gfx_HidePartsByMask((GfxPart *)p, 0);
                 break;
             }
-            Gfx_SetPartsScale((GfxPartScaleView *)p, 0x1000, w->scale);
-            Gfx_DrawParts((s32)p);
+            Gfx_SetPartsScale((GfxPart *)p, 0x1000, w->scale);
+            Gfx_DrawParts(p);
         }
     }
 }

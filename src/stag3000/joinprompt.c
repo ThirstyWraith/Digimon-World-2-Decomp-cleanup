@@ -1,37 +1,16 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
-#include "stag3000/turn.h"
-#include "stag3000/skilleffect.h"
-#include "stag3000/battlescript.h"
-#include "stag3000/itemeffect.h"
-#include "stag3000/battlestate.h"
-#include "stag3000/fighter.h"
-#include "stag3000/fightmsg.h"
-#include "stag3000/popup.h"
-#include "stag3000/interruptselect.h"
-#include "stag3000/camera.h"
-
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_JoinPromptInit(Actor *a0, s32 *args);
-void Stg30_JoinPromptUpdate(Actor *a0);
-void Stg30_JoinPromptDraw(Actor *a0);
+#include "stag3000/joinprompt.h"
 
 Halves Stg30_JoinPromptTextPos[] = { { 0x24, 0xB2 }, { 0x23, 0xBF } };
 u8 Stg30_MemoryCapacity[] = { 4, 5, 6, 7, 8, 0xC };
 TaskDesc Stg30_JoinPromptDesc = {
-    (TaskInitFn)Stg30_JoinPromptInit, Stg30_JoinPromptUpdate, Task_DefaultDestroy, Stg30_JoinPromptDraw, 0x14, 4,
+    Stg30_JoinPromptInit, Stg30_JoinPromptUpdate, Task_DefaultDestroy, Stg30_JoinPromptDraw, 0x14, 4,
 };
 
-void Stg30_JoinPromptInit(Actor *a0, s32 *args) {
+void Stg30_JoinPromptInit(Actor *a0, s32 argument) {
+    s32 *args = (s32 *)argument;
     s32 idx = args[0];
 
     ((Stg30JoinPromptWork *)a0->work)->index = idx;
@@ -41,7 +20,7 @@ void Stg30_JoinPromptInit(Actor *a0, s32 *args) {
 void Stg30_JoinCreateDigi(Actor *a0, s32 a1) {
     DigiRosterEntry *e = &Save_GameState.elems[35];
 
-    Digi_InitFromTable(Sys_State.modeArg, ((Stg30WorkWord *)a0->work)->field_0 - 3, e);
+    Digi_InitFromTable(Sys_State.modeArg, ((Stg30JoinPromptWork *)a0->work)->index - 3, e);
     if (a1 != 0) {
         e->state = 1;
     }
@@ -50,27 +29,27 @@ void Stg30_JoinCreateDigi(Actor *a0, s32 a1) {
 void Stg30_JoinPromptUpdate(Actor *a0) {
     Stg30JoinPromptWork *w = (Stg30JoinPromptWork *)a0->work;
     GameState *g;
-    TaskEntry *t;
+    Actor *t;
     Stg30Pair args;
     s32 i;
     s32 cnt;
     s32 n;
     s32 j;
-    s32 *p;
+    Actor **p;
 
-    p = (s32 *)a0->u34.children;
+    p = a0->children;
 
     switch (a0->stateLevel0) {
     case 0:
         Mem_FillWordsNeg1(w->text, 2);
-        w->fighter = (Actor *)Task_FindFirst(0x509, -1, w->index);
+        w->fighter = Task_FindFirst(0x509, -1, w->index);
         Task_NextState0(a0);
         break;
     case 1:
         switch (a0->stateLevel1) {
         case 0:
         default:
-            ((void (*)(s32))Stg30_SetCameraShot)(w->index + 2);
+            Stg30_SetCameraShot(w->index + 2);
             Stg30_FighterSetVisible(w->fighter, 1);
             a0->elapsed = 0;
             Task_NextState1(a0);
@@ -105,7 +84,7 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
             default:
                 w->windowVisible = 1;
                 Text_OpenPacked(&w->text[0], (s32)Digi_GetDefaultName(a0->digiId), 0, Stg30_JoinPromptTextPos[0]);
-                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(0x1FD018D), 0x81, Stg30_JoinPromptTextPos[1]);
+                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x18D)), 0x81, Stg30_JoinPromptTextPos[1]);
                 Flag_Set(0x10, 0);
                 Task_NextState2(a0);
                 break;
@@ -136,7 +115,7 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
                     Task_SetState1(a0, 4);
                     break;
                 }
-                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(0x1FD018E), 0x81, Stg30_JoinPromptTextPos[1]);
+                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x18E)), 0x81, Stg30_JoinPromptTextPos[1]);
                 Task_NextState2(a0);
                 break;
             case 1:
@@ -162,7 +141,7 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
                     Task_SetState1(a0, 5);
                     break;
                 }
-                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(0x1FD0190), 0x81, Stg30_JoinPromptTextPos[1]);
+                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x190)), 0x81, Stg30_JoinPromptTextPos[1]);
                 Task_NextState2(a0);
                 break;
             case 2:
@@ -173,7 +152,7 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
             }
             break;
         case 4: {
-            s32 *q = (s32 *)a0->u34.children;
+            Actor **q = a0->children;
 
             switch (a0->stateLevel2) {
             case 0:
@@ -201,7 +180,7 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
             switch (a0->stateLevel2) {
             case 0:
             default:
-                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(0x1FD018F), 0x81, Stg30_JoinPromptTextPos[1]);
+                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x18F)), 0x81, Stg30_JoinPromptTextPos[1]);
                 Flag_Set(0x10, 0);
                 Task_NextState2(a0);
                 break;
@@ -238,7 +217,7 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
             switch (a0->stateLevel2) {
             case 0:
             default:
-                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(0x1FD0191), 0x81, Stg30_JoinPromptTextPos[1]);
+                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x191)), 0x81, Stg30_JoinPromptTextPos[1]);
                 Task_NextState2(a0);
                 break;
             case 1:
@@ -254,7 +233,7 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
             case 0:
             default:
                 Snd_PlayById(0x1C, 0);
-                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(0x1FD0192), 0x81, Stg30_JoinPromptTextPos[1]);
+                Text_OpenPacked(&w->text[1], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x192)), 0x81, Stg30_JoinPromptTextPos[1]);
                 Task_NextState2(a0);
             case 1:
                 if (Pad_State[0].cross > 0) {
@@ -274,6 +253,6 @@ void Stg30_JoinPromptUpdate(Actor *a0) {
 
 void Stg30_JoinPromptDraw(Actor *a0) {
     if (((Stg30JoinPromptWork *)a0->work)->windowVisible != 0) {
-        Gfx_DrawParts(Cd_GetFileEntry(0x1A10017));
+        Gfx_DrawParts(Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x17)));
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/fade.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -60,7 +61,7 @@ void Gfx_DrawFade(void) {
     u8 c;
     s32 abr;
 
-    if (Sys_State.packet.work == 0) {
+    if (Sys_State.packet.ptr == 0) {
         return;
     }
     for (;;) {
@@ -96,7 +97,7 @@ check:
     }
 draw:
     abr = 2;
-    q = (GfxFadeMode *)Sys_State.packet.work;
+    q = (GfxFadeMode *)Sys_State.packet.ptr;
     p = (GfxFadePkt *)q;
     ot = (GfxPartOTag *)Sys_State.otLayers.s[0];
     p->t.len = 5;
@@ -122,5 +123,5 @@ draw:
     p->m.t.addr = ot->addr;
     ot->addr = (u32)q;
     q = (GfxFadeMode *)(p + 1);
-    Sys_State.packet.work = (ActorWork *)q;
+    Sys_State.packet.ptr = (void *)q;
 }

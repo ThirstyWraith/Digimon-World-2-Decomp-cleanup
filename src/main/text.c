@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/text.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -14,12 +15,10 @@
 #include "main/itemmenu.h"
 #include "main/digilist.h"
 #include "main/sound.h"
-
-/* .bss */
-TextStack Text_ReturnStack;
+#include "main/fade.h"
+#include "main/gamedata.h"
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
 void Text_LoadFontsTask(Actor *a0);
 void Text_UpdateAllBoxes(Actor *a0);
 
@@ -123,7 +122,6 @@ s32 Text_PopReturn(void) {
 }
 
 extern GfxTexSlot *Gfx_FindOrLoadTexSlot(s32);
-extern void Task_Create(u32, s32 *, s32);
 
 void Text_LoadFontsTask(Actor *a0) {
     if (a0->stateLevel0 != 0) {
@@ -132,25 +130,25 @@ void Text_LoadFontsTask(Actor *a0) {
     Gfx_FindOrLoadTexSlot(0x13A0000);
     if ((Sys_State.gameMode & 0xF00) != 0x500) {
         Gfx_FindOrLoadTexSlot(0x1100000);
-        Task_Create(0xA, a0->u34.children, 0);
+        Task_Create(0xA, a0->children, 0);
     }
     Task_NextState0(a0);
 }
 
 extern GfxTexSlot *Gfx_FindOrLoadTexSlot(s32);
-extern Obj6A8C0 *Stg20_FindWalkerByDigiId(s32);
+extern Actor *Stg20_FindWalkerByDigiId(s32);
 extern void Stg20_WalkerWarpToCell(void *, s32 *);
 extern s32 Stg20_WalkerIsPathDone(void *);
-extern void Stg20_WalkerSetAnim(Obj6A8C0 *, s32);
+extern void Stg20_WalkerSetAnim(Actor *, s32);
 extern void Stg40_TextObjCommand(s32 *);
 extern s32 Stg40_IsTextObjCmdBusy(void);
 extern void Stg20_StartBgShake(void);
 
 void Text_UpdateAllBoxes(Actor *a0) {
     GfxTexSlot *font[2];
-    Pair54 glyph;
-    Pair54 cell;
-    Pair54 pos;
+    S16Pair glyph;
+    S16Pair cell;
+    TextPos pos;
     s32 num[2];
     s32 nums[3];
     TextBoxWork *wk;
@@ -184,11 +182,11 @@ void Text_UpdateAllBoxes(Actor *a0) {
     s32 *np;
     u8 isF6;
     u8 mode2;
-    Obj6A8C0 *h;
+    Actor *h;
     PadState *tb;
 
     pkt = (TextGlyphPoly *)Sys_State.packet.addr;
-    slots = (TextBoxKids *)a0->u34.children;
+    slots = a0->children;
     wk = (TextBoxWork *)a0->work;
     tb = Pad_State;
     row = 0;
@@ -205,7 +203,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
             nF4a = 0;
             s = (u8 *)r->text;
             nF4c = line = 0;
-            pos = *(Pair54 *)&r->x;
+            pos = r->pos;
             nF4d = 0;
             ot = Sys_State.otLayers.u[r->otIndex];
             page = 0;
@@ -218,19 +216,19 @@ void Text_UpdateAllBoxes(Actor *a0) {
                 }
             }
             if (r->bigFont != 0) {
-                glyph.field_0 = 8;
-                glyph.field_2 = 0xD;
-                cell.field_0 = 9;
+                glyph.values[0] = 8;
+                glyph.values[1] = 0xD;
+                cell.values[0] = 9;
                 cols = 0xD;
-                cell.field_2 = 0xE;
+                cell.values[1] = 0xE;
                 font[0] = Gfx_FindOrLoadTexSlot(0x1100000);
                 font[1] = Gfx_FindOrLoadTexSlot(0x1100000);
             } else {
-                glyph.field_0 = 7;
-                glyph.field_2 = 9;
-                cell.field_0 = 7;
+                glyph.values[0] = 7;
+                glyph.values[1] = 9;
+                cell.values[0] = 7;
                 cols = 0x11;
-                cell.field_2 = 0xA;
+                cell.values[1] = 0xA;
                 font[0] = Gfx_FindOrLoadTexSlot(0x13A0000);
                 font[1] = Gfx_FindOrLoadTexSlot(0x13A0000);
             }
@@ -251,11 +249,11 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     line--;
                     break;
                 case 0xFE:
-                    pos.field_0 = r->x;
-                    pos.field_2 += r->lineAdvance;
+                    pos.x = r->pos.x;
+                    pos.y += r->lineAdvance;
                     break;
                 case 0xFD:
-                    pos.field_0 += r->charAdvance;
+                    pos.x += r->charAdvance;
                     if (grew == 0 && line + 1 >= r->visibleChars) {
                         grew = 1;
                         r->visibleChars++;
@@ -303,24 +301,24 @@ void Text_UpdateAllBoxes(Actor *a0) {
                             Snd_PlayById((*s & 1) ? 0x38 : 0x37, 0);
                             switch (*s) {
                             case 0:
-                                Task_Create(4, (s32 *)&slots->box[row], 0);
-                                r->x = -0x90;
-                                r->y = 0x34;
+                                Task_Create(4, &slots->box[row], 0);
+                                r->pos.x = -0x90;
+                                r->pos.y = 0x34;
                                 break;
                             case 2:
-                                Task_Create(4, (s32 *)&slots->box[row], 1);
-                                r->x = -0x90;
-                                r->y = 0x42;
+                                Task_Create(4, &slots->box[row], 1);
+                                r->pos.x = -0x90;
+                                r->pos.y = 0x42;
                                 break;
                             case 6:
-                                Task_Create(4, (s32 *)&slots->box[row], 3);
-                                r->x = -0x90;
-                                r->y = 0x42;
+                                Task_Create(4, &slots->box[row], 3);
+                                r->pos.x = -0x90;
+                                r->pos.y = 0x42;
                                 break;
                             case 4:
-                                Task_Create(4, (s32 *)&slots->box[row], 2);
-                                r->x = -0x90;
-                                r->y = 0x12;
+                                Task_Create(4, &slots->box[row], 2);
+                                r->pos.x = -0x90;
+                                r->pos.y = 0x12;
                                 break;
                             case 1:
                             case 3:
@@ -373,7 +371,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                         if (slots->num[num[1]] != 0) {
                             Text_PortraitSetImage(slots->num[num[1]], num[0]);
                         } else {
-                            Task_Create(5, (s32 *)&slots->num[num[1]], (s32)num);
+                            Task_Create(5, &slots->num[num[1]], (s32)num);
                         }
                         r->cmdF9Done++;
                         Snd_PlayById(0x39, 0);
@@ -428,7 +426,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                             break;
                         }
                     }
-                    pos.field_0 += r->charAdvance;
+                    pos.x += r->charAdvance;
                     break;
                 case 0xF6:
                 case 0xF7:
@@ -533,7 +531,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                             default:
                                 num[0] = k4 & 0xF;
                                 num[1] = 0;
-                                Task_Create(0x16, (s32 *)&slots->task, (s32)num);
+                                Task_Create(0x16, &slots->task, (s32)num);
                                 a0->stateLevel1++;
                                 r->waitingInput = 1;
                                 break;
@@ -664,17 +662,17 @@ void Text_UpdateAllBoxes(Actor *a0) {
                             page = 0;
                         }
                     }
-                    pkt->c = *(Col1A9C8 *)&Gfx_NeutralRgb;
+                    pkt->c = Gfx_NeutralRgb;
                     pkt->tag.b.len = 9;
                     pkt->c.code = 0x2C;
-                    pkt->x0 = pkt->x2 = pos.field_0;
-                    pkt->x1 = pkt->x3 = pkt->x0 + glyph.field_0;
-                    pkt->y0 = pkt->y1 = pos.field_2;
-                    pkt->y2 = pkt->y3 = pkt->y0 + glyph.field_2;
-                    pkt->u0 = pkt->u2 = font[page]->uOffset + ((s16)c % cols) * cell.field_0;
-                    pkt->u1 = pkt->u3 = pkt->u0 + glyph.field_0;
-                    pkt->v0 = pkt->v1 = ((s16)c / cols) * cell.field_2;
-                    pkt->v2 = pkt->v3 = pkt->v0 + glyph.field_2;
+                    pkt->x0 = pkt->x2 = pos.x;
+                    pkt->x1 = pkt->x3 = pkt->x0 + glyph.values[0];
+                    pkt->y0 = pkt->y1 = pos.y;
+                    pkt->y2 = pkt->y3 = pkt->y0 + glyph.values[1];
+                    pkt->u0 = pkt->u2 = font[page]->uOffset + ((s16)c % cols) * cell.values[0];
+                    pkt->u1 = pkt->u3 = pkt->u0 + glyph.values[0];
+                    pkt->v0 = pkt->v1 = ((s16)c / cols) * cell.values[1];
+                    pkt->v2 = pkt->v3 = pkt->v0 + glyph.values[1];
                     pkt->clut = ((font[page]->vramY + (r->color + 0xF8)) << 6) | ((font[page]->vramX >> 4) & 0x3F);
                     pkt->tpage = font[page]->tpage;
                     if (Sys_State.centerX.s == 0x140) {
@@ -692,7 +690,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     pkt->tag.word = (pkt->tag.word & 0xFF000000) | (*ot & 0xFFFFFF);
                     *ot = (*ot & 0xFF000000) | ((u32)pkt & 0xFFFFFF);
                     pkt++;
-                    pos.field_0 += r->charAdvance;
+                    pos.x += r->charAdvance;
                     if (grew == 0 && line + 1 >= r->visibleChars) {
                         grew = 1;
                         r->visibleChars++;
@@ -711,7 +709,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
 }
 
 void Text_Close(s32 *slot) {
-    TaskEntry *e;
+    Actor *e;
     Actor *a;
     s32 i;
     TextBox *r;
@@ -723,8 +721,8 @@ void Text_Close(s32 *slot) {
     e = Task_FindFirst(9, -1, -1);
     if (e != 0) {
         i = *slot;
-        r = &e->work[i];
-        q = &e->children[i];
+        r = &((TextBox *)e->work)[i];
+        q = &((Actor **)e->children)[i];
         r->inUse = 0;
         a = q[1];
         if (a != 0) {
@@ -735,8 +733,8 @@ void Text_Close(s32 *slot) {
 }
 
 void Text_Open(void *arg0, TextOpenArgs *arg1) {
-    TextOpenSrc *src = (TextOpenSrc *)arg1;
-    TaskEntry *r;
+    TextOpenArgs *src = arg1;
+    Actor *r;
     TextBox *base;
     TextBox *p;
     TextBox *rec;
@@ -747,7 +745,7 @@ void Text_Open(void *arg0, TextOpenArgs *arg1) {
         return;
     }
     i = 0;
-    base = r->work;
+    base = (TextBox *)r->work;
     Text_Close(arg0);
 
     for (p = base; i < 0x32; i++, p++) {
@@ -773,20 +771,20 @@ void Text_Open(void *arg0, TextOpenArgs *arg1) {
 
     rec = &base[i];
     rec->inUse = 1;
-    rec->bigFont = *(u8 *)&src->bigFont;
-    rec->color = *(u8 *)&src->color;
+    rec->bigFont = (u8)src->bigFont;
+    rec->color = (u8)src->color;
     rec->text = src->text;
-    rec->x = src->x - 0xA0;
-    rec->y = src->y - 0x78;
-    rec->charAdvance = *(u8 *)&src->charAdvance;
-    rec->lineAdvance = *(u8 *)&src->lineAdvance;
-    rec->charDelay = *(u16 *)&src->charDelay;
+    rec->pos.x = (u16)src->pos.x - 0xA0;
+    rec->pos.y = (u16)src->pos.y - 0x78;
+    rec->charAdvance = (u8)src->charAdvance;
+    rec->lineAdvance = (u8)src->lineAdvance;
+    rec->charDelay = (u16)src->charDelay;
     rec->strArg0 = src->strArg0;
     rec->strArg1 = src->strArg1;
     rec->strArg2 = src->strArg2;
     rec->strArg3 = src->strArg3;
-    rec->baseColor = *(u8 *)&src->color;
-    rec->delayTimer = *(u8 *)&src->charDelay;
+    rec->baseColor = (u8)src->color;
+    rec->delayTimer = (u8)src->charDelay;
     rec->visibleChars = 0;
     rec->finished = 0;
     rec->cmdFADone = 0;
@@ -808,40 +806,40 @@ void Text_Open(void *arg0, TextOpenArgs *arg1) {
 }
 
 s32 Text_IsFinished(s32 id) {
-    TaskEntry *p;
+    Actor *p;
 
     if (id == -1) {
         return 1;
     }
     p = Task_FindFirst(9, -1, -1);
     if (p != 0) {
-        TextBox *w = &p->work[id];
+        TextBox *w = &((TextBox *)p->work)[id];
         return w->finished;
     }
     return 0;
 }
 
 void Text_SetColor(s32 a0, s32 a1) {
-    TaskEntry *p = Task_FindFirst(9, -1, -1);
+    Actor *p = Task_FindFirst(9, -1, -1);
     if (a0 != -1 && p != 0) {
-        TextBox *r = &p->work[a0];
+        TextBox *r = &((TextBox *)p->work)[a0];
         r->baseColor = a1;
         r->color = a1;
     }
 }
 
 void Text_SetInputPad(s32 a0, s32 a1) {
-    TaskEntry *p = Task_FindFirst(9, -1, -1);
+    Actor *p = Task_FindFirst(9, -1, -1);
     if (a0 != -1 && p != 0) {
-        TextBox *r = &p->work[a0];
+        TextBox *r = &((TextBox *)p->work)[a0];
         r->padIndex = a1;
     }
 }
 
 void Text_SetOtLayer(s32 a0, s32 a1) {
-    TaskEntry *p = Task_FindFirst(9, -1, -1);
+    Actor *p = Task_FindFirst(9, -1, -1);
     if (a0 != -1 && p != 0) {
-        TextBox *r = &p->work[a0];
+        TextBox *r = &((TextBox *)p->work)[a0];
         r->otIndex = a1;
     }
 }
@@ -851,8 +849,8 @@ void Text_OpenById(void *a0, s32 a1, s32 a2, Halves a3) {
     local.text = (s32)Cd_GetFileEntry(a1 + 0x1FD0000);
     local.bigFont = 0;
     local.color = a2;
-    local.x = a3.lo;
-    local.y = a3.hi;
+    local.pos.x = a3.lo;
+    local.pos.y = a3.hi;
     local.charAdvance = 0;
     local.lineAdvance = 0;
     local.charDelay = 0;
@@ -863,8 +861,8 @@ void Text_OpenMsgClearChoice(void *arg0, s32 arg1) {
     TextOpenArgs local;
     local.bigFont = 1;
     local.color = 0;
-    local.x = 0;
-    local.y = 0;
+    local.pos.x = 0;
+    local.pos.y = 0;
     local.charAdvance = 0;
     local.lineAdvance = 0;
     local.text = arg1;

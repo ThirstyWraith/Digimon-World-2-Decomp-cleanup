@@ -4,9 +4,9 @@
 #include "main/game.h"
 
 /* Functions src/main/digibase.c defines. */
-DigiBaseData *Digi_FindBaseData();
-u8 Digi_GetDnaGroup(s32);
-u8 Digi_GetType(s32);
+DigiBaseData *Digi_FindBaseData(s32 id);
+s32 Digi_GetDnaGroup(s32);
+s32 Digi_GetType(s32);
 s32 Digi_GetRank(s32);
 s32 Digi_GetSpecialty(s32);
 u8 Digi_GetLearnedSkill(s32);

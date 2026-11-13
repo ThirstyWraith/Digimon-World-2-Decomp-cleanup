@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/submenu.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -10,17 +12,17 @@
 #include "main/topmenu.h"
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Task_DefaultDestroy(Actor *arg0);
-void Menu_SubMenuInit(Actor *arg0, s16 arg1);
+void Menu_SubMenuInit(Actor *arg0, s32 argument);
 void Menu_SubMenuTask(Actor *a);
 void Menu_SubMenuDraw(Actor *actor);
 
 TaskDesc Menu_SubMenuDesc = {
-    (TaskInitFn)Menu_SubMenuInit, Menu_SubMenuTask, Task_DefaultDestroy, Menu_SubMenuDraw, 0x44, 4,
+    Menu_SubMenuInit, Menu_SubMenuTask, Task_DefaultDestroy, Menu_SubMenuDraw, 0x44, 4,
 };
 
-void Menu_SubMenuInit(Actor *arg0, s16 arg1) {
-    ActorWork *w = arg0->work;
+void Menu_SubMenuInit(Actor *arg0, s32 argument) {
+    s16 arg1 = (s16)argument;
+    MenuSubMenuWork *w = arg0->work;
 
     w->menuId = arg1;
     if (arg1 == 3) {
@@ -31,24 +33,24 @@ void Menu_SubMenuInit(Actor *arg0, s16 arg1) {
 
 void Menu_SubMenuTask(Actor *a) {
     MenuSubMenuWork *w = (MenuSubMenuWork *)a->work;
-    s32 *p = (s32 *)a->u34.children;
-    Pair54 *tbl;
+    Actor **p = a->children;
+    S16Pair *tbl;
     s32 idx;
 
     switch (a->stateLevel0) {
     default:
     case 0:
-        w->u2C.blk = ((MenuGridLayout *)Cd_GetFileEntry(0x5130007))[w->menuId - 1];
-        Mem_FillWordsNeg1(w, 0xA);
+        w->grid = ((MenuGridLayout *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x7)))[w->menuId - 1];
+        Mem_FillWordsNeg1(w->texts, 0xA);
         Task_NextState0(a);
         break;
     case 1:
-        tbl = (Pair54 *)Cd_GetFileEntrySubPtr(0x513000A, w->menuId - 1);
+        tbl = Cd_GetFileEntrySubPtr(0x513000A, w->menuId - 1);
         switch (a->stateLevel1) {
         default:
         case 0:
-            if (Math_RampToOne((s32)a, &w->ramp) == 0) {
-                Text_PrintIdList((s32 *)w, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0x5130008, w->menuId - 1), 2);
+            if (Math_RampToOne(a, &w->ramp) == 0) {
+                Text_PrintIdList(w->texts, Cd_GetFileEntrySubPtr(0x5130008, w->menuId - 1), 2);
                 switch (w->menuId) {
                 case 5:
                 case 6:
@@ -61,10 +63,10 @@ void Menu_SubMenuTask(Actor *a) {
             }
             break;
         case 1:
-            if (((s32 (*)(s16 *, s16 *))Menu_MoveGridCursorP1)(w->cursor, w->u2C.gridSize) == 0) {
+            if (Menu_MoveGridCursorP1(w->cursor, w->grid.gridSize) == 0) {
             if (Pad_State[0].cross > 0) {
-                idx = Menu_GridIndexColMajor(w->cursor, w->u2C.gridSize);
-                if (tbl[idx].field_0 == -1) {
+                idx = Menu_GridIndexColMajor(w->cursor, w->grid.gridSize);
+                if (tbl[idx].values[0] == -1) {
                     break;
                 }
                 w->selection = idx;
@@ -94,19 +96,19 @@ void Menu_SubMenuTask(Actor *a) {
             switch (a->stateLevel2) {
             default:
             case 0:
-                Task_Create(tbl[w->selection].field_0, p, tbl[w->selection].field_2);
+                Task_Create(tbl[w->selection].values[0], p, tbl[w->selection].values[1]);
                 Task_NextState2(a);
                 break;
             case 1:
                 if (w->menuId == 3) {
                     switch (Menu_Ctx->pickResult) {
                     case 1:
-                        Text_CloseArray(w->optionTexts, 9);
+                        Text_CloseArray(&w->texts[1], 9);
                         w->optionsHidden = 1;
                         break;
                     case 2:
-                        Text_CloseArray(w, 0xA);
-                        Text_PrintIdList((s32 *)w, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0x5130008, w->menuId - 1), 0);
+                        Text_CloseArray(w->texts, 0xA);
+                        Text_PrintIdList(w->texts, Cd_GetFileEntrySubPtr(0x5130008, w->menuId - 1), 0);
                         w->optionsHidden = 0;
                         break;
                     }
@@ -127,20 +129,20 @@ void Menu_SubMenuTask(Actor *a) {
             }
             break;
         case 3: {
-            s32 *q = (s32 *)a->u34.children;
+            Actor **q = a->children;
             switch (a->stateLevel2) {
             default:
             case 0:
-                Text_CloseArray(w, 0xA);
+                Text_CloseArray(w->texts, 0xA);
                 Task_NextState2(a);
                 break;
             case 1:
-                if (Math_RampToZero((s32)a, &w->ramp) == 0) {
+                if (Math_RampToZero(a, &w->ramp) == 0) {
                     Task_NextState2(a);
                 }
                 break;
             case 2:
-                Task_Create(tbl[w->selection].field_0, q, tbl[w->selection].field_2);
+                Task_Create(tbl[w->selection].values[0], q, tbl[w->selection].values[1]);
                 Task_NextState2(a);
                 break;
             case 3:
@@ -157,11 +159,11 @@ void Menu_SubMenuTask(Actor *a) {
         switch (a->stateLevel1) {
         default:
         case 0:
-            Text_CloseArray(w, 0xA);
+            Text_CloseArray(w->texts, 0xA);
             Task_NextState1(a);
             break;
         case 1:
-            if (Math_RampToZero((s32)a, &w->ramp) == 0) {
+            if (Math_RampToZero(a, &w->ramp) == 0) {
                 Task_SetState0(a, 3);
             }
             break;
@@ -170,30 +172,29 @@ void Menu_SubMenuTask(Actor *a) {
     }
 }
 
-extern void Menu_SetPartsGridPos(void *, s32, s32 *, s16 *);
 extern void Gfx_SetPartsPalette(GfxPart *, s32, s32);
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
 
 void Menu_SubMenuDraw(Actor *actor) {
-    ActorWork *w = actor->work;
+    MenuSubMenuWork *w = actor->work;
     s32 *p;
     s32 i;
     void *obj;
 
-    if (w->subMenuRamp == 0) {
+    if (w->ramp == 0) {
         return;
     }
-    p = (s32 *)Cd_GetFileEntry(0x5130009);
+    p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x9));
     for (i = 0; p[i] != 0; i++) {
         obj = Cd_GetFileEntry(p[i]);
-        if (w->field_2C != 0 && w->optionsHidden == 0) {
-            Menu_SetPartsGridPos(obj, 2, &w->field_28, &w->field_2C);
+        if (w->grid.gridSize[0] != 0 && w->optionsHidden == 0) {
+            Menu_SetPartsGridPos(obj, 2, w->cursor, &w->grid);
             Gfx_SetPartsPalette(obj, 2, (actor->elapsed >> 2) & 3);
             Gfx_HidePartsByMask(obj, 0);
         } else {
             Gfx_HidePartsByMask(obj, 2);
         }
-        Gfx_SetPartsScale(obj, 0x1000, w->subMenuRamp);
-        Gfx_DrawParts((s32)obj);
+        Gfx_SetPartsScale(obj, 0x1000, w->ramp);
+        Gfx_DrawParts(obj);
     }
 }

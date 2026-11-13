@@ -7,7 +7,7 @@ void Stg00_StageSetup(Actor *arg0);
 TaskDesc Stg00_StageSetupDesc = { 0, Stg00_StageSetup, Task_DefaultDestroy, 0, 4, 0x20 };
 
 void Stg00_StageSetup(Actor *arg0) {
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     Stg00TaskArgs a1;
     Stg00TaskArgs a2;
     Stg00TaskArgs a3;

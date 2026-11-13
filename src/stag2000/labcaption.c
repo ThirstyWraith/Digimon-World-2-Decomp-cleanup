@@ -1,13 +1,15 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labcaption.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_LabCaptionUpdate(Actor *a);
-void Stg20_LabCaptionDraw(void);
+void Stg20_LabCaptionDraw(Actor *task);
 
 Halves Stg20_LabCaptionPos[3] = { { 0x1E, 0x18 }, { 0x13, 0x18 }, { 0x24, 0x30 } };
 TaskDesc Stg20_LabCaptionDesc = {
-    0, Stg20_LabCaptionUpdate, Task_DefaultDestroy, (TaskFn)Stg20_LabCaptionDraw, 8, 0,
+    0, Stg20_LabCaptionUpdate, Task_DefaultDestroy, Stg20_LabCaptionDraw, 8, 0,
 };
 
 void Stg20_LabCaptionUpdate(Actor *a) {
@@ -33,8 +35,8 @@ void Stg20_LabCaptionUpdate(Actor *a) {
     }
 }
 
-void Stg20_LabCaptionDraw(void) {
-    GfxPart *p = (GfxPart *)Cd_GetFileEntry(0xD120001);
+void Stg20_LabCaptionDraw(Actor *task) {
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x1));
     GfxPart *q;
 
     for (q = p; q->fileId != 0; q++) {
@@ -53,5 +55,5 @@ void Stg20_LabCaptionDraw(void) {
             }
         }
     }
-    Gfx_DrawParts((s32)p);
+    Gfx_DrawParts(p);
 }

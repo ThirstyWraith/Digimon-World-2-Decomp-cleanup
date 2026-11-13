@@ -29,7 +29,7 @@
 
 TaskDesc Stg20_CameraDesc = { 0, Stg20_CameraUpdate, Task_DefaultDestroy, Stg20_CameraDraw, 0x94, 0 };
 /* Unreferenced: the word before .bss (garbage text in retail). */
-u8 D_80070764[4] = "1660";
+u8 D_80070764[4] = { '1', '6', '6', '0' };
 
 void Stg20_CameraUpdate(Actor *a) {
     Stg20CamWork *w = (Stg20CamWork *)a->work;
@@ -171,20 +171,20 @@ void Stg20_CameraUpdate(Actor *a) {
                 }
                 break;
             }
-            e = (Actor *)Task_FindFirst(0x30A, -1, 0);
+            e = Task_FindFirst(0x30A, -1, 0);
             if (e != NULL) {
-                ((Stg20Rot *)e->u38.ptr38)->rotY += w->speed / 256;
+                e->transform->rotY += w->speed / 256;
             }
-            e = (Actor *)Task_FindFirst(0x30A, -1, 1);
+            e = Task_FindFirst(0x30A, -1, 1);
             if (e != NULL) {
-                ((Stg20Rot *)e->u38.ptr38)->rotY -= w->speed / 256;
+                e->transform->rotY -= w->speed / 256;
             }
             break;
         }
         if (Stg20_MenuState.labIsDna == 0) {
-            e = (Actor *)Task_FindFirst(7, -1, -1);
+            e = Task_FindFirst(7, -1, -1);
             if (e != NULL) {
-                ((Stg20Rot *)e->u38.ptr38)->rotY = w->rot[1];
+                e->transform->rotY = w->rot[1];
             }
         }
         break;

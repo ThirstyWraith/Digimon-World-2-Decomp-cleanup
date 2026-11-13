@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/itemshop.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_ItemShopUpdate(Actor *a);
@@ -7,7 +8,7 @@ void Stg20_ItemShopUpdate(Actor *a);
 TaskDesc Stg20_ItemShopDesc = { 0, Stg20_ItemShopUpdate, Task_DefaultDestroy, 0, 0, 0x10 };
 
 void Stg20_ItemShopUpdate(Actor *a) {
-    s32 *slot = (s32 *)a->u34.children;
+    Actor **slot = a->children;
 
     switch (a->stateLevel0) {
     case 0:

@@ -14,9 +14,9 @@ s32 Stg11_CardChecksum(Stg11SaveWork *arg0);
 s32 Stg11_CardFileOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2);
 s32 Stg11_CardAsyncOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2);
 void Stg11_CardRunOp(Actor *arg0, s32 arg1);
-void Stg11_CardTaskInit(void);
+void Stg11_CardTaskInit(Actor *task, s32 argument);
 void Stg11_CardTaskUpdate(Actor *arg0);
 void Stg11_CardTaskDestroy(Actor *arg0);
-void Stg11_CardTaskDraw(void);
+void Stg11_CardTaskDraw(Actor *task);
 
 #endif /* STAG1100_CARD_H */

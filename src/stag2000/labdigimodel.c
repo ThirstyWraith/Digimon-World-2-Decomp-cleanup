@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag2000/stag2000.h"
+#include "stag2000/labdigimodel.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_LabDigiModelUpdate(Actor *a);
@@ -10,9 +11,9 @@ TaskDesc Stg20_LabDigiModelDesc = {
 };
 
 void Stg20_LabDigiModelUpdate(Actor *a) {
-    Stg20Rot *o = (Stg20Rot *)a->u38.ptr38;
+    ActorTransform *o = a->transform;
     Stg20DrawWork *w = (Stg20DrawWork *)a->work;
-    Stg20ModelTint *t;
+    ActorModel *t;
     s32 f;
     s32 st;
     s32 v;
@@ -44,15 +45,15 @@ void Stg20_LabDigiModelUpdate(Actor *a) {
             Task_NextState1(a);
         case 2:
             Actor_InitTransform(a, w->pos, w->rot);
-            o = (Stg20Rot *)a->u38.ptr38;
+            o = a->transform;
             Gfx_AttachModel(a, w->modelId)->otIndex = 3;
             Anim_SetModelAnim(a, 0);
-            t = (Stg20ModelTint *)a->model;
+            t = a->model;
             w->drawTex = 1;
             w->drawWire = 0;
-            t->b = 0x80;
-            t->g = 0x80;
-            t->r = 0x80;
+            t->flatColor.b = 0x80;
+            t->flatColor.g = 0x80;
+            t->flatColor.r = 0x80;
             w->wireColor.b = 0;
             w->wireColor.g = 0;
             w->wireColor.r = 0;
@@ -75,18 +76,18 @@ void Stg20_LabDigiModelUpdate(Actor *a) {
         default:
             break;
         case 1:
-            if (o->posX > -0x640) {
-                o->posX -= 0x20;
+            if (o->pos.x > -0x640) {
+                o->pos.x -= 0x20;
             } else {
-                o->posX = -0x640;
+                o->pos.x = -0x640;
                 Task_SetState1(a, 0);
             }
             break;
         case 2:
-            if (o->posX < 0x640) {
-                o->posX += 0x20;
+            if (o->pos.x < 0x640) {
+                o->pos.x += 0x20;
             } else {
-                o->posX = 0x640;
+                o->pos.x = 0x640;
                 Task_SetState1(a, 0);
             }
             break;

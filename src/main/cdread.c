@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/cdread.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -41,11 +42,8 @@
 #include "main/sys.h"
 #include "main/cd.h"
 
-/* The asynchronous CD file read. Retail links a PsyQ data-only object (the rcos/sin tables)
- * between cd.c's .data and this file's. */
+/* The asynchronous CD file read. */
 
-/* .bss: the header of the sector being read (Cd_CheckNextSector). */
-u8 Cd_SectorHeader[0x10];
 CdReadState Cd_ReadState = { 0 };
 
 s32 Cd_CheckNextSector(void) {
@@ -59,9 +57,9 @@ s32 Cd_CheckNextSector(void) {
     return -1;
 }
 
-void Cd_ReadSectorCallback(s32 a0) {
+void Cd_ReadSectorCallback(s32 a0, u8 *result) {
     if (a0 == 1 && Cd_CheckNextSector() == 0) {
-        CdGetSector((void *)Cd_ReadState.dest, 0x200);
+        CdGetSector(Cd_ReadState.dest, 0x200);
         Cd_ReadState.dest += 0x800;
         Cd_ReadState.sectorsLeft -= 1;
         if (Cd_ReadState.sectorsLeft != 0) {
@@ -74,7 +72,7 @@ void Cd_ReadSectorCallback(s32 a0) {
     CdControlF(9, 0);
 }
 
-void Cd_ReadSyncCallback(s32 ev) {
+void Cd_ReadSyncCallback(s32 ev, u8 *result) {
     if (ev == 5) {
         if (Cd_ReadState.state == 4) {
             CdControlF(9, 0);
@@ -91,7 +89,7 @@ void Cd_ReadSyncCallback(s32 ev) {
             Cd_ReadState.state++;
             break;
         case 2:
-            CdReadyCallback((s32)Cd_ReadSectorCallback);
+            CdReadyCallback(Cd_ReadSectorCallback);
             CdControlF(6, 0);
             Cd_ReadState.state++;
             break;
@@ -123,7 +121,7 @@ s32 Cd_PollRead(void) {
     return 1;
 }
 
-void Cd_ReadFileAsync(s32 arg0, s32 arg1) {
+void Cd_ReadFileAsync(s32 arg0, void *arg1) {
     u8 sp10[8];
     s32 r;
 

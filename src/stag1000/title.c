@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag1000/stag1000.h"
+#include "stag1000/title.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg10_TitleUpdate(Actor *a0);
@@ -132,7 +134,7 @@ void Stg10_TitleUpdate(Actor *a0) {
 
 void Stg10_TitleDraw(Actor *a0) {
     Stg10TitleWork *w = (Stg10TitleWork *)a0->work;
-    Stg10TitlePart *list = (Stg10TitlePart *)Cd_GetFileEntry(0x1840000);
+    Stg10TitlePart *list = (Stg10TitlePart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TTLE0000, 0x0));
     Stg10TitlePart *p = list;
 
     while (p->fileId != 0) {
@@ -241,12 +243,12 @@ void Stg10_TitleDraw(Actor *a0) {
                 p->visible = 1;
             }
             } else {
-                Gfx_HidePartsByMask((GfxPartMaskView *)list, 0xF4);
+                Gfx_HidePartsByMask((GfxPart *)list, 0xF4);
             }
             break;
         }
         p->unscaled = 1;
         p++;
     }
-    Gfx_DrawPartsNoResScale((s32)list);
+    Gfx_DrawPartsNoResScale(list);
 }

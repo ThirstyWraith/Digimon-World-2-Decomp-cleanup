@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "main/156C.h"
+#include "main/task.h"
 
 /* STAG2000 (Ovl_FileIds id 2, gameMode 0x3xx). */
 
@@ -10,15 +11,6 @@
 typedef struct {
     /* 0x00 */ s32 field_0;
 } Stg20Work;
-
-/* Work of task 0x30D (Stg20_MsgWinClear closes it with Text_Close, Stg20_MsgWinGetChoice reads 0x1C). */
-typedef struct {
-    u8 _pad00[0x04];
-    /* 0x04 */ s32 msgText;
-    u8 _pad08[0x10];
-    /* 0x18 */ s32 msgPending;
-    /* 0x1C */ s32 choice;
-} Stg20TextWork;
 
 /* Three words copied into a task work by Stg20_XaStreamInit. */
 typedef struct {
@@ -35,35 +27,11 @@ typedef struct {
     /* 0x74 */ s32 done;
 } Stg20ModelWork;
 
-/* Actor viewed with the word at 0x04 (Stg20_WalkerSetAnim reads it before the work). */
-typedef struct {
-    /* 0x00 */ s32 id;
-    /* 0x04 */ s32 walkerKind;
-    u8 _pad08[0x24];
-    /* 0x2C */ Stg20ModelWork *work;
-} Stg20ModelTask;
-
 /* Work holding a 0x43-entry s16 list at 0x60 (Stg20_PartsListHas, Stg20_PartsListRemove). */
 typedef struct {
     u8 _pad00[0x60];
     /* 0x60 */ s16 inv[0x43];
 } Stg20ListWork;
-
-/* Actor.u38.ptr38 viewed with the s16 at 0x42 (Stg20_WalkerFaceDir). */
-typedef struct {
-    u8 _pad00[0x30];
-    /* 0x30 */ s32 posX;
-    /* 0x34 */ s32 posY;
-    /* 0x38 */ s32 posZ;
-    u8 _pad3C[0x06];
-    /* 0x42 */ s16 rotY;
-    u8 _pad44[0x14];
-    /* 0x58 */ s32 scaleX;
-    /* 0x5C */ s32 scaleY;
-    /* 0x60 */ s32 scaleZ;
-    u8 _pad64[0x20];
-    /* 0x84 */ Stg20Vec3 axisMotion2;
-} Stg20Rot;
 
 /* Map position: two s16 indices into Stg20_MapGrid (Stg20_GetGridCell). */
 typedef struct {
@@ -77,13 +45,10 @@ extern u8 Stg20_MapGrid[24][24];
 
 /* main exe */
 extern GameState Save_GameState;
-extern void Task_DefaultDestroy(Actor *);
-extern void Task_NextState0(Actor *);
-extern TaskEntry *Task_FindFirst(s32, s32, s32);
 extern void Text_Close(s32 *);
 extern void Text_CloseArray(s32 *arg0, s32 arg1);
-extern s32 CdControlF(s32, s32);
-extern void Gfx_DrawParts(s32);
+extern s32 CdControlF(s32, u8 *);
+extern void Gfx_DrawParts(void *parts);
 extern void Gfx_SetPartsNumber(GfxPart *, s32, s32, s32);
 extern void Anim_SetModelAnim(Actor *, s32);
 extern ActorModel *Gfx_AttachModel(Actor *, s32);
@@ -94,7 +59,6 @@ extern void Gfx_DrawTexModel(Actor *, s32);
 /* overlay */
 extern void Stg20_BuildMapGrid(Actor *);
 
-/* ---- added by p35 agent o ---- */
 extern u8 Stg20_DnaTypeIndexTbl[3][3];
 extern u8 Stg20_DnaResultTbl[][3][8][8];
 extern u16 Stg20_EngineHpTbl[];
@@ -106,8 +70,6 @@ extern const CVECTOR Stg20_JogBgWireColor;
 extern const Halves Stg20_AreaNamePos;
 extern s32 Gfx_ZeroVector[];
 
-extern void Task_SetState1(Actor *arg0, u32 arg1);
-extern TaskEntry *Task_FindNext(void);
 extern s32 Digi_GetType(s32);
 extern s32 Digi_GetDnaGroup(s32);
 extern s32 Skill_GetDescText(s32);
@@ -151,26 +113,10 @@ typedef struct {
     /* 0x2C */ s32 visible;
 } Stg20DrawWork;
 
-/* Work with a direction flag word at 0x24 (Stg20_InputToDir). */
-typedef struct {
-    u8 _pad00[0x24];
-    /* 0x24 */ s32 input;
-} Stg20FlagWork;
-
 /* GsSetRefView2 block + coordinate at the head of a camera work (Stg20_CameraDraw). */
-typedef struct {
-    /* 0x00 */ s32 vpx;
-    /* 0x04 */ s32 vpy;
-    /* 0x08 */ s32 vpz;
-    /* 0x0C */ s32 vrx;
-    /* 0x10 */ s32 vry;
-    /* 0x14 */ s32 vrz;
-    /* 0x18 */ s32 rz;
-    /* 0x1C */ Coord1F668 *super;
-} Stg20RefView;
 
 typedef struct {
-    /* 0x00 */ Stg20RefView view;
+    /* 0x00 */ GsRVIEW2 view;
     /* 0x20 */ Coord1F668 coord;
     /* 0x70 */ s32 proj;
     /* 0x74 */ s32 tx;
@@ -185,7 +131,7 @@ typedef struct {
 
 extern void RotMatrixYXZ(s16 *, Mat1F668 *);
 extern void GsSetProjection(s32);
-extern s32 GsSetRefView2(Stg20RefView *);
+extern s32 GsSetRefView2(GsRVIEW2 *);
 
 /* Work of the cursor/marker task (Stg20_WalkerHalt). */
 typedef struct {
@@ -201,14 +147,6 @@ typedef struct {
     u8 _pad60[0x14];
     /* 0x74 */ s32 done;
 } Stg20CursorWork;
-
-/* 0x28-stride parts record viewed with the byte at 0x0E (Stg20_MsgWinDraw). */
-typedef struct {
-    /* 0x00 */ s32 fileId;
-    u8 _pad04[0x0A];
-    /* 0x0E */ u8 unscaled;
-    u8 _pad0F[0x19];
-} Stg20Part; /* size 0x28 */
 
 /* Model work (Stg20_WalkerDraw). */
 typedef struct {
@@ -272,20 +210,6 @@ typedef struct {
     /* 0x14 */ s32 timer[5];
 } Stg20Marks;
 
-/* Text_Open parameter block with a 4-byte copied position (Stg20_OpenText). */
-typedef struct {
-    /* 0x00 */ s32 bigFont;
-    /* 0x04 */ s32 color;
-    /* 0x08 */ Stg20Cell pos;
-    /* 0x0C */ s32 charAdvance;
-    /* 0x10 */ s32 lineAdvance;
-    /* 0x14 */ s32 text;
-    /* 0x18 */ s32 charDelay;
-    /* 0x1C */ s32 strArg0;
-    /* 0x20 */ s32 strArg1;
-    u8 _pad24[0x8];
-} Stg20TextArgs;
-
 extern const Halves Stg20_BitsLabelPos;
 extern Stg20MenuState Stg20_MenuState;
 
@@ -314,17 +238,11 @@ extern s32 Rand_Next();
 
 extern void Mem_FillWordsNeg1(s32 *arg0, s32 arg1);
 extern void Text_OpenById(void *a0, s32 a1, s32 a2, Halves a3);
-extern s32 Actor_ProjectToScreen(ContC40 *a0);
+extern s32 Actor_ProjectToScreen(Actor *a0);
 extern s32 Cd_GetFileOrNull(s32 arg0);
 extern void Item_SortList(void);
 extern void Text_Open(void *arg0, TextOpenArgs *arg1);
 extern void Stg20_MarkGridOccupant(Stg20Cell *c, s32 set, s32 flag);
-
-/* ---- added by p35 agent v ---- */
-/* Sys_State.gameMode (game mode word) viewed as its low byte (Stg20_GetMapInfo). */
-typedef struct {
-    /* 0x00 */ u8 lo;
-} Stg20Mode;
 
 /* Map file 0x309xxxx header; offsets relocated by the file base on first use (Stg20_GetMapInfo). */
 typedef struct {
@@ -340,7 +258,7 @@ typedef struct {
     /* 0x20 */ s32 flagTableFile;
 } Stg20MapFile;
 
-/* Work of task 0x30D viewed with the 14-byte name at 0x08 (Stg20_MsgWinShowDigiMsg). */
+/* City message task: text handle, message, name argument and choice state. */
 typedef struct {
     u8 _pad00[0x04];
     /* 0x04 */ s32 msgText;
@@ -348,16 +266,9 @@ typedef struct {
     u8 _pad16[0x02];
     /* 0x18 */ s32 msgPending;
     /* 0x1C */ s32 choice;
-} Stg20NameWork;
+} Stg20MsgWinWork;
 
 extern Stg20MapFile *Stg20_GetMapInfo(void);
-/* Actor viewed with the word at 0x24 (Stg20_LabModeSelDraw). */
-typedef struct {
-    u8 _pad00[0x24];
-    /* 0x24 */ u32 frameCount;
-    u8 _pad28[0x04];
-    /* 0x2C */ Stg20Work *work;
-} Stg20BlinkTask;
 
 /* Spawn record (Stg20_WalkerInit). */
 typedef struct {
@@ -374,16 +285,6 @@ typedef struct {
     u8 _pad20[0x44];
     /* 0x64 */ s32 visible;
 } Stg20SpawnWork;
-
-/* Four words at 0x30 of Actor.u38.ptr38 copied as one block (Stg20_ShadowUpdate). */
-typedef struct {
-    /* 0x00 */ s32 v[4];
-} Stg20Pos4;
-
-typedef struct {
-    u8 _pad00[0x30];
-    /* 0x30 */ Stg20Pos4 pos;
-} Stg20PosView;
 
 /* Work whose first word links to another actor (Stg20_ShadowUpdate). */
 typedef struct {
@@ -422,12 +323,6 @@ typedef struct {
     /* 0x100 */ s32 msgArg;
 } Stg20ItemWork;
 
-
-/* Save_GameState.elems[].name viewed from its own symbol (stride 0x5C, Stg20_LabPairUpdate). */
-typedef struct {
-    /* 0x00 */ u8 name[0x5C];
-} Stg20RosterName;
-
 /* 14-byte skill group at 0x70 of the skill menu work (Stg20_LabSkillsGroup). */
 typedef struct {
     /* 0x00 */ u8 list[13];
@@ -451,27 +346,6 @@ typedef struct {
     /* 0x30 */ s32 geomY;
     /* 0x34 */ s32 settleFrames;
 } Stg20LoadWork;
-
-/* Roster entry viewed with signed stats (Stg20_LabInfoDraw). */
-typedef struct {
-    u8 _pad00[0x0D];
-    /* 0x0D */ u8 level;
-    /* 0x0E */ u8 dp;
-    /* 0x0F */ u8 maxLevel;
-    /* 0x10 */ s32 exp;
-    /* 0x14 */ s16 maxHp;
-    /* 0x16 */ s16 hp;
-    /* 0x18 */ s16 maxMp;
-    /* 0x1A */ s16 mp;
-    /* 0x1C */ s16 attack;
-    /* 0x1E */ s16 defense;
-    /* 0x20 */ s16 speed;
-} Stg20DigiStats;
-
-typedef struct {
-    u8 _pad00[0x5C];
-    /* 0x5C */ Stg20DigiStats *digi;
-} Stg20StatusWork;
 
 /* Item list work (Stg20_PartsListRefresh). */
 typedef struct {
@@ -503,18 +377,13 @@ extern Stg20Pos2 Stg20_ShakeOffsets[4];
 extern const Halves Stg20_ShopMenuBuyPos;
 extern const Halves Stg20_ShopMenuSellPos;
 extern PadState Pad_State[];
-extern s32 Sys_GameMode[]; /* Sys_State.gameMode as a scalar, see main sys.c */
-extern s32 Pad_Cross; /* Pad_State[0].cross as a scalar, see main pad.c */
 extern s32 Digi_GetExpToNextLevel(s32, s32, s32);
 extern void Snd_PlayById(s32, s32);
-extern void Task_SetState0(Actor *, u32);
-extern void Task_NextState2(Actor *);
 
 extern Stg20Cell Stg20_LabPairNamePos[2];
 extern SysState Sys_State;
 extern s32 Skill_GetType(s32);
 extern void SetGeomOffset(s32, s32);
-extern void Task_NextState1(Actor *);
 extern void Gfx_FadeOutToBlack(s32);
 extern void Stg20_OpenText(void *t, s32 text, s32 id, Stg20Cell *pos, s32 color);
 extern Halves Stg20_LabCaptionPos[3];
@@ -551,13 +420,12 @@ typedef struct {
 } Stg20ShopListWork;
 extern Stg20ShopList Stg20_ShopItems;
 extern void Stg20_FormatPrice(u8 *out, s32 v);
-extern void Task_Create(u32, s32 *, s32);
 extern void Stg20_MsgWinShowSysMsg(s32 id);
 extern void Stg20_LabDigivolve(Actor *a);
 extern void Stg20_LabDnaDigivolve(Actor *a);
 typedef struct {
     u8 _pad00[0x04];
-    /* 0x04 */ TaskEntry *menu;
+    /* 0x04 */ Actor *menu;
     /* 0x08 */ s32 timer;
     /* 0x0C */ s32 busy;
 } Stg20CtrlWork;
@@ -576,7 +444,7 @@ extern u8 Stg20_RCannonAmmo[];
 extern s32 Cd_GetFileLba(s32 arg0);
 extern s32 CdControl(s32, u8 *, u8 *);
 extern s32 CdControlB(s32, u8 *, u8 *);
-extern void CdIntToPos(s32, u8 *);
+extern u8 *CdIntToPos(s32, u8 *);
 extern s32 CdPosToInt(void *);
 extern s32 CdSync(s32, u8 *);
 extern s32 CdLastCom(void);
@@ -616,7 +484,6 @@ typedef struct {
 extern Halves Stg20_LabRosterTextPos[4][4];
 extern s32 Digi_GetRank(s32);
 
-/* ---- added by p36 agent b ---- */
 extern s32 Stg20_CellDistWeighted(Stg20Cell *c, s32 x, s32 y, s32 flag);
 
 /* 0x18-byte pick record (Stg20_AreaSelectFindDir). */
@@ -640,14 +507,14 @@ typedef struct {
 } Stg20NavWork;
 
 extern GfxTexSlot *Gfx_FindOrLoadTexSlot(s32);
-extern Halves Gfx_NeutralRgb;
+extern CVECTOR Gfx_NeutralRgb;
 
 extern s32 Stg20_LabRosterPanelIds[4];
 
-extern Halves Stg20_LabSkillsCursorPos[];
+extern Stg20Cell Stg20_LabSkillsPositions[14];
 extern s32 Stg20_LabSkillsColHideMasks[4];
 extern s32 Stg20_LabSkillsArrowBlinkMasks[4];
-extern void Gfx_HidePartsByMask(GfxPartMaskView *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, s32);
 extern s32 Math_PingPongRange(s32 v, s32 div, s32 lo, s32 hi);
 
 extern s32 Stg20_BodyDiagramParts[2][3];
@@ -659,21 +526,13 @@ extern s32 Stg20_CanUpgradePart(s32 item);
 extern s32 Stg20_AreaIconHideMasks[];
 extern s32 Stg20_AreaScreenPartsIds[];
 
-extern Stg20Cell Stg20_ShopListTextPos[6];
+extern Halves Stg20_ShopListTextPos[6];
 extern s32 Stg20_CountOwnedItem(s32 id);
 
 /* 0xBE-byte new-game block copied over Save_GameState.hp .. beetleName (Stg20_ApplyStartPreset). */
 typedef struct {
     /* 0x00 */ u16 data[0x5F];
 } Stg20StartBlock;
-
-/* Save_GameState viewed with the start block at 0x24 (hp). Kept as a view: the copy through a cast of
-   &Save_GameState.hp gets other registers in Stg20_ApplyStartPreset. */
-typedef struct {
-    u8 _pad00[0x24];
-    /* 0x24 */ Stg20StartBlock start;
-} Stg20GameInit;
-
 
 extern Stg20StartBlock Stg20_StartPreset0;
 extern Stg20StartBlock Stg20_StartPreset1;
@@ -683,14 +542,6 @@ extern void Digi_InitFromTable(s32, s32, DigiRosterEntry *);
 extern s32 Item_GetCategory(s32 id);
 extern s32 Item_GetBodyMask(s32 id);
 extern void Stg20_InsertDescS16(s16 *list, s32 n, s32 v);
-
-/* ActorModel viewed with the three tint bytes at 0x38 (Stg20_LabDigiModelUpdate). */
-typedef struct {
-    u8 _pad00[0x38];
-    /* 0x38 */ u8 r;
-    /* 0x39 */ u8 g;
-    /* 0x3A */ u8 b;
-} Stg20ModelTint;
 
 extern s32 Digi_GetModelFile(s32 id);
 extern s32 Digi_GetAnimFile(s32 arg0, s32 arg1);
@@ -720,26 +571,15 @@ extern void Stg20_WalkerHalt(Actor *a);
 
 extern Stg20FileRec *Stg20_GetMapDest(s32 i);
 
-
-
 extern s32 Item_GetBagCapacity(void);
 extern s32 Stg20_OwnsDigi(s32 id);
 
-/* ---- added by p36 agent e ---- */
 extern void GsInitCoordinate2(Coord1F668 *, Coord1F668 *);
 extern void Gfx_FadeOutToWhite(s32);
 extern void Gfx_FadeInFromWhite(s32);
 
 extern void Digi_AddNew(s32);
 
-
-/* Stg20_MenuState viewed from .result (0x08): Stg20_ShopListUpdate reaches .sellMode as 0x4C from it. */
-typedef struct {
-    /* 0x00 */ s32 result;
-    u8 _pad04[0x44];
-    /* 0x48 */ s32 menuChoice; /* Stg20_BeetleShopMenuUpdate reaches .result as -0x48 from it */
-    /* 0x4C */ s32 sellMode;
-} Stg20MenuSub;
 extern s32 Skill_GetNameText(s32);
 extern const Halves Stg20_BeetleMenuPartsPos;
 extern const Halves Stg20_BeetleMenuUpgradePos;
@@ -757,13 +597,8 @@ extern u8 Stg20_DigivolveRuleTbl[4][4];
 extern s32 Digi_GetSpecialty(s32);
 extern s32 Digi_GetEvolutionTarget(s32 id, s32 val);
 
-extern void Task_NextState3(Actor *);
-extern void Task_NextState4(Actor *);
-extern void Task_SetState2(Actor *, u32);
-extern void Task_SetState3(Actor *, u32);
 extern void Snd_StopById(s32);
 extern u8 Digi_GetLearnedSkill(s32);
-
 
 extern void Gpu_AllocPacketBufs(s32 a0);
 extern void Sys_SetFrameRate30(void);
@@ -821,8 +656,8 @@ extern s32 Flag_SelectBranch(s32 arg0);
 extern void Text_OpenMsgClearChoice(void *arg0, s32 arg1);
 extern s32 Text_IsFinished(s32 id);
 extern s32 Flag_GetTableBase(void);
-extern void Actor_StopAxisMotion(Ctx38 *arg0, s32 arg1);
-extern s32 Actor_ApplyAxisMotion(ContC40 *a0, s32 i);
+extern void Actor_StopAxisMotion(Actor *arg0, s32 arg1);
+extern s32 Actor_ApplyAxisMotion(Actor *a0, s32 i);
 
 /* Work of the map walker/NPC model task (Stg20_WalkerUpdate). */
 typedef struct {
@@ -849,10 +684,8 @@ extern s32 Stg20_PartsPageSlot[10];
 extern s32 Skill_GetRank(s32 id);
 extern s32 Skill_GetPower(s32 id);
 
-
 extern void Stg20_MsgWinShowDigiMsg(s32 text, s32 digi);
 
-extern Stg20Cell Stg20_LabSkillsTextPos[10];
 extern void Stg20_LabSkillsSetText(Actor *a);
 
 /* Task descriptors (Stg20_TaskDescs rows). */

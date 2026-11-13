@@ -13,7 +13,7 @@ TaskDesc Stg40_HudDesc = { 0, Stg40_HudUpdate, Task_DefaultDestroy, Stg40_HudDra
 
 void Stg40_HudUpdate(Actor *a0) {
     Stg40HudWork *w = (Stg40HudWork *)a0->work;
-    Stg40HudChildren *s3 = (Stg40HudChildren *)a0->u34.children;
+    Stg40HudChildren *s3 = a0->children;
     TextOpenArgs args;
     Stg40FloorHeader *fe;
     s32 n;
@@ -44,8 +44,8 @@ void Stg40_HudUpdate(Actor *a0) {
         default:
             if (Math_RampToOne(a0, &w->scale) == 0) {
                 fe = Dung_StatePtr->floorHdr;
-                args.x = x;
-                args.y = 0x16;
+                args.pos.x = x;
+                args.pos.y = 0x16;
                 args.bigFont = 0;
                 args.color = 0;
                 args.charAdvance = 0;
@@ -88,7 +88,7 @@ void Stg40_HudUpdate(Actor *a0) {
             }
         } else {
             if (Dung_StatePtr->status.bugLevels[0] != 0) {
-                Task_Create(0x20A, (s32 *)s3, 0);
+                Task_Create(0x20A, &s3->bitsWinTask, 0);
             }
         }
         break;
@@ -114,8 +114,8 @@ void Stg40_HudUpdate(Actor *a0) {
 }
 
 void Stg40_HudDraw(Actor *a0) {
-    Stg40HudDrawView *w = (Stg40HudDrawView *)a0->work;
-    EntA0 *p;
+    Stg40HudWork *w = (Stg40HudWork *)a0->work;
+    GfxPart *p;
     s32 i;
 
     if (w->scale != 0) {
@@ -130,11 +130,11 @@ void Stg40_HudDraw(Actor *a0) {
                 Gfx_SetPartsNumber((GfxPart *)p, 0x10, 4, w->shownMp);
                 break;
             case 1:
-                Gfx_HidePartsByMask((GfxPartMaskView *)p, w->partMask);
+                Gfx_HidePartsByMask((GfxPart *)p, w->partMask);
                 break;
             }
-            Gfx_SetPartsScale((GfxPartScaleView *)p, 0x1000, w->scale);
-            Gfx_DrawParts((s32)p);
+            Gfx_SetPartsScale((GfxPart *)p, 0x1000, w->scale);
+            Gfx_DrawParts(p);
         }
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag4000/stag4000.h"
+#include "stag4000/enemy.h"
 #include "stag4000/stag4000_funcs.h"
 #include "stag4000/linkedmodel.h"
 #include "stag4000/floor.h"
@@ -11,11 +12,11 @@
 #include "stag4000/obj.h"
 #include "stag4000/player.h"
 
-s32 Stg40_AiPathFlee(Stg40Ent48 *e, Pair54 *out) {
+s32 Stg40_AiPathFlee(Stg40Ent48 *e, S16Pair *out) {
     Stg40Loc *loc = &e->loc;
-    Pair54 c[3];
-    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.field_0 - loc->u0.pair.field_0;
-    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.field_2 - loc->u0.pair.field_2;
+    S16Pair c[3];
+    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
+    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
     s32 n;
     s32 i;
 
@@ -23,8 +24,8 @@ s32 Stg40_AiPathFlee(Stg40Ent48 *e, Pair54 *out) {
         return 0;
     }
     if (abs(dx) >= abs(dy)) {
-        c[0].field_0 = dx >= 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
-        c[0].field_2 = loc->u0.pair.field_2;
+        c[0].values[0] = dx >= 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
+        c[0].values[1] = loc->u0.pair.values[1];
         if (dy == 0) {
             switch (e->octant) {
             case 0:
@@ -34,13 +35,13 @@ s32 Stg40_AiPathFlee(Stg40Ent48 *e, Pair54 *out) {
                 break;
             }
         }
-        c[1].field_0 = loc->u0.pair.field_0;
-        c[1].field_2 = dy < 0 ? loc->u0.pair.field_2 + 1 : loc->u0.pair.field_2 - 1;
-        c[2].field_0 = loc->u0.pair.field_0;
-        c[2].field_2 = dy < 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
+        c[1].values[0] = loc->u0.pair.values[0];
+        c[1].values[1] = dy < 0 ? loc->u0.pair.values[1] + 1 : loc->u0.pair.values[1] - 1;
+        c[2].values[0] = loc->u0.pair.values[0];
+        c[2].values[1] = dy < 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
     } else {
-        c[0].field_2 = dy >= 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
-        c[0].field_0 = loc->u0.pair.field_0;
+        c[0].values[1] = dy >= 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
+        c[0].values[0] = loc->u0.pair.values[0];
         if (dx == 0) {
             switch (e->octant) {
             case 5:
@@ -50,42 +51,42 @@ s32 Stg40_AiPathFlee(Stg40Ent48 *e, Pair54 *out) {
                 break;
             }
         }
-        c[1].field_2 = loc->u0.pair.field_2;
-        c[1].field_0 = dx < 0 ? loc->u0.pair.field_0 + 1 : loc->u0.pair.field_0 - 1;
-        c[2].field_2 = loc->u0.pair.field_2;
-        c[2].field_0 = dx < 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
+        c[1].values[1] = loc->u0.pair.values[1];
+        c[1].values[0] = dx < 0 ? loc->u0.pair.values[0] + 1 : loc->u0.pair.values[0] - 1;
+        c[2].values[1] = loc->u0.pair.values[1];
+        c[2].values[0] = dx < 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
     }
     for (i = 0, n = 0; i < 3; i++) {
-        out[n].field_0 = c[i].field_0;
-        out[n].field_2 = c[i].field_2;
+        out[n].values[0] = c[i].values[0];
+        out[n].values[1] = c[i].values[1];
         n++;
     }
     return n;
 }
 
-s32 Stg40_AiPathToTarget(Stg40Ent48 *e, Pair54 *out) {
-    Pair54 *p = &e->loc.u0.pair;
-    s16 dx = Stg40_RootState->cmdArgs.field_0 - p->field_0;
-    s16 dy = Stg40_RootState->cmdArgs.field_2 - p->field_2;
+s32 Stg40_AiPathToTarget(Stg40Ent48 *e, S16Pair *out) {
+    S16Pair *p = &e->loc.u0.pair;
+    s16 dx = Stg40_RootState->cmdArgs.values[0] - p->values[0];
+    s16 dy = Stg40_RootState->cmdArgs.values[1] - p->values[1];
 
     if (dx == 0 && dy == 0) {
         return 0;
     }
     if (abs(dx) >= abs(dy)) {
-        out->field_0 = dx < 0 ? p->field_0 - 1 : p->field_0 + 1;
-        out->field_2 = p->field_2;
+        out->values[0] = dx < 0 ? p->values[0] - 1 : p->values[0] + 1;
+        out->values[1] = p->values[1];
     } else {
-        out->field_0 = p->field_0;
-        out->field_2 = dy < 0 ? p->field_2 - 1 : p->field_2 + 1;
+        out->values[0] = p->values[0];
+        out->values[1] = dy < 0 ? p->values[1] - 1 : p->values[1] + 1;
     }
     return 1;
 }
 
-s32 Stg40_AiPathChase(Stg40Ent48 *e, Pair54 *out) {
+s32 Stg40_AiPathChase(Stg40Ent48 *e, S16Pair *out) {
     Stg40Loc *loc = &e->loc;
-    Pair54 c[3];
-    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.field_0 - loc->u0.pair.field_0;
-    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.field_2 - loc->u0.pair.field_2;
+    S16Pair c[3];
+    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
+    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
     s32 n;
     s32 i;
 
@@ -93,74 +94,74 @@ s32 Stg40_AiPathChase(Stg40Ent48 *e, Pair54 *out) {
         return 0;
     }
     if (abs(dx) >= abs(dy)) {
-        c[0].field_0 = dx < 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
-        c[0].field_2 = loc->u0.pair.field_2;
-        c[1].field_0 = loc->u0.pair.field_0;
-        c[1].field_2 = dy < 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
-        c[2].field_0 = loc->u0.pair.field_0;
-        c[2].field_2 = dy >= 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
+        c[0].values[0] = dx < 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
+        c[0].values[1] = loc->u0.pair.values[1];
+        c[1].values[0] = loc->u0.pair.values[0];
+        c[1].values[1] = dy < 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
+        c[2].values[0] = loc->u0.pair.values[0];
+        c[2].values[1] = dy >= 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
     } else {
-        c[0].field_0 = loc->u0.pair.field_0;
-        c[0].field_2 = dy < 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
-        c[1].field_0 = dx < 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
-        c[1].field_2 = loc->u0.pair.field_2;
-        c[2].field_0 = dx >= 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
-        c[2].field_2 = loc->u0.pair.field_2;
+        c[0].values[0] = loc->u0.pair.values[0];
+        c[0].values[1] = dy < 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
+        c[1].values[0] = dx < 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
+        c[1].values[1] = loc->u0.pair.values[1];
+        c[2].values[0] = dx >= 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
+        c[2].values[1] = loc->u0.pair.values[1];
     }
     n = 0;
     for (i = 0; i < 3; i++) {
-        if (c[i].field_0 != loc->prevTile.field_0 || c[i].field_2 != loc->prevTile.field_2) {
-            out[n].field_0 = c[i].field_0;
-            out[n].field_2 = c[i].field_2;
+        if (c[i].values[0] != loc->prevTile.values[0] || c[i].values[1] != loc->prevTile.values[1]) {
+            out[n].values[0] = c[i].values[0];
+            out[n].values[1] = c[i].values[1];
             n++;
         }
     }
     if (n != 3) {
-        out[n].field_0 = loc->prevTile.field_0;
-        out[n].field_2 = loc->prevTile.field_2;
+        out[n].values[0] = loc->prevTile.values[0];
+        out[n].values[1] = loc->prevTile.values[1];
         n++;
     }
     return n;
 }
 
-s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, Pair54 *out) {
+s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, S16Pair *out) {
     s16 k = e->params[4];
     s32 i;
     s32 n;
     s32 m = 0;
     Stg40Loc *loc = &e->loc;
-    Pair54 c[3];
-    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.field_0 - loc->u0.pair.field_0;
-    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.field_2 - loc->u0.pair.field_2;
+    S16Pair c[3];
+    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
+    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
 
     if (dx != 0) {
         if (dy != 0) {
             if (abs(dx) >= abs(dy)) {
-                c[0].field_0 = dx < 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
-                c[0].field_2 = loc->u0.pair.field_2;
-                c[1].field_0 = loc->u0.pair.field_0;
-                c[1].field_2 = dy < 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
+                c[0].values[0] = dx < 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
+                c[0].values[1] = loc->u0.pair.values[1];
+                c[1].values[0] = loc->u0.pair.values[0];
+                c[1].values[1] = dy < 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
             } else {
-                c[1].field_0 = dx < 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
-                c[1].field_2 = loc->u0.pair.field_2;
-                c[0].field_0 = loc->u0.pair.field_0;
-                c[0].field_2 = dy < 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
+                c[1].values[0] = dx < 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
+                c[1].values[1] = loc->u0.pair.values[1];
+                c[0].values[0] = loc->u0.pair.values[0];
+                c[0].values[1] = dy < 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
             }
             m = 2;
         } else {
-            c[0].field_0 = dx < 0 ? loc->u0.pair.field_0 - 1 : loc->u0.pair.field_0 + 1;
-            c[0].field_2 = loc->u0.pair.field_2;
+            c[0].values[0] = dx < 0 ? loc->u0.pair.values[0] - 1 : loc->u0.pair.values[0] + 1;
+            c[0].values[1] = loc->u0.pair.values[1];
             m = 1;
         }
     } else if (dy != 0) {
-        c[0].field_0 = loc->u0.pair.field_0;
-        c[0].field_2 = dy < 0 ? loc->u0.pair.field_2 - 1 : loc->u0.pair.field_2 + 1;
+        c[0].values[0] = loc->u0.pair.values[0];
+        c[0].values[1] = dy < 0 ? loc->u0.pair.values[1] - 1 : loc->u0.pair.values[1] + 1;
         m = 1;
     }
     for (i = 0, n = 0; i < m; i++) {
-        if (k == (s16)(Stg40_GetCellFlags(c[i].field_0, c[i].field_2) & 0xF)) {
-            out[n].field_0 = c[i].field_0;
-            out[n].field_2 = c[i].field_2;
+        if (k == (s16)(Stg40_GetCellFlags(c[i].values[0], c[i].values[1]) & 0xF)) {
+            out[n].values[0] = c[i].values[0];
+            out[n].values[1] = c[i].values[1];
             n++;
         }
     }
@@ -168,14 +169,14 @@ s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, Pair54 *out) {
 }
 
 s32 Stg40_AiTryStep(Stg40Ent48 *e, s32 mode) {
-    Pair54 buf[3];
-    Pair54 *sel = NULL;
+    S16Pair buf[3];
+    S16Pair *sel = NULL;
     Stg40Loc *loc = &e->loc;
     s32 i;
     s32 n;
 
     for (i = 0; i < 3; i++) {
-        buf[i].field_0 = buf[i].field_2 = -1;
+        buf[i].values[0] = buf[i].values[1] = -1;
     }
     switch (mode) {
     case 0:
@@ -195,7 +196,7 @@ s32 Stg40_AiTryStep(Stg40Ent48 *e, s32 mode) {
         return 0;
     }
     for (i = 0; i < n; i++) {
-        if ((Stg40_GetCellFlags(buf[i].field_0, buf[i].field_2) & 0x4020) == 0x4000) {
+        if ((Stg40_GetCellFlags(buf[i].values[0], buf[i].values[1]) & 0x4020) == 0x4000) {
             sel = &buf[i];
             break;
         }
@@ -203,32 +204,32 @@ s32 Stg40_AiTryStep(Stg40Ent48 *e, s32 mode) {
     if (sel == NULL) {
         return 0;
     }
-    e->targetHeading = (Stg40_DeltaToOctant(sel->field_0 - loc->u0.pair.field_0, sel->field_2 - loc->u0.pair.field_2) << 16) >> 7;
-    loc->prevTile.field_0 = loc->u0.pair.field_0;
-    loc->prevTile.field_2 = loc->u0.pair.field_2;
-    loc->u0.pair.field_0 = sel->field_0;
-    loc->u0.pair.field_2 = sel->field_2;
+    e->targetHeading = (Stg40_DeltaToOctant(sel->values[0] - loc->u0.pair.values[0], sel->values[1] - loc->u0.pair.values[1]) << 16) >> 7;
+    loc->prevTile.values[0] = loc->u0.pair.values[0];
+    loc->prevTile.values[1] = loc->u0.pair.values[1];
+    loc->u0.pair.values[0] = sel->values[0];
+    loc->u0.pair.values[1] = sel->values[1];
     loc->moveFramesLeft = loc->moveFrames = 12;
-    Stg40_ClearCellOccupied(loc->prevTile.field_0, loc->prevTile.field_2);
-    Stg40_SetCellOccupied(loc->u0.pair.field_0, loc->u0.pair.field_2, 1);
+    Stg40_ClearCellOccupied(loc->prevTile.values[0], loc->prevTile.values[1]);
+    Stg40_SetCellOccupied(loc->u0.pair.values[0], loc->u0.pair.values[1], 1);
     loc->moving = 1;
     return 1;
 }
 
-const Stg40Col Stg40_EnemyFadeColor = { 0x80, 0x80, 0x80, 0 };
+const CVECTOR Stg40_EnemyFadeColor = { 0x80, 0x80, 0x80, 0 };
 void Stg40_EnemyUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
     Stg40Ent48 *other = Stg40_RootState->playerEnt;
-    Stg40ModelFade *m;
+    ActorModel *m;
     s32 lvl2;
     s32 n;
     s32 v;
 
-    Stg40_SetCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, 1);
+    Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 1);
     if (e->flags & 0x1000) {
-        Stg40_AutomapMoveMarker(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2,
-                      e->loc.prevTile.field_0, e->loc.prevTile.field_2, e->kind);
+        Stg40_AutomapMoveMarker(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1],
+                      e->loc.prevTile.values[0], e->loc.prevTile.values[1], e->kind);
     }
     if (a0->stateLevel1 != 4) {
         Stg40EnemyParty *info = (Stg40EnemyParty *)e->params;
@@ -255,8 +256,8 @@ void Stg40_EnemyUpdate(Actor *a0) {
             Task_SetState1(a0, 1);
             ((Stg40EnemyParty *)e->params)->idleCount = 0;
             ((Stg40EnemyParty *)e->params)->stepCount = 0;
-            e->loc.prevTile.field_0 = e->loc.u0.pair.field_0;
-            e->loc.prevTile.field_2 = e->loc.u0.pair.field_2;
+            e->loc.prevTile.values[0] = e->loc.u0.pair.values[0];
+            e->loc.prevTile.values[1] = e->loc.u0.pair.values[1];
             e->flags |= 0x1000;
         }
         break;
@@ -322,8 +323,8 @@ void Stg40_EnemyUpdate(Actor *a0) {
         case 0:
         default:
             Stg40_ObjSetAnim(a0, 0x28);
-            e->targetHeading = (Stg40_DeltaToOctant(other->loc.u0.pair.field_0 - e->loc.u0.pair.field_0,
-                                         other->loc.u0.pair.field_2 - e->loc.u0.pair.field_2) << 16) >> 7;
+            e->targetHeading = (Stg40_DeltaToOctant(other->loc.u0.pair.values[0] - e->loc.u0.pair.values[0],
+                                         other->loc.u0.pair.values[1] - e->loc.u0.pair.values[1]) << 16) >> 7;
             Task_SetState2(a0, 1);
             break;
         }
@@ -370,7 +371,7 @@ void Stg40_EnemyUpdate(Actor *a0) {
             }
         } else {
             lvl2 = a0->stateLevel2;
-            m = (Stg40ModelFade *)a0->model;
+            m = (ActorModel *)a0->model;
             switch (lvl2) {
             case 0:
                 Stg40_ObjSetAnim(a0, 0x28);
@@ -384,7 +385,7 @@ void Stg40_EnemyUpdate(Actor *a0) {
                 e->flags |= 0x80;
                 m->tpageFlags = 0x20;
                 m->clutRow = lvl2;
-                m->fadeColor = Stg40_EnemyFadeColor;
+                m->flatColor = Stg40_EnemyFadeColor;
                 Snd_PlayById(0x1F, 0);
                 w->pendingLinkedModel = lvl2;
                 break;
@@ -395,10 +396,10 @@ void Stg40_EnemyUpdate(Actor *a0) {
                 }
                 e->scaleX = v;
                 e->scaleZ = v;
-                if (m->fadeColor.r != 0xFF) {
-                    m->fadeColor.r++;
-                    m->fadeColor.g++;
-                    m->fadeColor.b++;
+                if (m->flatColor.r != 0xFF) {
+                    m->flatColor.r++;
+                    m->flatColor.g++;
+                    m->flatColor.b++;
                 }
                 if (e->scaleZ == 0) {
                     Task_NextState2(a0);
@@ -413,8 +414,8 @@ void Stg40_EnemyUpdate(Actor *a0) {
         break;
     case 6:
         Stg40_TurnQueueRemove(e->turnId);
-        Stg40_ClearCellOccupied(e->loc.u0.pair.field_0, e->loc.u0.pair.field_2);
-        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.field_0, e->loc.u0.pair.field_2, e->kind);
+        Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
+        Stg40_AutomapMoveMarker(-1, -1, e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], e->kind);
         e->flags = 0;
         if (a0 == Stg40_RootState->cmdActor) {
             Stg40_RootState->cmdActor = NULL;

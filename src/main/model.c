@@ -1,5 +1,8 @@
 #include "common.h"
+#include "string.h"
+#include "main/mem.h"
 #include "main/game.h"
+#include "main/model.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -40,14 +43,14 @@ ActorModel *Gfx_AttachModel(Actor *a0, s32 id) {
     ActorModel *t = a0->model;
     ActorModel *s;
     s32 i;
-    ModelQuadSection *p;
-    ModelQuadSection *q;
-    GfxModelTriSec *r;
+    GfxModelSection *p;
+    GfxModelSection *q;
+    GfxModelSection *r;
     s32 v;
-    Ent1FDBC20 *e;
+    ModelQuadGT4 *e;
 
     if (t == NULL) {
-        a0->model = (ActorModel *)Mem_Alloc(0x7C, 2);
+        a0->model = Mem_Alloc(0x7C, 2);
         Mem_Zero(a0->model, 0x7C);
         fresh = 1;
     } else if (t->file == m && m->relocated != 0) {
@@ -57,16 +60,16 @@ ActorModel *Gfx_AttachModel(Actor *a0, s32 id) {
     s->fileId = id;
     s->file = base;
     s->boneCount = m->count;
-    s->boneVerts = (s16 **)base->tables;
+    s->boneVerts = (GfxVectorBank **)(base + 1);
     s->boneNormals = s->boneVerts + s->boneCount;
-    s->bonePolys = (ModelQuadSection **)(s->boneNormals + s->boneCount);
+    s->bonePolys = (GfxModelSection **)(s->boneNormals + s->boneCount);
     s->boneDepths = (s32 *)(s->bonePolys + s->boneCount);
     s->texAnimParts = s->boneDepths + s->boneCount;
     if (m->relocated == 0) {
         for (i = 0; i < s->boneCount; i++) {
-            s->boneVerts[i] = (s16 *)((s32)s->boneVerts[i] + (s32)base);
-            s->boneNormals[i] = (s16 *)((s32)s->boneNormals[i] + (s32)base);
-            s->bonePolys[i] = (ModelQuadSection *)((s32)s->bonePolys[i] + (s32)base);
+            s->boneVerts[i] = (GfxVectorBank *)((u32)s->boneVerts[i] + (u32)base);
+            s->boneNormals[i] = (GfxVectorBank *)((u32)s->boneNormals[i] + (u32)base);
+            s->bonePolys[i] = (GfxModelSection *)((u32)s->bonePolys[i] + (u32)base);
         }
         m->relocated = 1;
     }
@@ -74,60 +77,61 @@ ActorModel *Gfx_AttachModel(Actor *a0, s32 id) {
         s->maxVerts = 0;
         s->maxNormals = 0;
         for (i = 0; i < s->boneCount; i++) {
-            if (s->maxVerts < *s->boneVerts[i]) {
-                s->maxVerts = *s->boneVerts[i];
+            if (s->maxVerts < s->boneVerts[i]->count) {
+                s->maxVerts = s->boneVerts[i]->count;
             }
-            if (s->maxNormals < *s->boneNormals[i]) {
-                s->maxNormals = *s->boneNormals[i];
+            if (s->maxNormals < s->boneNormals[i]->count) {
+                s->maxNormals = s->boneNormals[i]->count;
             }
         }
-        s->field_28 = 0;
+        s->maxOpaqueTris = 0;
         for (i = 0; i < s->boneCount; i++) {
             p = s->bonePolys[i];
-            e = p->e;
-            q = (ModelQuadSection *)(e + p->n);
-            e = q->e;
-            r = (GfxModelTriSec *)(e + q->n);
-            v = r->e[r->n].v[0];
-            if (s->field_28 < v) {
-                s->field_28 = v;
+            e = (ModelQuadGT4 *)(p + 1);
+            q = (GfxModelSection *)(e + p->n);
+            e = (ModelQuadGT4 *)(q + 1);
+            r = (GfxModelSection *)(e + q->n);
+            /* Skip the translucent triangles to the opaque triangle count. */
+            v = ((GfxModelSection *)((u32)r + ((u32)r->n << 4)) + 1)->n;
+            if (s->maxOpaqueTris < v) {
+                s->maxOpaqueTris = v;
             }
         }
-        s->bones = (ModelBone *)Mem_Alloc(s->boneCount * sizeof(ModelBone), 2);
-        s->screenXY = (s32 *)Mem_Alloc(s->maxVerts * 4, 2);
-        s->vertOtz = (s32 *)Mem_Alloc(s->maxVerts * 4, 2);
-        s->vertColors = (s32 *)Mem_Alloc(s->maxNormals * 4, 2);
+        s->bones = Mem_Alloc(s->boneCount * sizeof(ModelBone), 2);
+        s->screenXY = Mem_Alloc(s->maxVerts * 4, 2);
+        s->vertOtz = Mem_Alloc(s->maxVerts * 4, 2);
+        s->vertColors = Mem_Alloc(s->maxNormals * 4, 2);
     }
     return s;
 }
 
 void Gfx_CalcModelBoneMatrices(Actor *a0) {
-    CoordMatrix cam;
+    Mat1F668 cam;
     Mat1F668 light;
     ActorModel *s;
-    ActorTransformView *o;
+    ActorTransform *o;
     ModelBone *d;
     GfxBoneScratchNode *sp;
     GfxBoneScratchNode *e;
-    Blk20 *r;
-    Blk20 *in;
-    Blk20 *out;
+    Mat1F668 *r;
+    Mat1F668 *in;
+    Mat1F668 *out;
     s32 i;
     s32 j;
     s32 k;
     s32 n;
 
     s = a0->model;
-    o = a0->u38.ptr38;
+    o = a0->transform;
     d = s->bones;
     cam = GsWSMATRIX;
     light = D_800619A8;
     sp = (GfxBoneScratchNode *)0x1F800000;
     sp[0].parent = 0;
     sp[0].local = o->matrix;
-    sp[0].local.t[0] = o->posX;
-    sp[0].local.t[1] = o->posY;
-    sp[0].local.t[2] = o->posZ;
+    sp[0].local.t[0] = o->pos.x;
+    sp[0].local.t[1] = o->pos.y;
+    sp[0].local.t[2] = o->pos.z;
     sp[0].world.m = sp[0].local;
     for (i = 1; i < 9; i++) {
         sp[i].parent = &sp[i - 1];
@@ -145,38 +149,38 @@ void Gfx_CalcModelBoneMatrices(Actor *a0) {
                 out = &e->world.m;
                 break;
             case 1:
-                r = (Blk20 *)&cam;
+                r = &cam;
                 in = &e->world.m;
                 out = &d->viewMat;
                 break;
             case 2:
-                r = (Blk20 *)&light;
+                r = &light;
                 in = &e->world.m;
                 out = &d->lightMat;
                 break;
             }
             gte_SetRotMatrix(r);
-            gte_ldclmv(&in->m.m[0][0]);
+            gte_ldclmv(&in->m[0][0]);
             gte_rtir();
             if (k == 1) {
                 d->worldM0 = e->world.w[0];
                 d->worldM1 = e->world.w[1];
             }
-            gte_stclmv(&out->m.m[0][0]);
-            gte_ldclmv(&in->m.m[0][1]);
+            gte_stclmv(&out->m[0][0]);
+            gte_ldclmv(&in->m[0][1]);
             gte_rtir();
             if (k == 1) {
                 d->worldM2 = e->world.w[2];
                 d->worldM3 = e->world.w[3];
             }
-            gte_stclmv(&out->m.m[0][1]);
-            gte_ldclmv(&in->m.m[0][2]);
+            gte_stclmv(&out->m[0][1]);
+            gte_ldclmv(&in->m[0][2]);
             gte_rtir();
             if (k == 1) {
                 d->worldM4 = e->world.w[4];
                 d->worldTx = e->world.w[5];
             }
-            gte_stclmv(&out->m.m[0][2]);
+            gte_stclmv(&out->m[0][2]);
             gte_SetTransMatrix(r);
             gte_ldlv0(in->t);
             gte_rtv0tr();
@@ -192,7 +196,7 @@ void Gfx_CalcModelBoneMatrices(Actor *a0) {
 void Gfx_DrawTexModel(Actor *a0, s32 mode) {
     ActorModel *s;
     ModelBone *e;
-    ModelQuadSection *p;
+    GfxModelSection *p;
     ModelQuadGT4 *q;
     GfxModelTriGT3 *r;
     s32 i;
@@ -202,7 +206,7 @@ void Gfx_DrawTexModel(Actor *a0, s32 mode) {
     s = a0->model;
     i = 0;
     e = s->bones;
-    s->texSlot = (struct GfxModelTexSlot *)Gfx_FindOrLoadTexSlot(s->fileId << 16);
+    s->texSlot = Gfx_FindOrLoadTexSlot(s->fileId << 16);
     s->otzShift = Sys_State.otLayerLen[s->otIndex] - 2;
     for (; i < s->boneCount; i++, e++) {
         p = s->bonePolys[i];
@@ -211,14 +215,14 @@ void Gfx_DrawTexModel(Actor *a0, s32 mode) {
         if (mode == 0 && Gfx_IsOriginOffscreen() != 0) {
             continue;
         }
-        if (Gfx_ProjectModelVerts((Vert6Pmv *)s->boneVerts[i], (ModelProjView *)s, mode) != 0) {
+        if (Gfx_ProjectModelVerts(s->boneVerts[i], s, mode) != 0) {
             continue;
         }
         gte_SetLightMatrix(&e->lightMat);
-        Gfx_CalcNormalColors((Vert6Pmv *)s->boneNormals[i], (ModelProjView *)s);
+        Gfx_CalcNormalColors(s->boneNormals[i], s);
         for (j = 0; j < 2; j++) {
             n = p->n;
-            q = (ModelQuadGT4 *)p->e;
+            q = (ModelQuadGT4 *)(p + 1);
             if (n != 0) {
                 if (s->clutRow == 1) {
                     Gfx_AddQuadsGT4(q, n, s, 2);
@@ -227,11 +231,11 @@ void Gfx_DrawTexModel(Actor *a0, s32 mode) {
                 }
                 q += n;
             }
-            p = (ModelQuadSection *)q;
+            p = (GfxModelSection *)q;
         }
         for (j = 0; j < 2; j++) {
             n = p->n;
-            r = (GfxModelTriGT3 *)((GfxModelTriSec *)p)->e;
+            r = (GfxModelTriGT3 *)(p + 1);
             if (n != 0) {
                 if (s->clutRow == 1) {
                     Gfx_AddTrisGT3(r, n, s, 2);
@@ -240,7 +244,7 @@ void Gfx_DrawTexModel(Actor *a0, s32 mode) {
                 }
                 r += n;
             }
-            p = (ModelQuadSection *)r;
+            p = (GfxModelSection *)r;
         }
     }
     Gfx_AnimateModelTex(a0);
@@ -249,9 +253,9 @@ void Gfx_DrawTexModel(Actor *a0, s32 mode) {
 void Gfx_DrawWireModel(Actor *a0, s32 mode, CVECTOR *col) {
     ActorModel *s;
     ModelBone *e;
-    ModelQuadSection *p;
-    Ent1FDBC20 *q;
-    GfxModelTri *r;
+    GfxModelSection *p;
+    ModelQuadGT4 *q;
+    GfxModelTriGT3 *r;
     s32 i;
     s32 j;
     s32 n;
@@ -267,70 +271,70 @@ void Gfx_DrawWireModel(Actor *a0, s32 mode, CVECTOR *col) {
         if (mode == 0 && Gfx_IsOriginOffscreen() != 0) {
             continue;
         }
-        if (Gfx_ProjectModelVerts((Vert6Pmv *)s->boneVerts[i], (ModelProjView *)s, mode) != 0) {
+        if (Gfx_ProjectModelVerts(s->boneVerts[i], s, mode) != 0) {
             continue;
         }
         for (j = 0; j < 2; j++) {
             n = p->n;
-            q = p->e;
+            q = (ModelQuadGT4 *)(p + 1);
             if (n != 0) {
-                Gfx_DrawWireQuads((GfxModelQuad *)q, n, (ModelProjView *)s, col);
+                Gfx_DrawWireQuads(q, n, s, col);
                 q += n;
             }
-            p = (ModelQuadSection *)q;
+            p = (GfxModelSection *)q;
         }
         for (j = 0; j < 2; j++) {
             n = p->n;
-            r = ((GfxModelTriSec *)p)->e;
+            r = (GfxModelTriGT3 *)(p + 1);
             if (n != 0) {
-                Gfx_DrawWireTris((ModelWireTri *)r, n, (ModelProjView *)s, col);
+                Gfx_DrawWireTris(r, n, s, col);
                 r += n;
             }
-            p = (ModelQuadSection *)r;
+            p = (GfxModelSection *)r;
         }
     }
 }
 
-extern void RotMatrixYXZ(void *, Obj209 *);
-extern void ScaleMatrix(Obj209 *, s32 *);
+extern void RotMatrixYXZ(s16 *, Mat1F668 *);
+extern void ScaleMatrix(void *, s32 *);
 
 void Actor_UpdateTransform(Actor *arg0) {
-    Obj209 *obj = (Obj209 *)arg0->u38.ptr38;
+    ActorTransform *obj = arg0->transform;
     s32 local[3];
 
     obj->prevPos = obj->pos;
-    RotMatrixYXZ(&obj->rot, obj);
-    ApplyMatrixLV((CoordMatrix *)obj, &obj->moveX, local);
+    RotMatrixYXZ(&obj->rotX, &obj->matrix);
+    ApplyMatrixLV(&obj->matrix, &obj->moveDelta.x, local);
     obj->pos.x += local[0];
     obj->pos.y += local[1];
     obj->pos.z += local[2];
     if (obj->scaleX == 0x1000 && obj->scaleY == obj->scaleX &&
         obj->scaleZ == obj->scaleY) {
     } else {
-        ScaleMatrix(obj, &obj->scaleX);
+        ScaleMatrix(&obj->matrix, &obj->scaleX);
     }
-    obj->moveZ = 0;
-    obj->moveY = 0;
-    obj->moveX = 0;
+    obj->moveDelta.z = 0;
+    obj->moveDelta.y = 0;
+    obj->moveDelta.x = 0;
 }
 
-s32 Actor_ProjectToScreen(ContC40 *a0) {
+s32 Actor_ProjectToScreen(Actor *a0) {
     Mat1F668 m;
-    AllocC40 *p;
-    LongVec3 *t;
+    ActorTransform *p;
+    s32 *t;
     s32 x, y;
 
     p = a0->transform;
-    t = &p->t;
-    *t = *(LongVec3 *)&p->posX;
+    t = p->matrix.t;
+    memcpy(t, &p->pos, sizeof(p->matrix.t));
     gte_SetRotMatrix(&GsWSMATRIX);
-    gte_ldclmv(&p->m[0][0]);
+    gte_ldclmv(&p->matrix.m[0][0]);
     gte_rtir();
     gte_stclmv(&m.m[0][0]);
-    gte_ldclmv(&p->m[0][1]);
+    gte_ldclmv(&p->matrix.m[0][1]);
     gte_rtir();
     gte_stclmv(&m.m[0][1]);
-    gte_ldclmv(&p->m[0][2]);
+    gte_ldclmv(&p->matrix.m[0][2]);
     gte_rtir();
     gte_stclmv(&m.m[0][2]);
     gte_SetTransMatrix(&GsWSMATRIX);
@@ -350,17 +354,17 @@ s32 Actor_ProjectToScreen(ContC40 *a0) {
     return p->screenY > y;
 }
 
-void Actor_RefreshTransform(s32 arg0) {
+void Actor_RefreshTransform(Actor *arg0) {
     Actor_UpdateTransform(arg0);
     Actor_ProjectToScreen(arg0);
 }
 
 extern void Mem_Zero(void *, s32);
 
-void Actor_InitTransform(ContC40 *a0, s32 *a1, u16 a2) {
-    AllocC40 *p;
+void Actor_InitTransform(Actor *a0, s32 *a1, s32 a2) {
+    ActorTransform *p;
     if (a0->transform == 0) {
-        a0->transform = (AllocC40 *)Mem_Alloc(0x90, 2);
+        a0->transform = Mem_Alloc(0x90, 2);
     }
     Mem_Zero(a0->transform, 0x90);
     p = a0->transform;
@@ -368,12 +372,12 @@ void Actor_InitTransform(ContC40 *a0, s32 *a1, u16 a2) {
     p->scaleY = 0x1000;
     p->scaleX = 0x1000;
     if (a1 != 0) {
-        p->posX = a1[0];
-        p->posY = a1[1];
-        p->posZ = a1[2];
+        p->pos.x = a1[0];
+        p->pos.y = a1[1];
+        p->pos.z = a1[2];
     }
     p->rotY = a2;
-    Actor_RefreshTransform((s32)a0);
+    Actor_RefreshTransform(a0);
 }
 
 void Actor_StepAxisMotion(AxisMotion *a0, s32 a1) {
@@ -394,8 +398,8 @@ void Actor_StepAxisMotion(AxisMotion *a0, s32 a1) {
     }
 }
 
-s32 Actor_ApplyAxisMotion(ContC40 *a0, s32 i) {
-    AllocC40 *p = a0->transform;
+s32 Actor_ApplyAxisMotion(Actor *a0, s32 i) {
+    ActorTransform *p = a0->transform;
     AxisMotion *e = &p->axisMotion[i];
 
     if (i != 1) {
@@ -404,52 +408,53 @@ s32 Actor_ApplyAxisMotion(ContC40 *a0, s32 i) {
         Actor_StepAxisMotion(e, 1);
     }
     if (i != 2) {
-        (&p->moveDelta.vx)[i] += e->speed >> 8;
+        (&p->moveDelta.x)[i] += e->speed >> 8;
     } else {
-        p->moveDelta.vz -= e->speed >> 8;
+        p->moveDelta.z -= e->speed >> 8;
     }
     return e->speed >> 8;
 }
 
-s32 Actor_ApplyAxisMotionRev(ContC40 *a0, s32 i) {
-    AllocC40 *p = a0->transform;
+s32 Actor_ApplyAxisMotionRev(Actor *a0, s32 i) {
+    ActorTransform *p = a0->transform;
     AxisMotion *e = &p->axisMotion[i];
 
     Actor_StepAxisMotion(e, 0);
     switch (i) {
     case 0:
     case 1:
-        (&p->moveDelta.vx)[i] -= e->speed >> 8;
+        (&p->moveDelta.x)[i] -= e->speed >> 8;
         break;
     case 2:
-        p->moveDelta.vz += e->speed >> 8;
+        p->moveDelta.z += e->speed >> 8;
         break;
     }
     return e->speed >> 8;
 }
 
-void Actor_SetAxisMotion(Ctx38 *arg0, s32 arg1, Elem12 *arg2) {
-    Elem12 *e = &arg0->buf->elems[arg1];
+void Actor_SetAxisMotion(Actor *arg0, s32 arg1, AxisMotion *arg2) {
+    AxisMotion *e = &arg0->transform->axisMotion[arg1];
     e->speed = arg2->speed;
     e->accel = arg2->accel;
     e->maxSpeed = arg2->maxSpeed;
 }
 
-void Actor_StopAxisMotion(Ctx38 *arg0, s32 arg1) {
-    Elem12 *e = &arg0->buf->elems[arg1];
+void Actor_StopAxisMotion(Actor *arg0, s32 arg1) {
+    AxisMotion *e = &arg0->transform->axisMotion[arg1];
     e->maxSpeed = 0;
     e->accel = 0;
     e->speed = 0;
 }
 
-void Gfx_CalcNormalColors(Vert6Pmv *v, ModelProjView *o) {
+void Gfx_CalcNormalColors(const GfxVectorBank *data, ActorModel *o) {
     s32 n;
     CVECTOR *c;
     s32 i;
+    const u8 *v = (const u8 *)data;
 
-    n = v->vx;
+    n = ((const GfxVectorBank *)v)->count;
     c = o->vertColors;
-    v++;
+    v += sizeof(GfxVectorBank);
     if (o->clutRow != 0) {
         for (i = 0; i < n; i++) {
             *c = o->flatColor;
@@ -460,11 +465,11 @@ void Gfx_CalcNormalColors(Vert6Pmv *v, ModelProjView *o) {
     gte_ldv0u(v);
     gte_ncs();
     gte_strgb(c);
-    v++;
+    v += sizeof(Vert6Pmv);
     for (i = 1; i < n; ) {
         gte_ldv0u(v);
         gte_ncs();
-        v++;
+        v += sizeof(Vert6Pmv);
         c++;
         i++;
         gte_strgb(c);
@@ -493,7 +498,7 @@ void Gfx_AddTrisGT3(GfxModelTriGT3 *t, s32 n, ActorModel *s, s32 mode) {
     if (mode == 1) {
         code = 0x34;
     }
-    p = (PolyGT3_20FD0 *)Sys_State.packet.work;
+    p = (PolyGT3_20FD0 *)Sys_State.packet.ptr;
     for (i = 0; i < n; i++, t++) {
         do {
             sxy[0] = xy[t->v[0]];
@@ -568,7 +573,7 @@ void Gfx_AddQuadsGT4(ModelQuadGT4 *t, s32 n, ActorModel *s, s32 mode) {
         code = 0x3C;
     }
     g = &Sys_State;
-    p = (PolyGT4_2130C *)g->packet.work;
+    p = (PolyGT4_2130C *)g->packet.ptr;
     for (i = 0; i < n; i++, t++) {
         do {
             sxy[0] = xy[t->v[0]];
@@ -621,22 +626,23 @@ void Gfx_AddQuadsGT4(ModelQuadGT4 *t, s32 n, ActorModel *s, s32 mode) {
     Sys_State.packet.addr = (s32)p;
 }
 
-s32 Gfx_ProjectModelVerts(Vert6Pmv *v, ModelProjView *o, s32 noCheck) {
+s32 Gfx_ProjectModelVerts(const GfxVectorBank *data, ActorModel *o, s32 noCheck) {
     s32 otz;
     s32 flag;
     s32 n;
-    SxyPmv *sxy;
+    GfxScreenXY *sxy;
     s32 *z;
     s32 zs;
     s32 xs;
     s32 ys;
     s32 i;
     SysState *scr;
+    const u8 *v = (const u8 *)data;
 
-    n = v->vx;
-    v++;
+    n = ((const GfxVectorBank *)v)->count;
+    v += sizeof(GfxVectorBank);
     scr = &Sys_State;
-    sxy = (SxyPmv *)o->screenXY;
+    sxy = (GfxScreenXY *)o->screenXY;
     z = o->vertOtz;
     zs = o->otzShift;
     xs = scr->centerX.s != 320;
@@ -645,11 +651,11 @@ s32 Gfx_ProjectModelVerts(Vert6Pmv *v, ModelProjView *o, s32 noCheck) {
     gte_rtps();
     gte_stsxy(sxy);
     gte_stszotz(&otz);
-    v++;
+    v += sizeof(Vert6Pmv);
     for (i = 1; i < n; ) {
         gte_ldv0u(v);
         gte_rtps();
-        v++;
+        v += sizeof(Vert6Pmv);
         i++;
         *z = otz >> zs;
         z++;
@@ -672,7 +678,7 @@ s32 Gfx_ProjectModelVerts(Vert6Pmv *v, ModelProjView *o, s32 noCheck) {
 }
 
 s32 Gfx_IsOriginOffscreen(void) {
-    SxyIso sxy;
+    GfxScreenXY sxy;
     s32 flag;
 
     gte_ldv0(Gfx_ZeroVector);
@@ -694,7 +700,7 @@ s32 Gfx_IsOriginOffscreen(void) {
     return sxy.vy > 0x110;
 }
 
-void Gfx_DrawWireTris(ModelWireTri *t, s32 n, ModelProjView *o, CVECTOR *col) {
+void Gfx_DrawWireTris(GfxModelTriGT3 *t, s32 n, ActorModel *o, CVECTOR *col) {
     s32 i;
     s32 z;
     u32 *ot;
@@ -705,7 +711,7 @@ void Gfx_DrawWireTris(ModelWireTri *t, s32 n, ModelProjView *o, CVECTOR *col) {
     Tpage21ABC *tp;
     s32 idx;
 
-    pk = (GfxModelOTag *)Sys_State.packet.work;
+    pk = (GfxModelOTag *)Sys_State.packet.ptr;
     sxy = o->screenXY;
     sz = o->vertOtz;
     idx = o->otIndex;
@@ -735,7 +741,7 @@ void Gfx_DrawWireTris(ModelWireTri *t, s32 n, ModelProjView *o, CVECTOR *col) {
     Sys_State.packet.addr = (s32)pk;
 }
 
-void Gfx_DrawWireQuads(GfxModelQuad *q, s32 n, ModelProjView *o, CVECTOR *col) {
+void Gfx_DrawWireQuads(ModelQuadGT4 *q, s32 n, ActorModel *o, CVECTOR *col) {
     s32 i;
     s32 z;
     u32 *ot;
@@ -747,10 +753,10 @@ void Gfx_DrawWireQuads(GfxModelQuad *q, s32 n, ModelProjView *o, CVECTOR *col) {
     LINE_F2 *l2;
     s32 *layer;
     Tpage21ABC *tp;
-    GfxModelQuad *last;
+    ModelQuadGT4 *last;
     s32 idx;
 
-    pk = (GfxModelOTag *)Sys_State.packet.work;
+    pk = (GfxModelOTag *)Sys_State.packet.ptr;
     sxy = o->screenXY;
     sz = o->vertOtz;
     idx = o->otIndex;

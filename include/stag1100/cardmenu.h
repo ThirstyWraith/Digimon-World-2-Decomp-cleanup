@@ -25,7 +25,7 @@ void Stg11_StateSelectSlot(Actor *arg0, Stg11MenuWork *arg1);
 void Stg11_StateWriteSave(Actor *arg0, Stg11MenuWork *arg1);
 void Stg11_StateVsPartySelect(Actor *arg0, Stg11MenuWork *arg1);
 void Stg11_StateTransferList(Actor *arg0, Stg11MenuWork *arg1);
-void Stg11_CardMenuInit(Actor *arg0, s16 arg1);
+void Stg11_CardMenuInit(Actor *arg0, s32 argument);
 void Stg11_CardMenuUpdate(Actor *arg0);
 void Stg11_CardMenuDraw(Actor *arg0);
 

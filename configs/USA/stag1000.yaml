@@ -10,8 +10,10 @@ options:
   asm_path: asm/USA/stag1000
   src_path: src/stag1000
   build_path: build/USA
-  ld_script_path: linkers/USA/stag1000.ld
-  elf_path: build/USA/stag1000.elf
+  o_path: build/USA
+  auto_link_sections: [".data", ".rodata"]
+  ld_script_path: build/USA/splat/stag1000.ld
+  elf_path: build/USA/game.elf
   ld_dependencies: False
 
   find_file_boundaries: True
@@ -68,5 +70,6 @@ segments:
       - [0x1EC0, .data, movie]
       - [0x1EF8, data, stag1000_libpress]   # PsyQ libpress .data, asm
       - [0x2078, .data, stag1000_tail]
-      - [0x2E88, .bss, movie]
+      # Retail BSS storage, independent of C declaration order.
+      - {start: 0x2E88, type: o, name: asm/USA/stag1000/retail_bss.s, section: .bss}
   - [0x2EE4]

@@ -10,18 +10,18 @@
 What it does:
   1. configs/USA/sym.main.txt: adds `NewName = 0xVA; // type:func` (or rewrites the line of an
      existing name), so a fresh splat split emits the new name.
-  2. Rewrites the identifier (whole word) in src/, include/, the normalizer manifest,
-     tools/difficult_functions and the split asm/ tree, and renames the function's
+  2. Rewrites the identifier in src/, include/ and the split asm/ tree, and renames
+     the function's
      asm/USA/main/nonmatchings/<unit>/<old>.s. The asm rewrite is exactly what a re-split with
      the new sym.main.txt would produce, without re-running splat.
 
 Stage overlays (--unit stagXXXX): all overlays load at the same address, so their func_/D_ names
 overlap each other and must never go into sym.main.txt. With --unit the name goes into
 configs/USA/sym.stagXXXX.txt and only that overlay's files are rewritten (src/ and include/ of the
-unit, its asm/ tree and linker script, manifest keys `stagXXXX:old`, difficult_functions lines
-`stagXXXX:old`). A new name must still be unique in the whole tree (overlay C includes main headers).
+unit, its asm/ tree, linker script and PsyQ symbol list). A new name must still be unique
+in the whole tree (overlay C includes main headers).
 
-Names never change bytes. Run `python tools/build_dw2.py` afterwards: a rename must keep the
+Names never change bytes. Run `make` afterwards: a rename must keep the
 build OK.
 """
 import argparse
@@ -166,10 +166,8 @@ def rewrite_tree(mapping):
     files = source_files()
     files += glob.glob(os.path.join(ROOT, "asm", "USA", "**", "*.s"), recursive=True)
     files += glob.glob(os.path.join(ROOT, "linkers", "USA", "*.txt"))
-    # overlay symbol files carry the main exe's names (tools/ovl_setup.py)
+    # Overlay symbol files also carry main executable names.
     files += glob.glob(os.path.join(ROOT, "configs", "USA", "sym.stag*.txt"))
-    files.append(os.path.join(ROOT, "tools", "asm_normalizer_manifest.json"))
-    files.append(os.path.join(ROOT, "tools", "difficult_functions"))
     files.append(os.path.join(ROOT, "configs", "USA", "psyq_funcs.txt"))
     changed = []
     for p in files:
@@ -191,7 +189,7 @@ def rewrite_tree(mapping):
 
 
 def rewrite_unit(mapping, pat):
-    """--unit: rewrite only the overlay's own files; manifest / difficult_functions by `unit:` key."""
+    """Rewrite an overlay and its unit-qualified PsyQ symbol list."""
     files = source_files(unit_only=True)
     files += glob.glob(os.path.join(ROOT, "asm", "USA", UNIT, "**", "*.s"), recursive=True)
     files += glob.glob(os.path.join(ROOT, "linkers", "USA", "%s.ld" % UNIT))
@@ -204,9 +202,7 @@ def rewrite_unit(mapping, pat):
             if not p.endswith(".s"):
                 changed.append((os.path.relpath(p, ROOT), n))
     upat = re.compile(r"(?<![\w$.])%s:(%s)(?!\w)" % (UNIT, "|".join(re.escape(o) for o in mapping)))
-    for p in (os.path.join(ROOT, "tools", "asm_normalizer_manifest.json"),
-              os.path.join(ROOT, "tools", "difficult_functions"),
-              os.path.join(ROOT, "configs", "USA", "psyq_funcs.txt")):
+    for p in (os.path.join(ROOT, "configs", "USA", "psyq_funcs.txt"),):
         if os.path.exists(p):
             text = open(p, encoding="latin1", newline="").read()
             new_text, n = upat.subn(lambda m: "%s:%s" % (UNIT, mapping[m.group(1)]), text)
@@ -264,7 +260,7 @@ def main():
         rename(old, new, syms, words)
     for p, n in rewrite_tree(dict(pairs)):
         print("  %s (%d)" % (p, n))
-    print("now run: python tools/build_dw2.py")
+    print("now run: make")
 
 
 if __name__ == "__main__":

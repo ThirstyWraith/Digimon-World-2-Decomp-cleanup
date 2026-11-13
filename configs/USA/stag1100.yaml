@@ -10,8 +10,10 @@ options:
   asm_path: asm/USA/stag1100
   src_path: src/stag1100
   build_path: build/USA
-  ld_script_path: linkers/USA/stag1100.ld
-  elf_path: build/USA/stag1100.elf
+  o_path: build/USA
+  auto_link_sections: [".data", ".rodata"]
+  ld_script_path: build/USA/splat/stag1100.ld
+  elf_path: build/USA/game.elf
   ld_dependencies: False
 
   find_file_boundaries: True
@@ -68,6 +70,6 @@ segments:
       - [0x4E74, .data, cardmenu]
       - [0x4E98, .data, vsparty]
       - [0x4ED0, .data, card]
-      - [0x5148, .bss, vsparty]
-      - [0x5270, .bss, card]
+      # Retail BSS storage, independent of C declaration order.
+      - {start: 0x5148, type: o, name: asm/USA/stag1100/retail_bss.s, section: .bss}
   - [0x5278]

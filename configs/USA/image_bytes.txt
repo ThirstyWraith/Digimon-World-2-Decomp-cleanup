@@ -1,5 +1,5 @@
 # Non-zero bytes the retail overlay images hold in the padding between uninitialised
-# globals (leftover text). A C .bss is all zeros, so tools/build_dw2.py copies these bytes
+# globals (leftover text). A C .bss is all zeros, so tools/build_data.py copies these bytes
 # from the user's disc into the linked image at the named padding symbol (shift-safe: the
 # symbol's address comes from the ELF). Nothing here is game data, only where it is.
 #

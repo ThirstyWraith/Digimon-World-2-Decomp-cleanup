@@ -37,20 +37,20 @@ void Stg40_TextObjCommand(s32 *arg) {
 
     st = -1;
     Stg40_RootState->cmdDigiId = *arg++;
-    Stg40_RootState->cmdArgs.field_0 = arg[0] - 1;
-    Stg40_RootState->cmdArgs.field_2 = arg[1] - 1;
+    Stg40_RootState->cmdArgs.values[0] = arg[0] - 1;
+    Stg40_RootState->cmdArgs.values[1] = arg[1] - 1;
     Stg40_RootState->cmdBusy = 0;
     Stg40_RootState->cmdActor = NULL;
     e = Stg40_FindEntByDigiId(Stg40_RootState->cmdDigiId);
     if (e != NULL) {
         t = e->actor;
         Stg40_RootState->cmdBusy = 1;
-        switch (Stg40_RootState->cmdArgs.field_0) {
+        switch (Stg40_RootState->cmdArgs.values[0]) {
         default:
             st = 5;
             break;
         case 0x62:
-            if (Stg40_RootState->cmdArgs.field_2 == -1) {
+            if (Stg40_RootState->cmdArgs.values[1] == -1) {
                 st = 4;
                 Stg40_RootState->cmdActor = t;
             } else {
@@ -59,7 +59,7 @@ void Stg40_TextObjCommand(s32 *arg) {
             }
             break;
         case 0x61:
-            e->targetHeading = (Stg40_RootState->cmdArgs.field_2 << 12) / 360;
+            e->targetHeading = (Stg40_RootState->cmdArgs.values[1] << 12) / 360;
             Stg40_RootState->cmdBusy = 0;
             break;
         case 0x60:

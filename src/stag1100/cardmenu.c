@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag1100/stag1100.h"
+#include "main/topmenu.h"
 #include "stag1100/cardmenu.h"
 #include "stag1100/vsparty.h"
 #include "stag1100/card.h"
@@ -8,7 +10,7 @@ Halves Stg11_PromptPos = { 0x10, 0xBA };
 Halves Stg11_StatusPos = { 0x56, 0x4E };
 Halves Stg11_TransferCountPos = { 0x61, 0xA4 };
 TaskDesc Stg11_CardMenuDesc = {
-    (TaskInitFn)Stg11_CardMenuInit, Stg11_CardMenuUpdate, Task_DefaultDestroy, Stg11_CardMenuDraw, 0x13C, 4,
+    Stg11_CardMenuInit, Stg11_CardMenuUpdate, Task_DefaultDestroy, Stg11_CardMenuDraw, 0x13C, 4,
 };
 
 /* Unnamed: empty stub, no callers, no table ref. */
@@ -16,8 +18,8 @@ void func_80063D20(void) {
 }
 
 void Stg11_ConvertCardDigi(Stg11MenuRow *arg0, Stg11CardRec *arg1) {
-    s16 *skillTbl = (s16 *)Cd_GetFileEntry(0xD28000E);
-    Stg11SpeciesRec *t = (Stg11SpeciesRec *)Cd_GetFileEntry(0xD280010);
+    s16 *skillTbl = (s16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xE));
+    Stg11SpeciesRec *t = (Stg11SpeciesRec *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x10));
     s32 i;
 
     t += Digi_GetRank(arg0->digiId);
@@ -68,7 +70,7 @@ void Stg11_ConvertCardDigi(Stg11MenuRow *arg0, Stg11CardRec *arg1) {
 
 void Stg11_ScanTransferCards(Actor *arg0, Stg11MenuWork *arg1) {
     Stg11CardRec *p = (Stg11CardRec *)Stg11_CardGetTransferBuf();
-    s16 *tbl = (s16 *)Cd_GetFileEntry(0xD28000F);
+    s16 *tbl = (s16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xF));
     Stg11MenuRow *c = arg1->transferRows;
     Stg11CardRec *rec;
     s16 maxLv;
@@ -126,9 +128,9 @@ void Stg11_ScanTransferCards(Actor *arg0, Stg11MenuWork *arg1) {
 }
 
 void Stg11_OpenTransferText(Actor *arg0, Stg11MenuWork *arg1) {
-    Halves *pos = (Halves *)Cd_GetFileEntry(0xD28000C);
+    Halves *pos = (Halves *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xC));
     Stg11MenuRow *row = arg1->transferRows;
-    TextDescHalves st;
+    TextDesc st;
     s32 i;
 
     Text_CloseArray(arg1->transferTexts, 11);
@@ -137,26 +139,26 @@ void Stg11_OpenTransferText(Actor *arg0, Stg11MenuWork *arg1) {
     st.color = 0;
     for (i = 0; i < 5; i++, row++) {
         st.pos = *pos++;
-        st.text = row->digiId == 0 ? (s32)Cd_GetFileEntry(0x1FD0098)
+        st.text = row->digiId == 0 ? (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x98))
                                     : (s32)Digi_GetDefaultName(row->digiId);
-        Text_OpenDesc(&arg1->transferTexts[i * 2], (TextDesc *)&st);
+        Text_OpenDesc(&arg1->transferTexts[i * 2], &st);
         st.pos = *pos++;
         if (row->digiId != 0 && row->transferState != 0) {
             if (row->transferState == 1) {
-                st.text = (s32)Cd_GetFileEntry(0x1FD01B2);
+                st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x1B2));
             } else {
-                st.text = (s32)Cd_GetFileEntry(0x1FD01B7);
+                st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x1B7));
             }
-            Text_OpenDesc(&arg1->transferTexts[i * 2 + 1], (TextDesc *)&st);
+            Text_OpenDesc(&arg1->transferTexts[i * 2 + 1], &st);
         }
     }
     st.pos = Stg11_TransferCountPos;
     st.text = (s32)Cd_GetFileEntry(arg1->transferRemaining + 0x1FD01BD);
-    Text_OpenDesc(&arg1->transferCountText, (TextDesc *)&st);
+    Text_OpenDesc(&arg1->transferCountText, &st);
 }
 
 void Stg11_TransferSelected(Actor *arg0, Stg11MenuWork *arg1) {
-    Stg11MenuRow *c = &arg1->transferRows[Menu_GridIndexColMajor(arg1->cursor, arg1->u6C.gridSize)];
+    Stg11MenuRow *c = &arg1->transferRows[Menu_GridIndexColMajor(arg1->cursor, arg1->grid.gridSize)];
     DigiRosterEntry *e = Save_GameStatePtr->elems;
     u8 *src;
     u8 *dst;
@@ -210,8 +212,8 @@ void Stg11_TransferSelected(Actor *arg0, Stg11MenuWork *arg1) {
 
 void Stg11_OpenSlotText(Actor *arg0, Stg11MenuWork *arg1) {
     Stg11SaveList *list = arg1->saveList;
-    Halves *pos = (Halves *)Cd_GetFileEntry(0xD28000B);
-    TextDescHalves st;
+    Halves *pos = (Halves *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xB));
+    TextDesc st;
     GameState *slot;
     s32 i;
 
@@ -223,21 +225,21 @@ void Stg11_OpenSlotText(Actor *arg0, Stg11MenuWork *arg1) {
             st.pos = *pos++;
             slot = &list->slots[i];
             st.text = (s32)slot->playerName;
-            Text_OpenDesc(&arg1->slotTexts[i * 3], (TextDesc *)&st);
+            Text_OpenDesc(&arg1->slotTexts[i * 3], &st);
             st.pos = *pos++;
-            st.text = (s32)Cd_GetFileEntry(((s16 *)Cd_GetFileEntry(0x513000F))[slot->rankTitleSet * 11 + slot->rank] + 0x1FD0000);
-            Text_OpenDesc(&arg1->slotTexts[i * 3 + 1], (TextDesc *)&st);
+            st.text = (s32)Cd_GetFileEntry(((s16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xF)))[slot->rankTitleSet * 11 + slot->rank] + 0x1FD0000);
+            Text_OpenDesc(&arg1->slotTexts[i * 3 + 1], &st);
         } else {
             st.pos = *pos++;
-            st.text = (s32)Cd_GetFileEntry(0x1FD0098);
-            Text_OpenDesc(&arg1->slotTexts[i * 3], (TextDesc *)&st);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x98));
+            Text_OpenDesc(&arg1->slotTexts[i * 3], &st);
             st.pos = *pos++;
-            Text_OpenDesc(&arg1->slotTexts[i * 3 + 1], (TextDesc *)&st);
+            Text_OpenDesc(&arg1->slotTexts[i * 3 + 1], &st);
         }
         st.pos = *pos++;
         do {
-            st.text = (s32)Cd_GetFileEntry(0x1FD005F);
-            Text_OpenDesc(&arg1->slotTexts[i * 3 + 2], (TextDesc *)&st);
+            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x5F));
+            Text_OpenDesc(&arg1->slotTexts[i * 3 + 2], &st);
         } while (0);
     }
 }
@@ -248,7 +250,7 @@ void Stg11_CloseSlotText(Actor *arg0, Stg11MenuWork *arg1) {
 }
 
 void Stg11_SetStatusMsg(Stg11MenuWork *arg0, s32 arg1) {
-    TextDescHalves st;
+    TextDesc st;
 
     if (arg1 == 0) {
         Text_Close(&arg0->statusText);
@@ -257,12 +259,12 @@ void Stg11_SetStatusMsg(Stg11MenuWork *arg0, s32 arg1) {
         st.packedStyle = 0x80;
         st.color = 0;
         st.text = (s32)Cd_GetFileEntry(arg1 + 0x1FD0000);
-        Text_OpenDesc(&arg0->statusText, (TextDesc *)&st);
+        Text_OpenDesc(&arg0->statusText, &st);
     }
 }
 
 void Stg11_SetPromptMsg(Stg11MenuWork *arg0, s32 arg1, s32 arg2) {
-    TextDescHalves st;
+    TextDesc st;
 
     if (arg1 == 0) {
         Text_Close(&arg0->promptText);
@@ -271,7 +273,7 @@ void Stg11_SetPromptMsg(Stg11MenuWork *arg0, s32 arg1, s32 arg2) {
         st.packedStyle = arg2 - 0x80;
         st.color = 0;
         st.text = (s32)Cd_GetFileEntry(arg1 + 0x1FD0000);
-        Text_OpenDesc(&arg0->promptText, (TextDesc *)&st);
+        Text_OpenDesc(&arg0->promptText, &st);
     }
 }
 
@@ -669,9 +671,9 @@ void Stg11_StateSelectSlot(Actor *arg0, Stg11MenuWork *arg1) {
         Task_NextState2(arg0);
         break;
     case 1:
-        if (Menu_MoveGridCursor(arg1->cursor, arg1->u6C.gridSize, arg1->padIndex) == 0) {
+        if (Menu_MoveGridCursor(arg1->cursor, arg1->grid.gridSize, arg1->padIndex) == 0) {
             if (Pad_State[arg1->padIndex].cross > 0) {
-                idx = Menu_GridIndexColMajor(arg1->cursor, arg1->u6C.gridSize);
+                idx = Menu_GridIndexColMajor(arg1->cursor, arg1->grid.gridSize);
                 if (arg1->isLoad == 0) {
                     if (list->used[idx] == 0) {
                         list->used[idx] = Sys_State.prevGameMode;
@@ -735,7 +737,7 @@ void Stg11_StateSelectSlot(Actor *arg0, Stg11MenuWork *arg1) {
         r = Text_WaitYesNo(arg1->promptText);
         if (r != -1) {
             if (r == 1) {
-                idx2 = Menu_GridIndexColMajor(arg1->cursor, arg1->u6C.gridSize);
+                idx2 = Menu_GridIndexColMajor(arg1->cursor, arg1->grid.gridSize);
                 list->used[idx2] = Sys_State.prevGameMode;
                 *(list->slots + idx2) = *Save_GameStatePtr;
                 Stg11_OpenSlotText(arg0, arg1);
@@ -794,7 +796,7 @@ void Stg11_StateWriteSave(Actor *arg0, Stg11MenuWork *arg1) {
 }
 
 void Stg11_StateVsPartySelect(Actor *arg0, Stg11MenuWork *arg1) {
-    s32 *slot = (s32 *)arg0->u34.children;
+    Actor **slot = arg0->children;
     DigiRosterEntry *d;
     u8 *src;
     u8 *dst;
@@ -805,9 +807,9 @@ void Stg11_StateVsPartySelect(Actor *arg0, Stg11MenuWork *arg1) {
     }
     if (Stg11_WatchCardRemoved(arg0, arg1) != 0) {
         if (*slot != 0) {
-            Task_SetState0((Actor *)*slot, 2);
+            Task_SetState0(*slot, 2);
         }
-        Text_PrintIdList((s32 *)arg1, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0xD280006, arg1->menuKind - 1), 0);
+        Text_PrintIdList((s32 *)arg1, Cd_GetFileEntrySubPtr(0xD280006, arg1->menuKind - 1), 0);
         Stg11_CloseSlotText(arg0, arg1);
         arg1->fade = 0x1000;
         return;
@@ -850,7 +852,7 @@ void Stg11_StateVsPartySelect(Actor *arg0, Stg11MenuWork *arg1) {
         break;
     case 3:
         if (Math_RampToOne(arg0, &arg1->fade) == 0) {
-            Text_PrintIdList((s32 *)arg1, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0xD280006, arg1->menuKind - 1), 2);
+            Text_PrintIdList((s32 *)arg1, Cd_GetFileEntrySubPtr(0xD280006, arg1->menuKind - 1), 2);
             Task_SetState1(arg0, 7);
         }
         break;
@@ -872,7 +874,7 @@ void Stg11_StateTransferList(Actor *arg0, Stg11MenuWork *arg1) {
     case 0:
     default:
         arg1->listMode = 2;
-        arg1->u6C.gridSize[1] = 5;
+        arg1->grid.gridSize[1] = 5;
         Stg11_SetStatusMsg(arg1, 0);
         Stg11_ScanTransferCards(arg0, arg1);
         Stg11_OpenTransferText(arg0, arg1);
@@ -883,7 +885,7 @@ void Stg11_StateTransferList(Actor *arg0, Stg11MenuWork *arg1) {
         Task_NextState2(arg0);
         break;
     case 2:
-        if (Menu_MoveGridCursor(arg1->cursor, arg1->u6C.gridSize, arg1->padIndex) == 0) {
+        if (Menu_MoveGridCursor(arg1->cursor, arg1->grid.gridSize, arg1->padIndex) == 0) {
             if (Pad_State[arg1->padIndex].cross > 0) {
                 Stg11_TransferSelected(arg0, arg1);
             } else if (Pad_State[arg1->padIndex].triangle > 0) {
@@ -911,7 +913,8 @@ void Stg11_StateTransferList(Actor *arg0, Stg11MenuWork *arg1) {
 /* Memory card file names: Japanese data-transfer file, USA save file. */
 const u8 Stg11_TransferFileName[] = "BISLPSP028001";
 const u8 Stg11_SaveFileName[] = "BASLUS-01193 DMW2";
-void Stg11_CardMenuInit(Actor *arg0, s16 arg1) {
+void Stg11_CardMenuInit(Actor *arg0, s32 argument) {
+    s16 arg1 = (s16)argument;
     Stg11MenuWork *w = (Stg11MenuWork *)arg0->work;
 
     w->menuKind = arg1;
@@ -935,7 +938,7 @@ void Stg11_CardMenuUpdate(Actor *arg0) {
     switch (arg0->stateLevel0) {
     case 0:
     default:
-        w->u6C.layout = ((MenuGridLayout *)Cd_GetFileEntry(0xD280005))[w->menuKind - 1];
+        w->grid = ((MenuGridLayout *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x5)))[w->menuKind - 1];
         Mem_FillWordsNeg1((s32 *)w, 0x1A);
         Task_NextState0(arg0);
         break;
@@ -944,7 +947,7 @@ void Stg11_CardMenuUpdate(Actor *arg0) {
         case 0:
         default:
             if (Math_RampToOne(arg0, &w->fade) == 0) {
-                Text_PrintIdList((s32 *)w, (TextIdListEntry *)Cd_GetFileEntrySubPtr(0xD280006, w->menuKind - 1), 2);
+                Text_PrintIdList((s32 *)w, Cd_GetFileEntrySubPtr(0xD280006, w->menuKind - 1), 2);
                 w->pendingPromptMsg = 0;
                 Stg11_SetStatusMsg(w, w->isTransfer ? 0x1AD : 0x16B);
                 Task_SetState1(arg0, 3);
@@ -1023,32 +1026,32 @@ void Stg11_CardMenuDraw(Actor *arg0) {
     s32 h;
 
     if (w->fade != 0) {
-        ids = (s32 *)Cd_GetFileEntry(0xD280007);
+        ids = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x7));
         for (i = 0; ids[i] != 0; i++) {
             parts = (GfxPart *)Cd_GetFileEntry(ids[i]);
             switch (i) {
             case 0:
-                tbl = (s32 *)Cd_GetFileEntry(0xD280008);
+                tbl = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x8));
                 bit = (w->listMode == 2) << 4;
-                Gfx_HidePartsByMask((GfxPartMaskView *)parts, tbl[w->menuKind - 1] & ~bit);
+                Gfx_HidePartsByMask((GfxPart *)parts, tbl[w->menuKind - 1] & ~bit);
                 break;
             case 1:
-                tbl = (s32 *)Cd_GetFileEntry(0xD280009);
+                tbl = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x9));
                 m1 = tbl[w->listMode];
                 if (w->progressMode == 0) {
                     m1 |= 0x20;
                 }
-                Gfx_HidePartsByMask((GfxPartMaskView *)parts, m1);
+                Gfx_HidePartsByMask((GfxPart *)parts, m1);
                 if (w->listMode == 1) {
-                    Menu_SetPartsGridPos(parts, 2, (s32 *)w->cursor, w->u6C.gridSize);
+                    Menu_SetPartsGridPos(parts, 2, w->cursor, &w->grid);
                     Gfx_SetPartsPalette(parts, 2, (arg0->elapsed >> 2) & 3);
                 }
                 if (w->listMode == 2) {
-                    Menu_SetPartsGridPos(parts, 0x10, (s32 *)w->cursor, w->u6C.gridSize);
+                    Menu_SetPartsGridPos(parts, 0x10, w->cursor, &w->grid);
                 }
                 break;
             default:
-                tblA = (s32 *)Cd_GetFileEntry(0xD28000A);
+                tblA = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xA));
                 list = w->saveList;
                 mask = -1;
                 if (w->listMode == 1) {
@@ -1067,10 +1070,10 @@ void Stg11_CardMenuDraw(Actor *arg0) {
                         Gfx_SetPartsNumber(parts, 0x20, -4, 0);
                     }
                 }
-                Gfx_HidePartsByMask((GfxPartMaskView *)parts, mask);
+                Gfx_HidePartsByMask((GfxPart *)parts, mask);
                 break;
             }
-            Gfx_SetPartsScale((GfxPartScaleView *)parts, 0x1000, w->fade);
+            Gfx_SetPartsScale((GfxPart *)parts, 0x1000, w->fade);
             Gfx_DrawParts(parts);
         }
     }

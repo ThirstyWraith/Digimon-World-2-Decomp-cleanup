@@ -1,14 +1,17 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag3000/stag3000.h"
+#include "stag3000/banner.h"
 
-/* Task callbacks the descriptors below need (defined further down). */
-void Stg30_BannerInit(Actor *a0, s32 a1);
-void Stg30_BannerUpdate(Actor *a0);
-void Stg30_BannerDraw(Actor *a0);
 
-s32 Stg30_BannerParts[] = { 0x01A10001, 0x01A10012, 0x01A1001F, 0x01A10013 };
+s32 Stg30_BannerParts[] = {
+    CD_ENTRY(CD_FILE_FIGHT000, 0x1),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x12),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x1F),
+    CD_ENTRY(CD_FILE_FIGHT000, 0x13),
+};
 TaskDesc Stg30_BannerDesc = {
-    (TaskInitFn)Stg30_BannerInit, Stg30_BannerUpdate, Task_DefaultDestroy, Stg30_BannerDraw, 0, 0,
+    Stg30_BannerInit, Stg30_BannerUpdate, Task_DefaultDestroy, Stg30_BannerDraw, 0, 0,
 };
 
 void Stg30_BannerInit(Actor *a0, s32 a1) {
@@ -41,18 +44,18 @@ case 2: break;
 }
 
 void Stg30_BannerDraw(Actor *a0) {
-    Stg30Part *p = (Stg30Part *)Cd_GetFileEntry(Stg30_BannerParts[a0->param]);
-    Stg30Part *q;
+    GfxPart *p = (GfxPart *)Cd_GetFileEntry(Stg30_BannerParts[a0->param]);
+    GfxPart *q;
 
     for (q = p; q->fileId != 0; q++) {
         q->palette = Math_CycleRange(a0->elapsed, 4, 0, 7);
     }
     if (a0->param == 3) {
         if (Stg30_Battle.fromCity != 0) {
-            Gfx_HidePartsByMask((GfxPartMaskView *)p, 1);
+            Gfx_HidePartsByMask(p, 1);
         } else {
-            Gfx_HidePartsByMask((GfxPartMaskView *)p, 2);
+            Gfx_HidePartsByMask(p, 2);
         }
     }
-    Gfx_DrawParts((EntA0 *)p);
+    Gfx_DrawParts(p);
 }

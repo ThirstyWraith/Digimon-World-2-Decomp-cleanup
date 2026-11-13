@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/gamedata.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -26,6 +28,7 @@
 #include "main/texslot.h"
 #include "main/parts.h"
 #include "main/digibase.h"
+#include "main/digidata.h"
 
 u8 Digi_GetEvolutionTarget(s32 id, s32 val) {
     DigiBaseData *e = Digi_FindBaseData(id);
@@ -45,44 +48,43 @@ u8 Digi_GetEvolutionTarget(s32 id, s32 val) {
     return e->rangeValues[i];
 }
 
-Ent1DB18 *Enemy_FindSetById(s32 id) {
-    Rec1DB18 *p = (Rec1DB18 *)Cd_GetFileOrNull(0xC6F);
+EnemySet *Enemy_FindSetById(s32 id) {
+    EnemySet *p = (EnemySet *)Cd_GetFileOrNull(CD_FILE_ENEMYSET);
 
     while (1) {
-        if (p->id == 0) {
+        if (p->u0.h.id == 0) {
             break;
         }
-        if (p->id == id) {
-            return (Ent1DB18 *)p;
+        if (p->u0.h.id == id) {
+            return p;
         }
         p++;
     }
     return 0;
 }
 
-void Enemy_GetSetSummary(void *a0, Out1DB68 *out) {
-    Ent1DB18 *src = Enemy_FindSetById(a0);
-    Ent1DB18 *p;
+void Enemy_GetSetSummary(s32 id, EnemySetSummary *out) {
+    EnemySet *src = Enemy_FindSetById(id);
+    EnemySet *p;
     s32 i;
     out->mapDigiId = src->u0.h.mapDigiId;
-    out->aiType = ((s32)src->u0.field_0 << 20) >> 28;
-    out->paceType = ((s32)src->u0.field_0 << 16) >> 28;
+    out->aiType = (s32)((u32)src->u0.field_0 << 20) >> 28;
+    out->paceType = (s32)((u32)src->u0.field_0 << 16) >> 28;
     out->likedGift = src->u4.likedGift;
     out->useDungeonBgm = (src->u4.field_4 >> 8) & 0xF;
     out->isBossFight = (src->u4.field_4 >> 12) & 0xF;
     p = src;
     out->pointsPerLevel = p->u4.h.pointsPerLevel;
     {
-        DigiInitRow *row = (DigiInitRow *)p;
         for (i = 0; i < 3; i++) {
-            out->digiIds[i] = row[i].digiId;
-            out->levels[i] = row[i].level;
+            out->digiIds[i] = p->rows[i].digiId;
+            out->levels[i] = p->rows[i].level;
         }
     }
 }
 
 void Digi_InitFromTable(s32 a0, s32 a1, DigiRosterEntry *e) {
-    DigiInitRow *r = (DigiInitRow *)Enemy_FindSetById(a0);
+    EnemySet *r = Enemy_FindSetById(a0);
     u8 *name;
     s32 i;
 
@@ -96,24 +98,22 @@ void Digi_InitFromTable(s32 a0, s32 a1, DigiRosterEntry *e) {
     Mem_Zero(e, 0x5C);
     e->state = 2;
     {
-        DigiInitRow *row = &r[a1];
-        e->digiId = row->digiId;
-        e->hp = e->maxHp = row->hp;
-        e->mp = e->maxMp = row->mp;
+        e->digiId = r->rows[a1].digiId;
+        e->hp = e->maxHp = r->rows[a1].hp;
+        e->mp = e->maxMp = r->rows[a1].mp;
     }
     name = Digi_GetDefaultName(e->digiId);
     for (i = 0; i < 14; i++) {
         e->name[i] = name[i];
     }
     {
-        DigiInitRow *row = &r[a1];
-        e->level = row->level;
-        e->attack = row->attack;
-        e->defense = row->defense;
-        e->speed = row->speed;
-        e->skills[0] = row->skill0;
-        e->skills[1] = row->skill1;
-        e->skills[2] = row->skill2;
+        e->level = r->rows[a1].level;
+        e->attack = r->rows[a1].attack;
+        e->defense = r->rows[a1].defense;
+        e->speed = r->rows[a1].speed;
+        e->skills[0] = r->rows[a1].attr0;
+        e->skills[1] = r->rows[a1].attr1;
+        e->skills[2] = r->rows[a1].attr2;
     }
     e->maxLevel = Digi_CalcMaxLevel(e->level);
     if (e->level == 1) {
@@ -123,8 +123,8 @@ void Digi_InitFromTable(s32 a0, s32 a1, DigiRosterEntry *e) {
     }
 }
 
-void Enemy_InitRosterEntry(s32 a0, s32 a1, DigiRosterEntry *e, Out1DDA8 *o) {
-    Tbl1DDA8 *t = (Tbl1DDA8 *)Enemy_FindSetById(a0);
+void Enemy_InitRosterEntry(s32 a0, s32 a1, DigiRosterEntry *e, EnemyAi *o) {
+    EnemySet *t = Enemy_FindSetById(a0);
     u8 *name;
     s32 i;
 
@@ -155,9 +155,9 @@ void Enemy_InitRosterEntry(s32 a0, s32 a1, DigiRosterEntry *e, Out1DDA8 *o) {
         for (i = 3; i < 12; i++) {
             e->skills[i] = 0;
         }
-        o->skill0 = t->rows[a1].attr0;
-        o->skill1 = t->rows[a1].attr1;
-        o->skill2 = t->rows[a1].attr2;
+        o->skillIds[0] = t->rows[a1].attr0;
+        o->skillIds[1] = t->rows[a1].attr1;
+        o->skillIds[2] = t->rows[a1].attr2;
         o->actionKinds[0] = t->rows[a1].aiRules[0][1];
         o->actionKinds[1] = t->rows[a1].aiRules[1][1];
         o->actionKinds[2] = t->rows[a1].aiRules[2][1];
@@ -174,10 +174,8 @@ void Enemy_InitRosterEntry(s32 a0, s32 a1, DigiRosterEntry *e, Out1DDA8 *o) {
     }
 }
 
-ItemTableEntry *Item_FindById(arg0)
-s32 arg0;
-{
-    s16 *p = (s16 *)Cd_GetFileEntry(0x45E0000);
+ItemTableEntry *Item_FindById(s32 arg0) {
+    s16 *p = (s16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_ITEMDATA, 0x0));
     while (*p != 0) {
         if (*p == arg0) {
             return (ItemTableEntry *)p;
@@ -188,12 +186,12 @@ s32 arg0;
 }
 
 s32 Item_GetNameText(s32 arg0) {
-    s32 base = Cd_GetFileOrNull(0x45E);
+    s32 base = Cd_GetFileOrNull(CD_FILE_ITEMDATA);
     return Item_FindById(arg0)->nameOffset + base;
 }
 
 s32 Item_GetDescText(s32 arg0) {
-    s32 base = Cd_GetFileOrNull(0x45E);
+    s32 base = Cd_GetFileOrNull(CD_FILE_ITEMDATA);
     return Item_FindById(arg0)->descOffset + base;
 }
 
@@ -209,13 +207,13 @@ s32 Item_CheckId(s32 itemId) {
     return Item_FindById(itemId) != 0 ? 0 : -1;
 }
 
-s32 func_8001E134(void) {
-    return Item_FindById()->u0.field_0 >> 30;
+s32 func_8001E134(s32 itemId) {
+    return Item_FindById(itemId)->u0.field_0 >> 30;
 }
 
 /* Unnamed: ITEMDATA word0 bits 28-29, values 0/2/3, no callers. */
-s32 func_8001E158(void) {
-    return (Item_FindById()->u0.field_0 >> 28) & 3;
+s32 func_8001E158(s32 itemId) {
+    return (Item_FindById(itemId)->u0.field_0 >> 28) & 3;
 }
 
 s32 Item_GetPrice(s32 itemId) {
@@ -227,7 +225,7 @@ u8 Item_GetBodyMask(s32 itemId) {
 }
 
 s32 Item_GetTableIndex(s32 id) {
-    ItemTableEntry *p = (ItemTableEntry *)Cd_GetFileEntry(0x45E0000);
+    ItemTableEntry *p = (ItemTableEntry *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_ITEMDATA, 0x0));
     s32 i = 0;
 
     while (p->u0.id != 0) {
@@ -241,7 +239,7 @@ s32 Item_GetTableIndex(s32 id) {
 }
 
 s32 Item_GetIdAtIndex(s32 a0) {
-    s16 *p = (s16 *)Cd_GetFileEntry(0x45E0000);
+    s16 *p = (s16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_ITEMDATA, 0x0));
     s32 i;
     s32 r;
     for (i = 0; i < a0; i++) {

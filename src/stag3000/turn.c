@@ -1,14 +1,6 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/banner.h"
-#include "stag3000/fightbg.h"
-#include "stag3000/actionload.h"
-#include "stag3000/commandinput.h"
-#include "stag3000/commandmenu.h"
-#include "stag3000/itemmenu.h"
-#include "stag3000/skillmenu.h"
-#include "stag3000/targetselect.h"
-#include "stag3000/battle.h"
+#include "stag3000/turn.h"
 
 s32 Stg30_StatusWearOff4Masks[] = { 2, 4, 0x40, 0 };
 u16 Stg30_StatusWearOff4Labels[] = { 4, 6, 0x203, 0 };
@@ -17,14 +9,14 @@ s32 Stg30_StatusWearOff3Masks[] = {
 };
 u16 Stg30_StatusWearOff3Labels[] = { 0xD, 0x10D, 0x1C, 0x1E, 0x20, 0x102, 0x104, 0x106, 0x108, 0x10A };
 
-s32 Stg30_AiCanUseAction(s32 idx, s32 i, Stg30EnemyAi *p) {
+s32 Stg30_AiCanUseAction(s32 idx, s32 i, EnemyAi *p) {
     s32 v = p->actionKinds[i];
 
     switch (v) {
     case 1:
     case 2:
     case 3:
-        if (Stg30_Battle.digis[idx].mp >= Skill_GetMpCost(p->skillIds[i])) {
+        if (Stg30_Battle.digis[idx].mp >= Skill_GetMpCost(Enemy_GetAiSkill(p, i))) {
             return 1;
         }
     case 4:
@@ -228,9 +220,9 @@ void Stg30_AiChooseEnemyTurns(void) {
     s32 col;
 
     for (col = 3; col < 6; col++) {
-        DigiRosterEntry *d = &((Stg30SlotBlk *)Stg30_BattleDigis)->digis[col];
-        Stg30EnemyAi *p = &((Stg30SlotBlk *)Stg30_BattleDigis)->lists[col];
-        Stg30Turn *out = &((Stg30SlotBlk *)Stg30_BattleDigis)->sub[col];
+        DigiRosterEntry *d = &Stg30_Battle.digis[col];
+        EnemyAi *p = &Stg30_Battle.enemyAi[col];
+        Stg30Turn *out = &Stg30_Battle.turns[col];
         s32 i;
 
         if (d->hp != 0) {

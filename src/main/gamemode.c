@@ -1,5 +1,8 @@
 #include "common.h"
+#include "file_ids.h"
+#include "string.h"
 #include "main/game.h"
+#include "main/gamemode.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -12,10 +15,18 @@ s32 Ovl_CurrentId = -1;
 
 /* Task callbacks the descriptors below name (defined further down). */
 void Sys_GameModeTask(Actor *a0);
-void Sys_GameModeDestroy(void);
+void Sys_GameModeDestroy(Actor *arg0);
 /* CD file id of each overlay (Ovl_Load), indexed by overlay id. */
-s32 Ovl_FileIds[] = { 0x190, 0x19A, 0x192, 0x191, 0x193, 0xD1E, 0xD4D };
-TaskDesc Sys_GameModeDesc = { 0, Sys_GameModeTask, (TaskFn)Sys_GameModeDestroy, 0, 0, 4 };
+s32 Ovl_FileIds[] = {
+    CD_FILE_STAG0000,
+    CD_FILE_STAG4000,
+    CD_FILE_STAG2000,
+    CD_FILE_STAG1000,
+    CD_FILE_STAG3000,
+    CD_FILE_STAG1100,
+    CD_FILE_STAG3500,
+};
+TaskDesc Sys_GameModeDesc = { 0, Sys_GameModeTask, Sys_GameModeDestroy, 0, 0, 4 };
 
 /* Ovl_FileIds[id] (Cd file ids, matched by LBA + sector count):
  * 0 STAG0000, 1 STAG4000, 2 STAG2000, 3 STAG1000, 4 STAG3000, 5 STAG1100, 6 STAG3500.
@@ -41,12 +52,11 @@ s32 Ovl_GetCurrentId(void) {
 }
 
 extern void Ovl_Load(s32);
-extern void Task_Create(u32, s32 *, s32);
 extern s32 Snd_AnySlotLoading(void);
 
 void Sys_GameModeTask(Actor *a0) {
     s32 st = a0->stateLevel0;
-    s32 t = a0->u34.children;
+    Actor **t = a0->children;
     switch (st) {
     case 0:
     default:
@@ -67,6 +77,6 @@ void Sys_GameModeTask(Actor *a0) {
     }
 }
 
-void Sys_GameModeDestroy(void) {
-    Task_Free();
+void Sys_GameModeDestroy(Actor *arg0) {
+    Task_Free(arg0);
 }

@@ -1,0 +1,11 @@
+# Only the toolchain inputs enter the image. Source and discs are mounted later.
+**
+!Dockerfile
+!requirements.txt
+!tools/
+!tools/linux/
+!tools/linux/gcc-2.8.1-psx/
+!tools/linux/gcc-2.8.1-psx/cc1
+!tools/linux/mkpsxiso/
+!tools/linux/mkpsxiso/mkpsxiso
+!tools/linux/mkpsxiso/dumpsxiso

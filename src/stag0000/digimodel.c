@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag0000/stag0000.h"
+#include "stag0000/digimodel.h"
 #include "stag0000/stag0000_funcs.h"
 #include "stag0000/scrollview.h"
 #include "stag0000/dungsel.h"
@@ -11,18 +12,19 @@
 #include "stag0000/groupview.h"
 
 /* Task callbacks of this unit (defined further down; the descriptor comes first). */
-void Stg00_DigiModelInit(Actor *arg0, Stg00ModelArg *arg1);
+void Stg00_DigiModelInit(Actor *arg0, s32 argument);
 void Stg00_DigiModelTask(Actor *arg0);
 void Stg00_DigiModelDraw(Actor *arg0);
 
-Elem12 Stg00_HitReactHop1Motion = { -0x18000, 0x2666, 0x320000 };
-Elem12 Stg00_HitReactHop2Motion = { -0x14000, 0x2666, 0x320000 };
-Elem12 Stg00_HitReactPushMotion = { 0x18000, -0x2000, 0x320000 };
+AxisMotion Stg00_HitReactHop1Motion = { -0x18000, 0x2666, 0x320000 };
+AxisMotion Stg00_HitReactHop2Motion = { -0x14000, 0x2666, 0x320000 };
+AxisMotion Stg00_HitReactPushMotion = { 0x18000, -0x2000, 0x320000 };
 TaskDesc Stg00_DigiModelDesc = {
-    (TaskInitFn)Stg00_DigiModelInit, Stg00_DigiModelTask, Task_DefaultDestroy, Stg00_DigiModelDraw, 0x30, 0x18,
+    Stg00_DigiModelInit, Stg00_DigiModelTask, Task_DefaultDestroy, Stg00_DigiModelDraw, 0x30, 0x18,
 };
 
-void Stg00_DigiModelInit(Actor *arg0, Stg00ModelArg *arg1) {
+void Stg00_DigiModelInit(Actor *arg0, s32 argument) {
+    Stg00ModelArg * arg1 = (Stg00ModelArg *)argument;
     Stg00ModelWork *w;
 
     arg0->digiId = arg1->digiId;
@@ -33,8 +35,8 @@ void Stg00_DigiModelInit(Actor *arg0, Stg00ModelArg *arg1) {
 }
 
 void Stg00_SpawnSkillCastFx(Actor *arg0, s32 arg1) {
-    Stg00SpawnWork *w = (Stg00SpawnWork *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
+    Actor **slot = arg0->children;
     Stg00TaskArgs args;
     s16 a[3];
     s16 b[3];
@@ -51,9 +53,9 @@ void Stg00_SpawnSkillCastFx(Actor *arg0, s32 arg1) {
             args.field_0 = a[i];
             args.field_4 = b[i];
             args.field_14 = w->facing;
-            args.field_8 = w->homeX;
-            args.field_C = w->homeY;
-            args.field_10 = w->homeZ;
+            args.field_8 = w->homePos.x;
+            args.field_C = w->homePos.y;
+            args.field_10 = w->homePos.z;
             args.field_18 = 0x78;
             switch (i) {
             case 0:
@@ -82,8 +84,8 @@ void Stg00_SpawnSkillCastFx(Actor *arg0, s32 arg1) {
 }
 
 void Stg00_SpawnSkillHitFx(Actor *arg0) {
-    Stg00SpawnWork *w = (Stg00SpawnWork *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
+    Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
+    Actor **slot = arg0->children;
     Stg00TaskArgs args;
     s16 a[3];
     s16 b[3];
@@ -95,9 +97,9 @@ void Stg00_SpawnSkillHitFx(Actor *arg0) {
             args.field_0 = a[i];
             args.field_4 = b[i];
             args.field_14 = w->facing;
-            args.field_8 = w->homeX;
-            args.field_C = w->homeY;
-            args.field_10 = w->homeZ;
+            args.field_8 = w->homePos.x;
+            args.field_C = w->homePos.y;
+            args.field_10 = w->homePos.z;
             args.field_18 = 0x3C;
             switch (i) {
             case 0:
@@ -115,7 +117,7 @@ void Stg00_SpawnSkillHitFx(Actor *arg0) {
 }
 
 void Stg00_HitReactUpdate(Actor *arg0, s32 arg1, s32 arg2) {
-    Stg00Xform *t = (Stg00Xform *)arg0->u38.ptr38;
+    ActorTransform *t = arg0->transform;
 
     if (arg0->stateLevel3 == 0 && arg0->stateLevel4 == 0) {
         Actor_StopAxisMotion(arg0, 1);
@@ -141,10 +143,10 @@ void Stg00_HitReactUpdate(Actor *arg0, s32 arg1, s32 arg2) {
             Task_NextState4(arg0);
             return;
         case 1:
-            if (t->posY > 0) {
+            if (t->pos.y > 0) {
                 Actor_StopAxisMotion(arg0, 1);
-                t->posY = 0;
-                t->moveDeltaY = 0;
+                t->pos.y = 0;
+                t->moveDelta.y = 0;
                 Task_NextState3(arg0);
             }
             return;
@@ -162,10 +164,10 @@ void Stg00_HitReactUpdate(Actor *arg0, s32 arg1, s32 arg2) {
             Task_NextState4(arg0);
             return;
         case 1:
-            if (t->posY > 0) {
+            if (t->pos.y > 0) {
                 Actor_StopAxisMotion(arg0, 1);
-                t->posY = 0;
-                t->moveDeltaY = 0;
+                t->pos.y = 0;
+                t->moveDelta.y = 0;
                 Task_NextState3(arg0);
             }
             return;
@@ -225,20 +227,20 @@ void Stg00_HitReactUpdate(Actor *arg0, s32 arg1, s32 arg2) {
 }
 
 void Stg00_ResetToHomePos(Actor *arg0) {
-    Stg00ModelHomeView *w = (Stg00ModelHomeView *)arg0->work;
-    ActorTransformView *t = arg0->u38.ptr38;
-    t->posX = w->homeX;
-    t->posY = w->homeY;
-    t->posZ = w->homeZ;
+    Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
+    ActorTransform *t = arg0->transform;
+    t->pos.x = w->homePos.x;
+    t->pos.y = w->homePos.y;
+    t->pos.z = w->homePos.z;
 }
 
 void Stg00_DigiModelTask(Actor *arg0) {
-    Stg00ModelWorkX *w = (Stg00ModelWorkX *)arg0->work;
-    s32 *slot = (s32 *)arg0->u34.children;
-    Stg00ModelFade *m;
+    Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
+    Actor **slot = arg0->children;
+    ActorModel *m;
     Stg00TaskArg1 a1;
     Stg00TaskArgs3 a3;
-    s32 *p;
+    SkillShotXa *p;
     s32 k;
 
     switch (arg0->stateLevel0) {
@@ -247,7 +249,7 @@ void Stg00_DigiModelTask(Actor *arg0) {
         Gfx_AttachModel(arg0, w->modelFile)->otIndex = 3;
         Anim_SetModelAnim(arg0, 0);
         a1.owner = (s32)arg0;
-        Task_Create(6, (s32 *)arg0->u34.children, (s32)&a1);
+        Task_Create(6, arg0->children, (s32)&a1);
         w->drawTex = 1;
         w->drawWire = 0;
         Task_NextState0(arg0);
@@ -309,7 +311,7 @@ void Stg00_DigiModelTask(Actor *arg0) {
             break;
         case 6:
         case 7:
-            w = (Stg00ModelWorkX *)arg0->work;
+            w = (Stg00ModelWork *)arg0->work;
             w->subFrame += Sys_State.frameDelta;
             while (w->subFrame >= 2) {
                 w->subFrame -= 2;
@@ -317,50 +319,50 @@ void Stg00_DigiModelTask(Actor *arg0) {
             }
             break;
         case 8:
-            m = (Stg00ModelFade *)arg0->model;
+            m = arg0->model;
             switch (arg0->stateLevel2) {
             case 0:
             default:
                 w->drawWire = 1;
                 m->clutRow = 1;
-                m->tpageBits = 0x20;
-                m->flatR = m->flatG = m->flatB = 0x7C;
+                m->tpageFlags = 0x20;
+                m->flatColor.r = m->flatColor.g = m->flatColor.b = 0x7C;
                 w->wireColor.r = w->wireColor.g = w->wireColor.b = 0;
                 Task_NextState2(arg0);
                 break;
             case 1:
-                if (m->flatR == 0) {
+                if (m->flatColor.r == 0) {
                     m->clutRow = 0;
-                    m->tpageBits = 0;
+                    m->tpageFlags = 0;
                     w->drawTex = 0;
                     w->wireColor.g = 0xFF;
                     Task_SetState0(arg0, 1);
                 } else {
-                    m->flatG = m->flatB = (m->flatR -= 4);
+                    m->flatColor.g = m->flatColor.b = (m->flatColor.r -= 4);
                     w->wireColor.g += 8;
                 }
                 break;
             }
             break;
         case 9:
-            m = (Stg00ModelFade *)arg0->model;
+            m = arg0->model;
             switch (arg0->stateLevel2) {
             case 0:
             default:
                 w->drawTex = 1;
                 m->clutRow = 1;
-                m->tpageBits = 0x20;
-                m->flatR = m->flatG = m->flatB = 0;
+                m->tpageFlags = 0x20;
+                m->flatColor.r = m->flatColor.g = m->flatColor.b = 0;
                 Task_NextState2(arg0);
                 break;
             case 1:
-                if (m->flatR == 0x7C) {
+                if (m->flatColor.r == 0x7C) {
                     m->clutRow = 0;
-                    m->tpageBits = 0;
+                    m->tpageFlags = 0;
                     w->drawWire = 0;
                     Task_SetState0(arg0, 1);
                 } else {
-                    m->flatG = m->flatB = (m->flatR += 4);
+                    m->flatColor.g = m->flatColor.b = (m->flatColor.r += 4);
                     w->wireColor.g -= 8;
                 }
                 break;
@@ -376,14 +378,14 @@ void Stg00_DigiModelTask(Actor *arg0) {
                     w->skillId = arg0->stateLevel4;
                     Stg00_ResetToHomePos(arg0);
                     p = Skill_GetShotXa(w->skillId);
-                    a3.field_0 = p[0];
-                    a3.field_4 = p[1];
+                    a3.field_0 = p->file;
+                    a3.field_4 = p->channel;
                     a3.field_8 = 1;
                     Task_Create(0x10C, &slot[5], (s32)&a3);
                     Task_NextState3(arg0);
                 case 1:
-                    if (((Actor *)slot[5])->stateLevel0 == 1) {
-                        Task_NextState0((Actor *)slot[5]);
+                    if (slot[5]->stateLevel0 == 1) {
+                        Task_NextState0(slot[5]);
                         k = Skill_GetCastAnim(w->skillId);
                         Stg00_SpawnSkillCastFx(arg0, k);
                         switch (k) {
@@ -422,7 +424,7 @@ void Stg00_DigiModelTask(Actor *arg0) {
                     break;
                 }
             case 3:
-                w = (Stg00ModelWorkX *)arg0->work;
+                w = (Stg00ModelWork *)arg0->work;
                 w->subFrame += Sys_State.frameDelta;
                 while (w->subFrame >= 2) {
                     w->subFrame -= 2;

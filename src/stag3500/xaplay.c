@@ -1,5 +1,6 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/xaplay.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -9,17 +10,18 @@
 #include "stag3500/battle.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg35_XaPlayInit(Actor *arg0, Stg35Vec3 *arg1);
+void Stg35_XaPlayInit(Actor *arg0, s32 argument);
 void Stg35_XaPlayTask(Actor *arg0);
 void Stg35_XaPlayDestroy(Actor *arg0);
 
 s32 Stg35_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
 s32 Stg35_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x50A, 0x5BE, 0x672 };
 TaskDesc Stg35_XaPlayDesc = {
-    (TaskInitFn)Stg35_XaPlayInit, Stg35_XaPlayTask, Stg35_XaPlayDestroy, 0, 0x14, 0,
+    Stg35_XaPlayInit, Stg35_XaPlayTask, Stg35_XaPlayDestroy, 0, 0x14, 0,
 };
 
-void Stg35_XaPlayInit(Actor *arg0, Stg35Vec3 *arg1) {
+void Stg35_XaPlayInit(Actor *arg0, s32 argument) {
+    Stg35Vec3 * arg1 = (Stg35Vec3 *)argument;
     ((Stg35VecWork *)arg0->work)->field_0 = *arg1;
 }
 
@@ -46,7 +48,7 @@ void Stg35_XaPlayTask(Actor *arg0) {
             mode[0] = 0xC8;
             CdControlB(0xE, mode, 0);
             CdIntToPos(w->start, loc);
-            CdControlF(0x15, (s32)loc);
+            CdControlF(0x15, loc);
             Task_NextState1(arg0);
             break;
         case 1:
@@ -73,7 +75,7 @@ void Stg35_XaPlayTask(Actor *arg0) {
             }
             break;
         case 1:
-            if ((((ActorAllocView *)arg0)->frameCount & 0x1F) == 0) {
+            if ((arg0->frameCount & 0x1F) == 0) {
                 switch (CdSync(1, res2)) {
                 case 5:
                     Task_SetState0(arg0, 3);

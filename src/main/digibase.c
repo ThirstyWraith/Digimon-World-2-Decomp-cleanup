@@ -1,5 +1,7 @@
 #include "common.h"
+#include "file_ids.h"
 #include "main/game.h"
+#include "main/digibase.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -13,8 +15,8 @@
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
 
-DigiBaseData *Digi_FindBaseData(id) s32 id; {
-    DigiBaseData *p = (DigiBaseData *)Cd_GetFileOrNull(0xC6C);
+DigiBaseData *Digi_FindBaseData(s32 id) {
+    DigiBaseData *p = (DigiBaseData *)Cd_GetFileOrNull(CD_FILE_DIGIMNDT);
     s16 v;
 
 loop:
@@ -32,11 +34,11 @@ fail:
 }
 
 /* DIGIMNDT byte +3 (0..8): the parent's index into Stg20_DnaResultTbl (Stg20_GetDnaResult). */
-u8 Digi_GetDnaGroup(s32 digiId) {
+s32 Digi_GetDnaGroup(s32 digiId) {
     return Digi_FindBaseData(digiId)->dnaGroup;
 }
 
-u8 Digi_GetType(s32 digiId) {
+s32 Digi_GetType(s32 digiId) {
     return Digi_FindBaseData(digiId)->u4.attrsLo & 0xF;
 }
 

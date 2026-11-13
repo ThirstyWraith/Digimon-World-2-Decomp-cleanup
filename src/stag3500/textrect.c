@@ -1,5 +1,7 @@
 #include "common.h"
+#include "main/mem.h"
 #include "stag3500/stag3500.h"
+#include "stag3500/textrect.h"
 #include "stag3500/bg.h"
 #include "stag3500/fightbg.h"
 #include "stag3500/actionload.h"
@@ -9,7 +11,7 @@
 #include "stag3500/battle.h"
 
 void Stg35_TextAlloc(Stg35TextHandle *arg0) {
-    Stg35TextObj *p = (Stg35TextObj *)Mem_Alloc(0x1C, 2);
+    Stg35TextObj *p = Mem_Alloc(0x1C, 2);
 
     arg0->text = p;
     Mem_Zero(p, 0x1C);
@@ -18,7 +20,7 @@ void Stg35_TextAlloc(Stg35TextHandle *arg0) {
 
 void Stg35_TextFree(Stg35TextHandle *arg0) {
     if (arg0->text != NULL) {
-        Text_Close(arg0->text);
+        Text_Close(&arg0->text->slot);
         Mem_Free(arg0->text);
         arg0->text = NULL;
     }
@@ -32,12 +34,12 @@ void Stg35_TextSetLayout(Stg35TextHandle *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->text->charDelay = arg1 & 0xFF;
 }
 
-void Stg35_TextSetString(Stg35PartsHandle *arg0, s32 arg1) {
-    arg0->load->mode = arg1;
+void Stg35_TextSetString(Stg35TextHandle *arg0, s32 arg1) {
+    arg0->text->text = arg1;
 }
 
-void Stg35_TextSetColor(Stg35PartsHandle *arg0, s32 arg1) {
-    arg0->load->u.color = arg1;
+void Stg35_TextSetColor(Stg35TextHandle *arg0, s32 arg1) {
+    arg0->text->color = arg1;
 }
 
 void Stg35_TextSetSysMsg(Stg35TextHandle *arg0, s32 arg1) {
@@ -55,20 +57,20 @@ void Stg35_TextOpen(Stg35TextHandle *arg0) {
     a.text = t->text;
     a.bigFont = t->bigFont;
     a.color = t->color;
-    a.x = t->x;
-    a.y = t->y;
+    a.pos.x = t->x;
+    a.pos.y = t->y;
     a.charAdvance = 0;
     a.lineAdvance = 0;
     a.charDelay = t->charDelay;
-    Text_Open(t, &a);
+    Text_Open(&t->slot, &a);
 }
 
 void Stg35_TextClose(Stg35TextHandle *arg0) {
-    Text_Close(arg0->text);
+    Text_Close(&arg0->text->slot);
 }
 
 void Stg35_RectAlloc(Stg35SpriteHandle *arg0) {
-    arg0->sprite = (Stg35Sprite *)Mem_Alloc(0x20, 2);
+    arg0->sprite = Mem_Alloc(0x20, 2);
     Mem_Zero(arg0->sprite, 0x20);
 }
 
@@ -87,7 +89,7 @@ void Stg35_RectDraw(Stg35SpriteHandle *arg0) {
 
     if (s->w != 0 && s->h != 0) {
         g = &Sys_State;
-        p = (Stg35PolyG4 *)g->packet.work;
+        p = (Stg35PolyG4 *)g->packet.ptr;
         ot = g->otLayers.u[s->otLayer];
         p->c0 = s->colors[0];
         p->c1 = s->colors[1];
@@ -111,7 +113,7 @@ void Stg35_RectDraw(Stg35SpriteHandle *arg0) {
             *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
             p = (Stg35PolyG4 *)((Stg35DrMode *)p + 1);
         }
-        g->packet.work = (ActorWork *)p;
+        g->packet.ptr = (void *)p;
     }
 }
 

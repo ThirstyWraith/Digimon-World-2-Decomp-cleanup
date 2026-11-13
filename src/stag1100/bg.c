@@ -1,4 +1,5 @@
 #include "common.h"
+#include "file_ids.h"
 #include "stag1100/stag1100.h"
 #include "stag1100/bg.h"
 #include "stag1100/vsparty.h"
@@ -13,7 +14,7 @@ void Stg11_BgUpdate(Actor *arg0) {
 }
 
 void Stg11_BgDraw(Actor *arg0) {
-    GfxPart *list = (GfxPart *)Cd_GetFileEntry(0x459000C);
+    GfxPart *list = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_STATUS00, 0xC));
     GfxPart *p;
 
     for (p = list; p->fileId != 0; p++) {

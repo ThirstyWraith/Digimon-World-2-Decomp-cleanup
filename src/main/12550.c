@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/game.h"
+#include "main/12550.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -36,8 +37,6 @@
 
 /* Small data this unit defines (.sdata). Retail reaches it with %gp_rel here. */
 DungState *Dung_StatePtr = &Dung_State;
-/* .bss */
-DungState Dung_State;
 
 /* Unnamed: empty stub, no callers, no table ref. */
 void func_80021D50(void) {
@@ -59,7 +58,6 @@ s32 Bug_GetMaxMemBugLevel(void) {
     }
     return best;
 }
-
 
 void Save_ClearEventFlags(void) {
     s32 i;
