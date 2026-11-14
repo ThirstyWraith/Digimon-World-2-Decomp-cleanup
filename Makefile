@@ -40,7 +40,8 @@ OBJDUMP := $(TOOL_PREFIX)objdump$(EXE)
 PSX_CPP := $(or $(DW2_CPP),$(if $(filter windows,$(HOST)),tools/windows/gcc-win/bin/gcc.exe,cpp))
 CC1 := $(or $(DW2_CC1),$(if $(filter windows,$(HOST)),tools/windows/gcc-psx/CC1PSX.EXE,tools/$(HOST)/gcc-2.8.1-psx/cc1))
 
-CPPFLAGS := -E -P -undef -nostdinc -D_LANGUAGE_C -DVER_USA -Iinclude
+# Preserve source line markers for compiler diagnostics and objdiff.
+CPPFLAGS := -E -undef -nostdinc -D_LANGUAGE_C -DVER_USA -Iinclude
 CC1FLAGS := -O2 -mips1 -mcpu=3000 -w -funsigned-char -fpeephole -ffunction-cse \
             -fpcc-struct-return -fcommon -msoft-float -mgas -fgnu-linker -gcoff -quiet
 ASFLAGS := -EL -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
@@ -172,7 +173,7 @@ split:
 	"$(PYTHON)" -m splat split configs/USA/$(if $(filter main,$(UNIT)),SLUS_011.93,$(UNIT)).yaml
 # Used by rename_field.py to collect compiler diagnostics with source locations.
 diagnose: | build/USA/ include/file_ids.h
-	"$(PSX_CPP)" $(filter-out -P,$(CPPFLAGS)) $(CPP_EXTRA) -o build/USA/diagnostic.i "$(SOURCE)"
+	"$(PSX_CPP)" $(CPPFLAGS) $(CPP_EXTRA) -o build/USA/diagnostic.i "$(SOURCE)"
 	"$(CC1)" $(CC1FLAGS) -G0 -o build/USA/diagnostic.s build/USA/diagnostic.i
 clean:
 	@echo Cleaning build/USA/ - removing compiled objects, intermediates and game images.
