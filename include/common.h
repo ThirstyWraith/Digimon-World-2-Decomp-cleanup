@@ -21,6 +21,10 @@ typedef unsigned int undefined4;
 
 #ifndef NULL
 #define NULL ((void *)0)
+
+#define MIN(a, b) ((a) > (b) ? (b) : (a))
+#define MAX(a, b) ((a) < (b) ? (b) : (a))
+
 #endif
 
 #endif /* COMMON_H */

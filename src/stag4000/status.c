@@ -167,9 +167,9 @@ void Stg40_RollObjectReveal(void) {
     s32 v;
 
     a = Stg40_GetPartLevel(13);
-    a = a < 0 ? 0 : a;
+    a = MAX(a, 0);
     b = Stg40_GetPartLevel(14);
-    b = b < 0 ? 0 : b;
+    b = MAX(b, 0);
     for (i = 0; i < Dung_StatePtr->entCount; e++, i++) {
         if (e->flags & 0x8000) {
             switch (e->kind) {
