@@ -29,6 +29,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", action="store_true",
                         help="build and verify retail, then save the initial reference objects")
+    parser.add_argument("--docker", action="store_true", default=os.path.exists('/.dockerenv'),
+                        help="run objdiff rebuilds through Docker (automatic inside the container)")
     args = parser.parse_args()
     if args.snapshot:
         if os.path.exists(EXPECTED):
@@ -78,6 +80,9 @@ def main():
         "units": units,
         "progress_categories": cats,
     }
+    if args.docker:
+        config["custom_make"] = "docker"
+        config["custom_args"] = ["compose", "run", "--rm", "-T", "builder", "make"]
     out = os.path.join(ROOT, "objdiff.json")
     with open(out, "w") as f:
         json.dump(config, f, indent=2)

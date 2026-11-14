@@ -152,6 +152,7 @@ This runs a retail-verified build, saves reference objects under `expected/USA/s
 and creates `objdiff.json`. It refuses to overwrite an existing reference. After editing,
 open `objdiff.json` in objdiff; it can rebuild the current object with Make.
 The saved reference stays fixed. `make objdiff` regenerates only the config.
+To select Docker when generating from the host, run `python tools/objdiff/gen_objdiff_json.py --docker`.
 `make compare` explicitly checks all eight retail hashes. `make report` requires
 the optional `objdiff-cli` (override its path with `OBJDIFF=...`). These references
 are compiled snapshots from a hash-verified build, not independent retail
