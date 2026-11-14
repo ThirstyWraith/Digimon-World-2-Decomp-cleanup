@@ -893,6 +893,6 @@ typedef enum {
   DUNG_STATUS_BUGGED_ENERGY = 0x200,
   DUNG_STATUS_BUGGED_RETURN = 0x400,
   DUNG_STATUS_BUGGED_MEMORY = 0x800,
-} statusFlags;
+} DungeonStatusFlags;
 
 #endif

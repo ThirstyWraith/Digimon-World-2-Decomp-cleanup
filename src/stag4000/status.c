@@ -55,23 +55,23 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
         *p-- = 0;
     }
     *count = 0;
-    if (st->statusFlags & 1) {
-        if (++st->bindTurns >= 3 || (Stg40_RandPercent() < 50 && (st->statusFlags & 0x40))) {
-            st->statusFlags &= ~1;
+    if (st->statusFlags & DUNG_STATUS_IMMOBILE) {
+        if (++st->bindTurns >= 3 || (Stg40_RandPercent() < 50 && (st->statusFlags & DUNG_STATUS_UPDATE_IMMOBILE))) {
+            st->statusFlags &= ~DUNG_STATUS_IMMOBILE;
             stack[(*count)++] = 0;
         }
-        st->statusFlags |= 0x40;
+        st->statusFlags |= DUNG_STATUS_UPDATE_IMMOBILE;
     }
-    if (st->statusFlags & 2) {
-        if (Stg40_RandPercent() < 10 && (st->statusFlags & 0x80)) {
-            st->statusFlags &= ~2;
+    if (st->statusFlags & DUNG_STATUS_SCRAMBLED) {
+        if (Stg40_RandPercent() < 10 && (st->statusFlags & DUNG_STATUS_UPDATE_SCRAMBLED)) {
+            st->statusFlags &= ~DUNG_STATUS_SCRAMBLED;
             stack[(*count)++] = 1;
         }
-        st->statusFlags |= 0x80;
+        st->statusFlags |= DUNG_STATUS_UPDATE_SCRAMBLED;
     }
     if (Dung_StatePtr->status.bugLevels[0] != 0) {
         slot = Stg40_PickRandomPart();
-        if ((Stg40_RandPercent() < 5 && (st->statusFlags & 0x100)) || (Save_GameStatePtr->bits == 0 && slot == -1)) {
+        if ((Stg40_RandPercent() < 5 && (st->statusFlags & DUNG_STATUS_BUGGED_BIT)) || (Save_GameStatePtr->bits == 0 && slot == -1)) {
             stack[(*count)++] = 2;
             Dung_StatePtr->status.bugLevels[0] = 0;
         } else {
@@ -91,10 +91,10 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
             }
             Stg40_ObjStartFlash(a0, 2);
         }
-        st->statusFlags |= 0x100;
+        st->statusFlags |= DUNG_STATUS_BUGGED_BIT;
     }
     if (Dung_StatePtr->status.bugLevels[1] != 0) {
-        if (Stg40_RandPercent() < 2 && (st->statusFlags & 0x200)) {
+        if (Stg40_RandPercent() < 2 && (st->statusFlags & DUNG_STATUS_BUGGED_ENERGY)) {
             stack[(*count)++] = 3;
             Dung_StatePtr->status.bugLevels[1] = 0;
         } else {
@@ -108,12 +108,12 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
             Stg40_ObjStartFlash(a0, 2);
             sfx = 2;
         }
-        st->statusFlags |= 0x200;
+        st->statusFlags |= DUNG_STATUS_BUGGED_ENERGY;
     }
     if (Dung_StatePtr->status.bugLevels[2] != 0) {  // Return Bug Digimon dumping routine
         s32 chance[4] = { 0, 50, 40, 30 };  // Per-level chances of Return Bug leaving each step
         n = Stg40_ListPartyDigi(1);
-        if ((Stg40_RandPercent() < chance[st->bugLevels[2]] && (st->statusFlags & 0x400)) || n < 2 ||
+        if ((Stg40_RandPercent() < chance[st->bugLevels[2]] && (st->statusFlags & DUNG_STATUS_BUGGED_RETURN)) || n < 2 ||
             Digi_CountByState(1) >= 24) {
             stack[(*count)++] = 4;
             Dung_StatePtr->status.bugLevels[2] = 0;
@@ -137,10 +137,10 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
             Stg40_ObjStartFlash(a0, 2);
             sfx = 1;
         }
-        st->statusFlags |= 0x400;
+        st->statusFlags |= DUNG_STATUS_BUGGED_RETURN;
     }
     if (Dung_StatePtr->status.memBugCount != 0) {
-        st->statusFlags |= 0x800;
+        st->statusFlags |= DUNG_STATUS_BUGGED_MEMORY;
     }
     switch (sfx) {
     case 1:

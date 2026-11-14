@@ -100,15 +100,15 @@ void Stg40_ApplyTrapEffect(s32 a0, s32 a1) {
         }
         break;
     case 2:
-        Dung_StatePtr->status.statusFlags |= 2;
-        Dung_StatePtr->status.statusFlags &= ~0x80;
+        Dung_StatePtr->status.statusFlags |= DUNG_STATUS_SCRAMBLED;
+        Dung_StatePtr->status.statusFlags &= ~DUNG_STATUS_UPDATE_SCRAMBLED;
         Dung_StatePtr->status.confusionTurn = Stg40_RandInt(4) + 1;
         break;
     case 3:
         g = Dung_StatePtr;
         g->status.bindTurns = 0;
-        g->status.statusFlags |= 1;
-        g->status.statusFlags &= ~0x40;
+        g->status.statusFlags |= DUNG_STATUS_IMMOBILE;
+        g->status.statusFlags &= ~DUNG_STATUS_UPDATE_IMMOBILE;
         break;
     default:
         k = Stg40_TrapPartSlots[a0 - 4];
