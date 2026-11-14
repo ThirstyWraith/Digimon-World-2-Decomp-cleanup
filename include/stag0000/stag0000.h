@@ -238,7 +238,7 @@ extern s32 func_8001E79C(s32 id);
 extern s32 Digi_GetHitFxOffsetY(s32 id);
 extern s32 Digi_GetModelListCount(void);
 extern void Skill_GetFxSet(s32 id, s32 n, s16 *a, s16 *b);
-extern s32 Rand_Next();
+extern u16 Rand_Next();
 extern void Text_Close(s32 *);
 extern void Text_Open(void *, TextOpenArgs *);
 extern u8 *Digi_GetDefaultName(s32);

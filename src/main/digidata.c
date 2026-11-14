@@ -151,15 +151,12 @@ s32 Digi_CalcMaxLevel(s32 x) {
 
     if (x < 6) {
         return x / 3 + 13;
-    }
-    if (x < 18) {
+    } else if (x < 18) {
         return h + 14;
-    }
-    if (x < 28) {
+    } else if (x < 28) {
         return h + 17;
-    }
-    {
-        s32 r = (u16)((u16)Rand_Next() % 3) + 2;
+    } else {
+        s32 r = Rand_Next() % 3 + 2;
         return x + r;
     }
 }

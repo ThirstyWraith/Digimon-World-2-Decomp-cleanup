@@ -272,7 +272,7 @@ s32 Item_UseStatBoost(s32 a0, s32 a1, s32 a2, s32 a3) {
     if (*p == 999) {
         return 0;
     }
-    n = (Rand_Next() & 0xFFF) * 100 / 0x21000;
+    n = (Rand_Next() % 4096) * 100 / 0x21000;
     inc = 3;
     if (n < 3) {
         inc = n + 1;

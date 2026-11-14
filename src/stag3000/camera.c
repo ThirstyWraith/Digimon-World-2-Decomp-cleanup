@@ -189,7 +189,7 @@ void Stg30_CameraUpdate(Actor *arg0) {
             switch (arg0->stateLevel2) {
             case 0:
             default:
-                Stg30_CamShotVariant = Rand_Next() & 3;
+                Stg30_CamShotVariant = Rand_Next() % 4;
                 Task_NextState2(arg0);
             case 1:
                 break;

@@ -260,7 +260,7 @@ extern void Cd_ClearStreamSlots(s32, s32);
 extern s32 D_8004FE88;
 extern s32 D_8004FE8C;
 extern SpuMallocRec *Spu_MemList;
-extern s32 Rand_Next();
+extern u16 Rand_Next();
 extern St6191C D_8006191C;
 extern GfxScreenMode D_8006196C;
 extern s16 D_8006198E;

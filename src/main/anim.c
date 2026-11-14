@@ -253,7 +253,7 @@ void Gfx_AnimateModelTex(Actor *a0) {
         if (Gfx_AnimAllowsBlink(w->animId) != 0) {
             switch (w->blinkTimer >> 1) {
             case 0:
-                w->blinkTimer = (Rand_Next() & 0x7F) + 0x3C;
+                w->blinkTimer = Rand_Next() % 128 + 60;
             default:
                 k = 0;
                 break;

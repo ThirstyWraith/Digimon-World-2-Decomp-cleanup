@@ -218,7 +218,7 @@ void Rand_Step(void) {
     Rand_Index = (Rand_Index + 1) & 0xFFF;
 }
 
-s32 Rand_Next(void) {
+u16 Rand_Next(void) {
     Rand_Step();
     return Rand_Table[Rand_Index];
 }

@@ -234,7 +234,7 @@ typedef struct {
     u8 _pad60[0x14];
     s32 done;
 } Stg20WalkWork;
-extern s32 Rand_Next();
+extern u16 Rand_Next();
 
 extern void Mem_FillWordsNeg1(s32 *arg0, s32 arg1);
 extern void Text_OpenById(void *a0, s32 a1, s32 a2, Halves a3);

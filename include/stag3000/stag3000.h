@@ -435,7 +435,7 @@ extern s32 CdLastCom(void);
 extern s32 CdPosToInt(u8 *);
 extern s32 Skill_GetPartsEntry(s32 id);
 extern s32 func_8001F044(s32 id);
-extern s32 Rand_Next(void);
+extern u16 Rand_Next(void);
 
 /* overlay */
 extern void Stg30_FighterSetVisible(Actor *a0, s32 a1);

@@ -449,7 +449,7 @@ extern void Actor_SetAxisMotion(Actor *arg0, s32 arg1, AxisMotion *arg2);
 extern s32 Digi_GetModelFile(s32 id);
 extern u8 *Digi_GetDefaultName(s32);
 extern s32 Math_PingPongRange(s32 v, s32 div, s32 lo, s32 hi);
-extern s32 Rand_Next();
+extern u16 Rand_Next();
 extern u8 *memset(u8 *s, s32 c, s32 n);
 extern s32 Snd_AnySlotLoading(void);
 extern void Snd_UnloadSlot(s32 idx);

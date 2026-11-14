@@ -142,9 +142,9 @@ void Stg40_PickSpawnPoints(void) {
 }
 
 s32 Stg40_RandPercent(void) {
-    return (Rand_Next() & 0xFFF) * 100 / 4096;
+    return (Rand_Next() % 4096) * 100 / 4096;
 }
 
 s32 Stg40_RandInt(s32 n) {
-    return (Rand_Next() & 0xFFF) * n / 4096;
+    return (Rand_Next() % 4096) * n / 4096;
 }

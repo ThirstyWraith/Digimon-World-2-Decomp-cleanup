@@ -96,7 +96,7 @@ s32 Skill_GetSpecialty(s32 id) {
     u16 v = Skill_FindById(id)->u0.b0.field_3 & 0xF;
 
     if (v == 6) {
-        return (u16)Rand_Next() % 5;
+        return Rand_Next() % 5;
     }
     return v;
 }

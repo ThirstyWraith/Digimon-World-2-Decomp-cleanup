@@ -451,7 +451,7 @@ extern void Mem_Free(void *arg0);
 extern void Text_Close(s32 *);
 extern s32 Text_IsFinished(s32 id);
 extern s32 Text_WaitYesNo(s32 arg0);
-extern s32 Rand_Next(void);
+extern u16 Rand_Next(void);
 extern s32 Beetle_GetPart(s32 i);
 extern s32 Item_GetLevel(s32 item); /* main defines it (void); the overlay passes an item id */
 extern void Gfx_SetPartsNumber(GfxPart *, s32, s32, s32);

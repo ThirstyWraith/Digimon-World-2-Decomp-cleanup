@@ -103,7 +103,7 @@ void Stg35_BuildTurnOrder(void) {
 
     for (i = 0; i < 6; i++) {
         if (Stg35_Battle.rec[i].hp != 0) {
-            v[i] = Stg35_Battle.rec[i].speed + (u16)((u16)Rand_Next() % 11);
+            v[i] = Stg35_Battle.rec[i].speed + Rand_Next() % 11;
         } else {
             v[i] = 0;
         }
@@ -149,7 +149,7 @@ void Stg35_SetChosenAction(s32 arg0, s32 arg1) {
             base = 0;
         }
         for (n = 0; n < 100; n++) {
-            t = (u16)((u16)Rand_Next() % 3) + base;
+            t = Rand_Next() % 3 + base;
             if (Stg35_Battle.rec[t].hp != 0) {
                 break;
             }

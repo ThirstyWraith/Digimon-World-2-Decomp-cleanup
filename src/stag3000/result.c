@@ -99,7 +99,7 @@ void Stg30_LevelUpStats(DigiRosterEntry *e) {
         } else {
             p = (u16 *)&e->maxMp;
         }
-        r = Rand_Next() & 3;
+        r = Rand_Next() % 4;
         c = Digi_GetStatGrowth(e->digiId, k);
         if (lv < 12) {
             *p += Stg30_HpMpGrowth[0][c][r] + 10;
@@ -128,7 +128,7 @@ void Stg30_LevelUpStats(DigiRosterEntry *e) {
         } else {
             p = (u16 *)&e->defense;
         }
-        r = Rand_Next() & 3;
+        r = Rand_Next() % 4;
         c = Digi_GetStatGrowth(e->digiId, k + 2);
         if (lv == 1) {
             *p += Stg30_AtkDefGrowth[0][c][r] + 4;
@@ -149,7 +149,7 @@ void Stg30_LevelUpStats(DigiRosterEntry *e) {
     }
     lv = e->speed;
     p = (u16 *)&e->speed;
-    r = Rand_Next() & 3;
+    r = Rand_Next() % 4;
     c = Digi_GetStatGrowth(e->digiId, 4);
     if (lv < 21) {
         *p += Stg30_SpeedGrowth[0][c][r] + 3;

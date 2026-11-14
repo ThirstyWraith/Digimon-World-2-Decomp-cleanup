@@ -49,7 +49,7 @@ void Stg00_SpawnRandomGroup(Actor *arg0) {
         for (c = 0, k = base, x = -0xA00; c < 3; k++, c++, x += 0xA00) {
             Task_Destroy(&slot[*&k]);
             do {
-                idx = (Rand_Next() & 0xFFFF) % Digi_GetModelListCount();
+                idx = Rand_Next() % Digi_GetModelListCount();
             } while (Digi_GetModelListId(idx) >= 0xF0);
             args.digiId = Digi_GetModelListId(idx);
             args.facing = y;

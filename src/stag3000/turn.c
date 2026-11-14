@@ -31,16 +31,16 @@ s32 Stg30_AiCheckCondition(s32 cond, s32 self) {
     s32 i;
     s32 ret;
 
-    r = Rand_Next() & 0xFFFF;
+    r = Rand_Next();
     switch (cond) {
     case 0:
         return 1;
     case 1:
-        return !(r & 1);
+        return (r & 1) == 0;
     case 2:
-        return (r & 3) == 0;
+        return (r % 4) == 0;
     case 3:
-        return (r & 7) == 0;
+        return (r % 8) == 0;
     case 5:
         return Stg30_Battle.digis[3].hp != 0;
     case 4:
@@ -162,7 +162,7 @@ s32 Stg30_PickTarget(s32 id, s32 kind, s32 def) {
         return 9;
     case 1:
         for (i = 0; i < 100; i++) {
-            x = (u16)((u16)Rand_Next() % 3) + 3;
+            x = Rand_Next() % 3 + 3;
             if (Stg30_Battle.digis[x].hp != 0) {
                 return x;
             }
@@ -170,7 +170,7 @@ s32 Stg30_PickTarget(s32 id, s32 kind, s32 def) {
         return def;
     case 7:
         for (i = 0; i < 100; i++) {
-            x = (u16)((u16)Rand_Next() % 3);
+            x = Rand_Next() % 3;
             if (Stg30_Battle.digis[x].hp != 0) {
                 return x;
             }
@@ -206,7 +206,7 @@ s32 Stg30_PickTarget(s32 id, s32 kind, s32 def) {
         return j;
     case 6:
         for (i = 0; i < 100; i++) {
-            x = (u16)((u16)Rand_Next() % 3) + 3;
+            x = Rand_Next() % 3 + 3;
             if (Stg30_Battle.digis[x].digiId != 0 && Stg30_Battle.digis[x].hp == 0) {
                 return x;
             }
@@ -270,7 +270,7 @@ void Stg30_BuildTurnOrder(void) {
             if (Stg30_Battle.turns[i].turnType == 1 && (func_8001F020(Stg30_Battle.turns[i].skillId) & 8)) {
                 bonus = Stg30_Battle.digis[i].speed;
             }
-            spd[i] = Stg30_Battle.digis[i].speed + bonus + (u16)((u16)Rand_Next() % 11);
+            spd[i] = Stg30_Battle.digis[i].speed + bonus + Rand_Next() % 11;
         } else {
             spd[i] = 0;
         }
@@ -351,13 +351,13 @@ s32 Stg30_UpdateTurnStatus(s32 idx) {
 
     Stg30_Battle.statusMsg = 0;
     for (i = 0; Stg30_StatusWearOff4Masks[i] != 0; i++) {
-        if ((Stg30_Battle.statusFlags[idx] & Stg30_StatusWearOff4Masks[i]) && (Rand_Next() & 3) == 0) {
+        if ((Stg30_Battle.statusFlags[idx] & Stg30_StatusWearOff4Masks[i]) && (Rand_Next() % 4) == 0) {
             Stg30_Battle.statusFlags[idx] -= Stg30_StatusWearOff4Masks[i];
             Stg30_Battle.statusMsg = Stg30_StatusWearOff4Labels[i];
         }
     }
     for (i = 0; Stg30_StatusWearOff3Masks[i] != 0; i++) {
-        if ((Stg30_Battle.statusFlags[idx] & Stg30_StatusWearOff3Masks[i]) && (u16)((u16)Rand_Next() % 3) == 0) {
+        if ((Stg30_Battle.statusFlags[idx] & Stg30_StatusWearOff3Masks[i]) && (Rand_Next() % 3) == 0) {
             Stg30_Battle.statusFlags[idx] -= Stg30_StatusWearOff3Masks[i];
             Stg30_Battle.statusMsg = Stg30_StatusWearOff3Labels[i];
         }
@@ -379,7 +379,7 @@ s32 Stg30_UpdateTurnStatus(s32 idx) {
             Stg30_Battle.turns[idx].effectKind = 0;
             return 0;
         }
-        tech = buf[(u16)Rand_Next() % n];
+        tech = buf[Rand_Next() % n];
         n = Skill_GetTarget(tech);
         do {
             switch (n) {
@@ -392,16 +392,16 @@ s32 Stg30_UpdateTurnStatus(s32 idx) {
                 break;
             case 1:
                 if (idx < 3) {
-                    t = (u16)((u16)Rand_Next() % 3);
+                    t = Rand_Next() % 3;
                 } else {
-                    t = (u16)((u16)Rand_Next() % 3) + 3;
+                    t = Rand_Next() % 3 + 3;
                 }
                 break;
             case 5:
                 if (idx < 3) {
-                    t = (u16)((u16)Rand_Next() % 3);
+                    t = Rand_Next() % 3;
                 } else {
-                    t = (u16)((u16)Rand_Next() % 3) + 3;
+                    t = Rand_Next() % 3 + 3;
                 }
                 break;
             case 2:

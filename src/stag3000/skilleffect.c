@@ -37,7 +37,7 @@ void Stg30_RetargetAction(void) {
             break;
         }
         for (i = 0; i < 100; i++) {
-            t = (u16)Rand_Next() % n + lo;
+            t = Rand_Next() % n + lo;
             if (Stg30_Battle.digis[t].hp != 0) {
                 break;
             }
@@ -130,12 +130,12 @@ s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
     flags = Skill_GetStatusFlags(tech);
     already = Stg30_Battle.statusFlags[target] & 1;
     if (flags & 1) {
-        if ((u16)((u16)Rand_Next() % 3) == 0) {
+        if ((Rand_Next() % 3) == 0) {
             Stg30_Battle.statusFlags[target] |= 1;
         }
     }
     if (flags & 2) {
-        if ((u16)((u16)Rand_Next() % 3) != 0) {
+        if ((Rand_Next() % 3) != 0) {
             Stg30_Battle.statusFlags[target] |= 1;
         }
     }
@@ -152,12 +152,12 @@ s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
     already = (u32)Stg30_Battle.statusFlags[target] >> 1;
     already &= 1;
     if (flags & 0x10) {
-        if ((u16)((u16)Rand_Next() % 3) == 0) {
+        if ((Rand_Next() % 3) == 0) {
             Stg30_Battle.statusFlags[target] |= 2;
         }
     }
     if (flags & 0x20) {
-        if ((u16)((u16)Rand_Next() % 3) != 0) {
+        if ((Rand_Next() % 3) != 0) {
             Stg30_Battle.statusFlags[target] |= 2;
         }
     }
@@ -180,12 +180,12 @@ s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
         already = (u32)Stg30_Battle.statusFlags[target] >> 2;
     already &= 1;
         if (flags & 0x100) {
-            if ((u16)((u16)Rand_Next() % 3) == 0) {
+            if ((Rand_Next() % 3) == 0) {
                 Stg30_Battle.statusFlags[target] |= 4;
             }
         }
         if (flags & 0x200) {
-            if ((u16)((u16)Rand_Next() % 3) != 0) {
+            if ((Rand_Next() % 3) != 0) {
                 Stg30_Battle.statusFlags[target] |= 4;
             }
         }
@@ -605,12 +605,12 @@ s32 Stg30_ApplySkillDamage(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
         *p5 = 0x201;
     }
     if (flags2 & 0x20) {
-        drain = (Rand_Next() & 3) + 4;
+        drain = Rand_Next() % 4 + 4;
         t->mp = (t->mp < drain) ? 0 : t->mp - drain;
         *p5 = 0x120;
     }
     if (flags2 & 0x40) {
-        drain = (Rand_Next() & 7) + 13;
+        drain = Rand_Next() % 8 + 13;
         t->mp = (t->mp < drain) ? 0 : t->mp - drain;
         *p5 = 0x120;
     }
@@ -659,16 +659,16 @@ s32 Stg30_SkillHitCheck(s32 idx, s16 *tgt, s32 n, s32 id) {
         return Stg30_Battle.turns[idx].turnType == 2;
     }
     if (Stg30_Battle.preventFlags[idx] & 0x10) {
-        return (Rand_Next() & 3) == 0;
+        return (Rand_Next() % 4) == 0;
     }
     if (Stg30_Battle.statusFlags[idx] & 2) {
-        if (Rand_Next() & 1) {
+        if (Rand_Next() % 2) {
             return 0;
         }
     }
     if ((n == 1) && (Stg30_Battle.turns[tgt[0]].turnType == 2)) {
         if (func_8001F020(Stg30_Battle.turns[tgt[0]].skillId) & 0x10) {
-            if (Rand_Next() & 1) {
+            if (Rand_Next() % 2) {
                 return 0;
             }
         }
@@ -689,7 +689,7 @@ s32 Stg30_SkillHitCheck(s32 idx, s16 *tgt, s32 n, s32 id) {
     }
     chance = min << 7;
     chance = chance / (attackerSpeed * 20);
-    return (Rand_Next() & 0x7F) >= chance;
+    return (Rand_Next() % 128) >= chance;
 }
 
 void Stg30_BuildSkillScript(s32 idx) {
@@ -828,7 +828,7 @@ void Stg30_BuildSkillScript(s32 idx) {
             flags = func_8001F180((s16)id);
             if (flags & 1) {
                 if (Stg30_Battle.isBossFight == 0 || idx >= 3) {
-                    if (Rand_Next() & 7) {
+                    if (Rand_Next() % 8) {
                         Stg30_TurnOrderRemove(1);
                     }
                 }
@@ -1024,7 +1024,7 @@ void Stg30_BuildSkillScript(s32 idx) {
         }
         if ((s16)id == 0xDC) {
             if (Stg30_RepeatSkillCount == 0) {
-                Stg30_RepeatSkillCount = (u16)((u16)Rand_Next() % 3) + 1;
+                Stg30_RepeatSkillCount = Rand_Next() % 3 + 1;
             }
             if (--Stg30_RepeatSkillCount != 0) {
                 if (Skill_GetMpCost(0xDC) <= Stg30_Battle.digis[idx].mp) {

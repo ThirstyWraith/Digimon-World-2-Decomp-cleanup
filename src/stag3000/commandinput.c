@@ -104,7 +104,7 @@ void Stg30_CommandInputTask(Actor *a0) {
                         }
                         b /= n;
                         n = a * 100 / b;
-                        if ((Rand_Next() & 0x7F) < n) {
+                        if ((Rand_Next() % 128) < n) {
                             Stg30_Battle.escapeResult = 1;
                         } else {
                             Stg30_Battle.escapeResult = 2;

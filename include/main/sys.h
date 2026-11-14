@@ -8,7 +8,7 @@ void Sys_VSyncHandler(void);
 void Sys_Main(void);
 void Rand_Seed(s32 a0);
 void Rand_Step(void);
-s32 Rand_Next(void);
+u16 Rand_Next(void);
 u16 Rand_GetAt(u32 arg0);
 void Sys_SetFrameRate60(void);
 void Sys_SetFrameRate30(void);

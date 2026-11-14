@@ -240,7 +240,7 @@ void Stg30_BattleWonUpdate(Actor *a0) {
         st = Dung_State.giftLevel;
         if (st != 0) {
             stage2 = Digi_GetRank(Stg30_Battle.digis[Stg30_Battle.joinCandidate].digiId);
-            if ((Rand_Next() & 0x7F) < Stg30_JoinChance[stage2][st - 1]) {
+            if ((Rand_Next() % 128) < Stg30_JoinChance[stage2][st - 1]) {
                 arg = Stg30_Battle.joinCandidate;
                 Task_Create(0x513, &l->resultTask, (s32)&arg);
             }
