@@ -76,7 +76,7 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
             Dung_StatePtr->status.bugLevels[0] = 0;
         } else {
             if (Save_GameStatePtr->bits != 0) {
-                s32 cost[4] = { 0, 20, 50, 100 };
+                s32 cost[4] = { 0, 20, 50, 100 };   // Little BITs Bug eating values per step
                 s32 v = Save_GameStatePtr->bits -= cost[st->bugLevels[0]];
                 if (v < 0) {
                     v = 0;
