@@ -18,15 +18,21 @@
 #include "stag4000/trap.h"
 #include "stag4000/status.h"
 
-u8 Stg40_HazardRevealChance[] = {
-    0, 0, 0, 0, 0,
-    80, 50, 0, 0, 0,
-    100, 80, 50, 0, 0,
-    100, 100, 80, 50, 0,
-    100, 100, 100, 80, 50,
-    100, 100, 100, 100, 80,
+u8 Stg40_HazardRevealChance[6][5] = {
+    { 0,   0,   0,   0,  0 },
+    { 80,  50,  0,   0,  0 },
+    { 100, 80,  50,  0,  0 },
+    { 100, 100, 80,  50, 0 },
+    { 100, 100, 100, 80, 50 },
+    { 100, 100, 100, 100, 80 },
 };
-u8 Stg40_BugNestRevealChance[] = { 0, 0, 0, 80, 50, 0, 100, 80, 50, 100, 100, 80 };
+
+u8 Stg40_BugNestRevealChance[4][3] = {
+    { 0,   0,   0 },
+    { 80,  50,  0 },
+    { 100, 80,  50 },
+    { 100, 100, 80 },
+};
 
 s32 Stg40_TickStatusEffects(Actor *a0) {
     DungStatus *st;
@@ -169,7 +175,7 @@ void Stg40_RollObjectReveal(void) {
             switch (e->kind) {
             case 6:
             case 8:
-                v = Stg40_HazardRevealChance[e->params[1] - 1 + a * 5];
+                v = Stg40_HazardRevealChance[a][e->params[1] - 1];
                 if (Stg40_RandPercent() < v) {
                     e->flags |= 0x1000;
                 }
@@ -178,7 +184,7 @@ void Stg40_RollObjectReveal(void) {
             case 10:
             case 11:
             case 12:
-                v = Stg40_BugNestRevealChance[e->params[1] - 1 + b * 3];
+                v = Stg40_BugNestRevealChance[b][e->params[1] - 1];
                 if (Stg40_RandPercent() < v) {
                     e->flags |= 0x1000;
                 }
