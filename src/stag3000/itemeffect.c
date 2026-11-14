@@ -41,25 +41,25 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
     s32 dmg;
 
     switch (tech) {
-    case 0xFD:
-    case 0x100:
-    case 0x107:
-    case 0x10A:
+    case ITEM_HP_DISK_1:
+    case ITEM_MP_DISK_1:
+    case ITEM_HP_DRIVER_1:
+    case ITEM_MP_DRIVER_1:
         dmg = 40;
         break;
-    case 0xFE:
-    case 0x101:
-    case 0x108:
-    case 0x10B:
+    case ITEM_HP_DISK_2:
+    case ITEM_MP_DISK_2:
+    case ITEM_HP_DRIVER_2:
+    case ITEM_MP_DRIVER_2:
         dmg = 80;
         break;
-    case 0xFF:
-    case 0x102:
-    case 0x109:
-    case 0x10C:
+    case ITEM_HP_DISK_3:
+    case ITEM_MP_DISK_3:
+    case ITEM_HP_DRIVER_3:
+    case ITEM_MP_DRIVER_3:
         dmg = 160;
         break;
-    case 0x10F:
+    case ITEM_DATA_HPROM:
         if (type == 0) {
             dmg = d->maxHp - d->hp;
         } else {
@@ -67,7 +67,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x110:
+    case ITEM_DATA_MPROM:
         if (type == 0) {
             dmg = d->maxMp - d->mp;
         } else {
@@ -75,7 +75,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x112:
+    case ITEM_VAC_HPROM:
         if (type == 1) {
             dmg = d->maxHp - d->hp;
         } else {
@@ -83,7 +83,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x113:
+    case ITEM_VAC_MPROM:
         if (type == 1) {
             dmg = d->maxMp - d->mp;
         } else {
@@ -91,7 +91,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x115:
+    case ITEM_VIR_HPROM:
         if (type == 2) {
             dmg = d->maxHp - d->hp;
         } else {
@@ -99,7 +99,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x116:
+    case ITEM_VIR_MPROM:
         if (type == 2) {
             dmg = d->maxMp - d->mp;
         } else {
@@ -107,16 +107,16 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x124:
-    case 0x125:
-    case 0x126:
-    case 0x127:
-    case 0x128:
-    case 0x129:
-    case 0x12A:
-    case 0x12B:
-    case 0x12C:
-    case 0x12D:
+    case ITEM_FIRE_BLAST:
+    case ITEM_WATER_ARROW:
+    case ITEM_FLASH_BOLT:
+    case ITEM_IRON_FIST:
+    case ITEM_DARK_FEAR:
+    case ITEM_INFERNO:
+    case ITEM_BLIZZARD:
+    case ITEM_HURRICANE:
+    case ITEM_RUST_STORM:
+    case ITEM_BLACK_HOLE:
         dmg = Stg30_CalcCannonDamage(target, tech, Save_GameState.slotItems[9] - 0x60);
         break;
     default:
@@ -124,62 +124,62 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         break;
     }
     switch (tech) {
-    case 0xFD:
-    case 0xFE:
-    case 0xFF:
-    case 0x107:
-    case 0x108:
-    case 0x109:
-    case 0x10F:
-    case 0x112:
-    case 0x115:
+    case ITEM_HP_DISK_1:
+    case ITEM_HP_DISK_2:
+    case ITEM_HP_DISK_3:
+    case ITEM_HP_DRIVER_1:
+    case ITEM_HP_DRIVER_2:
+    case ITEM_HP_DRIVER_3:
+    case ITEM_DATA_HPROM:
+    case ITEM_VAC_HPROM:
+    case ITEM_VIR_HPROM:
         d->hp += dmg;
         if (d->maxHp < d->hp) {
             d->hp = d->maxHp;
         }
         break;
-    case 0x100:
-    case 0x101:
-    case 0x102:
-    case 0x10A:
-    case 0x10B:
-    case 0x10C:
-    case 0x110:
-    case 0x113:
-    case 0x116:
+    case ITEM_MP_DISK_1:
+    case ITEM_MP_DISK_2:
+    case ITEM_MP_DISK_3:
+    case ITEM_MP_DRIVER_1:
+    case ITEM_MP_DRIVER_2:
+    case ITEM_MP_DRIVER_3:
+    case ITEM_DATA_MPROM:
+    case ITEM_VAC_MPROM:
+    case ITEM_VIR_MPROM:
         d->mp += dmg;
         if (d->maxMp < d->mp) {
             d->mp = d->maxMp;
         }
         break;
-    case 0x103:
+    case ITEM_ANTI_DOTE:
         *p3 = 4;
         *p4 = 2;
         *st &= ~1;
         break;
-    case 0x104:
+    case ITEM_ANTI_FREEZE:
         *p3 = 4;
         *p4 = 4;
         *st &= ~2;
         break;
-    case 0x105:
+    case ITEM_ANTI_MIXUP:
         *p3 = 4;
         *p4 = 6;
         *st &= ~4;
         break;
-    case 0x106:
-    case 0x10D:
+    case ITEM_POWER_DISK:
+    case ITEM_EX_DRIVER:
         *p3 = 4;
         *p4 = 0x10F;
         *st = 0;
         break;
-    case 0x10E:
+    case ITEM_MAX_DRIVER:
         *p3 = 4;
         *p4 = 0x204;
         d->hp = d->maxHp;
         d->mp = d->maxMp;
         break;
-    case 0x111:
+    case ITEM_DATA_RVROM:
         if (type == 0) {
             d->hp = d->maxHp;
             *p4 = 0x18;
@@ -187,7 +187,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x114:
+    case ITEM_VAC_RVROM:
         if (type == 1) {
             d->hp = d->maxHp;
             *p4 = 0x18;
@@ -195,7 +195,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x117:
+    case ITEM_VIR_RVROM:
         if (type == 2) {
             d->hp = d->maxHp;
             *p4 = 0x18;
@@ -203,7 +203,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
             *p3 = 4;
         }
         break;
-    case 0x118:
+    case ITEM_DATA_STEEL:
         if (type == 0) {
             d->defense = d->defense * 120 / 100;
             Stg30_Battle.buffed[target] = 1;
@@ -211,7 +211,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x119:
+    case ITEM_DATA_CANDY:
         if (type == 0) {
             d->defense = d->defense * 80 / 100;
             Stg30_Battle.debuffed[target] = 1;
@@ -219,7 +219,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x11A:
+    case ITEM_DATA_MACHO:
         if (type == 0) {
             d->attack = d->attack * 120 / 100;
             Stg30_Battle.buffed[target] = 1;
@@ -227,7 +227,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x11B:
+    case ITEM_DATA_WEAK:
         if (type == 0) {
             d->attack = d->attack * 80 / 100;
             Stg30_Battle.debuffed[target] = 1;
@@ -235,7 +235,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x11C:
+    case ITEM_VAC_STEEL:
         if (type == 1) {
             d->defense = d->defense * 120 / 100;
             Stg30_Battle.buffed[target] = 1;
@@ -243,7 +243,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x11D:
+    case ITEM_VAC_CANDY:
         if (type == 1) {
             d->defense = d->defense * 80 / 100;
             Stg30_Battle.debuffed[target] = 1;
@@ -251,7 +251,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x11E:
+    case ITEM_VAC_MACHO:
         if (type == 1) {
             d->attack = d->attack * 120 / 100;
             Stg30_Battle.buffed[target] = 1;
@@ -259,7 +259,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x11F:
+    case ITEM_VAC_WEAK:
         if (type == 1) {
             d->attack = d->attack * 80 / 100;
             Stg30_Battle.debuffed[target] = 1;
@@ -267,7 +267,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x120:
+    case ITEM_VIR_STEEL:
         if (type == 2) {
             d->defense = d->defense * 120 / 100;
             Stg30_Battle.buffed[target] = 1;
@@ -275,7 +275,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x121:
+    case ITEM_VIR_CANDY:
         if (type == 2) {
             d->defense = d->defense * 80 / 100;
             Stg30_Battle.debuffed[target] = 1;
@@ -283,7 +283,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x122:
+    case ITEM_VIR_MACHO:
         if (type == 2) {
             d->attack = d->attack * 120 / 100;
             Stg30_Battle.buffed[target] = 1;
@@ -291,7 +291,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x123:
+    case ITEM_VIR_WEAK:
         if (type == 2) {
             d->attack = d->attack * 80 / 100;
             Stg30_Battle.debuffed[target] = 1;
@@ -299,16 +299,16 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         *p3 = 4;
         break;
-    case 0x124:
-    case 0x125:
-    case 0x126:
-    case 0x127:
-    case 0x128:
-    case 0x129:
-    case 0x12A:
-    case 0x12B:
-    case 0x12C:
-    case 0x12D:
+    case ITEM_FIRE_BLAST:
+    case ITEM_WATER_ARROW:
+    case ITEM_FLASH_BOLT:
+    case ITEM_IRON_FIST:
+    case ITEM_DARK_FEAR:
+    case ITEM_INFERNO:
+    case ITEM_BLIZZARD:
+    case ITEM_HURRICANE:
+    case ITEM_RUST_STORM:
+    case ITEM_BLACK_HOLE:
         d->hp = (d->hp < dmg) ? 0 : d->hp - dmg;
         break;
     }
