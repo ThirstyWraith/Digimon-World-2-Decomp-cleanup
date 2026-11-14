@@ -700,18 +700,18 @@ s32 Stg40_ListPartyDigi(s32 mode) {
         if (e->state >= 2) {
             switch (mode) {
             case 1:
-                if ((s16)e->hp == 0) {
+                if (e->hp == 0) {
                     continue;
                 }
                 b->partyIdx[b->partyCount++] = i;
                 break;
             case 2:
-                if ((s16)e->hp == 0) {
+                if (e->hp == 0) {
                     b->partyIdx[b->partyCount++] = i;
                 }
                 break;
             case 3:
-                if ((s16)e->hp >= 2) {
+                if (e->hp >= 2) {
                     b->partyIdx[b->partyCount++] = i;
                 }
                 break;
