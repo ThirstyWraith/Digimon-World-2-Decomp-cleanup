@@ -110,8 +110,8 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
         }
         st->statusFlags |= 0x200;
     }
-    if (Dung_StatePtr->status.bugLevels[2] != 0) {
-        s32 chance[4] = { 0, 50, 40, 30 };
+    if (Dung_StatePtr->status.bugLevels[2] != 0) {  // Return Bug Digimon dumping routine
+        s32 chance[4] = { 0, 50, 40, 30 };  // Per-level chances of Return Bug leaving each step
         n = Stg40_ListPartyDigi(1);
         if ((Stg40_RandPercent() < chance[st->bugLevels[2]] && (st->statusFlags & 0x400)) || n < 2 ||
             Digi_CountByState(1) >= 24) {
