@@ -282,11 +282,11 @@ s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
 void Stg30_StatDebuff(s16 *max, s16 *b, s16 *c) {
     s16 half = *max / 2;
 
-    *c = *c * 90 / 128;
+    *c = FIXED_MUL_7(*c, 0.7);
     if (*c < half) {
         *c = half;
     }
-    *b = *b * 90 / 128;
+    *b = FIXED_MUL_7(*b, 0.7);
     if (*b < half) {
         *b = half;
     }
@@ -837,7 +837,7 @@ void Stg30_BuildSkillScript(s32 idx) {
                 s32 slot = Stg30_TurnOrderGet(1);
 
                 if (slot != -1) {
-                    Stg30_Battle.digis[slot].attack = Stg30_Battle.digis[slot].attack * 38 / 128;
+                    Stg30_Battle.digis[slot].attack = FIXED_MUL_7(Stg30_Battle.digis[slot].attack, 0.3);
                     msg[0] = 0x111;
                 }
             }
@@ -845,7 +845,7 @@ void Stg30_BuildSkillScript(s32 idx) {
                 s32 slot = Stg30_TurnOrderGet(1);
 
                 if (slot != -1) {
-                    Stg30_Battle.digis[slot].attack = Stg30_Battle.digis[slot].attack * 77 / 128;
+                    Stg30_Battle.digis[slot].attack = FIXED_MUL_7(Stg30_Battle.digis[slot].attack, 0.6);
                     msg[0] = 0x111;
                 }
             }

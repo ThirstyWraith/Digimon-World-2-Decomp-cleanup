@@ -11,21 +11,21 @@ s32 Stg30_CalcCannonDamage(s32 idx, s32 id, s32 lvl) {
     s32 r;
 
     if (Stg30_Battle.turns[idx].turnType == 5) {
-        def = def * 192 / 128;
+        def = FIXED_MUL_7(def, 1.5);
     }
     switch (Stg30_CompareSpecialty(el, el2)) {
     case 1:
-        pow = pow * 154 / 128;
+        pow = FIXED_MUL_7(pow, 1.2);
         break;
     case -1:
-        pow = pow * 102 / 128;
+        pow = FIXED_MUL_7(pow, 0.8);
         break;
     }
     if (el == Stg30_GetFloorSpecialty()) {
-        pow = pow * 154 / 128;
+        pow = FIXED_MUL_7(pow, 1.2);
     }
     if (el2 != 5 && el2 == Stg30_GetFloorSpecialty()) {
-        def = def * 154 / 128;
+        def = FIXED_MUL_7(def, 1.2);
     }
     r = k * pow / (def * 2);
     if (Stg30_Battle.statusFlags[idx] & 1) {

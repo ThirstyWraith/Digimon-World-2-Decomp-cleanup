@@ -25,6 +25,9 @@ typedef unsigned int undefined4;
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 
+// Factor must be a constant float
+#define FIXED_MUL_7(value, factor) (((value) * (((int)(factor * 128 + 0.5f)))) / 128)
+
 #endif
 
 #endif /* COMMON_H */
