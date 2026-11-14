@@ -700,7 +700,7 @@ void Stg30_BuildSkillScript(s32 idx) {
     s16 hitKind[6];
     s16 msg[6];
     s16 *out = Stg30_BattleScript;
-    s32 id;
+    s16 id;
     s32 num;
     s32 i;
     s32 n;
@@ -709,9 +709,9 @@ void Stg30_BuildSkillScript(s32 idx) {
     s32 cost;
     s16 *mp;
 
-    id = (u16)rec->skillId;
+    id = rec->skillId;
     Stg30_Battle.actionTaken = 1;
-    attr = func_8001F020((s16)id);
+    attr = func_8001F020(id);
     if (attr & 1) {
         Stg30_Battle.turns[idx].noCounter = 1;
     }
@@ -730,12 +730,12 @@ void Stg30_BuildSkillScript(s32 idx) {
     num = 0;
     switch (rec->target) {
     default:
-        if (func_8001F044((s16)id) & 8) {
+        if (func_8001F044(id) & 8) {
             if (idx != rec->target) {
                 targets[0] = rec->target;
                 num = 1;
             }
-        } else if (Skill_GetCureFlags((s16)id) & 0x20000) {
+        } else if (Skill_GetCureFlags(id) & 0x20000) {
             num = 1;
             targets[0] = rec->target;
         } else if (Stg30_Battle.digis[rec->target].hp != 0) {
@@ -820,12 +820,12 @@ void Stg30_BuildSkillScript(s32 idx) {
         kind = 2;
         break;
     }
-    if (num == 0 || (rec->effectKind == 0 && Stg30_SkillHitCheck(idx, targets, num, (s16)id) == 0)) {
+    if (num == 0 || (rec->effectKind == 0 && Stg30_SkillHitCheck(idx, targets, num, id) == 0)) {
         Stg30_Battle.actionTaken = 0;
     }
     if (Stg30_Battle.actionTaken != 0) {
         if (rec->turnType == 3) {
-            flags = func_8001F180((s16)id);
+            flags = func_8001F180(id);
             if (flags & 1) {
                 if (Stg30_Battle.isBossFight == 0 || idx >= 3) {
                     if (Rand_Next() % 8) {
@@ -865,13 +865,13 @@ void Stg30_BuildSkillScript(s32 idx) {
                 }
             }
         }
-        if ((s16)id == 0xF1 || (s16)id == 0xF4) {
+        if (id == 0xF1 || id == 0xF4) {
             Stg30_Battle.statusMsg = 0x11E;
-        } else if ((s16)id == 0xDD) {
+        } else if (id == 0xDD) {
             Stg30_Battle.statusMsg = 0x202;
         }
         for (i = 0; i < num; i++) {
-            results[i] = Stg30_ApplySkillDamage(idx, targets[i], (s16)id, &hitKind[i], &msg[i]);
+            results[i] = Stg30_ApplySkillDamage(idx, targets[i], id, &hitKind[i], &msg[i]);
         }
         *out++ = 2;
         *out++ = idx + 0xA;
@@ -986,8 +986,8 @@ void Stg30_BuildSkillScript(s32 idx) {
             Stg30_Battle.turns[tgt].hpDelta = results[i];
         }
     }
-    cost = Skill_GetMpCost((s16)id);
-    if (rec->turnType == 2 && (func_8001F0E4((s16)id) & 0x1000)) {
+    cost = Skill_GetMpCost(id);
+    if (rec->turnType == 2 && (func_8001F0E4(id) & 0x1000)) {
         mp = &Stg30_Battle.digis[targets[0]].mp;
     } else {
         mp = &Stg30_Battle.digis[idx].mp;
@@ -997,7 +997,7 @@ void Stg30_BuildSkillScript(s32 idx) {
         *mp = 0;
     }
     do {
-        if ((s16)id == 0x4D || (s16)id == 0xFB) {
+        if (id == 0x4D || id == 0xFB) {
             if (Stg30_Battle.digis[targets[0]].hp == 0) {
                 Stg30_Battle.turns[idx].skillId = 0xFB;
                 if (idx < 3) {
@@ -1011,7 +1011,7 @@ void Stg30_BuildSkillScript(s32 idx) {
                 break;
             }
         }
-        if ((s16)id == 0x68 && Skill_GetMpCost(0x68) <= Stg30_Battle.digis[idx].mp) {
+        if (id == 0x68 && Skill_GetMpCost(0x68) <= Stg30_Battle.digis[idx].mp) {
             if (idx < 3) {
                 Stg30_Battle.turns[idx].target = Stg30_PickTarget(0x4D, 1, idx);
             } else {
@@ -1022,7 +1022,7 @@ void Stg30_BuildSkillScript(s32 idx) {
             }
             break;
         }
-        if ((s16)id == 0xDC) {
+        if (id == 0xDC) {
             if (Stg30_RepeatSkillCount == 0) {
                 Stg30_RepeatSkillCount = Rand_Next() % 3 + 1;
             }
