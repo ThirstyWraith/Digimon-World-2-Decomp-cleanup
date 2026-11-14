@@ -8,6 +8,6 @@ export DW2_GID="${DW2_GID:-$(id -g)}"
 
 # Stay in the container by default; supplied arguments run a one-shot command.
 if [ "$#" -eq 0 ]; then
-    set -- sh
+    set -- bash
 fi
 exec docker compose run --rm builder "$@"
