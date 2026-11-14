@@ -43,7 +43,7 @@ GameState *Save_GameStatePtr = (GameState *)&Save_GameState;
 u8 Beetle_PartDigiCapacity[] = { 4, 5, 6, 7, 8, 12 };
 
 void Save_ResetGameState(void) {
-    Mem_Zero(Save_GameStatePtr, 0x1058);
+    Mem_Zero(Save_GameStatePtr, sizeof(GameState));
     Save_GameStatePtr->automapMode = 1;
     Save_ClearEventFlags();
     Save_GameState.playerName[0] = 0x8F;

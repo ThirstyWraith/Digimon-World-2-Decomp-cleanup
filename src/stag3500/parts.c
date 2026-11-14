@@ -11,10 +11,10 @@
 #include "stag3500/battle.h"
 
 void Stg35_PartsAlloc(Stg35PartsHandle *arg0) {
-    Stg35PartsLayout *p = Mem_Alloc(0x24, 2);
+    Stg35PartsLayout *p = Mem_Alloc(sizeof(Stg35PartsLayout), 2);
 
     arg0->load = p;
-    Mem_Zero(p, 0x24);
+    Mem_Zero(p, sizeof(Stg35PartsLayout));
     arg0->load->scaleY = 0x1000;
 }
 

@@ -108,7 +108,7 @@ void Stg20_StageMain(Actor *a) {
         break;
     case 1:
         if (Sys_State.fadeLevel != 0) {
-            Mem_Zero(Pad_State, 0x40);
+            Mem_Zero(Pad_State, sizeof(PadState));
         }
         switch (a->stateLevel1) {
         case 0:

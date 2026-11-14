@@ -283,7 +283,7 @@ void Menu_TopMenuTask(Actor *a0) {
     switch (a0->stateLevel0) {
     case 0:
     default:
-        Menu_Ctx = Mem_Alloc(0x364, 2);
+        Menu_Ctx = Mem_Alloc(sizeof(MenuCtx), 2);
         Menu_Ctx->topMenuResult = 0;
         Menu_TopMenuResult = 0;
         w->grid = *(MenuGridLayout *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x5));

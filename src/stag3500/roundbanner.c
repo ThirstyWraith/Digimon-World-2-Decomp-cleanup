@@ -100,5 +100,5 @@ void Stg35_RoundBannerDraw(Actor *arg0) {
 }
 
 void Stg35_ClearBattle(void) {
-    Mem_Zero(&Stg35_Battle, 0x358);
+    Mem_Zero(&Stg35_Battle, sizeof(Stg35Battle));
 }

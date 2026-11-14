@@ -1,5 +1,6 @@
 #include "common.h"
 #include "file_ids.h"
+#include "main/156C.h"
 #include "stag2000/stag2000.h"
 #include "stag2000/digilab.h"
 
@@ -277,7 +278,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             t = Digi_GetRank(Stg20_MenuState.evoTargetId);
             w->busy = 0;
             Snd_PlayById(0x101, 1);
-            Mem_Zero(&nd, 0x5C);
+            Mem_Zero(&nd, sizeof(DigiRosterEntry));
             nd.state = 1;
             nd.level = t * 10 + 1;
             nd.digiId = Stg20_MenuState.evoTargetId;

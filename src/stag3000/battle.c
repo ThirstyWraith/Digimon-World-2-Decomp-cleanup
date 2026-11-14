@@ -1,5 +1,6 @@
 #include "common.h"
 #include "file_ids.h"
+#include "main/156C.h"
 #include "stag3000/stag3000.h"
 #include "stag3000/battle.h"
 
@@ -174,7 +175,7 @@ void Stg30_BattleWonUpdate(Actor *a0) {
             case 0:
             default:
                 e = &Stg30_Battle.digis[a0->stateLevel3 - 1];
-                Mem_Zero(&args, 0x1C);
+                Mem_Zero(&args, sizeof(Stg30SkillLearnArgs));
                 args.slot = a0->stateLevel3 - 1;
                 flag = 0;
                 cnt = 0;
@@ -399,7 +400,7 @@ void Stg30_BattleUpdate(Actor *a0) {
             Cd_QueueFile(CD_FILE_PGFTWN02);
             Cd_QueueFile(CD_FILE_ITEMDATA);
             for (i = 0; i < 3; i++) {
-                Mem_Zero(&Stg30_Battle.digis[i], 0x5C);
+                Mem_Zero(&Stg30_Battle.digis[i], sizeof(DigiRosterEntry));
                 if (Save_GameState.elems[i].state >= 3) {
                     Stg30_Battle.digis[i] = Save_GameState.elems[i];
                     args[1] = i;
@@ -408,7 +409,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                 }
             }
             for (i = 3; i < 6; i++) {
-                Mem_Zero(&Stg30_Battle.digis[i], 0x5C);
+                Mem_Zero(&Stg30_Battle.digis[i], sizeof(DigiRosterEntry));
                 Enemy_InitRosterEntry(Sys_State.modeArg, i - 3, &Stg30_Battle.digis[i],
                               &Stg30_Battle.enemyAi[i]);
                 if (Stg30_Battle.digis[i].digiId != 0) {

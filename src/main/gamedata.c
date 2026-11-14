@@ -95,7 +95,7 @@ void Digi_InitFromTable(s32 a0, s32 a1, DigiRosterEntry *e) {
             a1 = 0;
         }
     }
-    Mem_Zero(e, 0x5C);
+    Mem_Zero(e, sizeof(DigiRosterEntry));
     e->state = 2;
     {
         e->digiId = r->rows[a1].digiId;

@@ -251,7 +251,7 @@ void Stg30_InterruptSelectDraw(Actor *a0) {
 }
 
 void Stg30_InitBattle(void) {
-    Mem_Zero(&Stg30_Battle, 0x3E0);
+    Mem_Zero(&Stg30_Battle, sizeof(Stg30Battle));
     Stg30_Battle.interruptActive = 1;
     if ((Sys_State.prevGameMode & 0xFF00) == 0x300) {
         Dung_State.floorSpecialty = 0;

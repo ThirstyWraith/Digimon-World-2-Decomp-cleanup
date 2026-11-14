@@ -147,7 +147,7 @@ void Cd_QueueFile(s32 id) {
     }
     p = Cd_FindFreeCacheSlot();
     p->fileId = id;
-    p->data = Mem_Alloc(Cd_GetFileSectors(id) << 11, 3);
+    p->data = Mem_Alloc(Cd_GetFileSectors(id) * 2048, 3);
     p->state = 1;
     p->lastUsed = 0;
     Cd_QueueActive = 1;

@@ -50,8 +50,8 @@ ActorModel *Gfx_AttachModel(Actor *a0, s32 id) {
     ModelQuadGT4 *e;
 
     if (t == NULL) {
-        a0->model = Mem_Alloc(0x7C, 2);
-        Mem_Zero(a0->model, 0x7C);
+        a0->model = Mem_Alloc(sizeof(ActorModel), 2);
+        Mem_Zero(a0->model, sizeof(ActorModel));
         fresh = 1;
     } else if (t->file == m && m->relocated != 0) {
         return t;
@@ -364,9 +364,9 @@ extern void Mem_Zero(void *, s32);
 void Actor_InitTransform(Actor *a0, s32 *a1, s32 a2) {
     ActorTransform *p;
     if (a0->transform == 0) {
-        a0->transform = Mem_Alloc(0x90, 2);
+        a0->transform = Mem_Alloc(sizeof(ActorTransform), 2);
     }
-    Mem_Zero(a0->transform, 0x90);
+    Mem_Zero(a0->transform, sizeof(ActorTransform));
     p = a0->transform;
     p->scaleZ = 0x1000;
     p->scaleY = 0x1000;

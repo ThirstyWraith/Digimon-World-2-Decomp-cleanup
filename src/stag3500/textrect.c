@@ -11,10 +11,10 @@
 #include "stag3500/battle.h"
 
 void Stg35_TextAlloc(Stg35TextHandle *arg0) {
-    Stg35TextObj *p = Mem_Alloc(0x1C, 2);
+    Stg35TextObj *p = Mem_Alloc(sizeof(Stg35TextObj), 2);
 
     arg0->text = p;
-    Mem_Zero(p, 0x1C);
+    Mem_Zero(p, sizeof(Stg35TextObj));
     arg0->text->slot = -1;
 }
 
@@ -70,8 +70,8 @@ void Stg35_TextClose(Stg35TextHandle *arg0) {
 }
 
 void Stg35_RectAlloc(Stg35SpriteHandle *arg0) {
-    arg0->sprite = Mem_Alloc(0x20, 2);
-    Mem_Zero(arg0->sprite, 0x20);
+    arg0->sprite = Mem_Alloc(sizeof(Stg35Sprite), 2);
+    Mem_Zero(arg0->sprite, sizeof(Stg35Sprite));
 }
 
 void Stg35_RectFree(Stg35SpriteHandle *arg0) {

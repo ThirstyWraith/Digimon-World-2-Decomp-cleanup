@@ -51,10 +51,10 @@ void Task_ClearList(void) {
 }
 
 Actor *Task_Alloc(void) {
-    Actor *s0 = Mem_Alloc(0x40, 2);
+    Actor *s0 = Mem_Alloc(sizeof(Actor), 2);
     s32 i;
-    Mem_Zero(s0, 0x40);
-    for (i = 0; i < 0x64; i++) {
+    Mem_Zero(s0, sizeof(Actor));
+    for (i = 0; i < 100; i++) {
         if (Task_List.entries[i] == 0) {
             Task_List.entries[i] = s0;
             break;
