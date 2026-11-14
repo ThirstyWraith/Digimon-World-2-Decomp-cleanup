@@ -60,7 +60,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         dmg = 160;
         break;
     case ITEM_DATA_HPROM:
-        if (type == 0) {
+        if (type == DIGIMON_TYPE_DATA) {
             dmg = d->maxHp - d->hp;
         } else {
             dmg = 0;
@@ -68,7 +68,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_DATA_MPROM:
-        if (type == 0) {
+        if (type == DIGIMON_TYPE_DATA) {
             dmg = d->maxMp - d->mp;
         } else {
             dmg = 0;
@@ -76,7 +76,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_VAC_HPROM:
-        if (type == 1) {
+        if (type == DIGIMON_TYPE_VACCINE) {
             dmg = d->maxHp - d->hp;
         } else {
             dmg = 0;
@@ -84,7 +84,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_VAC_MPROM:
-        if (type == 1) {
+        if (type == DIGIMON_TYPE_VACCINE) {
             dmg = d->maxMp - d->mp;
         } else {
             dmg = 0;
@@ -92,7 +92,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_VIR_HPROM:
-        if (type == 2) {
+        if (type == DIGIMON_TYPE_VIRUS) {
             dmg = d->maxHp - d->hp;
         } else {
             dmg = 0;
@@ -100,7 +100,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_VIR_MPROM:
-        if (type == 2) {
+        if (type == DIGIMON_TYPE_VIRUS) {
             dmg = d->maxMp - d->mp;
         } else {
             dmg = 0;
@@ -180,7 +180,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         d->mp = d->maxMp;
         break;
     case ITEM_DATA_RVROM:
-        if (type == 0) {
+        if (type == DIGIMON_TYPE_DATA) {
             d->hp = d->maxHp;
             *p4 = 0x18;
         } else {
@@ -188,7 +188,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_VAC_RVROM:
-        if (type == 1) {
+        if (type == DIGIMON_TYPE_VACCINE) {
             d->hp = d->maxHp;
             *p4 = 0x18;
         } else {
@@ -196,7 +196,7 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_VIR_RVROM:
-        if (type == 2) {
+        if (type == DIGIMON_TYPE_VIRUS) {
             d->hp = d->maxHp;
             *p4 = 0x18;
         } else {
@@ -204,97 +204,97 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
         }
         break;
     case ITEM_DATA_STEEL:
-        if (type == 0) {
+        if (type == DIGIMON_TYPE_DATA) {
             d->defense = d->defense * 120 / 100;
-            Stg30_Battle.buffed[target] = 1;
+            Stg30_Battle.buffed[target] = TRUE;
             *p4 = 0x16;
         }
         *p3 = 4;
         break;
     case ITEM_DATA_CANDY:
-        if (type == 0) {
+        if (type == DIGIMON_TYPE_DATA) {
             d->defense = d->defense * 80 / 100;
-            Stg30_Battle.debuffed[target] = 1;
+            Stg30_Battle.debuffed[target] = TRUE;
             *p4 = 0xA;
         }
         *p3 = 4;
         break;
     case ITEM_DATA_MACHO:
-        if (type == 0) {
+        if (type == DIGIMON_TYPE_DATA) {
             d->attack = d->attack * 120 / 100;
-            Stg30_Battle.buffed[target] = 1;
+            Stg30_Battle.buffed[target] = TRUE;
             *p4 = 0x15;
         }
         *p3 = 4;
         break;
     case ITEM_DATA_WEAK:
-        if (type == 0) {
+        if (type == DIGIMON_TYPE_DATA) {
             d->attack = d->attack * 80 / 100;
-            Stg30_Battle.debuffed[target] = 1;
+            Stg30_Battle.debuffed[target] = TRUE;
             *p4 = 9;
         }
         *p3 = 4;
         break;
     case ITEM_VAC_STEEL:
-        if (type == 1) {
+        if (type == DIGIMON_TYPE_VACCINE) {
             d->defense = d->defense * 120 / 100;
-            Stg30_Battle.buffed[target] = 1;
+            Stg30_Battle.buffed[target] = TRUE;
             *p4 = 0x16;
         }
         *p3 = 4;
         break;
     case ITEM_VAC_CANDY:
-        if (type == 1) {
+        if (type == DIGIMON_TYPE_VACCINE) {
             d->defense = d->defense * 80 / 100;
-            Stg30_Battle.debuffed[target] = 1;
+            Stg30_Battle.debuffed[target] = TRUE;
             *p4 = 0xA;
         }
         *p3 = 4;
         break;
     case ITEM_VAC_MACHO:
-        if (type == 1) {
+        if (type == DIGIMON_TYPE_VACCINE) {
             d->attack = d->attack * 120 / 100;
-            Stg30_Battle.buffed[target] = 1;
+            Stg30_Battle.buffed[target] = TRUE;
             *p4 = 0x15;
         }
         *p3 = 4;
         break;
     case ITEM_VAC_WEAK:
-        if (type == 1) {
+        if (type == DIGIMON_TYPE_VACCINE) {
             d->attack = d->attack * 80 / 100;
-            Stg30_Battle.debuffed[target] = 1;
+            Stg30_Battle.debuffed[target] = TRUE;
             *p4 = 9;
         }
         *p3 = 4;
         break;
     case ITEM_VIR_STEEL:
-        if (type == 2) {
+        if (type == DIGIMON_TYPE_VIRUS) {
             d->defense = d->defense * 120 / 100;
-            Stg30_Battle.buffed[target] = 1;
+            Stg30_Battle.buffed[target] = TRUE;
             *p4 = 0x16;
         }
         *p3 = 4;
         break;
     case ITEM_VIR_CANDY:
-        if (type == 2) {
+        if (type == DIGIMON_TYPE_VIRUS) {
             d->defense = d->defense * 80 / 100;
-            Stg30_Battle.debuffed[target] = 1;
+            Stg30_Battle.debuffed[target] = TRUE;
             *p4 = 0xA;
         }
         *p3 = 4;
         break;
     case ITEM_VIR_MACHO:
-        if (type == 2) {
+        if (type == DIGIMON_TYPE_VIRUS) {
             d->attack = d->attack * 120 / 100;
-            Stg30_Battle.buffed[target] = 1;
+            Stg30_Battle.buffed[target] = TRUE;
             *p4 = 0x15;
         }
         *p3 = 4;
         break;
     case ITEM_VIR_WEAK:
-        if (type == 2) {
+        if (type == DIGIMON_TYPE_VIRUS) {
             d->attack = d->attack * 80 / 100;
-            Stg30_Battle.debuffed[target] = 1;
+            Stg30_Battle.debuffed[target] = TRUE;
             *p4 = 9;
         }
         *p3 = 4;

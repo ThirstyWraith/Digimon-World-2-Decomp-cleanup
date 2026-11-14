@@ -370,62 +370,62 @@ s32 Stg30_ApplySkillDamage(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
     if (buff & 1) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         *p5 = 9;
-        Stg30_Battle.debuffed[target] = 1;
+        Stg30_Battle.debuffed[target] = TRUE;
     }
     if (buff & 2) {
         Stg30_StatBuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         *p5 = 0x15;
-        Stg30_Battle.buffed[target] = 1;
+        Stg30_Battle.buffed[target] = TRUE;
     }
     if (buff & 4) {
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0xA;
-        Stg30_Battle.debuffed[target] = 1;
+        Stg30_Battle.debuffed[target] = TRUE;
     }
     if (buff & 8) {
         Stg30_StatBuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x16;
-        Stg30_Battle.buffed[target] = 1;
+        Stg30_Battle.buffed[target] = TRUE;
     }
     if (buff & 0x10) {
         Stg30_StatDebuff(&Stg30_Battle.speedBase[target], &t->speed, &Stg30_Battle.speedCur[target]);
         *p5 = 0xB;
-        Stg30_Battle.debuffed[target] = 1;
+        Stg30_Battle.debuffed[target] = TRUE;
     }
     if (buff & 0x20) {
         Stg30_StatBuff(&Stg30_Battle.speedBase[target], &t->speed, &Stg30_Battle.speedCur[target]);
         *p5 = 0x17;
-        Stg30_Battle.buffed[target] = 1;
+        Stg30_Battle.buffed[target] = TRUE;
     }
     if ((buff & 0x100) && Stg30_Battle.debuffed[target] != 0) {
         t->attack = Stg30_Battle.attackBase[target];
         t->defense = Stg30_Battle.defenseBase[target];
         t->speed = Stg30_Battle.speedBase[target];
-        Stg30_Battle.debuffed[target] = 0;
+        Stg30_Battle.debuffed[target] = FALSE;
     }
     if ((buff & 0x200) && Stg30_Battle.buffed[target] != 0) {
         t->attack = Stg30_Battle.attackBase[target];
         t->defense = Stg30_Battle.defenseBase[target];
         t->speed = Stg30_Battle.speedBase[target];
-        Stg30_Battle.debuffed[target] = 0;
+        Stg30_Battle.debuffed[target] = FALSE;
     }
-    if ((buff & 0x400) && type[1] == 1) {
+    if ((buff & 0x400) && type[1] == DIGIMON_TYPE_VACCINE) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x14;
-        Stg30_Battle.debuffed[target] = 1;
+        Stg30_Battle.debuffed[target] = TRUE;
     }
-    if ((buff & 0x800) && type[1] == 2) {
+    if ((buff & 0x800) && type[1] == DIGIMON_TYPE_VIRUS) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x14;
-        Stg30_Battle.debuffed[target] = 1;
+        Stg30_Battle.debuffed[target] = TRUE;
     }
-    if ((buff & 0x1000) && type[1] == 0) {
+    if ((buff & 0x1000) && type[1] == DIGIMON_TYPE_DATA) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x14;
-        Stg30_Battle.debuffed[target] = 1;
+        Stg30_Battle.debuffed[target] = TRUE;
     }
     do {
         if (Stg30_Battle.turns[attacker].turnType == 2 && (flags1 & 1)) {
