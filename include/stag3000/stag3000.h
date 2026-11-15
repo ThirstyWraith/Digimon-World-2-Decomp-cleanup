@@ -172,7 +172,7 @@ typedef struct {
     /* 0x018 */ DigiRosterEntry digis[6];  /* 0..2 the tamer's party (copies of Save_GameState.elems), 3..5 enemies */
     /* 0x240 */ EnemyAi enemyAi[6];
     /* 0x2AC */ Stg30Turn turns[7];
-    /* 0x31C */ int statusFlags[6];
+    /* 0x31C */ u_int statusFlags[6];
     /* 0x334 */ u_char killBuildup[6];
     u_char _pad33A[0x06];
     /* 0x340 */ u_char debuffed[6];
@@ -628,5 +628,153 @@ extern Stg30FighterBackup Stg30_FighterStateBackup;
 extern Stg30Battle Stg30_Battle;
 /* stag3000_CC70.c */
 extern int Stg30_CamShotVariant; /* random camera variant (0..3) */
+
+typedef enum {
+    ELEMENT_WATER    = 0,
+    ELEMENT_FIRE     = 1,
+    ELEMENT_NATURE   = 2,
+    ELEMENT_MACHINE  = 3,
+    ELEMENT_DARKNESS = 4,
+    ELEMENT_NONE     = 5,
+    ELEMENT_RANDOM   = 6
+} Element;
+
+typedef enum {
+    TILE_WATER=2,
+    TILE_FIRE=3,
+    TILE_GREEN=4,
+    TILE_GOLD=5,
+    TILE_BLACK=6
+} FloorTile;
+
+typedef enum {
+    APPLY_CANT_RECOVER_HP       = 1 << 1,
+    APPLY_CANT_RECOVER_STATUS   = 1 << 2,
+    PREVENT_COUNTERS_INTERRUPTS = 1 << 3,
+    APPLY_INVINCIBILITY         = 1 << 4
+} ApplyTechPreventFlags;
+
+typedef enum {
+    CANT_RECOVER_HP        = 1 << 1,
+    CANT_RECOVER_STATUS    = 1 << 2,
+    INVINCIBLE_THIS_TURN   = 1 << 3
+} TechPreventFlagsStatus;
+
+typedef enum {
+    ATTACK_DEBUFF   = 1 << 0,
+    ATTACK_BUFF     = 1 << 1,
+    DEFENSE_DEBUFF  = 1 << 2,
+    DEFENSE_BUFF    = 1 << 3,
+    SPEED_DEBUFF    = 1 << 4,
+    SPEED_BUFF      = 1 << 5,
+    REMOVE_DEBUFFS  = 1 << 8,
+    REMOVE_BUFFS    = 1 << 9,
+    VACCINE_DEBUFF  = 1 << 10,
+    VIRUS_DEBUFF    = 1 << 11,
+    DATA_DEBUFF     = 1 << 12
+} TechBuffFlags;
+
+
+typedef enum {
+    STATUS_POISONED          = 1 << 0,
+    STATUS_PARALYZED         = 1 << 1,
+    STATUS_CONFUSED          = 1 << 2,
+    STATUS_DEMOTIVATED       = 1 << 3,
+    STATUS_UNKNOWN           = 1 << 5,
+    STATUS_POISON_ATTACKER   = 1 << 6,
+    STATUS_POISONING_POWER   = 1 << 7,
+    STATUS_PARALYZING_POWER  = 1 << 8,
+    STATUS_CONFUSING_POWER   = 1 << 9,
+    STATUS_ALL_TECH_WATER    = 1 << 10,
+    STATUS_ALL_TECH_FIRE     = 1 << 11,
+    STATUS_ALL_TECH_NATURE   = 1 << 12,
+    STATUS_ALL_TECH_MACHINE  = 1 << 13,
+    STATUS_ALL_TECH_DARKNESS = 1 << 14,
+    STATUS_ZOMBIE            = 1 << 15,
+    STATUS_UNTARGETABLE      = 1 << 16
+} StatusEffects;
+
+typedef enum {
+    ONE_THIRD_POISON          = 1 << 0,
+    TWO_THIRDS_POISON         = 1 << 1,
+    POISON_IF_COUNTERING      = 1 << 2,
+    ONE_THIRD_PARALYZE        = 1 << 4,
+    TWO_THIRDS_PARALYZE       = 1 << 5,
+    PARALYZE_IF_COUNTERING    = 1 << 6,
+    PARALYZE_IF_INTERRUPTING  = 1 << 7,
+    ONE_THIRD_CONFUSE         = 1 << 8,
+    TWO_THIRDS_CONFUSE        = 1 << 9,
+    CONFUSE_IF_COUNTERING     = 1 << 10,
+    APPLY_DEMOTIVATION        = 1 << 12,
+    APPLY_UNKNOWN_EFFECT      = 1 << 14,
+    MAKE_TARGET_POISONOUS     = 1 << 15,
+    APPLY_POISONING_POWER     = 1 << 16,
+    MAKE_TARGET_TECH_FIRE     = 1 << 17,
+    MAKE_TARGET_TECH_WATER    = 1 << 18,
+    APPLY_PARALYZING_POWER    = 1 << 19,
+    APPLY_CONFUSING_POWER     = 1 << 20,
+    MAKE_TARGET_TECH_NATURE   = 1 << 21,
+    MAKE_TARGET_TECH_MACHINE  = 1 << 22,
+    MAKE_TARGET_TECH_DARKNESS = 1 << 23,
+    ZOMBIE_ON_DEAD_TARGET     = 1 << 24,
+    APPLY_UNTARGETABLE        = 1 << 25
+} TechStatusFlags;
+
+typedef enum  {
+    CURE_POISON          = 1 << 0,
+    CURE_PARALYZE        = 1 << 1,
+    CURE_CONFUSION       = 1 << 2,
+    CURE_DEMOTIVATION    = 1 << 3,
+    REVIVE_AND_FULL_HEAL = 1 << 17
+} TechCureFlags;
+
+typedef enum {
+    DMG_150_PERCENT_RETURNED                   = 1 << 0,
+    HEAL_TARGET_IF_DISADVANTAGE                = 1 << 1,
+    PWR_BUILDUP_PER_USE                        = 1 << 4,
+    DMG_150_PERC_IF_COUNTER                    = 1 << 5,
+    DMG_150_PERC_IF_SELF_POISONED              = 1 << 6,
+    DMG_150_PERC_IF_TARGET_INTERRUPTS          = 1 << 7,
+    DMG_150_PERC_IF_TARGET_COUNTERS            = 1 << 8,
+    /* only if interrupt isn't performed */
+    DMG_150_PERC_IF_TARGET_COUNTERS_INTERRUPTS = 1 << 9,
+    UNKNOWNFLAG1                               = 1 << 10,
+    ABSORB_HP_FROM_DMG                         = 1 << 11,
+    STEAL_UP_TO_100MP                          = 1 << 13,
+    ABSORB_TARGET_TECH_MP                      = 1 << 14
+} TechUnk1Flags;
+
+typedef enum {
+    DEAL_HALF_HP_DMG        = 1 << 1,
+    FULL_HEAL               = 1 << 2,
+    KILL_IF_UNDER_60        = 1 << 3,
+    KILL_ON_THIRD_HIT       = 1 << 4,
+    RANDOM_REDUCE_MP_4_7    = 1 << 5,
+    RANDOM_REDUCE_MP_13_20  = 1 << 6,
+    TRANSFER_STATUS_EFFECTS = 1 << 9
+} TechUnk2Flags;
+
+typedef enum {
+    DISADVANTAGE = -1,
+    NEUTRAL = 0,
+    ADVANTAGE = 1
+} AdvantageState;
+
+typedef enum BattleTurnType {
+    TURN_ATTACK = 1,
+    TURN_COUNTER_ATTACK = 2,
+    TURN_INTERRUPT = 3,
+    TURN_ASSIST = 4,
+    TURN_GUARD = 5
+} BattleTurnType;
+
+typedef enum eEvoStage {
+    ROOKIE=0,
+    CHAMPION=1,
+    ULTIMATE=2,
+    MEGA=3
+} eEvoStage;
+
+
 
 #endif

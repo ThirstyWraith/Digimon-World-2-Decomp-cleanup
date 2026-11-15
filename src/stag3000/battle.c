@@ -645,7 +645,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                 Task_NextState2(a0);
                 break;
             case 3:
-                if (Stg30_Battle.actionTaken != 0 && Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType == 1 &&
+                if (Stg30_Battle.actionTaken != 0 && Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType == TURN_ATTACK &&
                     Stg30_Battle.turns[Stg30_TurnOrderGet(0)].noCounter == 0) {
                     for (i = 0; i < 6; i++) {
                         if (Stg30_Battle.lastTargets[i] == -1) {
@@ -659,7 +659,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                             continue;
                         }
                         k = Stg30_TurnOrderGet(j);
-                        if (Stg30_Battle.turns[k].turnType != 2) {
+                        if (Stg30_Battle.turns[k].turnType != TURN_COUNTER_ATTACK) {
                             continue;
                         }
                         Stg30_TurnOrderRemove(j);
@@ -678,7 +678,7 @@ void Stg30_BattleUpdate(Actor *a0) {
             case 4:
                 m = Stg30_TurnOrderGet(0);
                 if (m != Stg30_TurnOrderGet(1)) {
-                    if (Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType != 5) {
+                    if (Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType != TURN_GUARD) {
                         Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType = 0;
                     }
                 }
@@ -718,8 +718,8 @@ void Stg30_BattleUpdate(Actor *a0) {
                 v = Stg30_TurnOrderGet(0);
                 if (v != -1) {
                     if (w->counterQueued == 0) {
-                        if (Stg30_Battle.turns[v].turnType == 2) {
-                            Stg30_Battle.turns[v].turnType = 1;
+                        if (Stg30_Battle.turns[v].turnType == TURN_COUNTER_ATTACK) {
+                            Stg30_Battle.turns[v].turnType = TURN_ATTACK;
                         }
                     }
                     Task_SetState2(a0, 1);

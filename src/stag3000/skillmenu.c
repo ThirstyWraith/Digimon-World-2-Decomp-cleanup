@@ -45,7 +45,7 @@ void Stg30_SkillMenuBuildLists(void) {
     for (i = 0; i < 4; i++) {
         Stg30_SkillMenuLists[i].skillIds[13] = cnt[i];
     }
-    if (Stg30_Battle.statusFlags[Stg30_Battle.inputSlot] & 8) {
+    if (Stg30_Battle.statusFlags[Stg30_Battle.inputSlot] & STATUS_DEMOTIVATED) {
         b[1] = 0;
         b[0] = 0;
         a[1] = 0;
@@ -76,7 +76,7 @@ void Stg30_SkillMenuBuildLists(void) {
     }
     flag = 0;
     for (i = 3; i < 6; i++) {
-        if (Stg30_Battle.digis[i].hp != 0 && !(Stg30_Battle.statusFlags[i] & 0x10000)) {
+        if (Stg30_Battle.digis[i].hp != 0 && !(Stg30_Battle.statusFlags[i] & STATUS_UNTARGETABLE)) {
             flag = 1;
             break;
         }

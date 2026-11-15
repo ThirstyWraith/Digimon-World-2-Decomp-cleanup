@@ -22,7 +22,7 @@ void Stg30_RetargetAction(void) {
     int list[6];
     int k;
 
-    if ((fl & 2) && e->turnType != 2) {
+    if ((fl & 2) && e->turnType != TURN_COUNTER_ATTACK) {
         lo = 0;
         n = 3;
         switch (e->target) {
@@ -47,7 +47,7 @@ void Stg30_RetargetAction(void) {
         }
         e->target = t;
     }
-    if ((fl & 4) && e->turnType == 2) {
+    if ((fl & 4) && e->turnType == TURN_COUNTER_ATTACK) {
         e->target = idx < 3 ? 8 : 7;
     }
     if (fl & 8) {
@@ -70,40 +70,40 @@ void Stg30_RetargetAction(void) {
 }
 
 int Stg30_CompareSpecialty(int a, int b) {
-    if (a == 5) {
+    if (a == ELEMENT_NONE) {
         return 0;
     }
-    if (b == 5) {
+    if (b == ELEMENT_NONE) {
         return 0;
     }
-    if (a == 0 && b == 1) {
+    if (a == ELEMENT_WATER && b == ELEMENT_FIRE) {
         return 1;
     }
-    if (a == 1 && b == 2) {
+    if (a == ELEMENT_FIRE && b == ELEMENT_NATURE) {
         return 1;
     }
-    if (a == 2 && b == 3) {
+    if (a == ELEMENT_NATURE && b == ELEMENT_MACHINE) {
         return 1;
     }
-    if (a == 3 && b == 4) {
+    if (a == ELEMENT_MACHINE && b == ELEMENT_DARKNESS) {
         return 1;
     }
-    if (a == 4 && b == 0) {
+    if (a == ELEMENT_DARKNESS && b == ELEMENT_WATER) {
         return 1;
     }
-    if (a == 0 && b == 2) {
+    if (a == ELEMENT_WATER && b == ELEMENT_NATURE) {
         return -1;
     }
-    if (a == 1 && b == 3) {
+    if (a == ELEMENT_FIRE && b == ELEMENT_MACHINE) {
         return -1;
     }
-    if (a == 2 && b == 4) {
+    if (a == ELEMENT_NATURE && b == ELEMENT_DARKNESS) {
         return -1;
     }
-    if (a == 3 && b == 0) {
+    if (a == ELEMENT_MACHINE && b == ELEMENT_WATER) {
         return -1;
     }
-    if (a == 4 && b == 1) {
+    if (a == ELEMENT_DARKNESS && b == ELEMENT_FIRE) {
         return -1;
     }
     return 0;
@@ -111,7 +111,7 @@ int Stg30_CompareSpecialty(int a, int b) {
 
 int Stg30_GetFloorSpecialty(void) {
     if (Dung_State.floorSpecialty == 0) {
-        return 5;
+        return ELEMENT_NONE;
     }
     return Dung_State.floorSpecialty - 2;
 }
@@ -129,136 +129,137 @@ int Stg30_ApplySkillStatus(int attacker, int target, int tech, short *p4, short 
     revived = 0;
     flags = Skill_GetStatusFlags(tech);
     already = Stg30_Battle.statusFlags[target] & 1;
-    if (flags & 1) {
+    if (flags & ONE_THIRD_POISON) {
         if ((Rand_Next() % 3) == 0) {
-            Stg30_Battle.statusFlags[target] |= 1;
+            Stg30_Battle.statusFlags[target] |= STATUS_POISONED;
         }
     }
-    if (flags & 2) {
-        if ((Rand_Next() % 3) != 0) {
-            Stg30_Battle.statusFlags[target] |= 1;
+    if (flags & TWO_THIRDS_POISON) {
+        if (Rand_Next() % 3) {
+            Stg30_Battle.statusFlags[target] |= STATUS_POISONED;
         }
     }
-    if (flags & 4) {
-        if (Stg30_Battle.turns[attacker].turnType == 2) {
-            Stg30_Battle.statusFlags[target] |= 1;
+    if (flags & POISON_IF_COUNTERING) {
+        if (Stg30_Battle.turns[attacker].turnType == TURN_COUNTER_ATTACK) {
+            Stg30_Battle.statusFlags[target] |= STATUS_POISONED;
         }
     }
     if (!already) {
-        if (Stg30_Battle.statusFlags[target] & 1) {
+        if (Stg30_Battle.statusFlags[target] & STATUS_POISONED) {
             *p5 = 1;
         }
     }
-    already = (u_int)Stg30_Battle.statusFlags[target] >> 1;
+    already = Stg30_Battle.statusFlags[target] >> 1;
     already &= 1;
-    if (flags & 0x10) {
+    if (flags & ONE_THIRD_PARALYZE) {
         if ((Rand_Next() % 3) == 0) {
-            Stg30_Battle.statusFlags[target] |= 2;
+            Stg30_Battle.statusFlags[target] |= STATUS_PARALYZED;
         }
     }
-    if (flags & 0x20) {
-        if ((Rand_Next() % 3) != 0) {
-            Stg30_Battle.statusFlags[target] |= 2;
+    if (flags & TWO_THIRDS_PARALYZE) {
+        if (Rand_Next() % 3) {
+            Stg30_Battle.statusFlags[target] |= STATUS_PARALYZED;
         }
     }
-    if (flags & 0x40) {
-        if (Stg30_Battle.turns[attacker].turnType == 2) {
-            Stg30_Battle.statusFlags[target] |= 2;
+    if (flags & PARALYZE_IF_COUNTERING) {
+        if (Stg30_Battle.turns[attacker].turnType == TURN_COUNTER_ATTACK) {
+            Stg30_Battle.statusFlags[target] |= STATUS_PARALYZED;
         }
     }
-    if (flags & 0x80) {
-        if (Stg30_Battle.turns[attacker].turnType == 3) {
-            Stg30_Battle.statusFlags[target] |= 2;
+    if (flags & PARALYZE_IF_INTERRUPTING) {
+        if (Stg30_Battle.turns[attacker].turnType == TURN_INTERRUPT) {
+            Stg30_Battle.statusFlags[target] |= STATUS_PARALYZED;
         }
     }
     if (!already) {
-        if (Stg30_Battle.statusFlags[target] & 2) {
+        if (Stg30_Battle.statusFlags[target] & STATUS_PARALYZED) {
             *p5 = 3;
         }
     }
-    if (Stg30_Battle.isBossFight == 0 || target < 3) {
-        already = (u_int)Stg30_Battle.statusFlags[target] >> 2;
-    already &= 1;
-        if (flags & 0x100) {
+    if (Stg30_Battle.isBossFight == FALSE || target < 3) {
+        already = Stg30_Battle.statusFlags[target] >> 2;
+        already &= 1;
+        
+        if (flags & ONE_THIRD_CONFUSE) {
             if ((Rand_Next() % 3) == 0) {
-                Stg30_Battle.statusFlags[target] |= 4;
+                Stg30_Battle.statusFlags[target] |= STATUS_CONFUSED;
             }
         }
-        if (flags & 0x200) {
-            if ((Rand_Next() % 3) != 0) {
-                Stg30_Battle.statusFlags[target] |= 4;
+        if (flags & TWO_THIRDS_CONFUSE) {
+            if (Rand_Next() % 3) {
+                Stg30_Battle.statusFlags[target] |= STATUS_CONFUSED;
             }
         }
-        if (flags & 0x400) {
-            if (Stg30_Battle.turns[attacker].turnType == 2) {
-                Stg30_Battle.statusFlags[target] |= 4;
+        if (flags & CONFUSE_IF_COUNTERING) {
+            if (Stg30_Battle.turns[attacker].turnType == TURN_COUNTER_ATTACK) {
+                Stg30_Battle.statusFlags[target] |= STATUS_CONFUSED;
             }
         }
         if (!already) {
-            if (Stg30_Battle.statusFlags[target] & 4) {
+            if (Stg30_Battle.statusFlags[target] & STATUS_CONFUSED) {
                 *p5 = 5;
             }
         }
     }
-    if (flags & 0x1000000) {
+    if (flags & ZOMBIE_ON_DEAD_TARGET) {
         if (Stg30_Battle.digis[target].hp == 0) {
-            Stg30_Battle.statusFlags[target] |= 0x8000;
+            Stg30_Battle.statusFlags[target] |= STATUS_ZOMBIE;
             Stg30_Battle.digis[target].hp = 1;
-            Stg30_Battle.preventFlags[target] |= 0xA;
+            Stg30_Battle.preventFlags[target] |= (INVINCIBLE_THIS_TURN | CANT_RECOVER_HP);
             *p4 = 3;
             *p5 = 0x119;
         }
     }
-    if (flags & 0x1000) {
-        Stg30_Battle.statusFlags[target] |= 8;
+    if (flags & APPLY_DEMOTIVATION) {
+        Stg30_Battle.statusFlags[target] |= STATUS_DEMOTIVATED;
         *p5 = 0xC;
     }
-    if (flags & 0x4000) {
-        Stg30_Battle.statusFlags[target] |= 0x20;
+    if (flags & APPLY_UNKNOWN_EFFECT) {
+        Stg30_Battle.statusFlags[target] |= STATUS_UNKNOWN;
     }
-    if (flags & 0x8000) {
-        Stg30_Battle.statusFlags[target] |= 0x40;
+    if (flags & MAKE_TARGET_POISONOUS) {
+        Stg30_Battle.statusFlags[target] |= STATUS_POISON_ATTACKER;
         *p5 = 0x10B;
     }
-    if (flags & 0x10000) {
-        Stg30_Battle.statusFlags[target] |= 0x80;
+    if (flags & APPLY_POISONING_POWER) {
+        Stg30_Battle.statusFlags[target] |= STATUS_POISONING_POWER;
         *p5 = 0x1B;
     }
-    if (flags & 0x20000) {
-        Stg30_Battle.statusFlags[target] |= 0x800;
+    if (flags & MAKE_TARGET_TECH_FIRE) {
+        Stg30_Battle.statusFlags[target] |= STATUS_ALL_TECH_FIRE;
         *p5 = 0x103;
     }
-    if (flags & 0x40000) {
-        Stg30_Battle.statusFlags[target] |= 0x400;
+    if (flags & MAKE_TARGET_TECH_WATER) {
+        Stg30_Battle.statusFlags[target] |= STATUS_ALL_TECH_WATER;
         *p5 = 0x101;
     }
-    if (flags & 0x80000) {
-        Stg30_Battle.statusFlags[target] |= 0x100;
+    if (flags & APPLY_PARALYZING_POWER) {
+        Stg30_Battle.statusFlags[target] |= STATUS_PARALYZING_POWER;
         *p5 = 0x1D;
     }
-    if (flags & 0x100000) {
-        Stg30_Battle.statusFlags[target] |= 0x200;
+    if (flags & APPLY_CONFUSING_POWER) {
+        Stg30_Battle.statusFlags[target] |= STATUS_CONFUSING_POWER;
         *p5 = 0x1F;
     }
-    if (flags & 0x200000) {
-        Stg30_Battle.statusFlags[target] |= 0x1000;
+    if (flags & MAKE_TARGET_TECH_NATURE) {
+        Stg30_Battle.statusFlags[target] |= STATUS_ALL_TECH_NATURE;
         *p5 = 0x105;
     }
-    if (flags & 0x400000) {
-        Stg30_Battle.statusFlags[target] |= 0x2000;
+    if (flags & MAKE_TARGET_TECH_MACHINE) {
+        Stg30_Battle.statusFlags[target] |= STATUS_ALL_TECH_MACHINE;
         *p5 = 0x107;
     }
-    if (flags & 0x800000) {
-        Stg30_Battle.statusFlags[target] |= 0x4000;
+    if (flags & MAKE_TARGET_TECH_DARKNESS) {
+        Stg30_Battle.statusFlags[target] |= STATUS_ALL_TECH_DARKNESS;
         *p5 = 0x109;
     }
-    if (flags & 0x2000000) {
-        Stg30_Battle.statusFlags[target] |= 0x10000;
+    if (flags & APPLY_UNTARGETABLE) {
+        Stg30_Battle.statusFlags[target] |= STATUS_UNTARGETABLE;
         *p5 = 0x10C;
     }
-    if (!(Stg30_Battle.preventFlags[target] & 4)) {
+    if (!(Stg30_Battle.preventFlags[target] & CANT_RECOVER_STATUS)) {
         flags = Skill_GetCureFlags(tech);
-        if (flags & 0x20000) {
+        if (flags & REVIVE_AND_FULL_HEAL) {
             revived = 1;
             Stg30_Battle.digis[target].hp = Stg30_Battle.digis[target].maxHp;
             *p4 = 3;
@@ -340,101 +341,103 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
     dmg = 0;
     revived = 0;
     type[1] = Digi_GetType(t->digiId);
-    if (prevent & 2) {
-        Stg30_Battle.preventFlags[target] |= 2;
+    if (prevent & APPLY_CANT_RECOVER_HP) {
+        Stg30_Battle.preventFlags[target] |= CANT_RECOVER_HP;
         *p5 = 0xF;
     }
-    if (prevent & 4) {
-        Stg30_Battle.preventFlags[target] |= 4;
+    if (prevent & APPLY_CANT_RECOVER_STATUS) {
+        Stg30_Battle.preventFlags[target] |= CANT_RECOVER_STATUS;
         *p5 = 0x11;
     }
-    if (prevent & 8) {
+    if (prevent & PREVENT_COUNTERS_INTERRUPTS) {
         idx = Stg30_TurnOrderFind(target);
         if (idx != -1) {
             switch (Stg30_Battle.turns[target].turnType) {
-            case 2:
-            case 3:
+            case TURN_COUNTER_ATTACK:
+            case TURN_INTERRUPT:
                 Stg30_TurnOrderRemove(idx);
                 *p5 = 0x118;
                 break;
             }
         }
     }
-    if (prevent & 0x10) {
-        Stg30_Battle.preventFlags[target] |= 8;
+    if (prevent & APPLY_INVINCIBILITY) {
+        Stg30_Battle.preventFlags[target] |= INVINCIBLE_THIS_TURN;
         *p5 = 0x19;
     }
-    if (flags2 & 0x200) {
+    if (flags2 & TRANSFER_STATUS_EFFECTS) {
         Stg30_Battle.statusFlags[target] |= Stg30_Battle.statusFlags[attacker];
     }
-    if (buff & 1) {
+    if (buff & ATTACK_DEBUFF) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         *p5 = 9;
         Stg30_Battle.debuffed[target] = TRUE;
     }
-    if (buff & 2) {
+    if (buff & ATTACK_BUFF) {
         Stg30_StatBuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         *p5 = 0x15;
         Stg30_Battle.buffed[target] = TRUE;
     }
-    if (buff & 4) {
+    if (buff & DEFENSE_DEBUFF) {
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0xA;
         Stg30_Battle.debuffed[target] = TRUE;
     }
-    if (buff & 8) {
+    if (buff & DEFENSE_BUFF) {
         Stg30_StatBuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x16;
         Stg30_Battle.buffed[target] = TRUE;
     }
-    if (buff & 0x10) {
+    if (buff & SPEED_DEBUFF) {
         Stg30_StatDebuff(&Stg30_Battle.speedBase[target], &t->speed, &Stg30_Battle.speedCur[target]);
         *p5 = 0xB;
         Stg30_Battle.debuffed[target] = TRUE;
     }
-    if (buff & 0x20) {
+    if (buff & SPEED_BUFF) {
         Stg30_StatBuff(&Stg30_Battle.speedBase[target], &t->speed, &Stg30_Battle.speedCur[target]);
         *p5 = 0x17;
         Stg30_Battle.buffed[target] = TRUE;
     }
-    if ((buff & 0x100) && Stg30_Battle.debuffed[target] != 0) {
+    if ((buff & REMOVE_DEBUFFS) && Stg30_Battle.debuffed[target] != 0) {
         t->attack = Stg30_Battle.attackBase[target];
         t->defense = Stg30_Battle.defenseBase[target];
         t->speed = Stg30_Battle.speedBase[target];
         Stg30_Battle.debuffed[target] = FALSE;
     }
-    if ((buff & 0x200) && Stg30_Battle.buffed[target] != 0) {
+    if ((buff & REMOVE_BUFFS) && Stg30_Battle.buffed[target] != 0) {
         t->attack = Stg30_Battle.attackBase[target];
         t->defense = Stg30_Battle.defenseBase[target];
         t->speed = Stg30_Battle.speedBase[target];
         Stg30_Battle.debuffed[target] = FALSE;
     }
-    if ((buff & 0x400) && type[1] == DIGIMON_TYPE_VACCINE) {
+    if ((buff & VACCINE_DEBUFF) && type[1] == DIGIMON_TYPE_VACCINE) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x14;
         Stg30_Battle.debuffed[target] = TRUE;
     }
-    if ((buff & 0x800) && type[1] == DIGIMON_TYPE_VIRUS) {
+    if ((buff & VIRUS_DEBUFF) && type[1] == DIGIMON_TYPE_VIRUS) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x14;
         Stg30_Battle.debuffed[target] = TRUE;
     }
-    if ((buff & 0x1000) && type[1] == DIGIMON_TYPE_DATA) {
+    if ((buff & DATA_DEBUFF) && type[1] == DIGIMON_TYPE_DATA) {
         Stg30_StatDebuff(&Stg30_Battle.attackBase[target], &t->attack, &Stg30_Battle.attackCur[target]);
         Stg30_StatDebuff(&Stg30_Battle.defenseBase[target], &t->defense, &Stg30_Battle.defenseCur[target]);
         *p5 = 0x14;
         Stg30_Battle.debuffed[target] = TRUE;
     }
     do {
-        if (Stg30_Battle.turns[attacker].turnType == 2 && (flags1 & 1)) {
+        if (Stg30_Battle.turns[attacker].turnType == TURN_COUNTER_ATTACK &&
+            (flags1 & DMG_150_PERCENT_RETURNED)) {
+
             hit = Stg30_Battle.turns[attacker].hpDelta;
             dmg = hit / 2 + hit;
             t->hp = (dmg < t->hp) ? t->hp - dmg : 0;
             break;
         }
-        if (flags2 & 2) {
+        if (flags2 & DEAL_HALF_HP_DMG) {
             dmg = t->hp / 2;
             t->hp -= dmg;
             if (t->hp == 0) {
@@ -442,12 +445,12 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
             }
             break;
         }
-        if ((flags2 & 4) && t->hp != 0) {
+        if ((flags2 & FULL_HEAL) && t->hp != 0) {
             dmg = t->maxHp - t->hp;
             t->hp = t->maxHp;
             break;
         }
-        if (flags2 & 8) {
+        if (flags2 & KILL_IF_UNDER_60) {
             if (t->hp < 60) {
                 dmg = t->hp;
                 t->hp = 0;
@@ -458,17 +461,17 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         }
         revived = Stg30_ApplySkillStatus(attacker, target, tech, p4, p5);
         atk = Skill_GetPower(tech);
-        if (atk == 0 || (Stg30_Battle.preventFlags[target] & 8)) {
+        if (atk == 0 || (Stg30_Battle.preventFlags[target] & INVINCIBLE_THIS_TURN)) {
             break;
         }
         if (atk < 0) {
-            if (Stg30_Battle.statusFlags[attacker] & 0x8000) {
+            if (Stg30_Battle.statusFlags[attacker] & STATUS_ZOMBIE) {
                 dmg = 0;
                 revived = 1;
                 break;
             }
             dmg = 0;
-            if (!(Stg30_Battle.preventFlags[target] & 2)) {
+            if (!(Stg30_Battle.preventFlags[target] & STATUS_PARALYZED)) {
                 t->hp -= atk;
                 if (t->maxHp < t->hp) {
                     t->hp = t->maxHp;
@@ -477,7 +480,7 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
             }
             break;
         }
-        if (flags1 & 0x10) {
+        if (flags1 & PWR_BUILDUP_PER_USE) {
             if (Stg30_Battle.powerBuff[attacker] < 70) {
                 Stg30_Battle.powerBuff[attacker] += 5;
             } else {
@@ -487,19 +490,21 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         } else {
             Stg30_Battle.powerBuff[attacker] = 0;
         }
-        if ((flags1 & 0x20) && Stg30_Battle.turns[attacker].turnType == 2) {
+        if ((flags1 & DMG_150_PERC_IF_COUNTER) && Stg30_Battle.turns[attacker].turnType == TURN_COUNTER_ATTACK) {
             atk += atk / 2;
         }
-        if ((flags1 & 0x40) && (Stg30_Battle.statusFlags[attacker] & 1)) {
+        if ((flags1 & DMG_150_PERC_IF_SELF_POISONED) && (Stg30_Battle.statusFlags[attacker] & STATUS_POISONED)) {
             atk += atk / 2;
         }
-        if ((flags1 & 0x80) && Stg30_Battle.turns[target].turnType == 3) {
+        if ((flags1 & DMG_150_PERC_IF_TARGET_INTERRUPTS) && Stg30_Battle.turns[target].turnType == TURN_INTERRUPT) {
             atk += atk / 2;
         }
-        if ((flags1 & 0x100) && Stg30_Battle.turns[target].turnType == 2) {
+        if ((flags1 & DMG_150_PERC_IF_TARGET_COUNTERS) && Stg30_Battle.turns[target].turnType == TURN_COUNTER_ATTACK) {
             atk += atk / 2;
         }
-        if ((flags1 & 0x200) && (Stg30_Battle.turns[target].turnType == 2 || Stg30_Battle.turns[target].turnType == 3)) {
+        // In practice only if interrupt isn't performed
+        if ((flags1 & DMG_150_PERC_IF_TARGET_COUNTERS_INTERRUPTS) && (Stg30_Battle.turns[target].turnType == TURN_COUNTER_ATTACK ||
+            Stg30_Battle.turns[target].turnType == TURN_INTERRUPT)) {
             atk += atk / 2;
         }
         if ((flags1 & 0x400) && Stg30_Battle.interruptSlot != -1 && Stg30_Battle.turns[attacker].hpDelta > 0) {
@@ -511,44 +516,44 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         def = t->defense;
         tEl = Digi_GetSpecialty(t->digiId);
         st = Stg30_Battle.statusFlags[attacker];
-        if (st & 0x400) {
-            el = 0;
+        if (st & STATUS_ALL_TECH_WATER) {
+            el = ELEMENT_WATER;
         }
-        if (st & 0x800) {
-            el = 1;
+        if (st & STATUS_ALL_TECH_FIRE) {
+            el = ELEMENT_FIRE;
         }
-        if (st & 0x1000) {
-            el = 2;
+        if (st & STATUS_ALL_TECH_NATURE) {
+            el = ELEMENT_NATURE;
         }
-        if (st & 0x2000) {
-            el = 3;
+        if (st & STATUS_ALL_TECH_MACHINE) {
+            el = ELEMENT_MACHINE;
         }
-        if (st & 0x4000) {
-            el = 4;
+        if (st & STATUS_ALL_TECH_DARKNESS) {
+            el = ELEMENT_DARKNESS;
         }
-        if (Stg30_Battle.turns[target].turnType == 5) {
+        if (Stg30_Battle.turns[target].turnType == TURN_GUARD) {
             def = def * 150 / 100;
         }
         switch (Stg30_CompareTypes(type[0], type[1])) {
-        case 1:
+        case ADVANTAGE:
             aAtk = aAtk * 120 / 100;
             break;
-        case -1:
+        case DISADVANTAGE:
             aAtk = aAtk * 80 / 100;
             break;
         }
         switch (Stg30_CompareSpecialty(el, tEl)) {
-        case 1:
+        case ADVANTAGE:
             power = power * 120 / 100;
             break;
-        case -1:
+        case DISADVANTAGE:
             power = power * 80 / 100;
             break;
         }
-        if (el != 5 && el == Stg30_GetFloorSpecialty()) {
+        if (el != ELEMENT_NONE && el == Stg30_GetFloorSpecialty()) {
             power = power * 120 / 100;
         }
-        if (tEl != 5 && tEl == Stg30_GetFloorSpecialty()) {
+        if (tEl != ELEMENT_NONE && tEl == Stg30_GetFloorSpecialty()) {
             def = def * 120 / 100;
         }
         dmg = aAtk * power / (def * 2);
@@ -560,29 +565,29 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         } else {
             t->hp = 0;
         }
-        if (flags1 & 0x800) {
+        if (flags1 & ABSORB_HP_FROM_DMG) {
             a->hp = (a->hp + dmg > a->maxHp) ? a->maxHp : a->hp + dmg;
             *p5 = 0x13;
         }
         if (attacker != target) {
-            if (Stg30_Battle.statusFlags[target] & 0x40) {
-                Stg30_Battle.statusFlags[attacker] |= 1;
+            if (Stg30_Battle.statusFlags[target] & STATUS_POISON_ATTACKER) {
+                Stg30_Battle.statusFlags[attacker] |= STATUS_POISONED;
             }
-            if (Stg30_Battle.statusFlags[attacker] & 0x80) {
-                Stg30_Battle.statusFlags[target] |= 1;
+            if (Stg30_Battle.statusFlags[attacker] & STATUS_POISONING_POWER) {
+                Stg30_Battle.statusFlags[target] |= STATUS_POISONED;
                 *p5 = 1;
             }
-            if (Stg30_Battle.statusFlags[attacker] & 0x100) {
-                Stg30_Battle.statusFlags[target] |= 2;
+            if (Stg30_Battle.statusFlags[attacker] & STATUS_PARALYZING_POWER) {
+                Stg30_Battle.statusFlags[target] |= STATUS_PARALYZED;
                 *p5 = 3;
             }
-            if ((Stg30_Battle.isBossFight == 0 || target < 3) && (Stg30_Battle.statusFlags[attacker] & 0x200)) {
-                Stg30_Battle.statusFlags[target] |= 4;
+            if ((Stg30_Battle.isBossFight == 0 || target < 3) && (Stg30_Battle.statusFlags[attacker] & STATUS_CONFUSING_POWER)) {
+                Stg30_Battle.statusFlags[target] |= STATUS_CONFUSED;
                 *p5 = 5;
             }
         }
     } while (0);
-    if ((flags1 & 2) && Stg30_CompareTypes(type[0], type[1]) == -1) {
+    if ((flags1 & HEAL_TARGET_IF_DISADVANTAGE) && Stg30_CompareTypes(type[0], type[1]) == DISADVANTAGE) {
         hp = t->hp + dmg;
         if (t->maxHp < hp) {
             hp = t->maxHp;
@@ -590,7 +595,7 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         t->hp = hp;
         *p4 = 1;
     }
-    if (flags1 & 0x2000) {
+    if (flags1 & STEAL_UP_TO_100MP) {
         steal = 100;
         if (t->mp < 100) {
             steal = t->mp;
@@ -599,22 +604,22 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         a->mp = (a->mp + steal > a->maxMp) ? a->maxMp : a->mp + steal;
         *p5 = 0x201;
     }
-    if (flags1 & 0x4000) {
+    if (flags1 & ABSORB_TARGET_TECH_MP) {
         gain = Skill_GetMpCost(Stg30_Battle.turns[target].skillId);
         a->mp = (a->mp + gain > a->maxMp) ? a->maxMp : a->mp + gain;
         *p5 = 0x201;
     }
-    if (flags2 & 0x20) {
+    if (flags2 & RANDOM_REDUCE_MP_4_7) {
         drain = Rand_Next() % 4 + 4;
         t->mp = (t->mp < drain) ? 0 : t->mp - drain;
         *p5 = 0x120;
     }
-    if (flags2 & 0x40) {
+    if (flags2 & RANDOM_REDUCE_MP_13_20) {
         drain = Rand_Next() % 8 + 13;
         t->mp = (t->mp < drain) ? 0 : t->mp - drain;
         *p5 = 0x120;
     }
-    if (flags2 & 0x10) {
+    if (flags2 & KILL_ON_THIRD_HIT) {
         if (++Stg30_Battle.killBuildup[target] >= 3) {
             t->hp = 0;
             dmg = 999;
@@ -652,11 +657,11 @@ int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
             return 0;
         }
     }
-    if ((n == 1) && (Stg30_Battle.statusFlags[tgt[0]] & 0x10000)) {
+    if ((n == 1) && (Stg30_Battle.statusFlags[tgt[0]] & STATUS_UNTARGETABLE)) {
         return 0;
     }
     if (func_8001F0E4(id) & 4) {
-        return Stg30_Battle.turns[idx].turnType == 2;
+        return Stg30_Battle.turns[idx].turnType == TURN_COUNTER_ATTACK;
     }
     if (Stg30_Battle.preventFlags[idx] & 0x10) {
         return (Rand_Next() % 4) == 0;
@@ -666,7 +671,7 @@ int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
             return 0;
         }
     }
-    if ((n == 1) && (Stg30_Battle.turns[tgt[0]].turnType == 2)) {
+    if ((n == 1) && (Stg30_Battle.turns[tgt[0]].turnType == TURN_COUNTER_ATTACK)) {
         if (func_8001F020(Stg30_Battle.turns[tgt[0]].skillId) & 0x10) {
             if (Rand_Next() % 2) {
                 return 0;
@@ -735,7 +740,7 @@ void Stg30_BuildSkillScript(int idx) {
                 targets[0] = rec->target;
                 num = 1;
             }
-        } else if (Skill_GetCureFlags(id) & 0x20000) {
+        } else if (Skill_GetCureFlags(id) & REVIVE_AND_FULL_HEAL) {
             num = 1;
             targets[0] = rec->target;
         } else if (Stg30_Battle.digis[rec->target].hp != 0) {
@@ -824,7 +829,7 @@ void Stg30_BuildSkillScript(int idx) {
         Stg30_Battle.actionTaken = 0;
     }
     if (Stg30_Battle.actionTaken != 0) {
-        if (rec->turnType == 3) {
+        if (rec->turnType == TURN_INTERRUPT) {
             flags = func_8001F180(id);
             if (flags & 1) {
                 if (Stg30_Battle.isBossFight == 0 || idx >= 3) {
@@ -881,16 +886,16 @@ void Stg30_BuildSkillScript(int idx) {
         *out++ = 0xE;
         *out++ = Stg30_Battle.turns[idx].turnType - 1;
         *out++ = 1;
-        if (Stg30_Battle.turns[idx].noInterrupt == 0 && Stg30_Battle.interruptSlot == -1 && rec->turnType != 2) {
+        if (Stg30_Battle.turns[idx].noInterrupt == 0 && Stg30_Battle.interruptSlot == -1 && rec->turnType != TURN_COUNTER_ATTACK) {
             if (idx >= 3) {
-                if (Stg30_Battle.turns[0].turnType == 3 || Stg30_Battle.turns[1].turnType == 3 ||
-                    Stg30_Battle.turns[2].turnType == 3) {
+                if (Stg30_Battle.turns[0].turnType == TURN_INTERRUPT || Stg30_Battle.turns[1].turnType == TURN_INTERRUPT ||
+                    Stg30_Battle.turns[2].turnType == TURN_INTERRUPT) {
                     *out++ = 0;
                     *out++ = 0x3C;
                     *out++ = 0x13;
                 }
-            } else if (Stg30_Battle.turns[3].turnType == 3 || Stg30_Battle.turns[4].turnType == 3 ||
-                       Stg30_Battle.turns[5].turnType == 3) {
+            } else if (Stg30_Battle.turns[3].turnType == TURN_INTERRUPT || Stg30_Battle.turns[4].turnType == TURN_INTERRUPT ||
+                       Stg30_Battle.turns[5].turnType == TURN_INTERRUPT) {
                 *out++ = 0;
                 *out++ = 0x3C;
                 *out++ = 0x14;
@@ -923,7 +928,7 @@ void Stg30_BuildSkillScript(int idx) {
             switch (hitKind[i]) {
             case 0:
                 if (Stg30_Battle.digis[targets[i]].hp != 0) {
-                    *out++ = (Stg30_Battle.turns[targets[i]].turnType != 5) ? 0xB : 0xA;
+                    *out++ = (Stg30_Battle.turns[targets[i]].turnType != TURN_GUARD) ? 0xB : 0xA;
                 } else {
                     *out++ = 0xC;
                 }
@@ -987,7 +992,7 @@ void Stg30_BuildSkillScript(int idx) {
         }
     }
     cost = Skill_GetMpCost(id);
-    if (rec->turnType == 2 && (func_8001F0E4(id) & 0x1000)) {
+    if (rec->turnType == TURN_COUNTER_ATTACK && (func_8001F0E4(id) & 0x1000)) {
         mp = &Stg30_Battle.digis[targets[0]].mp;
     } else {
         mp = &Stg30_Battle.digis[idx].mp;

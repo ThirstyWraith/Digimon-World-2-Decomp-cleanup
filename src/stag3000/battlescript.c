@@ -25,14 +25,14 @@ void Stg30_BuildGuardScript(int idx) {
 
 int Stg30_PrepareAction(int idx) {
     switch (Stg30_Battle.turns[idx].turnType) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case TURN_ATTACK:
+    case TURN_COUNTER_ATTACK:
+    case TURN_INTERRUPT:
+    case TURN_ASSIST:
     default:
         Stg30_BuildSkillScript(idx);
         return 1;
-    case 5:
+    case TURN_GUARD:
         Stg30_BuildGuardScript(idx);
         return 1;
     }
@@ -182,11 +182,11 @@ void Stg30_BattleScriptTask(Actor *a0) {
                 }
                 break;
             case 20:
-                if (Stg30_Battle.turns[3].turnType == 3) {
+                if (Stg30_Battle.turns[3].turnType == TURN_INTERRUPT) {
                     Stg30_Battle.interruptSlot = 3;
-                } else if (Stg30_Battle.turns[4].turnType == 3) {
+                } else if (Stg30_Battle.turns[4].turnType == TURN_INTERRUPT) {
                     Stg30_Battle.interruptSlot = 4;
-                } else if (Stg30_Battle.turns[5].turnType == 3) {
+                } else if (Stg30_Battle.turns[5].turnType == TURN_INTERRUPT) {
                     Stg30_Battle.interruptSlot = 5;
                 }
                 w->pc += 1;

@@ -11,7 +11,7 @@ int Stg30_GetSkillEffectKind(int id) {
     if (r < 0) {
         return 1;
     }
-    if (Skill_GetCureFlags(id) & 0x20000) {
+    if (Skill_GetCureFlags(id) & REVIVE_AND_FULL_HEAL) {
         return 3;
     }
     return 2;
@@ -23,7 +23,7 @@ int Stg30_TargetFirst(int team, int flag, int mode) {
 
     for (i = lo; i < lo + 3; i++) {
         if (Stg30_Battle.digis[i].digiId != 0 && (mode == 3 || Stg30_Battle.digis[i].hp != 0)) {
-            if (flag == 0 || !(Stg30_Battle.statusFlags[i] & 0x10000)) {
+            if (flag == 0 || !(Stg30_Battle.statusFlags[i] & STATUS_UNTARGETABLE)) {
                 return i;
             }
         }
@@ -37,7 +37,7 @@ int Stg30_TargetPrev(int team, int cur, int flag, int mode) {
 
     for (i = cur - 1; i >= lo; i--) {
         if (Stg30_Battle.digis[i].digiId != 0 && (mode == 3 || Stg30_Battle.digis[i].hp != 0)) {
-            if (flag == 0 || !(Stg30_Battle.statusFlags[i] & 0x10000)) {
+            if (flag == 0 || !(Stg30_Battle.statusFlags[i] & STATUS_UNTARGETABLE)) {
                 return i;
             }
         }
@@ -50,7 +50,7 @@ int Stg30_TargetNext(int team, int cur, int flag, int mode) {
 
     for (i = cur + 1; i < team * 3 + 3; i++) {
         if (Stg30_Battle.digis[i].digiId != 0 && (mode == 3 || Stg30_Battle.digis[i].hp != 0)) {
-            if (flag == 0 || !(Stg30_Battle.statusFlags[i] & 0x10000)) {
+            if (flag == 0 || !(Stg30_Battle.statusFlags[i] & STATUS_UNTARGETABLE)) {
                 return i;
             }
         }

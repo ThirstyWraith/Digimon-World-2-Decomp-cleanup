@@ -23,15 +23,15 @@ void Stg30_InterruptSelectTask(Actor *a0)
   switch (a0->stateLevel0)
   {
     case 0:
-      if (Stg30_Battle.turns[2].turnType == 3)
+      if (Stg30_Battle.turns[2].turnType == TURN_INTERRUPT)
     {
       w->slot = 2;
     }
-      if (Stg30_Battle.turns[1].turnType == 3)
+      if (Stg30_Battle.turns[1].turnType == TURN_INTERRUPT)
     {
       w->slot = 1;
     }
-      if (Stg30_Battle.turns[0].turnType == 3)
+      if (Stg30_Battle.turns[0].turnType == TURN_INTERRUPT)
     {
       w->slot = 0;
     }
@@ -153,7 +153,7 @@ void Stg30_InterruptSelectTask(Actor *a0)
         }
         if (Pad_State[0].cross > 0)
         {
-          if (Stg30_Battle.turns[w->slot].turnType != 3)
+          if (Stg30_Battle.turns[w->slot].turnType != TURN_INTERRUPT)
           {
             break;
           }
@@ -235,7 +235,7 @@ void Stg30_InterruptSelectDraw(Actor *a0) {
     if (Stg30_Battle.interruptActive != 0) {
         p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0xB));
         k = w->slot;
-        if (Stg30_Battle.turns[k].turnType != 3) {
+        if (Stg30_Battle.turns[k].turnType != TURN_INTERRUPT) {
             k += 3;
         }
         for (r = p; r->fileId != 0; r++) {

@@ -10,7 +10,7 @@ int Stg30_CalcCannonDamage(int idx, int id, int lvl) {
     int el2 = Digi_GetSpecialty(Stg30_Battle.digis[idx].digiId);
     int r;
 
-    if (Stg30_Battle.turns[idx].turnType == 5) {
+    if (Stg30_Battle.turns[idx].turnType == TURN_GUARD) {
         def = FIXED_MUL_7(def, 1.5);
     }
     switch (Stg30_CompareSpecialty(el, el2)) {
@@ -24,11 +24,11 @@ int Stg30_CalcCannonDamage(int idx, int id, int lvl) {
     if (el == Stg30_GetFloorSpecialty()) {
         pow = FIXED_MUL_7(pow, 1.2);
     }
-    if (el2 != 5 && el2 == Stg30_GetFloorSpecialty()) {
+    if (el2 != ELEMENT_NONE && el2 == Stg30_GetFloorSpecialty()) {
         def = FIXED_MUL_7(def, 1.2);
     }
     r = k * pow / (def * 2);
-    if (Stg30_Battle.statusFlags[idx] & 1) {
+    if (Stg30_Battle.statusFlags[idx] & STATUS_POISONED) {
         r += 10;
     }
     return r;
@@ -36,7 +36,7 @@ int Stg30_CalcCannonDamage(int idx, int id, int lvl) {
 
 int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
     DigiRosterEntry *d = &Stg30_Battle.digis[target];
-    int *st = &Stg30_Battle.statusFlags[target];
+    u_int *st = &Stg30_Battle.statusFlags[target];
     int type = Digi_GetType(d->digiId);
     int dmg;
 
@@ -155,17 +155,17 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
     case ITEM_ANTI_DOTE:
         *p3 = 4;
         *p4 = 2;
-        *st &= ~1;
+        *st &= ~STATUS_POISONED;
         break;
     case ITEM_ANTI_FREEZE:
         *p3 = 4;
         *p4 = 4;
-        *st &= ~2;
+        *st &= ~STATUS_PARALYZED;
         break;
     case ITEM_ANTI_MIXUP:
         *p3 = 4;
         *p4 = 6;
-        *st &= ~4;
+        *st &= ~STATUS_CONFUSED;
         break;
     case ITEM_POWER_DISK:
     case ITEM_EX_DRIVER:
@@ -466,7 +466,7 @@ void Stg30_BuildItemScript(void) {
         switch (kind[i]) {
         case 0:
             if (Stg30_Battle.digis[tgt[i]].hp != 0) {
-                *out++ = (Stg30_Battle.turns[tgt[i]].turnType != 5) ? 11 : 10;
+                *out++ = (Stg30_Battle.turns[tgt[i]].turnType != TURN_GUARD) ? 11 : 10;
             } else {
                 *out++ = 0xC;
             }

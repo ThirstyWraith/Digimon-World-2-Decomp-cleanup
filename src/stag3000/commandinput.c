@@ -186,7 +186,7 @@ void Stg30_CommandInputTask(Actor *a0) {
                     Task_NextState2(a0);
                     break;
                 }
-                Stg30_Battle.turns[*slot].turnType = 5;
+                Stg30_Battle.turns[*slot].turnType = TURN_GUARD;
                 Task_SetState2(a0, 4);
                 break;
             case 2:

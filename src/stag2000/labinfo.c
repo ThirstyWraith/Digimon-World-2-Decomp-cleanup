@@ -98,17 +98,17 @@ void Stg20_LabInfoUpdate(Actor *a) {
                 y = Digi_GetType(id1);
                 switch (Sys_State.prevGameMode) {
                 case 0x305:
-                    if (x != 0 && y != 0) {
+                    if (x != DIGIMON_TYPE_DATA && y != DIGIMON_TYPE_DATA) {
                         ok = 1;
                     }
                     break;
                 case 0x309:
-                    if (x != 2 && y != 2) {
+                    if (x != DIGIMON_TYPE_VIRUS && y != DIGIMON_TYPE_VIRUS) {
                         ok = 1;
                     }
                     break;
                 case 0x30D:
-                    if (x != 1 && y != 1) {
+                    if (x != DIGIMON_TYPE_VACCINE && y != DIGIMON_TYPE_VACCINE) {
                         ok = 1;
                     }
                     break;

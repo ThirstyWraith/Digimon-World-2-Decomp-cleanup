@@ -74,7 +74,9 @@ int Stg30_AiCheckCondition(int cond, int self) {
     case 10:
         ret = 0;
         for (i = 3; i < 6; i++) {
-            if (Stg30_Battle.digis[i].digiId != 0 && (Stg30_Battle.statusFlags[i] & 7)) {
+            if (Stg30_Battle.digis[i].digiId != 0 &&
+                (Stg30_Battle.statusFlags[i] & (STATUS_POISONED | STATUS_PARALYZED | STATUS_CONFUSED))) {
+
                 ret = 1;
             }
         }
@@ -237,7 +239,7 @@ void Stg30_AiChooseEnemyTurns(void) {
                     if (Stg30_AiCheckCondition(p->conditions[i], col)) {
                         int v;
                         if (p->actionKinds[i] == 4) {
-                            out->turnType = 5;
+                            out->turnType = TURN_GUARD;
                             break;
                         }
                         v = d->skills[p->actionKinds[i] - 1];
@@ -267,7 +269,7 @@ void Stg30_BuildTurnOrder(void) {
     for (i = 0; i < 6; i++) {
         if (Stg30_Battle.digis[i].hp != 0 && Stg30_Battle.turns[i].turnType != 0) {
             bonus = 0;
-            if (Stg30_Battle.turns[i].turnType == 1 && (func_8001F020(Stg30_Battle.turns[i].skillId) & 8)) {
+            if (Stg30_Battle.turns[i].turnType == TURN_ATTACK && (func_8001F020(Stg30_Battle.turns[i].skillId) & 8)) {
                 bonus = Stg30_Battle.digis[i].speed;
             }
             spd[i] = Stg30_Battle.digis[i].speed + bonus + Rand_Next() % 11;
@@ -297,14 +299,14 @@ void Stg30_BuildTurnOrder(void) {
         k = Stg30_TurnOrderGet(slot);
         if (slot != -1) {
             switch (Stg30_Battle.turns[i].turnType) {
-            case 2:
+            case TURN_COUNTER_ATTACK:
                 Stg30_TurnOrderRemove(slot);
                 Stg30_TurnOrderInsert(Stg30_TurnOrderFreeIndex(), i);
                 break;
-            case 3:
+            case TURN_INTERRUPT:
                 Stg30_TurnOrderRemove(slot);
                 break;
-            case 5:
+            case TURN_GUARD:
                 Stg30_TurnOrderRemove(slot);
                 Stg30_TurnOrderInsert(0, k);
                 break;
@@ -321,25 +323,25 @@ void Stg30_BuildTurnOrder(void) {
             }
         }
     }
-    if (Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType == 2) {
-        Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType = 1;
+    if (Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType == TURN_COUNTER_ATTACK) {
+        Stg30_Battle.turns[Stg30_TurnOrderGet(0)].turnType = TURN_ATTACK;
     }
 }
 
 int Stg30_CompareTypes(int a, int b) {
     if (a == b) {
-        return 0;
+        return NEUTRAL;
     }
-    if (a == 0 && b == 1) {
-        return 1;
+    if (a == DIGIMON_TYPE_DATA && b == DIGIMON_TYPE_VACCINE) {
+        return ADVANTAGE;
     }
-    if (a == 1 && b == 2) {
-        return 1;
+    if (a == DIGIMON_TYPE_VACCINE && b == DIGIMON_TYPE_VIRUS) {
+        return ADVANTAGE;
     }
-    if (a == 2 && b == 0) {
-        return 1;
+    if (a == DIGIMON_TYPE_VIRUS && b == DIGIMON_TYPE_DATA) {
+        return ADVANTAGE;
     }
-    return -1;
+    return DISADVANTAGE;
 }
 
 int Stg30_UpdateTurnStatus(int idx) {
@@ -362,7 +364,7 @@ int Stg30_UpdateTurnStatus(int idx) {
             Stg30_Battle.statusMsg = Stg30_StatusWearOff3Labels[i];
         }
     }
-    if (Stg30_Battle.statusFlags[idx] & 4) {
+    if (Stg30_Battle.statusFlags[idx] & STATUS_CONFUSED) {
         n = 0;
         for (i = 0; i < 12; i++) {
             if (Stg30_Battle.digis[idx].skills[i] == 0) {
@@ -417,7 +419,7 @@ int Stg30_UpdateTurnStatus(int idx) {
                 break;
             }
         } while ((n == 1 || n == 5) && Stg30_Battle.digis[t].hp == 0);
-        Stg30_Battle.turns[idx].turnType = 1;
+        Stg30_Battle.turns[idx].turnType = TURN_ATTACK;
         Stg30_Battle.turns[idx].skillId = tech;
         Stg30_Battle.turns[idx].target = t;
         Stg30_Battle.turns[idx].effectKind = Stg30_GetSkillEffectKind(tech);
