@@ -509,7 +509,7 @@ s32 Stg40_AddPreloadId(s32 val) {
     list = &Cd_PreloadIds[0];
     if (Cd_PreloadCount > 0) {
         p = list;
-        do {
+        while (1) {
             if (*p == val) {
                 return 1;
             }
@@ -518,7 +518,7 @@ s32 Stg40_AddPreloadId(s32 val) {
                 break;
             }
             p++;
-        } while (1);
+        }
     }
     count = Cd_PreloadCount;
     if (count < 0x40) {

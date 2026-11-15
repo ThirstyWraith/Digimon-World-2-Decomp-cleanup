@@ -167,10 +167,7 @@ void Gfx_HidePartsByMask(GfxPart *p, s32 mask) {
 }
 
 void Gfx_SetPartsScale(GfxPart *p, s32 a1, s32 a2) {
-    if (p->fileId == 0) {
-        return;
-    }
-    do {
+    while (p->fileId) {
         if (a1 != 0x1000) {
             p->unscaled = 0;
         } else {
@@ -184,7 +181,7 @@ void Gfx_SetPartsScale(GfxPart *p, s32 a1, s32 a2) {
         }
         p->scaleY = a2;
         p++;
-    } while (p->fileId != 0);
+    }
 }
 
 void Gfx_SetPartsNumber(GfxPart *p, s32 mask, s32 n, s32 val) {
@@ -204,23 +201,19 @@ void Gfx_SetPartsNumber(GfxPart *p, s32 mask, s32 n, s32 val) {
         d[k] = x % 10;
         x /= 10;
     }
-    if (p->fileId != 0) {
-        q = p;
-        do {
-            if (q->groupMask & mask) {
-                if (lead == 1 || i == n - 1 || d[i] != 0) {
-                    lead = 1;
-                    q->frame = d[i];
-                } else {
-                    q->frame = 0xFF;
-                }
-                i++;
+    for (q = p; p->fileId != 0; p++, q++) {
+        if (q->groupMask & mask) {
+            if (lead == 1 || i == n - 1 || d[i] != 0) {
+                lead = 1;
+                q->frame = d[i];
+            } else {
+                q->frame = 0xFF;
             }
-            p++;
-            q++;
-        } while (p->fileId != 0);
+            i++;
+        }
     }
-} /* identity matrix */
+}
+/* identity matrix */
 extern void Gfx_DrawPartSprites(GfxPartSprite *, GfxPartOTag *);
 extern void Gfx_DrawPartQuadsRot(void *, void *, s32, s32);
 extern void ScaleMatrix(void *, s32 *);
@@ -238,10 +231,7 @@ void Gfx_DrawPartsEx(void *arg0, s32 arg1) {
             s3 |= 2;
         }
     }
-    if (s2->fileId == 0) {
-        return;
-    }
-    do {
+    while (s2->fileId != 0) {
         s4 = Sys_State.otLayers.addr[s2->otLayer];
         if (s2->visible != 0) {
             if (s2->unscaled != 0) {
@@ -271,7 +261,7 @@ void Gfx_DrawPartsEx(void *arg0, s32 arg1) {
         }
     Ladv:
         s2 = (GfxPart *)((u8 *)s2 + 0x28);
-    } while (s2->fileId != 0);
+    }
 }
 
 void Gfx_DrawParts(void *parts) {
