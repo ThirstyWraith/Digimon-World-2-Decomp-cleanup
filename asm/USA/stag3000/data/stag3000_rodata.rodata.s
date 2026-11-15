@@ -76,19 +76,19 @@ dlabel Stg30_ItemMenuTitlePos
     /* 92 800633F2 */ .short 0x0096
 enddlabel Stg30_ItemMenuTitlePos
 
-nonmatching Stg30_SkillDescTextPos
+nonmatching Stg30_TechDescTextPos
 
-dlabel Stg30_SkillDescTextPos
+dlabel Stg30_TechDescTextPos
     /* 94 800633F4 */ .short 0x0045
     /* 96 800633F6 */ .short 0x0096
-enddlabel Stg30_SkillDescTextPos
+enddlabel Stg30_TechDescTextPos
 
-nonmatching Stg30_SkillMenuTitlePos
+nonmatching Stg30_TechMenuTitlePos
 
-dlabel Stg30_SkillMenuTitlePos
+dlabel Stg30_TechMenuTitlePos
     /* 98 800633F8 */ .short 0x0014
     /* 9A 800633FA */ .short 0x0096
-enddlabel Stg30_SkillMenuTitlePos
+enddlabel Stg30_TechMenuTitlePos
 
 nonmatching jtbl_800633FC
 

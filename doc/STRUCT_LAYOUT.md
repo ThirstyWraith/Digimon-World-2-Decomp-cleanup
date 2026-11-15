@@ -11,13 +11,13 @@ Adjacency and similar names alone do not establish a struct boundary.
 |---|---|---|---|
 | `Gpu_Ot` (`GpuOtState`) | `0x80054CF8` | two buffers at +0; layout mode at +0x8060; four reserved bytes | `0x8068` |
 | `Mem_Heap` (`MemHeap`) | `0x80050784` | size at +0; head pointer at +4 | `0x8` |
-| `Skill_Xa` (`SkillShotXa`) | `0x80050778` | XA file at +0; channel at +4 | `0x8` |
+| `Tech_Xa` (`TechShotXa`) | `0x80050778` | XA file at +0; channel at +4 | `0x8` |
 
 The GPU change replaces the out-of-bounds `Gpu_OtBufs[2].entries[0]` access
 with `Gpu_Ot.layoutMode`. The final four bytes remain unidentified.
-`Skill_GetShotXa` returns a typed pointer to the pair; callers read its fields.
+`Tech_GetShotXa` returns a typed pointer to the pair; callers read its fields.
 
-Heap and skill-XA structs retain C SBSS declarations for matching GP-relative
+Heap and tech-XA structs retain C SBSS declarations for matching GP-relative
 instructions. Their generated storage is filtered out; the sole storage definitions
 remain in `asm/USA/main/retail_sbss.s`. Ordinary BSS remains assembly-owned.
 
@@ -165,7 +165,7 @@ work type, rather than borrowing unrelated fields from another task.
 - Portrait work is `TextPortraitWork` (0x18); shadow work is
   `GfxShadowWork` (8); model-effect input/work is `FxModelWork` (0x1C).
 - Name entry uses `MenuNameEntryWork`; dungeon root uses `Stg40RootWork`.
-- Skill-list init/update/draw share `MenuSkillListWork` (0x128), replacing
+- Tech-list init/update/draw share `MenuTechListWork` (0x128), replacing
   `Actor194C8` and `Wk19BF4`. Grid layouts are actual `MenuGridLayout` records.
 - Item selection, text and grid callbacks share `MenuItemWork`, replacing
   `MenuItemPickWork`, `MenuItemPickCell`, `GridMenu` and `GridCell`.
@@ -331,9 +331,9 @@ member. Callers pass that descriptor directly. `Coord138C0`, `Copy138C0` and
 `Stg11Pos` are removed: cursor APIs accept halfword arrays, and aggregate copies
 use the existing `S16Pair`. This removes type-punning through unrelated structs.
 
-`Stg20_LabSkillsPositions[14]` replaces the adjacent four-entry cursor and ten-entry
-text tables. It contains four cursor anchors, four headings, four skill-row
-anchors and two labels. The retail skill-row indexing from the first table now
+`Stg20_LabTechsPositions[14]` replaces the adjacent four-entry cursor and ten-entry
+text tables. It contains four cursor anchors, four headings, four tech-row
+anchors and two labels. The retail tech-row indexing from the first table now
 stays within the declared array. Initial bytes, allocation size and all referenced
 addresses remain unchanged; the symbol config names the combined table.
 
@@ -362,7 +362,7 @@ Bulk initialization/cleanup establishes contiguous text-handle arrays:
 | Task data | Handles | Former incorrect split |
 |---|---:|---|
 | `MenuStatusWork` | 26 | seven labels, three artificial triples, list and bug handles |
-| `MenuSkillListWork` | 21 | 18 entries plus description/MP/name fields |
+| `MenuTechListWork` | 21 | 18 entries plus description/MP/name fields |
 | `MenuSubMenuWork` | 10 | padding and a byte buffer holding nine options |
 | `MenuDigiStatusWork` | 27 | padding, name and a scalar followed by more padding |
 | `MenuTopWork` | 8 | seven scalars plus padding |
@@ -412,7 +412,7 @@ No storage aliases, packing attributes or binary layout changes were introduced.
 
 `Text_PrintList` consumes a NULL-terminated array of text pointers. Both menu
 callers now store `const void *` arrays. Digimon status uses seven entries:
-species/type/rank/specialty, up to two parents, then NULL. This replaces four
+species/type/evoLvl/element, up to two parents, then NULL. This replaces four
 separate pointer fields followed by a parent array, previously traversed through
 an `int *` cast. The status menu's eleven-word text list is also pointer-typed.
 The helper converts at the remaining integer-address `Text_OpenPacked` boundary.

@@ -46,8 +46,8 @@ void Stg35_TextSetSysMsg(Stg35TextHandle *arg0, int arg1) {
     arg0->text->text = (int)Cd_GetFileEntry(arg1 + 0x1FD0000);
 }
 
-void Stg35_TextSetSkillName(Stg35TextHandle *arg0, int arg1) {
-    arg0->text->text = Skill_GetNameText(arg1);
+void Stg35_TextSetTechName(Stg35TextHandle *arg0, int arg1) {
+    arg0->text->text = Tech_GetNameText(arg1);
 }
 
 void Stg35_TextOpen(Stg35TextHandle *arg0) {

@@ -4,16 +4,16 @@
 
 int Stg30_CalcCannonDamage(int idx, int id, int lvl) {
     int k = (lvl + 1) * 20;
-    int pow = Skill_GetPower(id);
-    int el = Skill_GetSpecialty(id);
+    int pow = Tech_GetPower(id);
+    int el = Tech_GetElement(id);
     int def = Stg30_Battle.digis[idx].defense;
-    int el2 = Digi_GetSpecialty(Stg30_Battle.digis[idx].digiId);
+    int el2 = Digi_GetElement(Stg30_Battle.digis[idx].digiId);
     int r;
 
     if (Stg30_Battle.turns[idx].turnType == TURN_GUARD) {
         def = FIXED_MUL_7(def, 1.5);
     }
-    switch (Stg30_CompareSpecialty(el, el2)) {
+    switch (Stg30_CompareElement(el, el2)) {
     case 1:
         pow = FIXED_MUL_7(pow, 1.2);
         break;
@@ -21,10 +21,10 @@ int Stg30_CalcCannonDamage(int idx, int id, int lvl) {
         pow = FIXED_MUL_7(pow, 0.8);
         break;
     }
-    if (el == Stg30_GetFloorSpecialty()) {
+    if (el == Stg30_GetFloorElement()) {
         pow = FIXED_MUL_7(pow, 1.2);
     }
-    if (el2 != ELEMENT_NONE && el2 == Stg30_GetFloorSpecialty()) {
+    if (el2 != ELEMENT_NONE && el2 == Stg30_GetFloorElement()) {
         def = FIXED_MUL_7(def, 1.2);
     }
     r = k * pow / (def * 2);
@@ -329,7 +329,7 @@ void Stg30_BuildItemScript(void) {
     short tech;
 
     act = &Stg30_Battle.turns[6];
-    tech = act->skillId;
+    tech = act->techId;
     mode = 1;
     out = Stg30_BattleScript;
     for (i = 0; i < Item_GetBagCapacity(); i++) {

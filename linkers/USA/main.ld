@@ -35,7 +35,7 @@
         build/USA/src/main/itemmenu.c.o(.rodata);
         build/USA/src/main/digilist.c.o(.rodata);
         build/USA/src/main/digistatus.c.o(.rodata);
-        build/USA/src/main/skilllist.c.o(.rodata);
+        build/USA/src/main/techlist.c.o(.rodata);
         build/USA/src/main/spawnlist.c.o(.rodata);
         build/USA/src/main/winframe.c.o(.rodata);
         build/USA/src/main/sound.c.o(.rodata);
@@ -51,7 +51,7 @@
         build/USA/src/main/flagtable.c.o(.rodata);
         build/USA/src/main/digidata.c.o(.rodata);
         build/USA/src/main/shadow.c.o(.rodata);
-        build/USA/src/main/skill.c.o(.rodata);
+        build/USA/src/main/tech.c.o(.rodata);
         build/USA/src/main/anim.c.o(.rodata);
         build/USA/src/main/model.c.o(.rodata);
         build/USA/src/main/12550.c.o(.rodata);
@@ -84,7 +84,7 @@
         build/USA/src/main/itemmenu.c.o(.text);
         build/USA/src/main/digilist.c.o(.text);
         build/USA/src/main/digistatus.c.o(.text);
-        build/USA/src/main/skilllist.c.o(.text);
+        build/USA/src/main/techlist.c.o(.text);
         build/USA/src/main/spawnlist.c.o(.text);
         build/USA/src/main/winframe.c.o(.text);
         build/USA/src/main/sound.c.o(.text);
@@ -100,7 +100,7 @@
         build/USA/src/main/flagtable.c.o(.text);
         build/USA/src/main/digidata.c.o(.text);
         build/USA/src/main/shadow.c.o(.text);
-        build/USA/src/main/skill.c.o(.text);
+        build/USA/src/main/tech.c.o(.text);
         build/USA/src/main/anim.c.o(.text);
         build/USA/src/main/model.c.o(.text);
         build/USA/src/main/12550.c.o(.text);
@@ -132,7 +132,7 @@
         build/USA/src/main/itemmenu.c.o(.data);
         build/USA/src/main/digilist.c.o(.data);
         build/USA/src/main/digistatus.c.o(.data);
-        build/USA/src/main/skilllist.c.o(.data);
+        build/USA/src/main/techlist.c.o(.data);
         build/USA/src/main/spawnlist.c.o(.data);
         build/USA/src/main/winframe.c.o(.data);
         build/USA/src/main/sound.c.o(.data);
@@ -148,7 +148,7 @@
         build/USA/src/main/flagtable.c.o(.data);
         build/USA/src/main/digidata.c.o(.data);
         build/USA/src/main/shadow.c.o(.data);
-        build/USA/src/main/skill.c.o(.data);
+        build/USA/src/main/tech.c.o(.data);
         build/USA/src/main/anim.c.o(.data);
         build/USA/src/main/model.c.o(.data);
         build/USA/src/main/12550.c.o(.data);
@@ -171,7 +171,7 @@
         build/USA/src/main/itemuse.c.o(.sdata);
         build/USA/src/main/itemmenu.c.o(.sdata);
         build/USA/src/main/digilist.c.o(.sdata);
-        build/USA/src/main/skilllist.c.o(.sdata);
+        build/USA/src/main/techlist.c.o(.sdata);
         build/USA/src/main/sound.c.o(.sdata);
         build/USA/src/main/12550.c.o(.sdata);
         build/USA/src/main/savedata.c.o(.sdata);

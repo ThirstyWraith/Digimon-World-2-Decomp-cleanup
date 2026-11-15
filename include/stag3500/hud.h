@@ -2,7 +2,7 @@
 #define STAG3500_HUD_H
 
 /* Functions src/stag3500/hud.c defines. */
-void Stg35_HudUpdateSkillList(Actor *arg0);
+void Stg35_HudUpdateTechList(Actor *arg0);
 void Stg35_HudUpdateGaugeColumn(Actor *arg0, int arg1);
 void Stg35_HudUpdateGaugeBar(Actor *arg0, int arg1);
 void Stg35_BattleHudDestroy(Actor *arg0);

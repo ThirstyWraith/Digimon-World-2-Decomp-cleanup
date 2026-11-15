@@ -31,7 +31,7 @@ void Stg20_LabRosterSetText(Actor *a, int i) {
             Text_OpenById(&w->texts[i * 4 + 0], 0x81, 0, pos[0]);
             Text_OpenPacked(&w->texts[i * 4 + 1], (int)Save_GameState.elems[s->slot].name, 0, pos[1]);
             Text_OpenPacked(&w->texts[i * 4 + 2], (int)Digi_GetDefaultName(digi), 0, pos[2]);
-            Text_OpenById(&w->texts[i * 4 + 3], Digi_GetRank(digi) + 0xC6, 0, pos[3]);
+            Text_OpenById(&w->texts[i * 4 + 3], Digi_GetEvoLvl(digi) + 0xC6, 0, pos[3]);
         }
     }
 }

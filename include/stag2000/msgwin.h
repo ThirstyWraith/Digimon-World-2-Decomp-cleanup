@@ -7,7 +7,7 @@ void Stg20_MsgWinUpdate(Actor *a);
 void Stg20_MsgWinDestroy(Actor *a);
 void Stg20_MsgWinDraw(Actor *a);
 void Stg20_MsgWinClear(void);
-void Stg20_MsgWinShowSkillDesc(int id);
+void Stg20_MsgWinShowTechDesc(int id);
 void Stg20_MsgWinShowSysMsg(int id);
 void Stg20_MsgWinShowDigiMsg(int text, int digi);
 int Stg20_MsgWinGetChoice(void);

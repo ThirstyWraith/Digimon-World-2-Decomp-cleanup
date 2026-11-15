@@ -2,7 +2,7 @@
 #define STAG3500_TURN_H
 
 /* Functions src/stag3500/turn.c defines. */
-int Stg35_ApplySkillDamage(int arg0, int arg1, int arg2);
+int Stg35_ApplyTechDamage(int arg0, int arg1, int arg2);
 void Stg35_TurnOrderClear(void);
 void Stg35_TurnOrderInsert(int arg0, int arg1);
 void Stg35_TurnOrderRemove(int arg0);

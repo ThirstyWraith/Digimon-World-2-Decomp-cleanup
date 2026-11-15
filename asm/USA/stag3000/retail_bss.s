@@ -26,22 +26,22 @@ dlabel Stg30_ItemMenuScroll
 dlabel D_800737FE
 /* 800737FE */ .space 0x2
 
-dlabel Stg30_SkillMenuColumn
+dlabel Stg30_TechMenuColumn
 /* 80073800 */ .space 0x2
 
 dlabel D_80073802
 /* 80073802 */ .space 0x6
 
-dlabel Stg30_SkillMenuRow
+dlabel Stg30_TechMenuRow
 /* 80073808 */ .space 0x8
 
-dlabel Stg30_SkillMenuScroll
+dlabel Stg30_TechMenuScroll
 /* 80073810 */ .space 0x8
 
 dlabel D_80073818
 /* 80073818 */ .space 0x8
 
-dlabel Stg30_SkillMenuLists
+dlabel Stg30_TechMenuLists
 /* 80073820 */ .space 0x6C
 
 dlabel D_8007388C

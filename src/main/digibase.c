@@ -42,16 +42,16 @@ int Digi_GetType(int digiId) {
     return Digi_FindBaseData(digiId)->u4.attrsLo & 0xF;
 }
 
-int Digi_GetRank(int digiId) {
+int Digi_GetEvoLvl(int digiId) {
     return (Digi_FindBaseData(digiId)->u4.field_4h >> 4) & 0xF;
 }
 
-int Digi_GetSpecialty(int digiId) {
+int Digi_GetElement(int digiId) {
     return (Digi_FindBaseData(digiId)->u4.field_4h >> 8) & 0xF;
 }
 
-u_char Digi_GetLearnedSkill(int digiId) {
-    return Digi_FindBaseData(digiId)->learnedSkill;
+u_char Digi_GetLearnedTech(int digiId) {
+    return Digi_FindBaseData(digiId)->learnedTech;
 }
 
 int Digi_GetStatGrowth(int id, int k) {

@@ -236,7 +236,7 @@ typedef struct Actor {
  * fields only. */
 typedef struct {
     /* 0x00 */ short id;
-    /* 0x02 */ u_char learnedSkill;
+    /* 0x02 */ u_char learnedTech;
     /* 0x03 */ u_char dnaGroup;
     union {
         /* 0x04 */ u_char attrsLo;
@@ -317,39 +317,28 @@ typedef struct {
     /* 0x26 */ short castFxRow2;
 } DigiData;
 
-/* Packed record returned by the Skill_FindById lookup. Several 32-bit words hold
- * bitfields read at multiple widths, so overlapping offsets use unions. */
+/* WAZADATA tech record, size 0x44. */
 typedef struct {
-    union {
-        /* 0x00 */ u_int field_0;
-        /* 0x00 */ short id;
-        struct {
-            u_char _b0[2];
-            /* 0x02 */ u_short field_2;
-        } h0;
-        struct {
-            u_char _b0[3];
-            /* 0x03 */ u_char field_3;
-        } b0;
-    } u0;
-    /* 0x04 */ u_char mpCost;
-    /* 0x05 */ u_char shotXaChannel;
-    /* 0x06 */ short shotXaFile;
-    /* 0x08 */ short power;
-    u_char _pad0A[0x02];
-    /* 0x0C */ int partsEntry;
-    union {
-        /* 0x10 */ u_int field_10;
-        /* 0x10 */ u_char field_10b;
-    } u10;
-    /* 0x14 */ u_int field_14;
-    /* 0x18 */ u_int statusFlags;
-    /* 0x1C */ u_int field_1C;
-    /* 0x20 */ u_int field_20;
-    /* 0x24 */ u_int nameOffset;
-    /* 0x28 */ u_int descOffset;
-    /* 0x2C */ short fxFiles[4][3]; /* -> size 0x44 (table stride) */
-} EntED40;
+    short id;
+    u_short castAnim : 2;
+    u_short type : 2;
+    u_short targetMode : 4;
+    u_short element : 4;
+    u_short evoLvl : 4;
+    u_char mpCost;
+    u_char shotXaChannel;
+    short shotXaFile;
+    short power;
+    int partsEntry;
+    u_int field_10;
+    u_int field_14;
+    u_int statusFlags;
+    u_int field_1C;
+    u_int field_20;
+    u_int nameOffset;
+    u_int descOffset;
+    short fxFiles[4][3];
+} TechData;
 
 /* Record returned by the Item_FindById lookup; two 32-bit words read at both
  * word and byte widths. */
@@ -384,12 +373,12 @@ DigiData *Digi_FindDataById(int id);
 typedef struct {
     /* 0x0 */ short data[3];
 } Row6;
-EntED40 *Skill_FindById(int id);
+TechData *Tech_FindById(int id);
 ItemTableEntry *Item_FindById(int itemId);
 
 void *Cd_GetFileEntry(u_int arg0);
 int Cd_GetFileOrNull(int arg0);
-int Skill_GetType(int id);
+int Tech_GetType(int id);
 
 /* SDK ready/sync callbacks receive an event value and a result buffer. */
 typedef void (*CdCallback)(int event, u_char *result);
@@ -552,14 +541,14 @@ typedef struct {
     /* 0x8 */ short cellStep[2];
 } MenuGridLayout;
 
-/* Per-channel bucket built by Menu_SkillListBuildTabs: a count at +0, then a count-indexed
-   array of short slots. Stride 0x1A; four channels live at MenuSkillListWork.records. */
+/* Per-channel bucket built by Menu_TechListBuildTabs: a count at +0, then a count-indexed
+   array of short slots. Stride 0x1A; four channels live at MenuTechListWork.records. */
 typedef struct {
     /* 0x00 */ short count;
     /* 0x02 */ short arr[12];
 } Rec1A;
 
-/* Skill-list work shared by initialization, update and draw (allocation 0x128). */
+/* Tech-list work shared by initialization, update and draw (allocation 0x128). */
 typedef struct {
     /* 0x00 */ int textBoxes[21]; /* labels/names 0..17, description 18, MP 19, name 20 */
     /* 0x54 */ S16Pair cursors[4];
@@ -573,7 +562,7 @@ typedef struct {
     /* 0x118 */ u_char *selRecord;
     /* 0x11C */ u_char numBuf[8];
     u_char _pad124[4];
-} MenuSkillListWork;
+} MenuTechListWork;
 
 /* Fixed-stride block indexed by Gpu_ClearOt (element size 0x4030). */
 typedef struct {
@@ -614,9 +603,9 @@ typedef struct {
     /* 0x1C */ short attack;
     /* 0x1E */ short defense;
     /* 0x20 */ short speed;
-    /* 0x22 */ u_char skills[12];           /* skill ids; 0..2 from the init row */
-    /* 0x2E */ u_char learnableSkills[0x18]; /* DNA digivolve: the parents' other skills, learnable by rank */
-    /* 0x46 */ u_char pendingSkill;         /* digivolve: the new form's skill, offered after a won battle */
+    /* 0x22 */ u_char techs[12];           /* tech ids; 0..2 from the init row */
+    /* 0x2E */ u_char learnableTechs[0x18]; /* DNA digivolve: the parents' other techs, learnable by evoLvl */
+    /* 0x46 */ u_char pendingTech;         /* digivolve: the new form's tech, offered after a won battle */
     /* 0x47 */ u_char parents[2];           /* DNA digivolve parents (digimon ids) */
     /* 0x49 */ u_char isTransferred;        /* came from a memory card transfer */
     /* 0x4A */ u_short transferUid;
@@ -1092,7 +1081,7 @@ typedef struct {
 } DungStatus; /* size 0x18 */
 
 /* Dung_State: the dungeon session (floor, entities, bugs, encounter state), main .bss, reached through
-   Dung_StatePtr. STAG4000 fills it; main menus read the bug levels; STAG3000 reads floorSpecialty/giftLevel. */
+   Dung_StatePtr. STAG4000 fills it; main menus read the bug levels; STAG3000 reads floorElement/giftLevel. */
 typedef struct {
     /* 0x000 */ u_char entryMode;
     /* 0x001 */ u_char transitionReq;
@@ -1125,7 +1114,7 @@ typedef struct {
     /* 0xFFC */ Stg40TurnQueue turnQueue;
     /* 0x1018 */ Stg40EncounterList encounterList;
     u_char _pad103C[0x01];
-    /* 0x103D */ u_char floorSpecialty;
+    /* 0x103D */ u_char floorElement;
     /* 0x103E */ u_short partyPointsPerLevel;
     /* 0x1040 */ short giftLevel;
     u_char _pad1042[0x02];
@@ -1488,17 +1477,17 @@ typedef struct {
 /* Enemy reward and four AI rules, filled by Enemy_InitRosterEntry (0x12 bytes). */
 typedef struct {
     short bits;
-    u_char skillIds[3];
+    u_char techIds[3];
     u_char conditions[4];
     u_char actionKinds[4];
     u_char targetModes[4];
     u_char _pad11;
 } EnemyAi;
 
-/* Retail's fourth rule reads byte +5 (conditions[0]) as its skill ID.
+/* Retail's fourth rule reads byte +5 (conditions[0]) as its tech ID.
  * Read the complete record's byte representation, rather than indexing past
- * skillIds[3]. Some retail enemy sets actually use this fourth skill rule. */
-static inline int Enemy_GetAiSkill(const EnemyAi *ai, int rule) {
+ * techIds[3]. Some retail enemy sets actually use this fourth tech rule. */
+static inline int Enemy_GetAiTech(const EnemyAi *ai, int rule) {
     return ((const u_char *)ai)[2 + rule];
 }
 
@@ -1636,7 +1625,7 @@ typedef struct {
 typedef struct {
     int file;
     int channel;
-} SkillShotXa;
+} TechShotXa;
 
 /* 6-byte rank table at Digi_StateSortRank, indexed by DigiRosterEntry.field_0 (Digi_SortRoster). */
 typedef struct {
@@ -1813,7 +1802,7 @@ typedef struct {
     u_char _pad7E[2];
     /* 0x080 */ int ramp;
     /* 0x084 */ DigiRosterEntry *digimon;
-    /* 0x088 */ const void *textArgs[7]; /* species/type/rank/specialty, up to two parents, NULL */
+    /* 0x088 */ const void *textArgs[7]; /* species/type/evoLvl/element, up to two parents, NULL */
     u_char _padA4[0xC];
     /* 0x0B0 */ Vec3 pos;
     /* 0x0BC */ u_short initRotY;

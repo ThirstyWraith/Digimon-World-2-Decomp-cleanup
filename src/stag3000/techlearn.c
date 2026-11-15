@@ -1,33 +1,33 @@
 #include "common.h"
 #include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/skilllearn.h"
+#include "stag3000/techlearn.h"
 
 
-Halves Stg30_SkillLearnTextPos[] = {
+Halves Stg30_TechLearnTextPos[] = {
     { 0x23, 0x13 }, { 0x22, 0x20 }, { 0x23, 0x4E }, { 0xAB, 0x4E }, { 0x23, 0x5A }, { 0x23, 0x65 }, { 0x23, 0x70 },
     { 0x23, 0x7B }, { 0x23, 0x86 }, { 0x23, 0x91 }, { 0x23, 0x9C }, { 0x23, 0xA7 }, { 0x23, 0xB2 }, { 0x23, 0xBD },
     { 0xAB, 0x5A }, { 0xAB, 0x65 }, { 0xAB, 0x70 }, { 0xAB, 0x7B }, { 0xAB, 0x86 }, { 0xAB, 0x91 }, { 0xAB, 0x9C },
     { 0xAB, 0xA7 }, { 0xAB, 0xB2 }, { 0xAB, 0xBD }, { 0x29, 0x3A }, { 0x5B, 0x3A }, { 0x9E, 0x3A }, { 0x20, 0xD1 },
 };
-TaskDesc Stg30_SkillLearnDesc = {
-    Stg30_SkillLearnInit, Stg30_SkillLearnUpdate, Task_DefaultDestroy, Stg30_SkillLearnDraw, 0xCC, 0,
+TaskDesc Stg30_TechLearnDesc = {
+    Stg30_TechLearnInit, Stg30_TechLearnUpdate, Task_DefaultDestroy, Stg30_TechLearnDraw, 0xCC, 0,
 };
 
-void Stg30_SkillLearnInit(Actor *a0, int argument) {
-    Stg30SkillLearnArgs *args = (Stg30SkillLearnArgs *)argument;
-    Stg30SkillLearnWork *w = (Stg30SkillLearnWork *)a0->work;
+void Stg30_TechLearnInit(Actor *a0, int argument) {
+    Stg30TechLearnArgs *args = (Stg30TechLearnArgs *)argument;
+    Stg30TechLearnWork *w = (Stg30TechLearnWork *)a0->work;
     int i;
 
     w->slot = args->slot;
     for (i = 0; i < 12; i++) {
-        w->skillLists[0][i] = args->skillIds[i];
+        w->techLists[0][i] = args->techIds[i];
     }
     Snd_PlayById(0x2B, 0);
 }
 
-void Stg30_SkillLearnRefreshList(Actor *a0) {
-    Stg30SkillLearnWork *w = (Stg30SkillLearnWork *)a0->work;
+void Stg30_TechLearnRefreshList(Actor *a0) {
+    Stg30TechLearnWork *w = (Stg30TechLearnWork *)a0->work;
     int row;
     int col;
     int k;
@@ -42,24 +42,24 @@ void Stg30_SkillLearnRefreshList(Actor *a0) {
             k = row * 10 + col;
             slot = &w->texts[k];
             Text_Close(slot);
-            item = w->skillLists[row][col + scroll];
+            item = w->techLists[row][col + scroll];
             if (item != 0) {
-                Text_OpenPacked(slot, Skill_GetNameText(item), 0, Stg30_SkillLearnTextPos[k + 4]);
+                Text_OpenPacked(slot, Tech_GetNameText(item), 0, Stg30_TechLearnTextPos[k + 4]);
             }
         }
     }
     Text_Close(&w->descText);
-    id = w->skillLists[w->column][w->scroll[w->column] + w->cursorRow[w->column]];
+    id = w->techLists[w->column][w->scroll[w->column] + w->cursorRow[w->column]];
     if (id != 0 && w->buttonRowActive == 0) {
-        Text_OpenPacked(&w->descText, Skill_GetDescText(id), 0, Stg30_SkillLearnTextPos[27]);
-        w->mpCost = Skill_GetMpCost(id);
+        Text_OpenPacked(&w->descText, Tech_GetDescText(id), 0, Stg30_TechLearnTextPos[27]);
+        w->mpCost = Tech_GetMpCost(id);
     } else {
         w->mpCost = 0;
     }
 }
 
-void Stg30_SkillLearnRefreshButtons(Actor *a0) {
-    Stg30SkillLearnWork *w = (Stg30SkillLearnWork *)a0->work;
+void Stg30_TechLearnRefreshButtons(Actor *a0) {
+    Stg30TechLearnWork *w = (Stg30TechLearnWork *)a0->work;
     int i;
 
     for (i = 0; i < 3; i++) {
@@ -67,23 +67,23 @@ void Stg30_SkillLearnRefreshButtons(Actor *a0) {
         if (w->buttonRowActive == 0 || w->buttonIndex != i || !(a0->elapsed & 0x10)) {
             int c;
             if (w->buttonIndex == i) c = 4; else c = 5;
-            Text_OpenById(&w->text[i], i + 0x188, c, Stg30_SkillLearnTextPos[i + 24]);
+            Text_OpenById(&w->text[i], i + 0x188, c, Stg30_TechLearnTextPos[i + 24]);
         }
     }
 }
 
-void Stg30_SkillLearnCompact(Actor *a0, int row) {
-    Stg30SkillLearnWork *w = (Stg30SkillLearnWork *)a0->work;
+void Stg30_TechLearnCompact(Actor *a0, int row) {
+    Stg30TechLearnWork *w = (Stg30TechLearnWork *)a0->work;
     int i;
     int n;
 
     i = 0;
     n = i;
     for (; i < 12; i++) {
-        if (w->skillLists[row][i] != 0) {
-            w->skillLists[row][n] = w->skillLists[row][i];
+        if (w->techLists[row][i] != 0) {
+            w->techLists[row][n] = w->techLists[row][i];
             if (i != n) {
-                w->skillLists[row][i] = 0;
+                w->techLists[row][i] = 0;
             }
             n++;
         }
@@ -91,8 +91,8 @@ void Stg30_SkillLearnCompact(Actor *a0, int row) {
     w->count[row] = n;
 }
 
-void Stg30_SkillLearnUpdate(Actor *a0) {
-    Stg30SkillLearnWork *w = (Stg30SkillLearnWork *)a0->work;
+void Stg30_TechLearnUpdate(Actor *a0) {
+    Stg30TechLearnWork *w = (Stg30TechLearnWork *)a0->work;
     int *cur;
     int *scr;
     int *cnt;
@@ -109,22 +109,22 @@ void Stg30_SkillLearnUpdate(Actor *a0) {
         Mem_FillWordsNeg1(w->labelTexts, 0x1C);
         a0->digiId = Stg30_Battle.digis[w->slot].digiId;
         for (i = 0; i < 12; i++) {
-            w->skillLists[1][i] = Stg30_Battle.digis[w->slot].skills[i];
+            w->techLists[1][i] = Stg30_Battle.digis[w->slot].techs[i];
         }
         w->count[0] = 0;
         w->count[1] = 0;
         for (i = 0; i < 12; i++) {
-            if (w->skillLists[0][i] != 0) {
+            if (w->techLists[0][i] != 0) {
                 w->count[0]++;
             }
-            if (w->skillLists[1][i] != 0) {
+            if (w->techLists[1][i] != 0) {
                 w->count[1]++;
             }
         }
-        Text_OpenPacked(&w->labelTexts[0], (int)Stg30_Battle.digis[w->slot].name, 0x10, Stg30_SkillLearnTextPos[0]);
-        Text_OpenPacked(&w->labelTexts[1], (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x187)), 0x80, Stg30_SkillLearnTextPos[1]);
-        Text_OpenById(&w->labelTexts[2], 0x18B, 4, Stg30_SkillLearnTextPos[2]);
-        Text_OpenById(&w->labelTexts[3], 0x18C, 4, Stg30_SkillLearnTextPos[3]);
+        Text_OpenPacked(&w->labelTexts[0], (int)Stg30_Battle.digis[w->slot].name, 0x10, Stg30_TechLearnTextPos[0]);
+        Text_OpenPacked(&w->labelTexts[1], (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x187)), 0x80, Stg30_TechLearnTextPos[1]);
+        Text_OpenById(&w->labelTexts[2], 0x18B, 4, Stg30_TechLearnTextPos[2]);
+        Text_OpenById(&w->labelTexts[3], 0x18C, 4, Stg30_TechLearnTextPos[3]);
         Stg30_SetCameraShot(w->slot + 2);
         Task_NextState0(a0);
         break;
@@ -148,21 +148,21 @@ void Stg30_SkillLearnUpdate(Actor *a0) {
                     switch (w->buttonIndex) {
                     case 0:
                         for (n = 0; n < 12; n++) {
-                            if (w->skillLists[1][n] == 0) {
+                            if (w->techLists[1][n] == 0) {
                                 break;
                             }
                         }
                         if (n < 12) {
                             for (j = 0; n < 12; n++) {
-                                if (w->skillLists[0][j] == 0) {
+                                if (w->techLists[0][j] == 0) {
                                     break;
                                 }
-                                w->skillLists[1][n] = w->skillLists[0][j];
-                                w->skillLists[0][j++] = 0;
+                                w->techLists[1][n] = w->techLists[0][j];
+                                w->techLists[0][j++] = 0;
                             }
                         }
-                        Stg30_SkillLearnCompact(a0, 0);
-                        Stg30_SkillLearnCompact(a0, 1);
+                        Stg30_TechLearnCompact(a0, 0);
+                        Stg30_TechLearnCompact(a0, 1);
                         Snd_PlayById(0xA, 0);
                         break;
                     case 1:
@@ -217,38 +217,38 @@ void Stg30_SkillLearnUpdate(Actor *a0) {
                     Task_SetState1(a0, 0);
                     Snd_PlayById(0xB, 0);
                 } else if (Pad_State[0].cross > 0) {
-                    v = w->skillLists[row][*cur + *scr];
+                    v = w->techLists[row][*cur + *scr];
                     other = row ^ 1;
                     if (v == 0 || w->count[other] == 12) {
                         Snd_PlayById(0x10, 0);
                     } else if (row != 0 && w->count[row] == 1) {
                         Snd_PlayById(0x10, 0);
                     } else {
-                        w->skillLists[other][w->count[other]] = v;
-                        w->skillLists[w->column][*cur + *scr] = 0;
-                        Stg30_SkillLearnCompact(a0, 0);
-                        Stg30_SkillLearnCompact(a0, 1);
+                        w->techLists[other][w->count[other]] = v;
+                        w->techLists[w->column][*cur + *scr] = 0;
+                        Stg30_TechLearnCompact(a0, 0);
+                        Stg30_TechLearnCompact(a0, 1);
                         Snd_PlayById(0xE, 0);
                     }
                 }
             } while (0);
             break;
         }
-        Stg30_SkillLearnRefreshList(a0);
-        Stg30_SkillLearnRefreshButtons(a0);
+        Stg30_TechLearnRefreshList(a0);
+        Stg30_TechLearnRefreshButtons(a0);
         break;
     case 2:
         Text_CloseArray(w->labelTexts, 0x1C);
         for (k = 0; k < 12; k++) {
-            Stg30_Battle.digis[w->slot].skills[k] = w->skillLists[1][k];
+            Stg30_Battle.digis[w->slot].techs[k] = w->techLists[1][k];
         }
         Task_NextState0(a0);
         break;
     }
 }
 
-void Stg30_SkillLearnDraw(Actor *a0) {
-    Stg30SkillLearnWork *w = (Stg30SkillLearnWork *)a0->work;
+void Stg30_TechLearnDraw(Actor *a0) {
+    Stg30TechLearnWork *w = (Stg30TechLearnWork *)a0->work;
     GfxPart *p;
     GfxPart *q;
     int m;

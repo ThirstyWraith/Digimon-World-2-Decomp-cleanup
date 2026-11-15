@@ -7,9 +7,9 @@
 DigiBaseData *Digi_FindBaseData(int id);
 int Digi_GetDnaGroup(int);
 int Digi_GetType(int);
-int Digi_GetRank(int);
-int Digi_GetSpecialty(int);
-u_char Digi_GetLearnedSkill(int);
+int Digi_GetEvoLvl(int);
+int Digi_GetElement(int);
+u_char Digi_GetLearnedTech(int);
 int Digi_GetStatGrowth(int id, int k);
 
 #endif /* MAIN_DIGIBASE_H */

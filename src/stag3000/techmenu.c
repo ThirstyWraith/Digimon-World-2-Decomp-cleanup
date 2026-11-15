@@ -1,17 +1,17 @@
 #include "common.h"
 #include "file_ids.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/skillmenu.h"
+#include "stag3000/techmenu.h"
 
 
-TextPos Stg30_SkillListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 }, { 185, 108 } };
-Halves Stg30_SkillColumnLabelPos[] = { { 0x15, 0x30 }, { 0x32, 0x61 }, { 0x9C, 0x30 }, { 0xB9, 0x61 } };
-int Stg30_SkillMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
-TextPos Stg30_SkillMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 }, { 18, -3 } };
-int Stg30_SkillMenuColHideMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
-TaskDesc Stg30_SkillMenuDesc = { 0, Stg30_SkillMenuUpdate, Task_DefaultDestroy, Stg30_SkillMenuDraw, 0x54, 0 };
+TextPos Stg30_TechListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 }, { 185, 108 } };
+Halves Stg30_TechColumnLabelPos[] = { { 0x15, 0x30 }, { 0x32, 0x61 }, { 0x9C, 0x30 }, { 0xB9, 0x61 } };
+int Stg30_TechMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
+TextPos Stg30_TechMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 }, { 18, -3 } };
+int Stg30_TechMenuColHideMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
+TaskDesc Stg30_TechMenuDesc = { 0, Stg30_TechMenuUpdate, Task_DefaultDestroy, Stg30_TechMenuDraw, 0x54, 0 };
 
-void Stg30_SkillMenuBuildLists(void) {
+void Stg30_TechMenuBuildLists(void) {
     int cnt[4];
     int a[3];
     int b[3];
@@ -27,23 +27,23 @@ void Stg30_SkillMenuBuildLists(void) {
     d = &Stg30_Battle.digis[Stg30_Battle.inputSlot];
     for (i = 0; i < 4; i++) {
         cnt[i] = 0;
-        Stg30_SkillMenuLists[i].skillIds[13] = 0;
+        Stg30_TechMenuLists[i].techIds[13] = 0;
         for (j = 0; j < 12; j++) {
-            Stg30_SkillMenuLists[i].skillIds[j] = 0;
+            Stg30_TechMenuLists[i].techIds[j] = 0;
         }
     }
     for (i = 0; i < 12; i++) {
-        j = d->skills[i];
+        j = d->techs[i];
         if (j != 0) {
-            k = Skill_GetType(j);
-            cost = Skill_GetMpCost(j);
-            Stg30_SkillMenuLists[k].skillIds[cnt[k]] = j;
-            Stg30_SkillMenuLists[k].disabled[cnt[k]] = (d->mp < cost) * 2;
+            k = Tech_GetType(j);
+            cost = Tech_GetMpCost(j);
+            Stg30_TechMenuLists[k].techIds[cnt[k]] = j;
+            Stg30_TechMenuLists[k].disabled[cnt[k]] = (d->mp < cost) * 2;
             cnt[k]++;
         }
     }
     for (i = 0; i < 4; i++) {
-        Stg30_SkillMenuLists[i].skillIds[13] = cnt[i];
+        Stg30_TechMenuLists[i].techIds[13] = cnt[i];
     }
     if (Stg30_Battle.statusFlags[Stg30_Battle.inputSlot] & STATUS_DEMOTIVATED) {
         b[1] = 0;
@@ -52,9 +52,9 @@ void Stg30_SkillMenuBuildLists(void) {
         a[0] = 0;
         for (i = 0; i < 4; i++) {
             for (j = 0; j < cnt[i]; j++) {
-                id = Stg30_SkillMenuLists[i].skillIds[j];
-                m = Skill_GetPower(id);
-                cost = Skill_GetMpCost(id);
+                id = Stg30_TechMenuLists[i].techIds[j];
+                m = Tech_GetPower(id);
+                cost = Tech_GetMpCost(id);
                 if (a[0] < m) {
                     a[0] = m;
                     a[1] = i;
@@ -68,10 +68,10 @@ void Stg30_SkillMenuBuildLists(void) {
             }
         }
         if (a[0] != 0) {
-            Stg30_SkillMenuLists[a[1]].disabled[a[2]] = 2;
+            Stg30_TechMenuLists[a[1]].disabled[a[2]] = 2;
         }
         if (b[0] != 0) {
-            Stg30_SkillMenuLists[b[1]].disabled[b[2]] = 2;
+            Stg30_TechMenuLists[b[1]].disabled[b[2]] = 2;
         }
     }
     flag = 0;
@@ -84,21 +84,21 @@ void Stg30_SkillMenuBuildLists(void) {
     if (!flag) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < cnt[i]; j++) {
-                if (Skill_GetTarget(Stg30_SkillMenuLists[i].skillIds[j]) == 5) {
-                    Stg30_SkillMenuLists[i].disabled[j] = 2;
+                if (Tech_GetTarget(Stg30_TechMenuLists[i].techIds[j]) == 5) {
+                    Stg30_TechMenuLists[i].disabled[j] = 2;
                 }
             }
         }
     }
 }
 
-void Stg30_OpenSkillText(void *a0, int id, int color, TextPos pos, int name, int delay) {
+void Stg30_OpenTechText(void *a0, int id, int color, TextPos pos, int name, int delay) {
     TextOpenArgs args;
 
     if (name == 0) {
-        args.text = Skill_GetDescText(id);
+        args.text = Tech_GetDescText(id);
     } else {
-        args.text = Skill_GetNameText(id);
+        args.text = Tech_GetNameText(id);
     }
     args.bigFont = 0;
     args.color = color;
@@ -110,44 +110,44 @@ void Stg30_OpenSkillText(void *a0, int id, int color, TextPos pos, int name, int
     Text_Open(a0, &args);
 }
 
-const TextPos Stg30_SkillDescTextPos = { 0x45, 0x96 };
-void Stg30_SkillMenuRefreshText(Actor *a0) {
-    Stg30SkillMenuWork *w = (Stg30SkillMenuWork *)a0->work;
+const TextPos Stg30_TechDescTextPos = { 0x45, 0x96 };
+void Stg30_TechMenuRefreshText(Actor *a0) {
+    Stg30TechMenuWork *w = (Stg30TechMenuWork *)a0->work;
     int i;
     int j;
     int item;
 
     for (i = 0; i < 4; i++) {
-        Stg30SkillList *rec = &Stg30_SkillMenuLists[i];
+        Stg30TechList *rec = &Stg30_TechMenuLists[i];
         for (j = 0; j < 3; j++) {
-            int off = j + Stg30_SkillMenuScroll[i];
-            if (rec->skillIds[off] != 0) {
+            int off = j + Stg30_TechMenuScroll[i];
+            if (rec->techIds[off] != 0) {
                 int k = j + 6;
                 int color;
-                TextPos pos = Stg30_SkillListTextPos[i];
+                TextPos pos = Stg30_TechListTextPos[i];
                 pos.y += j * 0xB;
-                color = (Stg30_SkillMenuColumn ^ i) != 0;
-                Stg30_OpenSkillText(&w->texts[i * 3 + k], rec->skillIds[off], color + rec->disabled[off], pos, 1, 0);
+                color = (Stg30_TechMenuColumn ^ i) != 0;
+                Stg30_OpenTechText(&w->texts[i * 3 + k], rec->techIds[off], color + rec->disabled[off], pos, 1, 0);
             }
         }
     }
-    item = Stg30_SkillMenuLists[Stg30_SkillMenuColumn].skillIds[Stg30_SkillMenuRow[Stg30_SkillMenuColumn] + Stg30_SkillMenuScroll[Stg30_SkillMenuColumn]];
+    item = Stg30_TechMenuLists[Stg30_TechMenuColumn].techIds[Stg30_TechMenuRow[Stg30_TechMenuColumn] + Stg30_TechMenuScroll[Stg30_TechMenuColumn]];
     if (item != 0) {
-        if (w->shownSkill != item) {
-            w->shownSkill = item;
-            Stg30_OpenSkillText(&w->texts[5], item, 0, Stg30_SkillDescTextPos, 0, 3);
+        if (w->shownTech != item) {
+            w->shownTech = item;
+            Stg30_OpenTechText(&w->texts[5], item, 0, Stg30_TechDescTextPos, 0, 3);
         }
-        w->mpCost = Skill_GetMpCost(item);
+        w->mpCost = Tech_GetMpCost(item);
     } else {
-        w->shownSkill = -1;
+        w->shownTech = -1;
         Text_Close(&w->texts[5]);
         w->mpCost = 0;
     }
 }
 
-const Halves Stg30_SkillMenuTitlePos = { 0x14, 0x96 };
-void Stg30_SkillMenuUpdate(Actor *a0) {
-    Stg30SkillMenuWork *w = (Stg30SkillMenuWork *)a0->work;
+const Halves Stg30_TechMenuTitlePos = { 0x14, 0x96 };
+void Stg30_TechMenuUpdate(Actor *a0) {
+    Stg30TechMenuWork *w = (Stg30TechMenuWork *)a0->work;
     short *row;
     short *top;
     int cat;
@@ -157,18 +157,18 @@ void Stg30_SkillMenuUpdate(Actor *a0) {
     switch (a0->stateLevel0) {
     case 0:
         Mem_FillWordsNeg1(w->texts, 0x12);
-        Stg30_SkillMenuBuildLists();
-        w->shownSkill = -1;
-        Stg30_SkillMenuColumn = 0;
+        Stg30_TechMenuBuildLists();
+        w->shownTech = -1;
+        Stg30_TechMenuColumn = 0;
         w->openScale = 0;
-        Stg30_SkillMenuRow[0] = 0;
-        Stg30_SkillMenuRow[1] = 0;
-        Stg30_SkillMenuRow[2] = 0;
-        Stg30_SkillMenuRow[3] = 0;
-        Stg30_SkillMenuScroll[0] = 0;
-        Stg30_SkillMenuScroll[1] = 0;
-        Stg30_SkillMenuScroll[2] = 0;
-        Stg30_SkillMenuScroll[3] = 0;
+        Stg30_TechMenuRow[0] = 0;
+        Stg30_TechMenuRow[1] = 0;
+        Stg30_TechMenuRow[2] = 0;
+        Stg30_TechMenuRow[3] = 0;
+        Stg30_TechMenuScroll[0] = 0;
+        Stg30_TechMenuScroll[1] = 0;
+        Stg30_TechMenuScroll[2] = 0;
+        Stg30_TechMenuScroll[3] = 0;
         Task_NextState0(a0);
         break;
     case 1:
@@ -182,19 +182,19 @@ void Stg30_SkillMenuUpdate(Actor *a0) {
             }
             break;
         case 1:
-            cat = Stg30_SkillMenuColumn;
-            row = &Stg30_SkillMenuRow[cat];
-            top = &Stg30_SkillMenuScroll[cat];
+            cat = Stg30_TechMenuColumn;
+            row = &Stg30_TechMenuRow[cat];
+            top = &Stg30_TechMenuScroll[cat];
             do {
                 if (Pad_State[0].left > 0) {
                     if (cat == 0) break;
-                    Stg30_SkillMenuColumn--;
+                    Stg30_TechMenuColumn--;
                     Snd_PlayById(0xD, 0);
                     break;
                 }
                 if (Pad_State[0].right > 0) {
                     if (cat == 3) break;
-                    Stg30_SkillMenuColumn++;
+                    Stg30_TechMenuColumn++;
                     Snd_PlayById(0xD, 0);
                     break;
                 }
@@ -215,17 +215,17 @@ void Stg30_SkillMenuUpdate(Actor *a0) {
                         Snd_PlayById(0xD, 0);
                         break;
                     }
-                    if (Stg30_SkillMenuLists[cat].skillIds[*row + *top + 1] == 0) break;
+                    if (Stg30_TechMenuLists[cat].techIds[*row + *top + 1] == 0) break;
                     *top += 1;
                     Snd_PlayById(0xD, 0);
                     break;
                 }
                 if (Pad_State[0].cross > 0) {
-                    if (Stg30_SkillMenuLists[cat].skillIds[*row + *top] != 0 && Stg30_SkillMenuLists[cat].disabled[*row + *top] == 0) {
+                    if (Stg30_TechMenuLists[cat].techIds[*row + *top] != 0 && Stg30_TechMenuLists[cat].disabled[*row + *top] == 0) {
                         Stg30_Battle.cancelled = 0;
                         Stg30_Battle.turns[Stg30_Battle.inputSlot].turnType = cat + 1;
-                        Stg30_Battle.turns[Stg30_Battle.inputSlot].skillId = Stg30_SkillMenuLists[cat].skillIds[*row + *top];
-                        Stg30_Battle.turns[Stg30_Battle.inputSlot].effectKind = Stg30_GetSkillEffectKind(Stg30_SkillMenuLists[cat].skillIds[*row + *top]);
+                        Stg30_Battle.turns[Stg30_Battle.inputSlot].techId = Stg30_TechMenuLists[cat].techIds[*row + *top];
+                        Stg30_Battle.turns[Stg30_Battle.inputSlot].effectKind = Stg30_GetTechEffectKind(Stg30_TechMenuLists[cat].techIds[*row + *top]);
                         Snd_PlayById(0xE, 0);
                         Task_NextState0(a0);
                         break;
@@ -239,15 +239,15 @@ void Stg30_SkillMenuUpdate(Actor *a0) {
                     Task_NextState0(a0);
                 }
             } while (0);
-            Stg30_SkillMenuRefreshText(a0);
-            Text_OpenById(w, 0x179, 4, Stg30_SkillMenuTitlePos);
+            Stg30_TechMenuRefreshText(a0);
+            Text_OpenById(w, 0x179, 4, Stg30_TechMenuTitlePos);
             for (i = 0; i < 4; i++) {
-                if (Stg30_SkillMenuColumn == i) {
+                if (Stg30_TechMenuColumn == i) {
                     c = 4;
                 } else {
                     c = 5;
                 }
-                Text_OpenById(&w->texts[i + 1], i + 10, c, Stg30_SkillColumnLabelPos[i]);
+                Text_OpenById(&w->texts[i + 1], i + 10, c, Stg30_TechColumnLabelPos[i]);
             }
             break;
         }
@@ -270,8 +270,8 @@ void Stg30_SkillMenuUpdate(Actor *a0) {
     }
 }
 
-void Stg30_SkillMenuDraw(Actor *a0) {
-    Stg30SkillMenuWork *w = (Stg30SkillMenuWork *)a0->work;
+void Stg30_TechMenuDraw(Actor *a0) {
+    Stg30TechMenuWork *w = (Stg30TechMenuWork *)a0->work;
     GfxPart *p;
     GfxPart *q;
     int m;
@@ -290,12 +290,12 @@ void Stg30_SkillMenuDraw(Actor *a0) {
         m = 0;
         bit = 2;
         for (i = 0; i < 4; i++) {
-            if (Stg30_SkillMenuScroll[i] == 0) {
+            if (Stg30_TechMenuScroll[i] == 0) {
                 m |= bit;
                 bit <<= 1;
                 m |= bit;
                 bit <<= 1;
-            } else if (Stg30_SkillMenuColumn != i) {
+            } else if (Stg30_TechMenuColumn != i) {
                 m |= bit;
                 bit <<= 2;
             } else {
@@ -303,12 +303,12 @@ void Stg30_SkillMenuDraw(Actor *a0) {
                 m |= bit;
                 bit <<= 1;
             }
-            if (Stg30_SkillMenuLists[i].skillIds[0xD] < 4 || Stg30_SkillMenuLists[i].skillIds[0xD] == Stg30_SkillMenuScroll[i] + 3) {
+            if (Stg30_TechMenuLists[i].techIds[0xD] < 4 || Stg30_TechMenuLists[i].techIds[0xD] == Stg30_TechMenuScroll[i] + 3) {
                 m |= bit;
                 bit <<= 1;
                 m |= bit;
                 bit <<= 1;
-            } else if (Stg30_SkillMenuColumn != i) {
+            } else if (Stg30_TechMenuColumn != i) {
                 m |= bit;
                 bit <<= 2;
             } else {
@@ -318,7 +318,7 @@ void Stg30_SkillMenuDraw(Actor *a0) {
             }
         }
         Gfx_HidePartsByMask(p, m);
-        m2 = ~m & Stg30_SkillMenuArrowBlinkMasks[Stg30_SkillMenuColumn];
+        m2 = ~m & Stg30_TechMenuArrowBlinkMasks[Stg30_TechMenuColumn];
         for (q = p; q->fileId != 0; q++) {
             if (q->groupMask & m2) {
                 q->palette = Math_PingPongRange(a0->elapsed, 4, 0, 3);
@@ -331,11 +331,11 @@ void Stg30_SkillMenuDraw(Actor *a0) {
     Gfx_SetPartsNumber(p2, 0x1000, 3, w->mpCost);
     for (q2 = p2; q2->fileId != 0; q2++) {
         if (q2->groupMask & 0x4000) {
-            q2->x = Stg30_SkillMenuCursorPos[Stg30_SkillMenuColumn].x;
-            q2->y = Stg30_SkillMenuCursorPos[Stg30_SkillMenuColumn].y + Stg30_SkillMenuRow[Stg30_SkillMenuColumn] * 11;
+            q2->x = Stg30_TechMenuCursorPos[Stg30_TechMenuColumn].x;
+            q2->y = Stg30_TechMenuCursorPos[Stg30_TechMenuColumn].y + Stg30_TechMenuRow[Stg30_TechMenuColumn] * 11;
             q2->palette = Math_PingPongRange(a0->elapsed, 4, 0, 3);
         }
     }
-    Gfx_HidePartsByMask(p2, Stg30_SkillMenuColHideMasks[Stg30_SkillMenuColumn]);
+    Gfx_HidePartsByMask(p2, Stg30_TechMenuColHideMasks[Stg30_TechMenuColumn]);
     Gfx_DrawParts(p2);
 }

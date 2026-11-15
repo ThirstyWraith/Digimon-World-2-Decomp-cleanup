@@ -442,7 +442,7 @@ extern DungState *Dung_StatePtr;
 
 /* 13-byte const table copied to a stack local (Stg40_BeginTransition). */
 typedef struct { u_char b[13]; } Blk13;
-extern const Blk13 Stg40_FloorSpecialtyByCell;
+extern const Blk13 Stg40_FloorElementByCell;
 extern GameState *Save_GameStatePtr;
 extern int Cd_PreloadIds[];
 extern int Cd_PreloadCount;
@@ -766,7 +766,7 @@ typedef struct {
 extern u_short Stg40_EnemyInfoTextPos[];
 extern u_char *Digi_GetDefaultName(int);
 extern int Digi_GetType(int);
-extern int Digi_GetRank(int);
+extern int Digi_GetEvoLvl(int);
 
 /* Four model ids copied from Stg40_BugModelIds (Stg40_SpawnHazard). */
 typedef struct {

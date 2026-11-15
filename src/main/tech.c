@@ -1,7 +1,7 @@
 #include "common.h"
 #include "file_ids.h"
 #include "main/game.h"
-#include "main/skill.h"
+#include "main/tech.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -16,7 +16,7 @@
 #include "main/itemmenu.h"
 #include "main/digilist.h"
 #include "main/digistatus.h"
-#include "main/skilllist.h"
+#include "main/techlist.h"
 #include "main/spawnlist.h"
 #include "main/winframe.h"
 #include "main/sound.h"
@@ -30,51 +30,51 @@
 #include "main/digibase.h"
 
 /* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
-SkillShotXa Skill_Xa;
+TechShotXa Tech_Xa;
 
-EntED40 *Skill_FindById(int id) {
-    EntED40 *p = (EntED40 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_WAZADATA, 0x0));
+TechData *Tech_FindById(int id) {
+    TechData *p = (TechData *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_WAZADATA, 0x0));
 
     do {
-        if (p->u0.id == id) {
+        if (p->id == id) {
             return p;
         }
-    } while ((p++)->u0.id != 0);
+    } while ((p++)->id != 0);
     return 0;
 }
 
-int Skill_GetNameText(int arg0) {
+int Tech_GetNameText(int arg0) {
     int base = Cd_GetFileOrNull(CD_FILE_WAZADATA);
-    EntED40 *p = Skill_FindById(arg0);
+    TechData *p = Tech_FindById(arg0);
     if (p != 0) {
         return p->nameOffset + base;
     }
     return 0;
 }
 
-int Skill_GetDescText(int arg0) {
+int Tech_GetDescText(int arg0) {
     int base = Cd_GetFileOrNull(CD_FILE_WAZADATA);
-    return Skill_FindById(arg0)->descOffset + base;
+    return Tech_FindById(arg0)->descOffset + base;
 }
 
-int Skill_GetCastAnim(int id) {
-    return Skill_FindById(id)->u0.h0.field_2 & 3;
+int Tech_GetCastAnim(int id) {
+    return Tech_FindById(id)->castAnim;
 }
 
-int Skill_GetType(int id) {
-    return (Skill_FindById(id)->u0.field_0 >> 18) & 3;
+int Tech_GetType(int id) {
+    return Tech_FindById(id)->type;
 }
 
-int Skill_GetPartsEntry(int id) {
-    return Skill_FindById(id)->partsEntry;
+int Tech_GetPartsEntry(int id) {
+    return Tech_FindById(id)->partsEntry;
 }
 
-int Skill_GetMpCost(int id) {
-    return Skill_FindById(id)->mpCost;
+int Tech_GetMpCost(int id) {
+    return Tech_FindById(id)->mpCost;
 }
 
-void Skill_GetFxSet(int id, int n, short *a, short *b) {
-    EntED40 *p = Skill_FindById(id);
+void Tech_GetFxSet(int id, int n, short *a, short *b) {
+    TechData *p = Tech_FindById(id);
     int i;
 
     n *= 2;
@@ -84,16 +84,16 @@ void Skill_GetFxSet(int id, int n, short *a, short *b) {
     }
 }
 
-int Skill_GetTarget(int id) {
-    return (Skill_FindById(id)->u0.field_0 >> 20) & 0xF;
+int Tech_GetTarget(int id) {
+    return Tech_FindById(id)->targetMode;
 }
 
-int Skill_GetPower(int id) {
-    return Skill_FindById(id)->power;
+int Tech_GetPower(int id) {
+    return Tech_FindById(id)->power;
 }
 
-int Skill_GetSpecialty(int id) {
-    u_short v = Skill_FindById(id)->u0.b0.field_3 & 0xF;
+int Tech_GetElement(int id) {
+    u_short v = Tech_FindById(id)->element;
 
     if (v == 6) {
         return Rand_Next() % 5;
@@ -101,60 +101,60 @@ int Skill_GetSpecialty(int id) {
     return v;
 }
 
-SkillShotXa *Skill_GetShotXa(int id) {
-    EntED40 *e = Skill_FindById(id);
-    Skill_Xa.file = e->shotXaFile;
-    Skill_Xa.channel = e->shotXaChannel;
-    return &Skill_Xa;
+TechShotXa *Tech_GetShotXa(int id) {
+    TechData *e = Tech_FindById(id);
+    Tech_Xa.file = e->shotXaFile;
+    Tech_Xa.channel = e->shotXaChannel;
+    return &Tech_Xa;
 }
 
 /* Unnamed: WAZADATA byte 0x10 bit set (8/0x10/0x20/1/2 tested for different battle effects), no
  * single meaning. */
 int func_8001F020(int id) {
-    return Skill_FindById(id)->u10.field_10b;
+    return Tech_FindById(id)->field_10 & 0xFF;
 }
 
 /* Unnamed: WAZADATA field_20 low nibble, bit 8 retargets in battle target selection; other bits
  * unproven. */
 int func_8001F044(int id) {
-    return Skill_FindById(id)->field_20 & 0xF;
+    return Tech_FindById(id)->field_20 & 0xF;
 }
 
-int Skill_GetStatusFlags(int id) {
-    return Skill_FindById(id)->statusFlags & 0x3FFFFFF;
+int Tech_GetStatusFlags(int id) {
+    return Tech_FindById(id)->statusFlags & 0x3FFFFFF;
 }
 
-int Skill_GetCureFlags(int id) {
-    return Skill_FindById(id)->field_1C & 0x3FFFF;
+int Tech_GetCureFlags(int id) {
+    return Tech_FindById(id)->field_1C & 0x3FFFF;
 }
 
-int Skill_GetRank(int id) {
-    return Skill_FindById(id)->u0.field_0 >> 28;
+int Tech_GetEvoLvl(int id) {
+    return Tech_FindById(id)->evoLvl;
 }
 
 /* Unnamed: WAZADATA (field_10>>8)&0x7FFF mixed effect flag set (bits 4, 0x2000 tested), no
  * single meaning. */
 int func_8001F0E4(int id) {
-    return (Skill_FindById(id)->u10.field_10 >> 8) & 0x7FFF;
+    return (Tech_FindById(id)->field_10 >> 8) & 0x7FFF;
 }
 
 /* Unnamed: WAZADATA field_14 &0x3FF effect flags read once in battle damage calc, meaning
  * unproven. */
 int func_8001F10C(int id) {
-    return Skill_FindById(id)->field_14 & 0x3FF;
+    return Tech_FindById(id)->field_14 & 0x3FF;
 }
 
-int Skill_GetBuffFlags(int id) {
-    return (Skill_FindById(id)->field_14 >> 10) & 0x1FFF;
+int Tech_GetBuffFlags(int id) {
+    return (Tech_FindById(id)->field_14 >> 10) & 0x1FFF;
 }
 
 /* Unnamed: WAZADATA (field_1C>>18)&0x1F flags read once in battle damage calc, meaning unproven
  * (issue #4 calls it "prevent", unconfirmed). */
 int func_8001F158(int id) {
-    return (Skill_FindById(id)->field_1C >> 18) & 0x1F;
+    return (Tech_FindById(id)->field_1C >> 18) & 0x1F;
 }
 
 /* Unnamed: WAZADATA (field_1C>>23)&0xFF flags read once in battle turn code, meaning unproven. */
 int func_8001F180(int id) {
-    return (Skill_FindById(id)->field_1C >> 23) & 0xFF;
+    return (Tech_FindById(id)->field_1C >> 23) & 0xFF;
 }

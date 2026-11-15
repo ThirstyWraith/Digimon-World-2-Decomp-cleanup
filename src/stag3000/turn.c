@@ -16,7 +16,7 @@ int Stg30_AiCanUseAction(int idx, int i, EnemyAi *p) {
     case 1:
     case 2:
     case 3:
-        if (Stg30_Battle.digis[idx].mp >= Skill_GetMpCost(Enemy_GetAiSkill(p, i))) {
+        if (Stg30_Battle.digis[idx].mp >= Tech_GetMpCost(Enemy_GetAiTech(p, i))) {
             return 1;
         }
     case 4:
@@ -150,7 +150,7 @@ int Stg30_PickTarget(int id, int kind, int def) {
 
     switch (kind) {
     case 0:
-        x = Skill_GetTarget(id);
+        x = Tech_GetTarget(id);
         if (x == 2) goto r8;
         if (x < 3) return def;
         if (x == 6) goto r7;
@@ -230,7 +230,7 @@ void Stg30_AiChooseEnemyTurns(void) {
         if (d->hp != 0) {
             out->turnType = 0;
             out->target = 0;
-            out->skillId = 0;
+            out->techId = 0;
             for (i = 0; i < 4; i++) {
                 if (p->actionKinds[i] == 0) {
                     break;
@@ -242,11 +242,11 @@ void Stg30_AiChooseEnemyTurns(void) {
                             out->turnType = TURN_GUARD;
                             break;
                         }
-                        v = d->skills[p->actionKinds[i] - 1];
-                        out->skillId = v;
+                        v = d->techs[p->actionKinds[i] - 1];
+                        out->techId = v;
                         out->target = Stg30_PickTarget(v, p->targetModes[i], col);
-                        out->turnType = Skill_GetType(out->skillId) + 1;
-                        out->effectKind = Stg30_GetSkillEffectKind(out->skillId);
+                        out->turnType = Tech_GetType(out->techId) + 1;
+                        out->effectKind = Stg30_GetTechEffectKind(out->techId);
                         break;
                     }
                 }
@@ -269,7 +269,7 @@ void Stg30_BuildTurnOrder(void) {
     for (i = 0; i < 6; i++) {
         if (Stg30_Battle.digis[i].hp != 0 && Stg30_Battle.turns[i].turnType != 0) {
             bonus = 0;
-            if (Stg30_Battle.turns[i].turnType == TURN_ATTACK && (func_8001F020(Stg30_Battle.turns[i].skillId) & 8)) {
+            if (Stg30_Battle.turns[i].turnType == TURN_ATTACK && (func_8001F020(Stg30_Battle.turns[i].techId) & 8)) {
                 bonus = Stg30_Battle.digis[i].speed;
             }
             spd[i] = Stg30_Battle.digis[i].speed + bonus + Rand_Next() % 11;
@@ -314,8 +314,8 @@ void Stg30_BuildTurnOrder(void) {
         }
     }
     for (i = 0; i < 6; i++) {
-        if (Stg30_Battle.digis[i].digiId != 0 && Stg30_Battle.turns[i].skillId != 0 &&
-            (func_8001F020(Stg30_Battle.turns[i].skillId) & 0x20)) {
+        if (Stg30_Battle.digis[i].digiId != 0 && Stg30_Battle.turns[i].techId != 0 &&
+            (func_8001F020(Stg30_Battle.turns[i].techId) & 0x20)) {
             slot2 = Stg30_TurnOrderFind(i);
             if (slot2 != -1) {
                 Stg30_TurnOrderRemove(slot2);
@@ -367,22 +367,22 @@ int Stg30_UpdateTurnStatus(int idx) {
     if (Stg30_Battle.statusFlags[idx] & STATUS_CONFUSED) {
         n = 0;
         for (i = 0; i < 12; i++) {
-            if (Stg30_Battle.digis[idx].skills[i] == 0) {
+            if (Stg30_Battle.digis[idx].techs[i] == 0) {
                 break;
             }
-            if (Skill_GetCastAnim(Stg30_Battle.digis[idx].skills[i]) == 0) {
-                buf[n++] = Stg30_Battle.digis[idx].skills[i];
+            if (Tech_GetCastAnim(Stg30_Battle.digis[idx].techs[i]) == 0) {
+                buf[n++] = Stg30_Battle.digis[idx].techs[i];
             }
         }
         if (n == 0) {
             Stg30_Battle.turns[idx].turnType = 0;
             Stg30_Battle.turns[idx].target = 0;
-            Stg30_Battle.turns[idx].skillId = 0;
+            Stg30_Battle.turns[idx].techId = 0;
             Stg30_Battle.turns[idx].effectKind = 0;
             return 0;
         }
         tech = buf[Rand_Next() % n];
-        n = Skill_GetTarget(tech);
+        n = Tech_GetTarget(tech);
         do {
             switch (n) {
             case 0:
@@ -420,9 +420,9 @@ int Stg30_UpdateTurnStatus(int idx) {
             }
         } while ((n == 1 || n == 5) && Stg30_Battle.digis[t].hp == 0);
         Stg30_Battle.turns[idx].turnType = TURN_ATTACK;
-        Stg30_Battle.turns[idx].skillId = tech;
+        Stg30_Battle.turns[idx].techId = tech;
         Stg30_Battle.turns[idx].target = t;
-        Stg30_Battle.turns[idx].effectKind = Stg30_GetSkillEffectKind(tech);
+        Stg30_Battle.turns[idx].effectKind = Stg30_GetTechEffectKind(tech);
     }
     return 1;
 }

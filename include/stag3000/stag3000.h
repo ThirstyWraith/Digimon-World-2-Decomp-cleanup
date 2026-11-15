@@ -29,7 +29,7 @@ typedef struct {
     /* 0x2E8 */ int casterDigiId;
     /* 0x2EC */ int targetDigiIds[6];
     /* 0x304 */ int targetReactKinds[6];
-    /* 0x31C */ int skillId;
+    /* 0x31C */ int techId;
     /* 0x320 */ int itemAction;
 } Stg30ActionLoadWork; /* size 0x324 */
 
@@ -73,7 +73,7 @@ typedef struct {
     /* 0x20 */ CVECTOR color;
     /* 0x24 */ int lastHudFlag;
     /* 0x28 */ int visible;
-    /* 0x2C */ int skillId;
+    /* 0x2C */ int techId;
     /* 0x30 */ int homeResetTimer;
     /* 0x34 */ int anim;
     /* 0x38 */ int startDowned;
@@ -153,7 +153,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ int turnType;
     /* 0x04 */ short target;
-    /* 0x06 */ short skillId;
+    /* 0x06 */ short techId;
     /* 0x08 */ short effectKind;
     u_char _pad0A[0x02];
     /* 0x0C */ short hpDelta;  /* hp delta of the last hit */
@@ -215,14 +215,14 @@ typedef struct {
     /* 0x48 */ Actor *scriptTask;
 } Stg30BattleChildren;
 
-/* Work of task D_800737A0 (init Stg30_SkillLearnInit, Stg30_SkillLearnCompact). */
+/* Work of task D_800737A0 (init Stg30_TechLearnInit, Stg30_TechLearnCompact). */
 typedef struct {
     /* 0x00 */ int slot;
     /* 0x04 */ int labelTexts[4];
     /* 0x14 */ int texts[20];
     /* 0x64 */ int text[3];
     /* 0x70 */ int descText;
-    /* 0x74 */ short skillLists[2][12];
+    /* 0x74 */ short techLists[2][12];
     /* 0xA4 */ int column;
     /* 0xA8 */ int cursorRow[2];
     /* 0xB0 */ int scroll[2];
@@ -230,7 +230,7 @@ typedef struct {
     /* 0xC0 */ int mpCost;
     /* 0xC4 */ int buttonIndex;
     /* 0xC8 */ int buttonRowActive;
-} Stg30SkillLearnWork; /* size 0xCC */
+} Stg30TechLearnWork; /* size 0xCC */
 
 /* Work of task D_800730D0 (init Stg30_ItemMenuInit; Stg30_ItemMenuBuildLists fills three id lists). */
 typedef struct {
@@ -247,26 +247,26 @@ typedef struct {
     /* 0xF4 */ int shownItem;
 } Stg30ItemMenuWork; /* size 0xF8 */
 
-/* Work of task D_80073138 (update Stg30_SkillMenuUpdate -> Stg30_SkillMenuRefreshText). */
+/* Work of task D_80073138 (update Stg30_TechMenuUpdate -> Stg30_TechMenuRefreshText). */
 typedef struct {
     /* 0x00 */ int texts[18]; /* [5] is the description text, [6 + row * 3 + col] the grid */
-    /* 0x48 */ int shownSkill;
+    /* 0x48 */ int shownTech;
     /* 0x4C */ short openScale;
     u_char _pad4E[0x02];
     /* 0x50 */ int mpCost;
-} Stg30SkillMenuWork; /* size 0x54 */
+} Stg30TechMenuWork; /* size 0x54 */
 
-/* 0x1B-byte records of Stg30_SkillMenuLists (Stg30_SkillMenuRefreshText). */
+/* 0x1B-byte records of Stg30_TechMenuLists (Stg30_TechMenuRefreshText). */
 typedef struct {
     /* 0x00 */ u_char disabled[0x0D];
-    /* 0x0D */ u_char skillIds[0x0E];
-} Stg30SkillList;
+    /* 0x0D */ u_char techIds[0x0E];
+} Stg30TechList;
 
 /* Init arg of task D_800737A0. */
 typedef struct {
     /* 0x00 */ int slot;
-    /* 0x04 */ short skillIds[12];
-} Stg30SkillLearnArgs;
+    /* 0x04 */ short techIds[12];
+} Stg30TechLearnArgs;
 
 /* Stg30_FighterStateBackup: saved copy of the Stg30_Battle roster (Stg30_SaveFighterStates / Stg30_RestoreFighterStates). */
 typedef struct {
@@ -298,7 +298,7 @@ typedef struct {
     /* 0x0C */ int firstSlot;
     /* 0x10 */ int lastSlot;
     /* 0x14 */ int effectKind;
-    /* 0x18 */ int skillId;
+    /* 0x18 */ int techId;
     /* 0x1C */ int team;
 } Stg30TargetSelectWork; /* size 0x20 */
 
@@ -333,9 +333,9 @@ extern int Stg30_StatusIconFlags[];
 extern TextPos Stg30_StatusIconPos[];
 extern void Stg30_SetGaugeParts(GfxPart *p, int unit, int num, int den);
 
-extern int Stg30_SkillMenuArrowBlinkMasks[];
-extern TextPos Stg30_SkillMenuCursorPos[];
-extern int Stg30_SkillMenuColHideMasks[];
+extern int Stg30_TechMenuArrowBlinkMasks[];
+extern TextPos Stg30_TechMenuCursorPos[];
+extern int Stg30_TechMenuColHideMasks[];
 
 extern int Stg30_TargetCursorMasks[];
 extern int Stg30_TargetAllEnemiesMask;
@@ -352,8 +352,8 @@ extern u_char Stg30_CursorBlinkPalettes[];
 extern int Stg30_ResultParts[];
 extern TextPos Stg30_ItemListTextPos[];
 extern const TextPos Stg30_ItemDescTextPos;
-extern TextPos Stg30_SkillListTextPos[];
-extern const TextPos Stg30_SkillDescTextPos;
+extern TextPos Stg30_TechListTextPos[];
+extern const TextPos Stg30_TechDescTextPos;
 extern int Stg30_InterruptCursorMasks[];
 extern int Stg30_XaTrackStart[];
 extern int Stg30_XaTrackLength[];
@@ -361,7 +361,7 @@ extern int Stg30_PopupItemMasks[];
 extern int Stg30_PopupNumMasks[];
 extern int Stg30_PopupNumParts[];
 extern int Stg30_BannerParts[];
-extern Halves Stg30_SkillLearnTextPos[];
+extern Halves Stg30_TechLearnTextPos[];
 extern DungState Dung_State;
 extern short Stg30_CloseUpRotY[];  /* camera goal x per party slot (Stg30_CameraUpdate) */
 extern short Stg30_CloseUpVpz[];  /* camera goal tables indexed by digimon height step */
@@ -379,7 +379,7 @@ extern void Text_CloseArray(int *arg0, int arg1);
 extern int CdControlF(int, u_char *);
 extern void Anim_SetModelAnim(Actor *, int);
 extern int func_8001E8D0(int id);
-extern int Skill_GetRank(int id);
+extern int Tech_GetEvoLvl(int id);
 extern void Snd_PlayById(int, int);
 extern void Gfx_DrawParts(void *parts);
 extern ActorModel *Gfx_AttachModel(Actor *, int);
@@ -387,15 +387,15 @@ extern void Actor_UpdateTransform(Actor *);
 extern void Gfx_CalcModelBoneMatrices(Actor *);
 extern void Gfx_DrawTexModel(Actor *, int);
 extern void Digi_InitFromTable(int, int, DigiRosterEntry *);
-extern int Skill_GetPower(int id);
-extern int Skill_GetCureFlags(int id);
-extern int Skill_GetMpCost(int id);
+extern int Tech_GetPower(int id);
+extern int Tech_GetCureFlags(int id);
+extern int Tech_GetMpCost(int id);
 extern void Cd_FreeFile(int);
 extern void *Cd_GetFileEntry(u_int);
 extern int Item_GetDescText(int);
 extern int Item_GetNameText(int);
-extern int Skill_GetDescText(int);
-extern int Skill_GetNameText(int);
+extern int Tech_GetDescText(int);
+extern int Tech_GetNameText(int);
 extern void Text_Open(void *, TextOpenArgs *);
 extern void Mem_Zero(void *, int);
 extern int Flag_Test(int);
@@ -415,17 +415,17 @@ extern void Anim_StepModelAnim(Actor *);
 extern void Gfx_DrawWireModel(Actor *, int, CVECTOR *);
 extern void Gfx_SetPartsScale(GfxPart *, int, int);
 extern void Gfx_FadeOutToBlack(int);
-extern void Skill_GetFxSet(int id, int n, short *a, short *b);
+extern void Tech_GetFxSet(int id, int n, short *a, short *b);
 extern int func_8001E79C(int id);
 extern int Digi_GetHitFxOffsetY(int id);
-extern int Skill_GetType(int id);
+extern int Tech_GetType(int id);
 extern void Gfx_SetPartsNumber(GfxPart *, int, int, int);
 extern void Digi_GetCastFxOffsets(int a0, void *a1);
 extern int Math_PingPongRange(int v, int div, int lo, int hi);
 extern int Item_GetCategory(int id);
 extern void Text_OpenPacked(void *, int, u_int, Halves);
-extern int Skill_GetSpecialty(int id);
-extern int Digi_GetSpecialty(int id);
+extern int Tech_GetElement(int id);
+extern int Digi_GetElement(int id);
 extern int Cd_GetFileLba(int);
 extern int CdControl(int, u_char *, u_char *);
 extern int CdControlB(int, u_char *, u_char *);
@@ -433,27 +433,27 @@ extern u_char *CdIntToPos(int, u_char *);
 extern int CdSync(int, u_char *);
 extern int CdLastCom(void);
 extern int CdPosToInt(u_char *);
-extern int Skill_GetPartsEntry(int id);
+extern int Tech_GetPartsEntry(int id);
 extern int func_8001F044(int id);
 extern u_short Rand_Next(void);
 
 /* overlay */
 extern void Stg30_FighterSetVisible(Actor *a0, int a1);
 extern void Stg30_FighterQueueHomeReset(Actor *a0);
-extern void Stg30_BuildSkillScript(int);
+extern void Stg30_BuildTechScript(int);
 extern void Stg30_BuildGuardScript(int);
 extern int Stg30_CamEaseStep(int a, int b);
 extern void Stg30_SetCameraShot(int state);
 extern int Stg30_AiCheckCondition(int, int);
 extern int Stg30_PickTarget(int, int, int);
-extern int Stg30_GetSkillEffectKind(int id);
+extern int Stg30_GetTechEffectKind(int id);
 extern int Stg30_TurnOrderGet(int i);
 extern void Stg30_OpenItemText(void *a0, int id, int color, TextPos pos, int name, int delay);
-extern void Stg30_OpenSkillText(void *a0, int id, int color, TextPos pos, int name, int delay);
+extern void Stg30_OpenTechText(void *a0, int id, int color, TextPos pos, int name, int delay);
 extern void Stg30_ShowPartyFighters(Actor *a0);
 
 /* part 36 salvage */
-extern int Skill_GetTarget(int id);
+extern int Tech_GetTarget(int id);
 extern void Stg30_TurnOrderClear(void);
 extern void Stg30_TurnOrderInsert(int idx, int v);
 extern void Stg30_TurnOrderRemove(int i);
@@ -463,41 +463,41 @@ extern int Stg30_StatusWearOff4Masks[];
 extern u_short Stg30_StatusWearOff4Labels[];
 extern int Stg30_StatusWearOff3Masks[];
 extern u_short Stg30_StatusWearOff3Labels[];
-extern int Skill_GetCastAnim(int id);
+extern int Tech_GetCastAnim(int id);
 extern u_short Stg30_HpMpGrowth[6][3][4];
 extern u_short Stg30_AtkDefGrowth[5][3][4];
 extern u_short Stg30_SpeedGrowth[5][3][4];
-extern int Digi_GetRank(int id);
+extern int Digi_GetEvoLvl(int id);
 extern int Digi_GetStatGrowth(int id, int k);
 extern int Digi_GetType(int id);
 extern PadState Pad_State[];
-extern const Halves Stg30_SkillMenuTitlePos;
-extern Halves Stg30_SkillColumnLabelPos[];
-extern void Stg30_SkillMenuRefreshText(Actor *a0);
+extern const Halves Stg30_TechMenuTitlePos;
+extern Halves Stg30_TechColumnLabelPos[];
+extern void Stg30_TechMenuRefreshText(Actor *a0);
 extern void Stg30_ItemMenuRefreshText(Actor *a0);
 extern int Stg30_TargetFirst(int team, int flag, int mode);
 extern int Stg30_TargetPrev(int team, int cur, int flag, int mode);
 extern int Stg30_TargetNext(int team, int cur, int flag, int mode);
-extern int Stg30_ItemToSkillId(int c);
+extern int Stg30_ItemToTechId(int c);
 extern const Halves Stg30_ItemMenuTitlePos;
 extern Halves Stg30_ItemColumnLabelPos[];
 extern int Stg30_ItemMenuArrowBlinkMasks[];
 extern int Stg30_ItemMenuColHideMasks[];
 extern TextPos Stg30_ItemMenuCursorPos[];
-extern void Stg30_SkillLearnRefreshList(Actor *a0);
-extern void Stg30_SkillLearnRefreshButtons(Actor *a0);
-extern void Stg30_SkillLearnCompact(Actor *a0, int row);
+extern void Stg30_TechLearnRefreshList(Actor *a0);
+extern void Stg30_TechLearnRefreshButtons(Actor *a0);
+extern void Stg30_TechLearnCompact(Actor *a0, int row);
 extern int Stg30_CalcCannonDamage(int idx, int id, int lvl);
-extern int Skill_GetStatusFlags(int id);
+extern int Tech_GetStatusFlags(int id);
 extern int func_8001F10C(int id);
-extern int Skill_GetBuffFlags(int id);
+extern int Tech_GetBuffFlags(int id);
 extern int func_8001F158(int id);
 extern int Stg30_CompareTypes(int a, int b);
-extern int Stg30_CompareSpecialty(int a, int b);
-extern int Stg30_GetFloorSpecialty(void);
+extern int Stg30_CompareElement(int a, int b);
+extern int Stg30_GetFloorElement(void);
 extern void Stg30_StatDebuff(short *max, short *b, short *c);
 extern void Stg30_StatBuff(short *max, short *b, short *c);
-extern int Stg30_ApplySkillStatus(int attacker, int target, int tech, short *p4, short *p5);
+extern int Stg30_ApplyTechStatus(int attacker, int target, int tech, short *p4, short *p5);
 extern int Stg30_CureStatusMasks[];
 extern short Stg30_CureStatusLabels[];
 
@@ -517,8 +517,8 @@ extern int Digi_GetAnimFile(int arg0, int arg1);
 extern void Cd_QueueFile(int);
 extern int Cd_GetFileState(int arg0);
 extern void Cd_QueueStag4000Files(void);
-extern int Stg30_HasSkillOrNew(DigiRosterEntry *a0, short *a1, u_char id);
-extern int Stg30_RankCanLearnSkill(int a0, u_char a1);
+extern int Stg30_HasTechOrNew(DigiRosterEntry *a0, short *a1, u_char id);
+extern int Stg30_EvoLvlCanLearnTech(int a0, u_char a1);
 extern void Stg30_ActionLoadAddSorted(Actor *a0, int file, int lba);
 extern int Item_GetBagCapacity(void);
 extern void Item_SortList(void);
@@ -540,7 +540,7 @@ typedef struct {
 } Stg30Slots;
 
 extern void Stg30_SetDigiAction(Actor *a0, int a1, int a2);
-extern SkillShotXa *Skill_GetShotXa(int id);
+extern TechShotXa *Tech_GetShotXa(int id);
 
 /* Work of the battle main task D_800731A0 (update Stg30_BattleUpdate). */
 typedef struct {
@@ -575,9 +575,9 @@ extern void Stg30_ShowAllFighters(Actor *a0);
 extern void Stg30_BuildItemScript(void);
 extern void Stg30_BattleWonUpdate(Actor *a0);
 extern int func_8001F180(int id);
-extern int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short *p5);
-extern int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id);
-extern int Stg30_RepeatSkillCount;
+extern int Stg30_ApplyTechDamage(int attacker, int target, int tech, short *p4, short *p5);
+extern int Stg30_TechHitCheck(int idx, short *tgt, int n, int id);
+extern int Stg30_RepeatTechCount;
 
 /* Task descriptors (Stg30_TaskDescs rows). */
 extern TaskDesc Stg30_BannerDesc;
@@ -586,7 +586,7 @@ extern TaskDesc Stg30_ActionLoadDesc;
 extern TaskDesc Stg30_CommandInputDesc;
 extern TaskDesc Stg30_CommandMenuDesc;
 extern TaskDesc Stg30_ItemMenuDesc;
-extern TaskDesc Stg30_SkillMenuDesc;
+extern TaskDesc Stg30_TechMenuDesc;
 extern TaskDesc Stg30_TargetSelectDesc;
 extern TaskDesc Stg30_BattleDesc;
 extern TaskDesc Stg30_BattleScriptDesc;
@@ -598,7 +598,7 @@ extern TaskDesc Stg30_XaPlayDesc;
 extern TaskDesc Stg30_CameraDesc;
 extern TaskDesc Stg30_FighterHudDesc;
 extern TaskDesc Stg30_ResultDesc;
-extern TaskDesc Stg30_SkillLearnDesc;
+extern TaskDesc Stg30_TechLearnDesc;
 extern TaskDesc Stg30_JoinPromptDesc;
 extern TaskDesc *Stg30_TaskDescs[];
 
@@ -613,12 +613,12 @@ extern short Stg30_ItemMenuRow[3];
 extern u_char D_800737F6[2];
 extern short Stg30_ItemMenuScroll[3];
 extern u_char D_800737FE[2];
-extern short Stg30_SkillMenuColumn;
+extern short Stg30_TechMenuColumn;
 extern u_char D_80073802[6];
-extern short Stg30_SkillMenuRow[4];
-extern short Stg30_SkillMenuScroll[4];
+extern short Stg30_TechMenuRow[4];
+extern short Stg30_TechMenuScroll[4];
 extern u_char D_80073818[8];
-extern Stg30SkillList Stg30_SkillMenuLists[4];
+extern Stg30TechList Stg30_TechMenuLists[4];
 extern u_char D_8007388C[4];
 /* stag3000_6A88.c */
 extern short Stg30_BattleScript[0xC8];

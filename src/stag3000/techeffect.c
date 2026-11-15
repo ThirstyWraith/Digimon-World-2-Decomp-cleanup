@@ -1,17 +1,17 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
-#include "stag3000/skilleffect.h"
+#include "stag3000/techeffect.h"
 
 int Stg30_CureStatusMasks[] = {
     1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x800, 0x400, 0x100, 0x200, 0x1000, 0x2000, 0x4000, 0x8000, 0x10000,
 };
 short Stg30_CureStatusLabels[] = { 2, 4, 6, 0xD, 0, 0, 5, 0x1C, 5, 3, 0x1E, 0x20, 7, 9, 0xB, 0x19, 0, 0 };
-int Stg30_RepeatSkillCount = 0;
+int Stg30_RepeatTechCount = 0;
 
 void Stg30_RetargetAction(void) {
     int idx = Stg30_TurnOrderGet(0);
     Stg30Turn *e = &Stg30_Battle.turns[idx];
-    int fl = func_8001F044(e->skillId);
+    int fl = func_8001F044(e->techId);
     int lo;
     int n;
     int i;
@@ -69,7 +69,7 @@ void Stg30_RetargetAction(void) {
     }
 }
 
-int Stg30_CompareSpecialty(int a, int b) {
+int Stg30_CompareElement(int a, int b) {
     if (a == ELEMENT_NONE) {
         return 0;
     }
@@ -109,14 +109,14 @@ int Stg30_CompareSpecialty(int a, int b) {
     return 0;
 }
 
-int Stg30_GetFloorSpecialty(void) {
-    if (Dung_State.floorSpecialty == 0) {
+int Stg30_GetFloorElement(void) {
+    if (Dung_State.floorElement == 0) {
         return ELEMENT_NONE;
     }
-    return Dung_State.floorSpecialty - 2;
+    return Dung_State.floorElement - 2;
 }
 
-int Stg30_ApplySkillStatus(int attacker, int target, int tech, short *p4, short *p5) {
+int Stg30_ApplyTechStatus(int attacker, int target, int tech, short *p4, short *p5) {
     int revived;
     int flags;
     u_int already;
@@ -127,7 +127,7 @@ int Stg30_ApplySkillStatus(int attacker, int target, int tech, short *p4, short 
     int hit;
 
     revived = 0;
-    flags = Skill_GetStatusFlags(tech);
+    flags = Tech_GetStatusFlags(tech);
     already = Stg30_Battle.statusFlags[target] & 1;
     if (flags & ONE_THIRD_POISON) {
         if ((Rand_Next() % 3) == 0) {
@@ -258,7 +258,7 @@ int Stg30_ApplySkillStatus(int attacker, int target, int tech, short *p4, short 
         *p5 = 0x10C;
     }
     if (!(Stg30_Battle.preventFlags[target] & CANT_RECOVER_STATUS)) {
-        flags = Skill_GetCureFlags(tech);
+        flags = Tech_GetCureFlags(tech);
         if (flags & REVIVE_AND_FULL_HEAL) {
             revived = 1;
             Stg30_Battle.digis[target].hp = Stg30_Battle.digis[target].maxHp;
@@ -309,7 +309,7 @@ void Stg30_StatBuff(short *max, short *b, short *c) {
     }
 }
 
-int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short *p5) {
+int Stg30_ApplyTechDamage(int attacker, int target, int tech, short *p4, short *p5) {
     DigiRosterEntry *a = &Stg30_Battle.digis[attacker];
     DigiRosterEntry *t = &Stg30_Battle.digis[target];
     int type[2];
@@ -335,7 +335,7 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
 
     flags1 = func_8001F0E4(tech);
     flags2 = func_8001F10C(tech);
-    buff = Skill_GetBuffFlags(tech);
+    buff = Tech_GetBuffFlags(tech);
     prevent = func_8001F158(tech);
     type[0] = Digi_GetType(a->digiId);
     dmg = 0;
@@ -459,8 +459,8 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
             }
             break;
         }
-        revived = Stg30_ApplySkillStatus(attacker, target, tech, p4, p5);
-        atk = Skill_GetPower(tech);
+        revived = Stg30_ApplyTechStatus(attacker, target, tech, p4, p5);
+        atk = Tech_GetPower(tech);
         if (atk == 0 || (Stg30_Battle.preventFlags[target] & INVINCIBLE_THIS_TURN)) {
             break;
         }
@@ -512,9 +512,9 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         }
         power = atk;
         aAtk = a->attack;
-        el = Skill_GetSpecialty(tech);
+        el = Tech_GetElement(tech);
         def = t->defense;
-        tEl = Digi_GetSpecialty(t->digiId);
+        tEl = Digi_GetElement(t->digiId);
         st = Stg30_Battle.statusFlags[attacker];
         if (st & STATUS_ALL_TECH_WATER) {
             el = ELEMENT_WATER;
@@ -542,7 +542,7 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
             aAtk = aAtk * 80 / 100;
             break;
         }
-        switch (Stg30_CompareSpecialty(el, tEl)) {
+        switch (Stg30_CompareElement(el, tEl)) {
         case ADVANTAGE:
             power = power * 120 / 100;
             break;
@@ -550,10 +550,10 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
             power = power * 80 / 100;
             break;
         }
-        if (el != ELEMENT_NONE && el == Stg30_GetFloorSpecialty()) {
+        if (el != ELEMENT_NONE && el == Stg30_GetFloorElement()) {
             power = power * 120 / 100;
         }
-        if (tEl != ELEMENT_NONE && tEl == Stg30_GetFloorSpecialty()) {
+        if (tEl != ELEMENT_NONE && tEl == Stg30_GetFloorElement()) {
             def = def * 120 / 100;
         }
         dmg = aAtk * power / (def * 2);
@@ -605,7 +605,7 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
         *p5 = 0x201;
     }
     if (flags1 & ABSORB_TARGET_TECH_MP) {
-        gain = Skill_GetMpCost(Stg30_Battle.turns[target].skillId);
+        gain = Tech_GetMpCost(Stg30_Battle.turns[target].techId);
         a->mp = (a->mp + gain > a->maxMp) ? a->maxMp : a->mp + gain;
         *p5 = 0x201;
     }
@@ -631,7 +631,7 @@ int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short 
     return dmg;
 }
 
-int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
+int Stg30_TechHitCheck(int idx, short *tgt, int n, int id) {
     int attackerSpeed;
     int min;
     int i;
@@ -672,7 +672,7 @@ int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
         }
     }
     if ((n == 1) && (Stg30_Battle.turns[tgt[0]].turnType == TURN_COUNTER_ATTACK)) {
-        if (func_8001F020(Stg30_Battle.turns[tgt[0]].skillId) & 0x10) {
+        if (func_8001F020(Stg30_Battle.turns[tgt[0]].techId) & 0x10) {
             if (Rand_Next() % 2) {
                 return 0;
             }
@@ -697,7 +697,7 @@ int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
     return (Rand_Next() % 128) >= chance;
 }
 
-void Stg30_BuildSkillScript(int idx) {
+void Stg30_BuildTechScript(int idx) {
     short kind = 1;
     Stg30Turn *rec = &Stg30_Battle.turns[idx];
     short targets[6];
@@ -714,7 +714,7 @@ void Stg30_BuildSkillScript(int idx) {
     int cost;
     short *mp;
 
-    id = rec->skillId;
+    id = rec->techId;
     Stg30_Battle.actionTaken = 1;
     attr = func_8001F020(id);
     if (attr & 1) {
@@ -740,7 +740,7 @@ void Stg30_BuildSkillScript(int idx) {
                 targets[0] = rec->target;
                 num = 1;
             }
-        } else if (Skill_GetCureFlags(id) & REVIVE_AND_FULL_HEAL) {
+        } else if (Tech_GetCureFlags(id) & REVIVE_AND_FULL_HEAL) {
             num = 1;
             targets[0] = rec->target;
         } else if (Stg30_Battle.digis[rec->target].hp != 0) {
@@ -825,7 +825,7 @@ void Stg30_BuildSkillScript(int idx) {
         kind = 2;
         break;
     }
-    if (num == 0 || (rec->effectKind == 0 && Stg30_SkillHitCheck(idx, targets, num, id) == 0)) {
+    if (num == 0 || (rec->effectKind == 0 && Stg30_TechHitCheck(idx, targets, num, id) == 0)) {
         Stg30_Battle.actionTaken = 0;
     }
     if (Stg30_Battle.actionTaken != 0) {
@@ -876,7 +876,7 @@ void Stg30_BuildSkillScript(int idx) {
             Stg30_Battle.statusMsg = 0x202;
         }
         for (i = 0; i < num; i++) {
-            results[i] = Stg30_ApplySkillDamage(idx, targets[i], id, &hitKind[i], &msg[i]);
+            results[i] = Stg30_ApplyTechDamage(idx, targets[i], id, &hitKind[i], &msg[i]);
         }
         *out++ = 2;
         *out++ = idx + 0xA;
@@ -991,7 +991,7 @@ void Stg30_BuildSkillScript(int idx) {
             Stg30_Battle.turns[tgt].hpDelta = results[i];
         }
     }
-    cost = Skill_GetMpCost(id);
+    cost = Tech_GetMpCost(id);
     if (rec->turnType == TURN_COUNTER_ATTACK && (func_8001F0E4(id) & COUNTER_MP_PAYBACK)) {
         mp = &Stg30_Battle.digis[targets[0]].mp;
     } else {
@@ -1004,7 +1004,7 @@ void Stg30_BuildSkillScript(int idx) {
     do {
         if (id == 0x4D || id == 0xFB) {
             if (Stg30_Battle.digis[targets[0]].hp == 0) {
-                Stg30_Battle.turns[idx].skillId = 0xFB;
+                Stg30_Battle.turns[idx].techId = 0xFB;
                 if (idx < 3) {
                     Stg30_Battle.turns[idx].target = Stg30_PickTarget(0x4D, 1, idx);
                 } else {
@@ -1016,7 +1016,7 @@ void Stg30_BuildSkillScript(int idx) {
                 break;
             }
         }
-        if (id == 0x68 && Skill_GetMpCost(0x68) <= Stg30_Battle.digis[idx].mp) {
+        if (id == 0x68 && Tech_GetMpCost(0x68) <= Stg30_Battle.digis[idx].mp) {
             if (idx < 3) {
                 Stg30_Battle.turns[idx].target = Stg30_PickTarget(0x4D, 1, idx);
             } else {
@@ -1028,11 +1028,11 @@ void Stg30_BuildSkillScript(int idx) {
             break;
         }
         if (id == 0xDC) {
-            if (Stg30_RepeatSkillCount == 0) {
-                Stg30_RepeatSkillCount = Rand_Next() % 3 + 1;
+            if (Stg30_RepeatTechCount == 0) {
+                Stg30_RepeatTechCount = Rand_Next() % 3 + 1;
             }
-            if (--Stg30_RepeatSkillCount != 0) {
-                if (Skill_GetMpCost(0xDC) <= Stg30_Battle.digis[idx].mp) {
+            if (--Stg30_RepeatTechCount != 0) {
+                if (Tech_GetMpCost(0xDC) <= Stg30_Battle.digis[idx].mp) {
                     if (idx < 3) {
                         Stg30_Battle.turns[idx].target = Stg30_PickTarget(0x4D, 1, idx);
                     } else {
@@ -1042,7 +1042,7 @@ void Stg30_BuildSkillScript(int idx) {
                         Stg30_TurnOrderInsert(1, idx);
                     }
                 } else {
-                    Stg30_RepeatSkillCount = 0;
+                    Stg30_RepeatTechCount = 0;
                 }
             }
         }

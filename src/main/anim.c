@@ -16,7 +16,7 @@
 #include "main/itemmenu.h"
 #include "main/digilist.h"
 #include "main/digistatus.h"
-#include "main/skilllist.h"
+#include "main/techlist.h"
 #include "main/spawnlist.h"
 #include "main/winframe.h"
 #include "main/sound.h"

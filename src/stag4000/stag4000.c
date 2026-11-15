@@ -208,7 +208,7 @@ void Stg40_SetupStage(Actor *a0) {
 void Stg40_RootInit(Actor *task, int argument) {
 }
 
-const Blk13 Stg40_FloorSpecialtyByCell = { { 0, 0, 0, 3, 2, 6, 5, 4, 0, 0, 0, 0, 0 } };
+const Blk13 Stg40_FloorElementByCell = { { 0, 0, 0, 3, 2, 6, 5, 4, 0, 0, 0, 0, 0 } };
 int Stg40_BeginTransition(Actor *arg0) {
     Blk13 sp10;
     Stg40Ent48 *e;
@@ -229,8 +229,8 @@ int Stg40_BeginTransition(Actor *arg0) {
         Dung_StatePtr->freeze = 1;
         w->nextGameMode = 0x500;
         e = Dung_StatePtr->encounterList.ents[0];
-        sp10 = Stg40_FloorSpecialtyByCell;
-        Dung_StatePtr->floorSpecialty = sp10.b[Stg40_GetCellFlags(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]) & 0xF];
+        sp10 = Stg40_FloorElementByCell;
+        Dung_StatePtr->floorElement = sp10.b[Stg40_GetCellFlags(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]) & 0xF];
         slot = &e->params;
         Dung_StatePtr->partyPointsPerLevel = ((Stg40EnemyParty *)e->params)->pointsPerLevel;
         q = ((Stg40EnemyParty *)*slot)->giftPoints / (short)((Stg40EnemyParty *)*slot)->pointsPerLevel;

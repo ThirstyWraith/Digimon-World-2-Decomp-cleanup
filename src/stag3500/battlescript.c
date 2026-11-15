@@ -21,7 +21,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
     Stg35ScriptWork *w = (Stg35ScriptWork *)arg0->work;
     Actor **children = arg0->children;
     Actor *e;
-    SkillShotXa *q;
+    TechShotXa *q;
     int cont;
     Stg35Arg1 a1;
     Stg35Arg3 a3;
@@ -160,7 +160,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 switch (arg0->stateLevel1) {
                 case 0:
                 default:
-                    q = Skill_GetShotXa(w->script[1]);
+                    q = Tech_GetShotXa(w->script[1]);
                     a3.field_0 = q->file;
                     a3.field_4 = q->channel;
                     a3.field_8 = w->script[2];
@@ -187,19 +187,19 @@ void Stg35_BattleScriptTask(Actor *arg0) {
     }
 }
 
-void Stg35_BuildSkillScript(int arg0) {
+void Stg35_BuildTechScript(int arg0) {
     Stg35Action *b = &Stg35_Battle.actions[arg0];
     short *p;
     short targets[6];
     int dmg[6];
     short kind = 1;
-    short skill = (short)b->skillId;
+    short tech = (short)b->techId;
     int hit;
     int n;
     int c;
     int i;
 
-    hit = Skill_GetPower((short)b->skillId) > 0;
+    hit = Tech_GetPower((short)b->techId) > 0;
     p = Stg35_BattleScript;
     for (i = 0; i < 6; i++) {
         dmg[i] = 0;
@@ -260,7 +260,7 @@ void Stg35_BuildSkillScript(int arg0) {
         break;
     }
     for (i = 0; i < n; i++) {
-        dmg[i] = Stg35_ApplySkillDamage(arg0, targets[i], skill);
+        dmg[i] = Stg35_ApplyTechDamage(arg0, targets[i], tech);
     }
     *p++ = 2;
     *p++ = arg0 + 10;
@@ -272,13 +272,13 @@ void Stg35_BuildSkillScript(int arg0) {
     *p++ = 1;
     *p++ = 0x12;
     *p++ = 0xE;
-    *p++ = skill;
+    *p++ = tech;
     *p++ = 0x13;
-    *p++ = skill;
+    *p++ = tech;
     *p++ = n;
     *p++ = 8;
     *p++ = arg0;
-    *p++ = skill;
+    *p++ = tech;
     *p++ = 0;
     *p++ = 0x96;
     *p++ = 7;
@@ -302,7 +302,7 @@ void Stg35_BuildSkillScript(int arg0) {
             *p++ = 0xC;
         }
         *p++ = targets[i];
-        *p++ = skill;
+        *p++ = tech;
         if (n == 1) {
             if (hit) {
                 *p++ = 1;
@@ -332,6 +332,6 @@ void Stg35_BuildSkillScript(int arg0) {
 }
 
 int Stg35_PrepareAction(int arg0) {
-    Stg35_BuildSkillScript(arg0);
+    Stg35_BuildTechScript(arg0);
     return 1;
 }

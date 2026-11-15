@@ -117,7 +117,7 @@ typedef struct {
     /* 0x20 */ CVECTOR wireColor;      /* wireframe colour */
     u_char _pad24[0x04];
     /* 0x28 */ int visible;
-    /* 0x2C */ int skillId;
+    /* 0x2C */ int techId;
     /* 0x30 */ int homeResetTimer;
     /* 0x34 */ int curAnim;
     /* 0x38 */ int startDowned;
@@ -141,10 +141,10 @@ typedef struct {
     /* 0x28 */ Stg35SpriteHandle sprite[10];
     /* 0x50 */ int _pad50;
     /* 0x54 */ int gauge[2];
-    /* 0x5C */ int gaugeSkills[6];
+    /* 0x5C */ int gaugeTechs[6];
     /* 0x74 */ int gaugeLevel;
     /* 0x78 */ int gaugeDone;
-    /* 0x7C */ int gaugeSkill;
+    /* 0x7C */ int gaugeTech;
     /* 0x80 */ Stg35HpBar hpBars[6];
 } Stg35HudWork;
 
@@ -193,7 +193,7 @@ typedef struct {
     /* 0x2E8 */ int casterDigiId;        /* player digi id */
     /* 0x2EC */ int targetDigiIds[6];     /* enemy digi ids */
     /* 0x304 */ int targetReactKinds[6];     /* enemy kinds */
-    /* 0x31C */ int skillId;
+    /* 0x31C */ int techId;
 } Stg35ActionLoadWork;
 
 /* Object holding six child actors at 0x2C (Stg35_ShowWinnerSide, Stg35_ShowAllDigi). */
@@ -209,19 +209,19 @@ typedef struct {
 
 extern GameState Save_GameState;
 
-/* 6-byte entries of the lists pointed to by Stg35_SkillGroups (end at field_0 == 0). */
+/* 6-byte entries of the lists pointed to by Stg35_TechGroups (end at field_0 == 0). */
 typedef struct {
-    /* 0x00 */ short skillId;
+    /* 0x00 */ short techId;
     /* 0x02 */ short field_2;
     /* 0x04 */ short targetType;
-} Stg35SkillGroupEntry;
+} Stg35TechGroupEntry;
 
 /* Per-party-slot pick table filled by Stg35_BuildCommandList. */
 typedef struct {
     /* 0x00 */ int actionState;
     /* 0x04 */ int target;
-    /* 0x08 */ int skillId;
-    /* 0x0C */ u_char skills[6];
+    /* 0x08 */ int techId;
+    /* 0x0C */ u_char techs[6];
     /* 0x12 */ short targetTypes[6];
     /* 0x1E */ short field_1E[6];
     u_char _pad2A[0x02];
@@ -255,7 +255,7 @@ typedef struct {
     u_char _pad82[0x02];
 } Stg35CamWork;
 
-/* 7-word argument block passed to Task_Create(7, ...) (Stg35_SpawnSkillHitFx, Stg35_SpawnSkillCastFx). */
+/* 7-word argument block passed to Task_Create(7, ...) (Stg35_SpawnTechHitFx, Stg35_SpawnTechCastFx). */
 typedef struct {
     /* 0x00 */ int modelFile;
     /* 0x04 */ int animFile;
@@ -330,9 +330,9 @@ typedef struct {
 
 extern int Stg35_TurnOrder[];
 extern Stg35Battle Stg35_Battle;
-extern Stg35SkillGroupEntry Stg35_SkillGroup0[];
+extern Stg35TechGroupEntry Stg35_TechGroup0[];
 extern int Stg35_DefaultTargets[];
-extern Stg35SkillGroupEntry *Stg35_SkillGroups[6];
+extern Stg35TechGroupEntry *Stg35_TechGroups[6];
 extern int Gfx_ZeroVector[];
 
 extern void Actor_InitTransform(Actor *a0, int *a1, int a2);
@@ -352,9 +352,9 @@ extern void Stg35_FighterQueueHomeReset(Actor *arg0);
 extern void Text_Close(int *slot);
 extern void Mem_Zero(void *a0, int a1);
 extern void Stg35_PartsDraw(Stg35PartsHandle *arg0);
-extern void Stg35_BuildSkillScript(int arg0);
+extern void Stg35_BuildTechScript(int arg0);
 extern void Mem_Free(void *arg0);
-extern int Skill_GetNameText(int arg0);
+extern int Tech_GetNameText(int arg0);
 extern int func_8001E8D0(int id);
 extern int CdControlF(int, u_char *);
 extern void Snd_PlayById(int, int);
@@ -374,7 +374,7 @@ extern void Stg35_PartsHideByMask(Stg35PartsHandle *arg0, int arg1);
 extern void Stg35_TextSetLayout(Stg35TextHandle *arg0, int arg1, int arg2, int arg3);
 extern void Stg35_TextSetColor(Stg35TextHandle *arg0, int arg1);
 extern void Stg35_TextSetSysMsg(Stg35TextHandle *arg0, int arg1);
-extern void Stg35_TextSetSkillName(Stg35TextHandle *arg0, int arg1);
+extern void Stg35_TextSetTechName(Stg35TextHandle *arg0, int arg1);
 extern void Stg35_TextOpen(Stg35TextHandle *arg0);
 extern int Stg35_CamEaseStep(int arg0, int arg1);
 extern void Stg35_RectSetColor(Stg35SpriteHandle *arg0, int arg1, u_char arg2, u_char arg3, u_char arg4);
@@ -385,8 +385,8 @@ extern void Stg35_RectSetY(Stg35SpriteHandle *arg0, int arg1);
 extern void Stg35_RectSetDrawMode(Stg35SpriteHandle *arg0, int arg1, short arg2, short arg3);
 extern void Stg35_RectSetBounds(Stg35SpriteHandle *arg0, short arg1, short arg2, short arg3, short arg4);
 extern int Stg35_ScaleBarLen(int arg0, int arg1, int arg2);
-extern int Stg35_ApplySkillDamage(int arg0, int arg1, int arg2);
-extern void Stg35_FindSkillGroup(u_char arg0, int *arg1, int *arg2, int *arg3, int *arg4);
+extern int Stg35_ApplyTechDamage(int arg0, int arg1, int arg2);
+extern void Stg35_FindTechGroup(u_char arg0, int *arg1, int *arg2, int *arg3, int *arg4);
 extern void Stg35_TextAlloc(Stg35TextHandle *arg0);
 extern void Stg35_TextSetString(Stg35TextHandle *arg0, int arg1);
 extern void Stg35_TextClose(Stg35TextHandle *arg0);
@@ -407,12 +407,12 @@ extern void Stg35_PartsSetY(Stg35PartsHandle *arg0, int mask, int v);
 extern void Stg35_PartsStartSlideX(Stg35PartsHandle *arg0, int idx, int mask, int v, int target, int speed);
 extern void Stg35_PartsSetNumber(Stg35PartsHandle *arg0, int arg1, int arg2, int arg3);
 extern void Stg35_FighterSetAnim(Actor *arg0, int arg1);
-extern void Stg35_SpawnSkillCastFx(Actor *arg0, int arg1);
-extern void Stg35_SpawnSkillHitFx(Actor *arg0);
+extern void Stg35_SpawnTechCastFx(Actor *arg0, int arg1);
+extern void Stg35_SpawnTechHitFx(Actor *arg0);
 extern void Stg35_PlayHitReactSound(Actor *arg0);
 extern void Stg35_HitReactUpdate(Actor *arg0, int arg1);
 extern void Stg35_ClearBattle(void);
-extern void Stg35_HudUpdateSkillList(Actor *arg0);
+extern void Stg35_HudUpdateTechList(Actor *arg0);
 extern void Stg35_HudUpdateGaugeColumn(Actor *arg0, int arg1);
 extern void Stg35_HudUpdateGaugeBar(Actor *arg0, int arg1);
 extern void Stg35_HudStartGauge(int arg0, int *arg1);
@@ -467,12 +467,12 @@ extern int CdLastCom(void);
 extern int func_8001E79C(int id);
 extern int Digi_GetHitFxOffsetY(int id);
 extern void Digi_GetCastFxOffsets(int a0, void *a1);
-extern void Skill_GetFxSet(int id, int n, short *a, short *b);
-extern int Skill_GetCastAnim(int id);
-extern int Skill_GetPartsEntry(int id);
-extern SkillShotXa *Skill_GetShotXa(int id);
-extern int Skill_GetPower(int id);
-extern int Skill_GetSpecialty(int id);
+extern void Tech_GetFxSet(int id, int n, short *a, short *b);
+extern int Tech_GetCastAnim(int id);
+extern int Tech_GetPartsEntry(int id);
+extern TechShotXa *Tech_GetShotXa(int id);
+extern int Tech_GetPower(int id);
+extern int Tech_GetElement(int id);
 
 extern SysState Sys_State;
 extern PadState Pad_State[];

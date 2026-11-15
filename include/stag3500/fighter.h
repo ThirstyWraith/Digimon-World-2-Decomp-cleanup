@@ -4,8 +4,8 @@
 /* Functions src/stag3500/fighter.c defines. */
 void Stg35_FighterSetAnim(Actor *arg0, int arg1);
 void Stg35_FighterInit(Actor *arg0, int argument);
-void Stg35_SpawnSkillCastFx(Actor *arg0, int arg1);
-void Stg35_SpawnSkillHitFx(Actor *arg0);
+void Stg35_SpawnTechCastFx(Actor *arg0, int arg1);
+void Stg35_SpawnTechHitFx(Actor *arg0);
 void Stg35_PlayHitReactSound(Actor *arg0);
 void Stg35_HitReactUpdate(Actor *arg0, int arg1);
 void Stg35_FighterTask(Actor *arg0);

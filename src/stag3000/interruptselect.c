@@ -11,10 +11,10 @@ TaskDesc Stg30_InterruptSelectDesc = {
 /* Task_DescTable[5]: task ids 0x500-0x513. */
 TaskDesc *Stg30_TaskDescs[] = {
     &Stg30_BattleDesc, &Stg30_FighterHudDesc, &Stg30_ResultDesc, &Stg30_CameraDesc, &Stg30_CommandMenuDesc,
-    &Stg30_BannerDesc, &Stg30_ItemMenuDesc, &Stg30_SkillMenuDesc, &Stg30_TargetSelectDesc, &Stg30_FighterDesc,
+    &Stg30_BannerDesc, &Stg30_ItemMenuDesc, &Stg30_TechMenuDesc, &Stg30_TargetSelectDesc, &Stg30_FighterDesc,
     &Stg30_FightBgDesc, &Stg30_CommandInputDesc, &Stg30_FightMsgDesc, &Stg30_PopupDesc,
     &Stg30_ActionLoadDesc, &Stg30_BattleScriptDesc, &Stg30_InterruptSelectDesc, &Stg30_XaPlayDesc,
-    &Stg30_SkillLearnDesc, &Stg30_JoinPromptDesc,
+    &Stg30_TechLearnDesc, &Stg30_JoinPromptDesc,
 };
 
 void Stg30_InterruptSelectTask(Actor *a0)
@@ -254,7 +254,7 @@ void Stg30_InitBattle(void) {
     Mem_Zero(&Stg30_Battle, sizeof(Stg30Battle));
     Stg30_Battle.interruptActive = 1;
     if ((Sys_State.prevGameMode & 0xFF00) == 0x300) {
-        Dung_State.floorSpecialty = 0;
+        Dung_State.floorElement = 0;
         Dung_State.giftLevel = 0;
         Stg30_Battle.fromCity = 1;
     }

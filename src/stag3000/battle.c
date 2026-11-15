@@ -53,11 +53,11 @@ void Stg30_ResetAllFightersHome(Actor *a0) {
     }
 }
 
-int Stg30_HasSkillOrNew(DigiRosterEntry *a0, short *a1, u_char id) {
+int Stg30_HasTechOrNew(DigiRosterEntry *a0, short *a1, u_char id) {
     int i;
 
     for (i = 0; i < 12; i++) {
-        if (a0->skills[i] == id) {
+        if (a0->techs[i] == id) {
             return 1;
         }
         if (a1[i] == id) {
@@ -67,14 +67,14 @@ int Stg30_HasSkillOrNew(DigiRosterEntry *a0, short *a1, u_char id) {
     return 0;
 }
 
-int Stg30_RankCanLearnSkill(int a0, u_char a1) {
-    return a0 >= Skill_GetRank(a1);
+int Stg30_EvoLvlCanLearnTech(int a0, u_char a1) {
+    return a0 >= Tech_GetEvoLvl(a1);
 }
 
 void Stg30_BattleWonUpdate(Actor *a0) {
     Stg30BattleChildren *l = a0->children;
     Stg30Pair sum;
-    Stg30SkillLearnArgs args;
+    Stg30TechLearnArgs args;
     u_char ids[24];
     u_char idx[24];
     int arg;
@@ -175,25 +175,25 @@ void Stg30_BattleWonUpdate(Actor *a0) {
             case 0:
             default:
                 e = &Stg30_Battle.digis[a0->stateLevel3 - 1];
-                Mem_Zero(&args, sizeof(Stg30SkillLearnArgs));
+                Mem_Zero(&args, sizeof(Stg30TechLearnArgs));
                 args.slot = a0->stateLevel3 - 1;
                 flag = 0;
                 cnt = 0;
-                if (e->pendingSkill != 0) {
-                    if (!Stg30_HasSkillOrNew(e, args.skillIds, e->pendingSkill)) {
-                        args.skillIds[cnt++] = e->pendingSkill;
+                if (e->pendingTech != 0) {
+                    if (!Stg30_HasTechOrNew(e, args.techIds, e->pendingTech)) {
+                        args.techIds[cnt++] = e->pendingTech;
                         flag = 1;
                     }
-                    e->pendingSkill = 0;
+                    e->pendingTech = 0;
                 }
                 do {
-                    stage = Digi_GetRank(e->digiId);
+                    stage = Digi_GetEvoLvl(e->digiId);
                     j = 0;
                     n = 0;
                     for (; j < 0x18; j++) {
-                        if (e->learnableSkills[j] != 0 && Stg30_RankCanLearnSkill(stage, e->learnableSkills[j])) {
+                        if (e->learnableTechs[j] != 0 && Stg30_EvoLvlCanLearnTech(stage, e->learnableTechs[j])) {
                             idx[n] = j;
-                            ids[n] = e->learnableSkills[j];
+                            ids[n] = e->learnableTechs[j];
                             n++;
                         }
                     }
@@ -205,12 +205,12 @@ void Stg30_BattleWonUpdate(Actor *a0) {
                             k = n / (4 - m) + 1;
                         }
                         for (j = 0; j < k; j++) {
-                            if (Stg30_HasSkillOrNew(e, args.skillIds, ids[j])) {
-                                e->learnableSkills[idx[j]] = 0;
+                            if (Stg30_HasTechOrNew(e, args.techIds, ids[j])) {
+                                e->learnableTechs[idx[j]] = 0;
                             } else {
                                 flag = 1;
-                                args.skillIds[cnt++] = ids[j];
-                                e->learnableSkills[idx[j]] = 0;
+                                args.techIds[cnt++] = ids[j];
+                                e->learnableTechs[idx[j]] = 0;
                             }
                         }
                     }
@@ -240,7 +240,7 @@ void Stg30_BattleWonUpdate(Actor *a0) {
         }
         st = Dung_State.giftLevel;
         if (st != 0) {
-            stage2 = Digi_GetRank(Stg30_Battle.digis[Stg30_Battle.joinCandidate].digiId);
+            stage2 = Digi_GetEvoLvl(Stg30_Battle.digis[Stg30_Battle.joinCandidate].digiId);
             if ((Rand_Next() % 128) < Stg30_JoinChance[stage2][st - 1]) {
                 arg = Stg30_Battle.joinCandidate;
                 Task_Create(0x513, &l->resultTask, (int)&arg);
@@ -448,7 +448,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                 for (n2 = 0; n2 < 7; n2++) {
                     Stg30_Battle.turns[n2].noInterrupt = 0;
                     Stg30_Battle.turns[n2].noCounter = 0;
-                    Stg30_Battle.turns[n2].skillId = 0;
+                    Stg30_Battle.turns[n2].techId = 0;
                     Stg30_Battle.turns[n2].target = 0;
                     Stg30_Battle.turns[n2].turnType = 0;
                 }
@@ -504,7 +504,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                             break;
                         }
                         for (n4 = 0; n4 < 3; n4++) {
-                            Stg30_Battle.turns[n4].skillId = 0;
+                            Stg30_Battle.turns[n4].techId = 0;
                             Stg30_Battle.turns[n4].target = 0;
                             Stg30_Battle.turns[n4].turnType = 0;
                         }

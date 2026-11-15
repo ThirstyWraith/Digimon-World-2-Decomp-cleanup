@@ -2,8 +2,8 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/battlestate.h"
 
-int Stg30_GetSkillEffectKind(int id) {
-    int r = Skill_GetPower(id);
+int Stg30_GetTechEffectKind(int id) {
+    int r = Tech_GetPower(id);
 
     if (r > 0) {
         return 0;
@@ -11,7 +11,7 @@ int Stg30_GetSkillEffectKind(int id) {
     if (r < 0) {
         return 1;
     }
-    if (Skill_GetCureFlags(id) & REVIVE_AND_FULL_HEAL) {
+    if (Tech_GetCureFlags(id) & REVIVE_AND_FULL_HEAL) {
         return 3;
     }
     return 2;

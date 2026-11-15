@@ -13,7 +13,7 @@
 #include "stag2000/msgwin.h"
 #include "stag2000/labcaption.h"
 #include "stag2000/labinfo.h"
-#include "stag2000/labskills.h"
+#include "stag2000/labtechs.h"
 #include "stag2000/labpair.h"
 #include "stag2000/dna.h"
 #include "stag2000/shadow.h"

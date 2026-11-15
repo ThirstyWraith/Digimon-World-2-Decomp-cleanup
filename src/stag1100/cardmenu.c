@@ -18,11 +18,11 @@ void func_80063D20(void) {
 }
 
 void Stg11_ConvertCardDigi(Stg11MenuRow *arg0, Stg11CardRec *arg1) {
-    short *skillTbl = (short *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xE));
+    short *techTbl = (short *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xE));
     Stg11SpeciesRec *t = (Stg11SpeciesRec *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x10));
     int i;
 
-    t += Digi_GetRank(arg0->digiId);
+    t += Digi_GetEvoLvl(arg0->digiId);
     arg0->level = t->level;
     arg0->maxLevel = Digi_CalcMaxLevel(arg0->level);
     arg0->exp = t->exp;
@@ -56,15 +56,15 @@ void Stg11_ConvertCardDigi(Stg11MenuRow *arg0, Stg11CardRec *arg1) {
         arg0->speed = 1;
     }
     arg0->uid = arg1->uid;
-    arg0->skillCount = 0;
-    for (i = 0; i < arg1->skillCount; i++) {
-        if (arg1->skills[i] < 0x78 && skillTbl[arg1->skills[i]] != 0) {
-            arg0->skills[arg0->skillCount++] = skillTbl[arg1->skills[i]];
+    arg0->techCount = 0;
+    for (i = 0; i < arg1->techCount; i++) {
+        if (arg1->techs[i] < 0x78 && techTbl[arg1->techs[i]] != 0) {
+            arg0->techs[arg0->techCount++] = techTbl[arg1->techs[i]];
         }
     }
-    if (arg0->skillCount == 0) {
-        arg0->skills[0] = Digi_GetLearnedSkill(arg0->digiId);
-        arg0->skillCount = 1;
+    if (arg0->techCount == 0) {
+        arg0->techs[0] = Digi_GetLearnedTech(arg0->digiId);
+        arg0->techCount = 1;
     }
 }
 
@@ -86,8 +86,8 @@ void Stg11_ScanTransferCards(Actor *arg0, Stg11MenuWork *arg1) {
         if (Save_GameStatePtr->elems[i].state == 1) {
             arg1->transferRemaining--;
         }
-        if (Save_GameStatePtr->elems[i].state != 0 && maxLv < Digi_GetRank(Save_GameStatePtr->elems[i].digiId)) {
-            maxLv = Digi_GetRank(Save_GameStatePtr->elems[i].digiId);
+        if (Save_GameStatePtr->elems[i].state != 0 && maxLv < Digi_GetEvoLvl(Save_GameStatePtr->elems[i].digiId)) {
+            maxLv = Digi_GetEvoLvl(Save_GameStatePtr->elems[i].digiId);
         }
     }
     n = 0;
@@ -112,7 +112,7 @@ void Stg11_ScanTransferCards(Actor *arg0, Stg11MenuWork *arg1) {
                         c->transferState = 1;
                     }
                 }
-                if (maxLv < Digi_GetRank(c->digiId)) {
+                if (maxLv < Digi_GetEvoLvl(c->digiId)) {
                     c->transferState = 2;
                 }
                 if (c->transferState == 0) {
@@ -198,8 +198,8 @@ void Stg11_TransferSelected(Actor *arg0, Stg11MenuWork *arg1) {
         *dst++ = *src++;
     }
     *dst = 0xFF;
-    for (i = 0; i < c->skillCount; i++) {
-        e->skills[i] = c->skills[i];
+    for (i = 0; i < c->techCount; i++) {
+        e->techs[i] = c->techs[i];
     }
     e->isTransferred = 1;
     e->transferUid = c->uid;

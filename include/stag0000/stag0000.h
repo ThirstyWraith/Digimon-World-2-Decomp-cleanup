@@ -89,7 +89,7 @@ typedef struct {
     /* 0x20 */ int drawTex;
     /* 0x24 */ int drawWire;
     /* 0x28 */ CVECTOR wireColor;
-    /* 0x2C */ int skillId;
+    /* 0x2C */ int techId;
 } Stg00ModelWork;
 
 /* Actor.work whose first word selects the display mode. */
@@ -237,13 +237,13 @@ extern int Digi_GetModelListId(int idx);
 extern int func_8001E79C(int id);
 extern int Digi_GetHitFxOffsetY(int id);
 extern int Digi_GetModelListCount(void);
-extern void Skill_GetFxSet(int id, int n, short *a, short *b);
+extern void Tech_GetFxSet(int id, int n, short *a, short *b);
 extern u_short Rand_Next();
 extern void Text_Close(int *);
 extern void Text_Open(void *, TextOpenArgs *);
 extern u_char *Digi_GetDefaultName(int);
-extern int Skill_GetNameText(int);
-extern u_char Stg00_DigiViewSkills[];
+extern int Tech_GetNameText(int);
+extern u_char Stg00_DigiViewTechs[];
 
 /* Stg00_DigiViewPages record: parts file id at 0 (Stg00_DigiViewDraw). */
 typedef struct {
@@ -260,12 +260,12 @@ typedef struct {
     /* 0x10 */ int modelListIdx;
     /* 0x14 */ int nameText;
     /* 0x18 */ int nameTextSmall;
-    /* 0x1C */ int skillTexts[14]; /* text handles */
+    /* 0x1C */ int techTexts[14]; /* text handles */
     /* 0x54 */ int drawTex;
     /* 0x58 */ int lastDirUp;
-    /* 0x5C */ int skillScroll;
-    /* 0x60 */ int skillCol;
-    /* 0x64 */ int skillRow;
+    /* 0x5C */ int techScroll;
+    /* 0x60 */ int techCol;
+    /* 0x64 */ int techRow;
 } Stg00DigiViewWork;
 
 extern void Text_CloseArray(int *arg0, int arg1);
@@ -409,10 +409,10 @@ extern void Gfx_InitLights(void);
 extern GfxTexSlot *Gfx_FindOrLoadTexSlot(int);
 extern void Gfx_SetPartsNumber(GfxPart *p, int mask, int n, int val);
 extern void Digi_GetCastFxOffsets(int a0, void *a1);
-extern int Skill_GetPartsEntry(int);
-extern int Skill_GetCastAnim(int id);
-extern int Skill_GetPower(int id);
-extern SkillShotXa *Skill_GetShotXa(int id);
+extern int Tech_GetPartsEntry(int);
+extern int Tech_GetCastAnim(int id);
+extern int Tech_GetPower(int id);
+extern TechShotXa *Tech_GetShotXa(int id);
 extern int Cd_GetFileLba(int arg0);
 extern int CdControl(int, u_char *, u_char *);
 extern int CdControlB(int, u_char *, u_char *);
@@ -440,8 +440,8 @@ void Stg00_LineupBuildList(Actor *arg0);
 void Stg00_LineupSpawnModels(Actor *arg0);
 void Stg00_GroupViewSetVideoMode(Actor *arg0);
 void Stg00_SpawnRandomGroup(Actor *arg0);
-void Stg00_SpawnSkillCastFx(Actor *arg0, int arg1);
-void Stg00_SpawnSkillHitFx(Actor *arg0);
+void Stg00_SpawnTechCastFx(Actor *arg0, int arg1);
+void Stg00_SpawnTechHitFx(Actor *arg0);
 void Stg00_HitReactUpdate(Actor *arg0, int arg1, int arg2);
 void Stg00_ResetToHomePos(Actor *arg0);
 u_char *Stg00_GetBankLabel(int arg0);

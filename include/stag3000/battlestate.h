@@ -2,7 +2,7 @@
 #define STAG3000_BATTLESTATE_H
 
 /* Functions src/stag3000/battlestate.c defines. */
-int Stg30_GetSkillEffectKind(int id);
+int Stg30_GetTechEffectKind(int id);
 int Stg30_TargetFirst(int team, int flag, int mode);
 int Stg30_TargetPrev(int team, int cur, int flag, int mode);
 int Stg30_TargetNext(int team, int cur, int flag, int mode);

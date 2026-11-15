@@ -4,8 +4,8 @@
 /* Functions src/stag3000/fighter.c defines. */
 void Stg30_FighterSetAnim(Actor *a0, int anim);
 void Stg30_FighterInit(Actor *a0, int argument);
-void Stg30_SpawnSkillCastFx(Actor *a0, int k);
-void Stg30_SpawnSkillHitFx(Actor *a0);
+void Stg30_SpawnTechCastFx(Actor *a0, int k);
+void Stg30_SpawnTechHitFx(Actor *a0);
 void Stg30_PlayHitReactSound(Actor *a0);
 void Stg30_HitReactUpdate(Actor *arg0, int arg1);
 void Stg30_FighterTask(Actor *arg0);

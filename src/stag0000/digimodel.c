@@ -34,7 +34,7 @@ void Stg00_DigiModelInit(Actor *arg0, int argument) {
     w->facing = arg1->facing;
 }
 
-void Stg00_SpawnSkillCastFx(Actor *arg0, int arg1) {
+void Stg00_SpawnTechCastFx(Actor *arg0, int arg1) {
     Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg00TaskArgs args;
@@ -45,7 +45,7 @@ void Stg00_SpawnSkillCastFx(Actor *arg0, int arg1) {
     Row6 *r;
     int i;
 
-    Skill_GetFxSet(w->skillId, 0, a, b);
+    Tech_GetFxSet(w->techId, 0, a, b);
     Digi_GetCastFxOffsets(arg0->digiId, rows);
     r = &rows[arg1];
     for (i = 0; i < 3; i++) {
@@ -77,13 +77,13 @@ void Stg00_SpawnSkillCastFx(Actor *arg0, int arg1) {
             Task_Create(7, &slot[i + 1], (int)&args);
         }
     }
-    args2.field_4 = w->skillId;
+    args2.field_4 = w->techId;
     args2.field_0 = 0;
     args2.field_8 = 0;
     Task_Create(0x10B, &slot[4], (int)&args2);
 }
 
-void Stg00_SpawnSkillHitFx(Actor *arg0) {
+void Stg00_SpawnTechHitFx(Actor *arg0) {
     Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg00TaskArgs args;
@@ -91,7 +91,7 @@ void Stg00_SpawnSkillHitFx(Actor *arg0) {
     short b[3];
     int i;
 
-    Skill_GetFxSet(w->skillId, 1, a, b);
+    Tech_GetFxSet(w->techId, 1, a, b);
     for (i = 0; i < 3; i++) {
         if (a[i] != 0) {
             args.field_0 = a[i];
@@ -240,7 +240,7 @@ void Stg00_DigiModelTask(Actor *arg0) {
     ActorModel *m;
     Stg00TaskArg1 a1;
     Stg00TaskArgs3 a3;
-    SkillShotXa *p;
+    TechShotXa *p;
     int k;
 
     switch (arg0->stateLevel0) {
@@ -375,9 +375,9 @@ void Stg00_DigiModelTask(Actor *arg0) {
                 switch (arg0->stateLevel3) {
                 case 0:
                 default:
-                    w->skillId = arg0->stateLevel4;
+                    w->techId = arg0->stateLevel4;
                     Stg00_ResetToHomePos(arg0);
-                    p = Skill_GetShotXa(w->skillId);
+                    p = Tech_GetShotXa(w->techId);
                     a3.field_0 = p->file;
                     a3.field_4 = p->channel;
                     a3.field_8 = 1;
@@ -386,8 +386,8 @@ void Stg00_DigiModelTask(Actor *arg0) {
                 case 1:
                     if (slot[5]->stateLevel0 == 1) {
                         Task_NextState0(slot[5]);
-                        k = Skill_GetCastAnim(w->skillId);
-                        Stg00_SpawnSkillCastFx(arg0, k);
+                        k = Tech_GetCastAnim(w->techId);
+                        Stg00_SpawnTechCastFx(arg0, k);
                         switch (k) {
                         case 0:
                         default:
@@ -417,9 +417,9 @@ void Stg00_DigiModelTask(Actor *arg0) {
                 if (arg0->elapsed < 0x1E) {
                     break;
                 }
-                Stg00_SpawnSkillHitFx(arg0);
+                Stg00_SpawnTechHitFx(arg0);
                 Task_NextState2(arg0);
-                if (Skill_GetPower(w->skillId) == 0) {
+                if (Tech_GetPower(w->techId) == 0) {
                     Task_NextState2(arg0);
                     break;
                 }

@@ -93,7 +93,7 @@ void Stg00_PopupDraw(Actor *arg0) {
     switch (w->kind) {
     case 0:
     default:
-        e = Cd_GetFileEntry(Skill_GetPartsEntry(w->value));
+        e = Cd_GetFileEntry(Tech_GetPartsEntry(w->value));
         break;
     case 4:
     case 5:

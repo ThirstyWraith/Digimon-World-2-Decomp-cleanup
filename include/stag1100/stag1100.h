@@ -60,8 +60,8 @@ typedef struct {
 typedef struct {
     /* 0x00 */ short digiId;
     /* 0x02 */ short transferState;
-    /* 0x04 */ short skillCount;
-    /* 0x06 */ u_char skills[8];
+    /* 0x04 */ short techCount;
+    /* 0x06 */ u_char techs[8];
     /* 0x0E */ u_char level;
     /* 0x0F */ u_char maxLevel;
     /* 0x10 */ int exp;
@@ -92,8 +92,8 @@ typedef struct {
     u_char _padA4[0x19];
     /* 0xBD */ u_char field_BD;
     u_char _padBE[0xB];
-    /* 0xC9 */ u_char skillCount;
-    /* 0xCA */ u_char skills[0x36];
+    /* 0xC9 */ u_char techCount;
+    /* 0xCA */ u_char techs[0x36];
 } Stg11CardRec; /* size 0x100 */
 
 /* View of the Stg11_CardGetTransferBuf() area holding the card records. */
@@ -318,8 +318,8 @@ extern int Math_RampToZero(Actor *arg0, int *arg1);
 extern int Text_PrintIdList(int *a0, TextIdListEntry *a1, u_int a2);
 extern void Text_OpenPacked(void *arg0, int arg1, u_int arg2, Halves arg3);
 extern void Text_SetInputPad(int a0, int a1);
-extern int Digi_GetRank(int id);
-extern u_char Digi_GetLearnedSkill(int id);
+extern int Digi_GetEvoLvl(int id);
+extern u_char Digi_GetLearnedTech(int id);
 extern int Digi_CalcMaxLevel(int x);
 extern u_short Stg11_VsRowMasks[];
 extern TaskDesc Stg11_RootDesc;

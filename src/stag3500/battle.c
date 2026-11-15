@@ -162,7 +162,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
                         }
                     }
                     for (m = 0; m < 6; m++) {
-                        buf[5 - m] = Stg35_Battle.actions[Stg35_TurnOrderGet(0)].skills[m];
+                        buf[5 - m] = Stg35_Battle.actions[Stg35_TurnOrderGet(0)].techs[m];
                     }
                     Stg35_HudStartGauge(Stg35_TurnOrderGet(0) >= 3, buf);
                     Task_NextState3(arg0);

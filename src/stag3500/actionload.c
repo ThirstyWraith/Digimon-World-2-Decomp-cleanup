@@ -82,7 +82,7 @@ void Stg35_ActionLoadUpdate(Actor *arg0) {
                 break;
             case 8:
                 w->casterDigiId = Stg35_Battle.rec[p[1]].digiId;
-                w->skillId = p[2];
+                w->techId = p[2];
                 p += 3;
                 break;
             case 9:
@@ -111,7 +111,7 @@ void Stg35_ActionLoadUpdate(Actor *arg0) {
                 break;
             }
         }
-        Cd_QueueFile(Skill_GetPartsEntry(w->skillId) >> 16);
+        Cd_QueueFile(Tech_GetPartsEntry(w->techId) >> 16);
         Task_NextState1(arg0);
         break;
     case 1:
@@ -119,7 +119,7 @@ void Stg35_ActionLoadUpdate(Actor *arg0) {
         w->tempCount = 0;
         w->keptFiles[w->keptCount++] = Digi_GetModelFile(w->casterDigiId);
         w->keptFiles[w->keptCount++] = Digi_GetAnimFile(w->casterDigiId, 0);
-        w->tempFiles[w->tempCount++] = Digi_GetAnimFile(w->casterDigiId, Skill_GetCastAnim(w->skillId) + 5);
+        w->tempFiles[w->tempCount++] = Digi_GetAnimFile(w->casterDigiId, Tech_GetCastAnim(w->techId) + 5);
         for (i = 0; i < 6; i++) {
             if (w->targetDigiIds[i] != 0) {
                 w->keptFiles[w->keptCount++] = Digi_GetModelFile(w->targetDigiIds[i]);
@@ -140,9 +140,9 @@ void Stg35_ActionLoadUpdate(Actor *arg0) {
                 }
             }
         }
-        if (w->skillId != 0) {
+        if (w->techId != 0) {
             for (k = 0; k < 2; k++) {
-                Skill_GetFxSet(w->skillId, k, a, b);
+                Tech_GetFxSet(w->techId, k, a, b);
                 for (j = 0; j < 3; j++) {
                     if (a[j] != 0) {
                         w->tempFiles[w->tempCount++] = a[j];
@@ -161,9 +161,9 @@ void Stg35_ActionLoadUpdate(Actor *arg0) {
         Task_NextState1(arg0);
         break;
     case 2:
-        if (Cd_GetFileState(Skill_GetPartsEntry(w->skillId) >> 16) == 3) {
+        if (Cd_GetFileState(Tech_GetPartsEntry(w->techId) >> 16) == 3) {
             w->keptFiles[w->keptCount++] = 0x1EF;
-            part = (GfxPart *)Cd_GetFileEntry(Skill_GetPartsEntry(w->skillId));
+            part = (GfxPart *)Cd_GetFileEntry(Tech_GetPartsEntry(w->techId));
             while (part->fileId != 0) {
                 w->tempFiles[w->tempCount++] = part->fileId >> 16;
                 part++;

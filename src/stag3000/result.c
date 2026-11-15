@@ -121,7 +121,7 @@ void Stg30_LevelUpStats(DigiRosterEntry *e) {
         *p = t;
     }
     k = 1;
-    lv = e->level - (Digi_GetRank(e->digiId) * 10 + k);
+    lv = e->level - (Digi_GetEvoLvl(e->digiId) * 10 + k);
     for (k = 0; k < 2; k++) {
         if (k == 0) {
             p = (u_short *)&e->attack;

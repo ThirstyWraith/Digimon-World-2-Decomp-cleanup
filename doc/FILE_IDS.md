@@ -24,7 +24,7 @@ The root `compile_flags.txt` supplies portable clangd settings.
 
 Direct literal CD calls throughout the C sources now use these names, along
 with overlay IDs, ActionLoad's fixed resources and battle HUD/parts references.
-This is not a global replacement of hexadecimal numbers: skill, task, sound
+This is not a global replacement of hexadecimal numbers: tech, task, sound
 and animation-bank numbers have separate meanings. References in extracted
 binary resources/scripts remain numeric and retain their original IDs.
 

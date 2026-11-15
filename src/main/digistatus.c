@@ -99,8 +99,8 @@ void Menu_DigiStatusTask(Actor *a) {
             Text_OpenPacked(&w->texts[20], (int)r->name, 0x81, h[0]);
             w->textArgs[0] = Digi_GetDefaultName(r->digiId);
             w->textArgs[1] = Cd_GetFileEntry(Digi_GetType(r->digiId) + 0x1FD00C3);
-            w->textArgs[2] = Cd_GetFileEntry(Digi_GetRank(r->digiId) + 0x1FD00C6);
-            w->textArgs[3] = Cd_GetFileEntry(Digi_GetSpecialty(r->digiId) + 0x1FD00CA);
+            w->textArgs[2] = Cd_GetFileEntry(Digi_GetEvoLvl(r->digiId) + 0x1FD00C6);
+            w->textArgs[3] = Cd_GetFileEntry(Digi_GetElement(r->digiId) + 0x1FD00CA);
             q = &w->textArgs[4];
             for (i = 0; i < 2; i++) {
                 if (r->parents[i] != 0) {

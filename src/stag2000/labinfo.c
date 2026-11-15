@@ -42,8 +42,8 @@ void Stg20_LabInfoUpdate(Actor *a) {
             Stg20_OpenText(&w->texts[0], (int)w->digi->name, 0, &Stg20_LabInfoTextPos[0], 0);
             Stg20_OpenText(&w->texts[1], (int)Digi_GetDefaultName(w->digi->digiId), 0, &Stg20_LabInfoTextPos[1], 0);
             Stg20_OpenText(&w->texts[2], 0, Digi_GetType(w->digi->digiId) + 0xC3, &Stg20_LabInfoTextPos[2], 0);
-            Stg20_OpenText(&w->texts[3], 0, Digi_GetRank(w->digi->digiId) + 0xC6, &Stg20_LabInfoTextPos[3], 0);
-            Stg20_OpenText(&w->texts[4], 0, Digi_GetSpecialty(w->digi->digiId) + 0xCA, &Stg20_LabInfoTextPos[4], 0);
+            Stg20_OpenText(&w->texts[3], 0, Digi_GetEvoLvl(w->digi->digiId) + 0xC6, &Stg20_LabInfoTextPos[3], 0);
+            Stg20_OpenText(&w->texts[4], 0, Digi_GetElement(w->digi->digiId) + 0xCA, &Stg20_LabInfoTextPos[4], 0);
             if (w->digi->parents[0] != 0) {
                 Stg20_OpenText(&w->texts[5], (int)Digi_GetDefaultName(w->digi->parents[0]), 0, &Stg20_LabInfoTextPos[5], 0);
             }
@@ -58,7 +58,7 @@ void Stg20_LabInfoUpdate(Actor *a) {
             Stg20_OpenText(&w->texts[12], 0, 0x9D, &Stg20_LabInfoTextPos[12], 0);
             switch (Stg20_MenuState.infoMode) {
             case 0:
-                t = Digi_GetRank(w->digi->digiId);
+                t = Digi_GetEvoLvl(w->digi->digiId);
                 d = w->digi;
                 lv = (d->level - 1) / 10;
                 if (lv >= 4) {
@@ -84,7 +84,7 @@ void Stg20_LabInfoUpdate(Actor *a) {
                 Stg20_MsgWinShowDigiMsg(0x126, Stg20_MenuState.evoTargetId);
                 break;
             case 2:
-                if (Digi_GetRank(w->digi->digiId) != 0) {
+                if (Digi_GetEvoLvl(w->digi->digiId) != 0) {
                     Stg20_MsgWinShowSysMsg(0x11B);
                 } else {
                     Stg20_MsgWinShowSysMsg(0x11A);
@@ -117,7 +117,7 @@ void Stg20_LabInfoUpdate(Actor *a) {
                     break;
                 }
                 if (ok != 0) {
-                    if (Digi_GetRank(w->digi->digiId) == 0) {
+                    if (Digi_GetEvoLvl(w->digi->digiId) == 0) {
                         Stg20_MsgWinShowSysMsg(0x11A);
                     } else {
                         Stg20_MenuState.evoTargetId = Stg20_GetDnaResult(id0, id1);

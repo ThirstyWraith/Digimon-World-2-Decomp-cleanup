@@ -41,7 +41,11 @@ def main():
             for name in files:
                 if name.endswith(".c.o"):
                     source = os.path.join(dirpath, name)
-                    target = os.path.join(EXPECTED, os.path.relpath(source, BUILD))
+                    rel = os.path.relpath(source, BUILD)
+                    # Renamed/deleted sources can leave old objects in build/.
+                    if not os.path.isfile(os.path.join(ROOT, "src", rel[:-2])):
+                        continue
+                    target = os.path.join(EXPECTED, rel)
                     os.makedirs(os.path.dirname(target), exist_ok=True)
                     shutil.copyfile(source, target)
 

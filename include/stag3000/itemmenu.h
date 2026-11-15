@@ -5,7 +5,7 @@
 void Stg30_ItemMenuUpdate(Actor *a0);
 void Stg30_ItemMenuBuildLists(Actor *a0);
 void Stg30_OpenItemText(void *a0, int id, int color, TextPos pos, int name, int delay);
-int Stg30_ItemToSkillId(int c);
+int Stg30_ItemToTechId(int c);
 void Stg30_ItemMenuInit(Actor *a0, int argument);
 void Stg30_ItemMenuDraw(Actor *a0);
 

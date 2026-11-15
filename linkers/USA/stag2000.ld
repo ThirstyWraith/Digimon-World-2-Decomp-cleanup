@@ -17,7 +17,7 @@
         build/USA/src/stag2000/msgwin.c.o(.rodata);
         build/USA/src/stag2000/labcaption.c.o(.rodata);
         build/USA/src/stag2000/labinfo.c.o(.rodata);
-        build/USA/src/stag2000/labskills.c.o(.rodata);
+        build/USA/src/stag2000/labtechs.c.o(.rodata);
         build/USA/src/stag2000/labpair.c.o(.rodata);
         build/USA/src/stag2000/dna.c.o(.rodata);
         build/USA/src/stag2000/shadow.c.o(.rodata);
@@ -51,7 +51,7 @@
         build/USA/src/stag2000/msgwin.c.o(.text);
         build/USA/src/stag2000/labcaption.c.o(.text);
         build/USA/src/stag2000/labinfo.c.o(.text);
-        build/USA/src/stag2000/labskills.c.o(.text);
+        build/USA/src/stag2000/labtechs.c.o(.text);
         build/USA/src/stag2000/labpair.c.o(.text);
         build/USA/src/stag2000/dna.c.o(.text);
         build/USA/src/stag2000/shadow.c.o(.text);
@@ -85,7 +85,7 @@
         build/USA/src/stag2000/msgwin.c.o(.data);
         build/USA/src/stag2000/labcaption.c.o(.data);
         build/USA/src/stag2000/labinfo.c.o(.data);
-        build/USA/src/stag2000/labskills.c.o(.data);
+        build/USA/src/stag2000/labtechs.c.o(.data);
         build/USA/src/stag2000/labpair.c.o(.data);
         build/USA/src/stag2000/dna.c.o(.data);
         build/USA/src/stag2000/shadow.c.o(.data);

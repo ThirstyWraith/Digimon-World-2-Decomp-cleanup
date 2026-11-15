@@ -74,7 +74,7 @@ void Stg30_PopupDraw(Actor *a0) {
     switch (w->args.kind) {
     case 0:
     default:
-        p = (GfxPart *)Cd_GetFileEntry(Skill_GetPartsEntry(w->args.value));
+        p = (GfxPart *)Cd_GetFileEntry(Tech_GetPartsEntry(w->args.value));
         break;
     case 4:
     case 5:

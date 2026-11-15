@@ -18,7 +18,7 @@ TaskDesc *Stg20_TaskDescs[] = {
     &Stg20_StageMainDesc, &Stg20_MapBgDesc, &Stg20_WalkerDesc, &Stg20_ShadowDesc, &Stg20_MapExitDesc,
     &Stg20_StaticBgDesc, &Stg20_AreaSelectDesc, &Stg20_DigiLabDesc, &Stg20_CameraDesc, &Stg20_LabJogBgDesc,
     &Stg20_LabDigiModelDesc, &Stg20_LabModeSelDesc, &Stg20_LabRosterDesc, &Stg20_MsgWinDesc,
-    &Stg20_LabCaptionDesc, &Stg20_LabInfoDesc, &Stg20_LabSkillsDesc, &Stg20_LabPairDesc, &Stg20_ShopBgDesc,
+    &Stg20_LabCaptionDesc, &Stg20_LabInfoDesc, &Stg20_LabTechsDesc, &Stg20_LabPairDesc, &Stg20_ShopBgDesc,
     &Stg20_XaStreamDesc, &Stg20_ItemShopDesc, &Stg20_ShopBitsDesc, &Stg20_ItemShopMenuDesc,
     &Stg20_ShopListDesc, &Stg20_BeetleShopMenuDesc, &Stg20_BeetleShopDesc, &Stg20_BeetlePartsDesc,
     &Stg20_PartsUpgradeDesc, &Stg20_WarpPadDesc,

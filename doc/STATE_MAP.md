@@ -125,9 +125,9 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
 | `Dung_StatePtr` | main/12550.c | `DungState *` | 0x4 | - | Bug_CompactMemBugs, Bug_GetMaxMemBugLevel, Item_UseOnBeetle, Menu_BuildDigiList, Menu_OpenBugTexts, Menu_StatusTask, Menu_UseBugZapItem, Stg00_DungSelPickFlag +75 | Constant pointer to Dung_State (all users but two stag3000 functions go through it). |
-| `Sys_VsPartyConfirmed` | main/skill.c | `short` | 0x4 reserved | Stg11_RootUpdate, Stg11_StateVsPartySelect, Stg11_VsPartyUpdate | Stg11_StateVsPartySelect, Stg35_RootUpdate | VS mode: YES to "Digi-Line OK?" (SYS_MESS 0x1AA); stag1100 then copies the picked party into Save_GameState.elems, stag3500 reads it as modeArg. Accessed as short; four bytes reserved in retail SBSS. |
+| `Sys_VsPartyConfirmed` | main/tech.c | `short` | 0x4 reserved | Stg11_RootUpdate, Stg11_StateVsPartySelect, Stg11_VsPartyUpdate | Stg11_StateVsPartySelect, Stg35_RootUpdate | VS mode: YES to "Digi-Line OK?" (SYS_MESS 0x1AA); stag1100 then copies the picked party into Save_GameState.elems, stag3500 reads it as modeArg. Accessed as short; four bytes reserved in retail SBSS. |
 | `Flag_EntryIter` | main/flagtable.c | `FlagEntryState` | 0x3C | Flag_SetTableFile | Flag_FirstPassingEntry, Flag_GetBranchCondBlock, Flag_GetBranchSetBlock, Flag_GetEntry, Flag_GetEntryCondBlock, Flag_GetEntryPosList, Flag_GetTableBase, Flag_NextPassingEntry +1 | Iterator over the current event flag table file (Flag_SetTableFile): which entry / branch passes the flag tests. Event script state. |
-| `Dung_State` | main/12550.c | `DungState` | 0x1080 | - | Stg30_BattleWonUpdate, Stg30_FightBgUpdate, Stg30_GetFloorSpecialty, Stg30_InitBattle | Dungeon session (DungState, 0x1080): floor, entities ents[41], party status and bugs (DungStatus), chests, hazards, traps, cell grid, automap bits, turn queue, encounters, floor specialty, gift level. |
+| `Dung_State` | main/12550.c | `DungState` | 0x1080 | - | Stg30_BattleWonUpdate, Stg30_FightBgUpdate, Stg30_GetFloorElement, Stg30_InitBattle | Dungeon session (DungState, 0x1080): floor, entities ents[41], party status and bugs (DungStatus), chests, hazards, traps, cell grid, automap bits, turn queue, encounters, floor element, gift level. |
 
 ### main (SLUS_011.93), presentation
 
@@ -170,11 +170,11 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg30_RepeatSkillCount` | stag3000/skilleffect.c | `int` | 0x4 | Stg30_BuildSkillScript | Stg30_BuildSkillScript | Hits left of a repeating skill (1..3 random, Stg30_BuildSkillScript). |
-| `Stg30_BattleScript` | stag3000/skilleffect.c | `short[0xC8]` | 0x190 | Stg30_BuildGuardScript | Stg30_BattleScriptTask, Stg30_BuildGuardScript, Stg30_BuildItemScript, Stg30_BuildSkillScript | Action script of the current turn (short opcodes the script task plays). |
+| `Stg30_RepeatTechCount` | stag3000/techeffect.c | `int` | 0x4 | Stg30_BuildTechScript | Stg30_BuildTechScript | Hits left of a repeating tech (1..3 random, Stg30_BuildTechScript). |
+| `Stg30_BattleScript` | stag3000/techeffect.c | `short[0xC8]` | 0x190 | Stg30_BuildGuardScript | Stg30_BattleScriptTask, Stg30_BuildGuardScript, Stg30_BuildItemScript, Stg30_BuildTechScript | Action script of the current turn (short opcodes the script task plays). |
 | `Stg30_TurnOrder` | stag3000/battlestate.c | `int[12]` | 0x30 | - | Stg30_TurnOrderClear, Stg30_TurnOrderFind, Stg30_TurnOrderFreeIndex, Stg30_TurnOrderGet, Stg30_TurnOrderInsert, Stg30_TurnOrderRemove | Turn order list of the round (slot ids). |
 | `Stg30_FighterStateBackup` | stag3000/battlestate.c | `Stg30FighterBackup` | 0x270 | - | Stg30_RestoreFighterStates, Stg30_SaveFighterStates | Copy of the fighters, status and stat buffs taken before each action; restored when an interrupt cuts in (Stg30_BattleUpdate). |
-| `Stg30_Battle` | stag3000/battlestate.c | `Stg30Battle` | 0x3E0 | Stg30_BattleUpdate, Stg30_BuildSkillScript, Stg30_CommandInputTask, Stg30_InitBattle, Stg30_InterruptSelectTask, Stg30_ItemMenuUpdate, Stg30_SkillMenuUpdate, Stg30_TargetSelectUpdate | Stg30_ActionLoadUpdate, Stg30_AiCanUseAction, Stg30_AiCheckCondition, Stg30_ApplyItemEffect, Stg30_ApplySkillDamage, Stg30_ApplySkillStatus, Stg30_BannerDraw, Stg30_BattleDestroy +40 | Battle state (Stg30Battle, 0x3E0): command header, digis[6] (0..2 party copies, 3..5 enemies), enemy AI, turns, status, stat buffs, item / target picks, join candidate, boss flag. |
+| `Stg30_Battle` | stag3000/battlestate.c | `Stg30Battle` | 0x3E0 | Stg30_BattleUpdate, Stg30_BuildTechScript, Stg30_CommandInputTask, Stg30_InitBattle, Stg30_InterruptSelectTask, Stg30_ItemMenuUpdate, Stg30_TechMenuUpdate, Stg30_TargetSelectUpdate | Stg30_ActionLoadUpdate, Stg30_AiCanUseAction, Stg30_AiCheckCondition, Stg30_ApplyItemEffect, Stg30_ApplyTechDamage, Stg30_ApplyTechStatus, Stg30_BannerDraw, Stg30_BattleDestroy +40 | Battle state (Stg30Battle, 0x3E0): command header, digis[6] (0..2 party copies, 3..5 enemies), enemy AI, turns, status, stat buffs, item / target picks, join candidate, boss flag. |
 
 ### stag3000 (battle), presentation
 
@@ -184,10 +184,10 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | `Stg30_ItemMenuColumn` | stag3000/itemmenu.c | `short` | 0x2 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu column. |
 | `Stg30_ItemMenuRow` | stag3000/itemmenu.c | `short[3]` | 0x6 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu row per column. |
 | `Stg30_ItemMenuScroll` | stag3000/itemmenu.c | `short[3]` | 0x6 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu scroll per column. |
-| `Stg30_SkillMenuColumn` | stag3000/skillmenu.c | `short` | 0x2 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu column. |
-| `Stg30_SkillMenuRow` | stag3000/skillmenu.c | `short[4]` | 0x8 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu row per column. |
-| `Stg30_SkillMenuScroll` | stag3000/skillmenu.c | `short[4]` | 0x8 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu scroll per column. |
-| `Stg30_SkillMenuLists` | stag3000/skillmenu.c | `Stg30SkillList[4]` | 0x6C | - | Stg30_SkillMenuBuildLists, Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu lists. |
+| `Stg30_TechMenuColumn` | stag3000/techmenu.c | `short` | 0x2 | Stg30_TechMenuUpdate | Stg30_TechMenuDraw, Stg30_TechMenuRefreshText, Stg30_TechMenuUpdate | Battle tech menu column. |
+| `Stg30_TechMenuRow` | stag3000/techmenu.c | `short[4]` | 0x8 | Stg30_TechMenuUpdate | Stg30_TechMenuDraw, Stg30_TechMenuRefreshText, Stg30_TechMenuUpdate | Battle tech menu row per column. |
+| `Stg30_TechMenuScroll` | stag3000/techmenu.c | `short[4]` | 0x8 | Stg30_TechMenuUpdate | Stg30_TechMenuDraw, Stg30_TechMenuRefreshText, Stg30_TechMenuUpdate | Battle tech menu scroll per column. |
+| `Stg30_TechMenuLists` | stag3000/techmenu.c | `Stg30TechList[4]` | 0x6C | - | Stg30_TechMenuBuildLists, Stg30_TechMenuDraw, Stg30_TechMenuRefreshText, Stg30_TechMenuUpdate | Battle tech menu lists. |
 | `Stg30_CamShotVariant` | stag3000/camera.c | `int` | 0x4 | Stg30_CameraUpdate | Stg30_CameraUpdate | Battle camera: shot variant picked for the next close-up. |
 
 ### stag3500 (VS battle), simulation
@@ -195,8 +195,8 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
 | `Stg35_TurnOrder` | stag3500/turn.c | `int[12]` | 0x30 | - | Stg35_TurnOrderClear, Stg35_TurnOrderFind, Stg35_TurnOrderFreeIndex, Stg35_TurnOrderGet, Stg35_TurnOrderInsert, Stg35_TurnOrderRemove | VS turn order list. |
-| `Stg35_Battle` | stag3500/turn.c | `Stg35Battle` | 0x358 | - | Stg35_ActionLoadUpdate, Stg35_ApplySkillDamage, Stg35_BattleUpdate, Stg35_BuildCommandList, Stg35_BuildSkillScript, Stg35_BuildTurnOrder, Stg35_CameraUpdate, Stg35_ClearBattle +3 | VS battle state (Stg35Battle, 0x358): rec[6] (P1 0..2, P2 3..5 copies of Save_GameState.elems), per-slot actions, script targets. |
-| `Stg35_BattleScript` | stag3500/battlescript.c | `short[0xC8]` | 0x190 | - | Stg35_BattleScriptTask, Stg35_BuildSkillScript | VS action script of the current turn. |
+| `Stg35_Battle` | stag3500/turn.c | `Stg35Battle` | 0x358 | - | Stg35_ActionLoadUpdate, Stg35_ApplyTechDamage, Stg35_BattleUpdate, Stg35_BuildCommandList, Stg35_BuildTechScript, Stg35_BuildTurnOrder, Stg35_CameraUpdate, Stg35_ClearBattle +3 | VS battle state (Stg35Battle, 0x358): rec[6] (P1 0..2, P2 3..5 copies of Save_GameState.elems), per-slot actions, script targets. |
+| `Stg35_BattleScript` | stag3500/battlescript.c | `short[0xC8]` | 0x190 | - | Stg35_BattleScriptTask, Stg35_BuildTechScript | VS action script of the current turn. |
 
 ### stag3500 (VS battle), presentation
 
@@ -253,7 +253,7 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | `D_80050758` | main/task.c | `int` | 0x4 | Sys_Start | Sys_Start | First .sbss word: crt0 (Sys_Start) clears from here to the end of bss. |
 | `Cd_PreloadCount` | main/cdpreload.c | `int` | 0x4 | Stg40_AddPreloadId, Stg40_ClearPreloadList | Cd_QueueStag4000Files, Stg40_AddPreloadId | Count of Cd_PreloadIds. |
 | `Snd_SavedId` | main/sound.c | `int` | 0x4 | Snd_SaveCurrentId | Snd_RestoreSavedId | Snd_CurrentId saved around name entry (Snd_SaveCurrentId / Snd_RestoreSavedId). |
-| `Skill_Xa` | main/skill.c | `SkillShotXa` | 0x8 | Skill_GetShotXa | shot tasks | XA file and channel returned together by Skill_GetShotXa. |
+| `Tech_Xa` | main/tech.c | `TechShotXa` | 0x8 | Tech_GetShotXa | shot tasks | XA file and channel returned together by Tech_GetShotXa. |
 | `Mem_Heap` | main/mem.c | `MemHeap` | 0x8 | Mem_InitHeap | heap functions | Heap size and first block pointer. |
 | `Sys_FlipPending` | main/sys.c | `int` | 0x4 | Sys_Main, Sys_VSyncHandler | Sys_Main, Sys_VSyncHandler | A buffer flip waits for the VSync handler. |
 | `Rand_Index` | main/sys.c | `int` | 0x4 | Rand_Seed, Rand_Step | Rand_Next, Rand_Step | Index into Rand_Table: the one random stream of the game (Rand_Seed / Rand_Step / Rand_Next). |
@@ -326,7 +326,7 @@ written: `Gfx_PartRotCache` (a cache, listed under ENGINE) and `Stg40_FloorBitsP
 - main/itemmenu.c: `Menu_ItemSubTasks`, `Menu_ItemDesc`, `Menu_ItemMsgPos`, `Menu_ItemNamePos`
 - main/digilist.c: `Menu_DigiListGrid`, `Menu_DigiListSubTasks`, `Menu_DigiListTitlePos`, `Menu_DigiListRowMasks`, `Menu_DigiListDesc`, `Menu_DigiMsgPos`, `Menu_DigiListCursorTextPos`
 - main/digistatus.c: `Menu_DigiStatusView`, `Menu_DigiStatusDesc`
-- main/skilllist.c: `Menu_SkillPaneMasks`, `Menu_SkillListDesc`, `Menu_SkillMsgPos`
+- main/techlist.c: `Menu_TechPaneMasks`, `Menu_TechListDesc`, `Menu_TechMsgPos`
 - main/spawnlist.c: `Task_SpawnListDesc`
 - main/winframe.c: `Text_WinFrameParts`, `Text_WinFrameDesc`
 - main/sound.c: `Snd_BankDescs`, `Snd_SlotBufSizes`, 25 sound bank rows (`Snd_Bank*`, one per VB file)
@@ -371,7 +371,7 @@ written: `Gfx_PartRotCache` (a cache, listed under ENGINE) and `Stg40_FloorBitsP
 - stag2000/msgwin.c: `Stg20_MsgWinDesc`
 - stag2000/labcaption.c: `Stg20_LabCaptionPos`, `Stg20_LabCaptionDesc`
 - stag2000/labinfo.c: `Stg20_LabInfoTextPos`, `Stg20_DigivolveRuleTbl`, `Stg20_LabInfoDesc`
-- stag2000/labskills.c: `Stg20_LabSkillsCursorPos`, `Stg20_LabSkillsTextPos`, `Stg20_LabSkillsColHideMasks`, `Stg20_LabSkillsArrowBlinkMasks`, `Stg20_LabSkillsDesc`
+- stag2000/labtechs.c: `Stg20_LabTechsCursorPos`, `Stg20_LabTechsTextPos`, `Stg20_LabTechsColHideMasks`, `Stg20_LabTechsArrowBlinkMasks`, `Stg20_LabTechsDesc`
 - stag2000/labpair.c: `Stg20_LabPairNamePos`, `Stg20_LabPairDesc`
 - stag2000/dna.c: `Stg20_DnaTypeIndexTbl`, `Stg20_DnaResultTbl`
 - stag2000/shadow.c: `Stg20_ShadowDesc`
@@ -398,11 +398,11 @@ written: `Gfx_PartRotCache` (a cache, listed under ENGINE) and `Stg40_FloorBitsP
 - stag3000/commandinput.c: `Stg30_CommandInputDesc`
 - stag3000/commandmenu.c: `Stg30_CursorBlinkPalettes`, `Stg30_CommandMenuDesc`
 - stag3000/itemmenu.c: `Stg30_ItemListTextPos`, `Stg30_ItemColumnLabelPos`, `Stg30_ItemMenuArrowBlinkMasks`, `Stg30_ItemMenuColHideMasks`, `Stg30_ItemMenuCursorPos`, `Stg30_ItemMenuDesc`
-- stag3000/skillmenu.c: `Stg30_SkillListTextPos`, `Stg30_SkillColumnLabelPos`, `Stg30_SkillMenuArrowBlinkMasks`, `Stg30_SkillMenuCursorPos`, `Stg30_SkillMenuColHideMasks`, `Stg30_SkillMenuDesc`
+- stag3000/techmenu.c: `Stg30_TechListTextPos`, `Stg30_TechColumnLabelPos`, `Stg30_TechMenuArrowBlinkMasks`, `Stg30_TechMenuCursorPos`, `Stg30_TechMenuColHideMasks`, `Stg30_TechMenuDesc`
 - stag3000/targetselect.c: `Stg30_TargetCursorMasks`, `Stg30_TargetAllEnemiesMask`, `Stg30_TargetAllAlliesMask`, `Stg30_TargetSelectDesc`
 - stag3000/battle.c: `Stg30_JoinChance`, `Stg30_BattleDesc`
 - stag3000/turn.c: `Stg30_StatusWearOff4Masks`, `Stg30_StatusWearOff4Labels`, `Stg30_StatusWearOff3Masks`, `Stg30_StatusWearOff3Labels`
-- stag3000/skilleffect.c: `Stg30_CureStatusMasks`, `Stg30_CureStatusLabels`
+- stag3000/techeffect.c: `Stg30_CureStatusMasks`, `Stg30_CureStatusLabels`
 - stag3000/battlescript.c: `Stg30_BattleScriptDesc`
 - stag3000/fighter.c: `Stg30_HitReactHop1Motion`, `Stg30_HitReactHop2Motion`, `Stg30_HitReactPushMotion`, `Stg30_FighterDesc`
 - stag3000/fightmsg.c: `Stg30_FightMsgParts`, `Stg30_FightMsgDesc`
@@ -412,7 +412,7 @@ written: `Gfx_PartRotCache` (a cache, listed under ENGINE) and `Stg40_FloorBitsP
 - stag3000/camera.c: `Stg30_CloseUpRotY`, `Stg30_CloseUpVpz`, `Stg30_CloseUpVry`, `Stg30_CameraDesc`
 - stag3000/fighterhud.c: `Stg30_FighterHudFadeDelay`, `Stg30_FighterHudNamePos`, `Stg30_OrderLabelMsgs`, `Stg30_OrderLabelPos`, `Stg30_FighterHudParts`, `Stg30_StatusIconGroups`, `Stg30_StatusIconFlags`, `Stg30_StatusIconPos`, `Stg30_FighterHudDesc`
 - stag3000/result.c: `Stg30_HpMpGrowth`, `Stg30_AtkDefGrowth`, `Stg30_SpeedGrowth`, `Stg30_ResultTextLayout`, `Stg30_ResultParts`, `Stg30_ResultDesc`
-- stag3000/skilllearn.c: `Stg30_SkillLearnTextPos`, `Stg30_SkillLearnDesc`
+- stag3000/techlearn.c: `Stg30_TechLearnTextPos`, `Stg30_TechLearnDesc`
 - stag3000/joinprompt.c: `Stg30_JoinPromptTextPos`, `Stg30_MemoryCapacity`, `Stg30_JoinPromptDesc`
 
 ### stag3500
@@ -431,7 +431,7 @@ written: `Gfx_PartRotCache` (a cache, listed under ENGINE) and `Stg40_FloorBitsP
 - stag3500/hud.c: `Stg35_HpBarPosP1`, `Stg35_HpBarPosP2`, `Stg35_BattleHudDesc`
 - stag3500/battlescript.c: `Stg35_BattleScriptDesc`
 - stag3500/camera.c: `Stg35_CloseUpRotY`, `Stg35_CloseUpVpz`, `Stg35_CloseUpVry`, `Stg35_CameraDesc`
-- stag3500/cmdlist.c: `Stg35_SkillGroup0`, `Stg35_SkillGroup1`, `Stg35_SkillGroup2`, `Stg35_SkillGroup3`, `Stg35_SkillGroup4`, `Stg35_SkillGroup5`, `Stg35_SkillGroups`
+- stag3500/cmdlist.c: `Stg35_TechGroup0`, `Stg35_TechGroup1`, `Stg35_TechGroup2`, `Stg35_TechGroup3`, `Stg35_TechGroup4`, `Stg35_TechGroup5`, `Stg35_TechGroups`
 - stag3500/winbanner.c: `Stg35_WinBannerDesc`
 
 ### stag4000
@@ -464,7 +464,7 @@ bss words (`Stg00_FontTextBuf`, `Stg00_FontWork`, `Stg00_SoundLabelBuf`). None o
 - stag0000/dungsel.c: `Stg00_DungSelDesc`
 - stag0000/font.c: `Stg00_FontGlyphs`, `Stg00_FontTextBuf`, `Stg00_FontWork`
 - stag0000/fightbg.c: `Stg00_FightBgDesc`
-- stag0000/digiview.c: `Stg00_DigiViewSkills`, `Stg00_DigiViewPages`, `Stg00_DigiViewPage2Anims`, `Stg00_DigiViewPage3Anims`, `Stg00_DigiViewDesc`
+- stag0000/digiview.c: `Stg00_DigiViewTechs`, `Stg00_DigiViewPages`, `Stg00_DigiViewPage2Anims`, `Stg00_DigiViewPage3Anims`, `Stg00_DigiViewDesc`
 - stag0000/lineup.c: `Stg00_LineupLayouts`, `Stg00_LineupWinMasks`, `Stg00_LineupDesc`
 - stag0000/videomode.c: `Stg00_VideoModeDesc`
 - stag0000/groupview.c: `Stg00_GroupWinMasks`, `Stg00_GroupViewDesc`

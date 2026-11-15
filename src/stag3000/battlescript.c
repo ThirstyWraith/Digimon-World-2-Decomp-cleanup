@@ -30,7 +30,7 @@ int Stg30_PrepareAction(int idx) {
     case TURN_INTERRUPT:
     case TURN_ASSIST:
     default:
-        Stg30_BuildSkillScript(idx);
+        Stg30_BuildTechScript(idx);
         return 1;
     case TURN_GUARD:
         Stg30_BuildGuardScript(idx);
@@ -50,7 +50,7 @@ void Stg30_BattleScriptTask(Actor *a0) {
     Stg30XaArgs g;
     short *h[1];
     Actor *t;
-    SkillShotXa *q;
+    TechShotXa *q;
     int cont;
     int v;
 
@@ -248,7 +248,7 @@ void Stg30_BattleScriptTask(Actor *a0) {
                 switch (a0->stateLevel1) {
                 case 0:
                 default:
-                    q = Skill_GetShotXa(w->pc[1]);
+                    q = Tech_GetShotXa(w->pc[1]);
                     g.file = q->file;
                     g.channel = q->channel;
                     g.track = w->pc[2];

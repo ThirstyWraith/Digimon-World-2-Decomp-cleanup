@@ -16,7 +16,7 @@
 #include "main/itemmenu.h"
 #include "main/digilist.h"
 #include "main/digistatus.h"
-#include "main/skilllist.h"
+#include "main/techlist.h"
 #include "main/spawnlist.h"
 #include "main/winframe.h"
 #include "main/sound.h"
@@ -111,9 +111,9 @@ void Digi_InitFromTable(int a0, int a1, DigiRosterEntry *e) {
         e->attack = r->rows[a1].attack;
         e->defense = r->rows[a1].defense;
         e->speed = r->rows[a1].speed;
-        e->skills[0] = r->rows[a1].attr0;
-        e->skills[1] = r->rows[a1].attr1;
-        e->skills[2] = r->rows[a1].attr2;
+        e->techs[0] = r->rows[a1].attr0;
+        e->techs[1] = r->rows[a1].attr1;
+        e->techs[2] = r->rows[a1].attr2;
     }
     e->maxLevel = Digi_CalcMaxLevel(e->level);
     if (e->level == 1) {
@@ -149,15 +149,15 @@ void Enemy_InitRosterEntry(int a0, int a1, DigiRosterEntry *e, EnemyAi *o) {
         e->attack = t->rows[a1].attack;
         e->defense = t->rows[a1].defense;
         e->speed = t->rows[a1].speed;
-        e->skills[0] = t->rows[a1].attr0;
-        e->skills[1] = t->rows[a1].attr1;
-        e->skills[2] = t->rows[a1].attr2;
+        e->techs[0] = t->rows[a1].attr0;
+        e->techs[1] = t->rows[a1].attr1;
+        e->techs[2] = t->rows[a1].attr2;
         for (i = 3; i < 12; i++) {
-            e->skills[i] = 0;
+            e->techs[i] = 0;
         }
-        o->skillIds[0] = t->rows[a1].attr0;
-        o->skillIds[1] = t->rows[a1].attr1;
-        o->skillIds[2] = t->rows[a1].attr2;
+        o->techIds[0] = t->rows[a1].attr0;
+        o->techIds[1] = t->rows[a1].attr1;
+        o->techIds[2] = t->rows[a1].attr2;
         o->actionKinds[0] = t->rows[a1].aiRules[0][1];
         o->actionKinds[1] = t->rows[a1].aiRules[1][1];
         o->actionKinds[2] = t->rows[a1].aiRules[2][1];

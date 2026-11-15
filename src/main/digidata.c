@@ -16,7 +16,7 @@
 #include "main/itemmenu.h"
 #include "main/digilist.h"
 #include "main/digistatus.h"
-#include "main/skilllist.h"
+#include "main/techlist.h"
 #include "main/spawnlist.h"
 #include "main/winframe.h"
 #include "main/sound.h"
@@ -79,7 +79,7 @@ int func_8001E79C(int id) {
     return Digi_FindDataById(id)->field_1E;
 }
 
-/* Y offset of hit-fx slot 1 (the *_SpawnSkillHitFx of stag0000/3000/3500). */
+/* Y offset of hit-fx slot 1 (the *_SpawnTechHitFx of stag0000/3000/3500). */
 int Digi_GetHitFxOffsetY(int id) {
     return Digi_FindDataById(id)->hitFxOffsetY;
 }

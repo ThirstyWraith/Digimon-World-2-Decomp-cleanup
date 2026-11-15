@@ -63,7 +63,7 @@ void Stg40_EnemyInfoUpdate(Actor *a0) {
                         args.text = (int)Cd_GetFileEntry(Digi_GetType(k) + 0x1FD00C3);
                         break;
                     case 3:
-                        args.text = (int)Cd_GetFileEntry(Digi_GetRank(k) + 0x1FD00C6);
+                        args.text = (int)Cd_GetFileEntry(Digi_GetEvoLvl(k) + 0x1FD00C6);
                         break;
                     }
                     Text_Open(&w->texts[i], &args);

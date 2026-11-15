@@ -12,7 +12,7 @@
 int Stg35_GaugeDefPercent[] = { 25, 22, 20, 18, 16, 15, 14 };
 int Stg35_DefaultTargets[] = { 3, 4, 5, 0, 1, 2 };
 
-int Stg35_ApplySkillDamage(int arg0, int arg1, int arg2) {
+int Stg35_ApplyTechDamage(int arg0, int arg1, int arg2) {
     DigiRosterEntry *rec0 = &Stg35_Battle.rec[arg0];
     DigiRosterEntry *rec1 = &Stg35_Battle.rec[arg1];
     int a;
@@ -25,9 +25,9 @@ int Stg35_ApplySkillDamage(int arg0, int arg1, int arg2) {
     int denom;
     int result;
 
-    b = Skill_GetPower(arg2);
+    b = Tech_GetPower(arg2);
     a = rec0->attack;
-    Skill_GetSpecialty(arg2);
+    Tech_GetElement(arg2);
     c = rec1->defense;
     idx = Stg35_HudPeekGaugeLevel(arg1 >= 3);
     d = Stg35_GaugeDefPercent[idx];
@@ -133,7 +133,7 @@ void Stg35_SetChosenAction(int arg0, int arg1) {
     int n;
 
     b->actionState = 1;
-    b->skillId = b->skills[arg1];
+    b->techId = b->techs[arg1];
     switch (b->targetTypes[arg1]) {
     case 0:
     default:

@@ -111,8 +111,8 @@ int Stg20_GetDnaTypeIndex(int a, int b) {
 
 u_char Stg20_GetDnaResult(int a, int b) {
     int s4 = Stg20_GetDnaTypeIndex(a, b);
-    int r1 = Digi_GetRank(a);
-    int r2 = Digi_GetRank(b);
+    int r1 = Digi_GetEvoLvl(a);
+    int r2 = Digi_GetEvoLvl(b);
     int m = (r1 < r2 ? r1 : r2) - 1;
     int r3 = Digi_GetDnaGroup(a);
     int r4 = Digi_GetDnaGroup(b);

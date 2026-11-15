@@ -10,8 +10,8 @@
 void Stg00_DigiViewTask(Actor *arg0);
 void Stg00_DigiViewDraw(Actor *arg0);
 
-/* Skill ids in list order, 0-terminated. */
-u_char Stg00_DigiViewSkills[] = {
+/* Tech ids in list order, 0-terminated. */
+u_char Stg00_DigiViewTechs[] = {
     0x66, 0xA6, 0x31, 0x5B, 0x2C, 0x48, 0x1B, 0x02, 0x06, 0xCA, 0xC8, 0xC9, 0xC7, 0x8A, 0xE3, 0xF7,
     0xC2, 0xD7, 0x0B, 0xA4, 0x0D, 0x40, 0x53, 0x03, 0xB4, 0x87, 0x3F, 0x3A, 0xE6, 0xC5, 0x38, 0x2B,
     0x44, 0xDC, 0xEB, 0xE5, 0x30, 0x72, 0xA3, 0xD0, 0x4E, 0x4A, 0x45, 0x70, 0xE4, 0xF0, 0xA5, 0xD1,
@@ -165,27 +165,27 @@ void Stg00_DigiViewTask(Actor *arg0)
         if (Pad_State[0].repeat & 0x1000)
         {
           work->lastDirUp = work->panel;
-          if (work->skillRow != 0)
+          if (work->techRow != 0)
           {
-            work->skillRow -= 1;
+            work->techRow -= 1;
           }
           else
-            if (work->skillScroll != 0)
+            if (work->techScroll != 0)
           {
-            work->skillScroll -= 1;
+            work->techScroll -= 1;
           }
         }
         if (Pad_State[0].repeat & 0x4000)
         {
           work->lastDirUp = 0;
-          if (work->skillRow != 0xD)
+          if (work->techRow != 0xD)
           {
-            work->skillRow += 1;
+            work->techRow += 1;
           }
           else
-            if (Stg00_DigiViewSkills[work->skillScroll + 0xE] != 0)
+            if (Stg00_DigiViewTechs[work->techScroll + 0xE] != 0)
           {
-            work->skillScroll += 1;
+            work->techScroll += 1;
           }
         }
         if (Pad_State[0].repeat & 0x8000)
@@ -194,25 +194,25 @@ void Stg00_DigiViewTask(Actor *arg0)
           {
             if (work->lastDirUp != 0)
             {
-              if (work->skillRow != 0)
+              if (work->techRow != 0)
               {
-                work->skillRow -= 1;
+                work->techRow -= 1;
               }
               else
-                if (work->skillScroll != 0)
+                if (work->techScroll != 0)
               {
-                work->skillScroll -= 1;
+                work->techScroll -= 1;
               }
             }
             else
-              if (work->skillRow != 0xD)
+              if (work->techRow != 0xD)
             {
-              work->skillRow += 1;
+              work->techRow += 1;
             }
             else
-              if (Stg00_DigiViewSkills[work->skillScroll + 0xE] != 0)
+              if (Stg00_DigiViewTechs[work->techScroll + 0xE] != 0)
             {
-              work->skillScroll += 1;
+              work->techScroll += 1;
             }
           }
 
@@ -360,9 +360,9 @@ void Stg00_DigiViewTask(Actor *arg0)
               break;
 
             case 1:
-              Text_CloseArray(work->skillTexts, 0xE);
+              Text_CloseArray(work->techTexts, 0xE);
               Task_SetState01(s1, 2, 0xA);
-              Task_SetState4(s1, Stg00_DigiViewSkills[work->skillScroll + work->skillRow]);
+              Task_SetState4(s1, Stg00_DigiViewTechs[work->techScroll + work->techRow]);
               break;
 
             case 2:
@@ -448,25 +448,25 @@ void Stg00_DigiViewDraw(Actor *arg0) {
     Gfx_HidePartsByMask(parts2, mask);
     Gfx_DrawParts(parts2);
     for (i = 0; i < 0xE; i++) {
-        Text_Close(&w->skillTexts[i]);
+        Text_Close(&w->techTexts[i]);
     }
 
     if (w->page != 1) {
         return;
     }
-    s6 = w->skillScroll;
+    s6 = w->techScroll;
     i = 0;
     for (s5 = 0, s7 = 0x10; s5 <= 0; s5++, s7 += 0x6E) {
         int y;
         for (col = 0, y = 0x3A; col < 0xE; col++, y += 9) {
-            args.text = Skill_GetNameText(Stg00_DigiViewSkills[s6++]);
+            args.text = Tech_GetNameText(Stg00_DigiViewTechs[s6++]);
             args.bigFont = 0;
             args.pos.x = s7;
             args.pos.y = y;
             args.charDelay = 0;
             args.charAdvance = 0;
             args.lineAdvance = 0;
-            if (w->skillCol == s5 && w->skillRow == col) {
+            if (w->techCol == s5 && w->techRow == col) {
                 if (fp && w->panel == 1) {
                     continue;
                 }
@@ -474,7 +474,7 @@ void Stg00_DigiViewDraw(Actor *arg0) {
             } else {
                 args.color = 0;
             }
-            Text_Open(&w->skillTexts[i], &args);
+            Text_Open(&w->techTexts[i], &args);
             i++;
         }
     }

@@ -26,7 +26,7 @@ dlabel Menu_PartGridLabels
 dlabel Snd_SavedId
 /* 80050774 */ .space 0x4
 
-dlabel Skill_Xa
+dlabel Tech_Xa
 /* 80050778 */ .space 0x8
 
 dlabel Sys_VsPartyConfirmed

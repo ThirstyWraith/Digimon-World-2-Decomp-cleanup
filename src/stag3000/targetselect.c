@@ -21,8 +21,8 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
 
     switch (a0->stateLevel0) {
     case 0:
-        w->skillId = Stg30_Battle.turns[Stg30_Battle.inputSlot].skillId;
-        w->targetMode = Skill_GetTarget(w->skillId);
+        w->techId = Stg30_Battle.turns[Stg30_Battle.inputSlot].techId;
+        w->targetMode = Tech_GetTarget(w->techId);
         w->effectKind = Stg30_Battle.turns[Stg30_Battle.inputSlot].effectKind;
         switch (w->targetMode) {
         case 0:
@@ -212,7 +212,7 @@ void Stg30_TargetSelectDraw(Actor *a0) {
         break;
     case 8:
         m = -0x7F;
-        if (func_8001F0E4(w->skillId) & 0x2000) {
+        if (func_8001F0E4(w->techId) & 0x2000) {
             if (Stg30_Battle.digis[0].digiId == 0) m = -0x7D;
             if (Stg30_Battle.digis[1].digiId == 0) m |= 4;
             if (Stg30_Battle.digis[2].digiId == 0) m |= 8;

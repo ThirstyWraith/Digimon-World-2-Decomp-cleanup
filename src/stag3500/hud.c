@@ -23,7 +23,7 @@ TaskDesc Stg35_BattleHudDesc = {
     0, Stg35_BattleHudTask, Stg35_BattleHudDestroy, Stg35_BattleHudDraw, 0xC8, 0,
 };
 
-void Stg35_HudUpdateSkillList(Actor *arg0) {
+void Stg35_HudUpdateTechList(Actor *arg0) {
     Stg35HudWork *w = (Stg35HudWork *)arg0->work;
     int sel = 6 - w->gauge[arg0->param] / 4096;
     Stg35TextHandle *t;
@@ -38,8 +38,8 @@ void Stg35_HudUpdateSkillList(Actor *arg0) {
         }
         if (i == 0) {
             Stg35_TextSetSysMsg(t, 1);
-        } else if (w->gaugeSkills[i - 1] != 0) {
-            Stg35_TextSetSkillName(t, w->gaugeSkills[i - 1]);
+        } else if (w->gaugeTechs[i - 1] != 0) {
+            Stg35_TextSetTechName(t, w->gaugeTechs[i - 1]);
         } else {
             Stg35_TextSetSysMsg(t, 0x1C3);
         }
@@ -266,7 +266,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                     *gauge = (*gauge >= 0x7000) ? 0x6FFF : *gauge;
                     Stg35_HudUpdateGaugeColumn(arg0, 0);
                     Stg35_HudUpdateGaugeBar(arg0, 0);
-                    Stg35_HudUpdateSkillList(arg0);
+                    Stg35_HudUpdateTechList(arg0);
                     if (arg0->param == 0) {
                         Stg35_PartsSetX(&w->load[0], 0x20, 0x4F);
                         Stg35_PartsSetY(&w->load[0], 0x20, 0x2B - (w->gauge[0] / 0x1000) * 14);
@@ -315,7 +315,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                         if (arg0->elapsed >= 0x3C) {
                             int level = w->gauge[arg0->param] / 0x1000;
                             w->gaugeLevel = level;
-                            w->gaugeSkill = w->gaugeSkills[5 - level];
+                            w->gaugeTech = w->gaugeTechs[5 - level];
                             Task_NextState3(arg0);
                         }
                         break;
@@ -332,7 +332,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                         w->gaugeDone = 1;
                         Task_NextState3(arg0);
                         arg0->elapsed = 0;
-                    } else if (w->gaugeSkills[5 - w->gaugeLevel] != 0) {
+                    } else if (w->gaugeTechs[5 - w->gaugeLevel] != 0) {
                         Task_SetState1(arg0, 1);
                     } else {
                         w->gaugeDone = 1;
@@ -448,7 +448,7 @@ void Stg35_HudStartGauge(int arg0, int *arg1) {
         Task_SetState1(e, 2);
         e->param = arg0;
         for (i = 0; i < 6; i++) {
-            w->gaugeSkills[i] = arg1[i];
+            w->gaugeTechs[i] = arg1[i];
         }
     }
 }
@@ -493,7 +493,7 @@ int Stg35_HudPeekGaugeLevel(int arg0) {
     if (e != NULL) {
         w = (Stg35HudWork *)e->work;
         n = w->gauge[arg0] / 4096;
-        if (w->gaugeSkills[5 - n] != 0) {
+        if (w->gaugeTechs[5 - n] != 0) {
             if (n == 6) {
                 return 6;
             }

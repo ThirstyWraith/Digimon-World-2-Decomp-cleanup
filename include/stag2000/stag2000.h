@@ -72,7 +72,7 @@ extern int Gfx_ZeroVector[];
 
 extern int Digi_GetType(int);
 extern int Digi_GetDnaGroup(int);
-extern int Skill_GetDescText(int);
+extern int Tech_GetDescText(int);
 extern void Digi_SortRoster(void);
 extern void Anim_StepModelAnim(Actor *);
 extern void Gfx_DrawWireModel(Actor *a0, int mode, CVECTOR *col);
@@ -183,7 +183,7 @@ typedef struct {
     /* 0x24 */ int infoMode;
     /* 0x28 */ int infoRosterIndex;
     /* 0x2C */ int evoTargetId;
-    /* 0x30 */ int skillRosterIndex;
+    /* 0x30 */ int techRosterIndex;
     /* 0x34 */ int dnaParent0;
     /* 0x38 */ int dnaParent1;
     /* 0x3C */ int labIsDna;
@@ -323,20 +323,20 @@ typedef struct {
     /* 0x100 */ int msgArg;
 } Stg20ItemWork;
 
-/* 14-byte skill group at 0x70 of the skill menu work (Stg20_LabSkillsGroup). */
+/* 14-byte tech group at 0x70 of the tech menu work (Stg20_LabTechsGroup). */
 typedef struct {
     /* 0x00 */ u_char list[13];
     /* 0x0D */ u_char count;
-} Stg20SkillGroup;
+} Stg20TechGroup;
 
 typedef struct {
     /* 0x00 */ int texts[19];
     /* 0x4C */ int col;
     /* 0x50 */ int cursor[4];
     /* 0x60 */ int top[4];
-    /* 0x70 */ Stg20SkillGroup groups[4];
-    /* 0xA8 */ int skill;
-} Stg20SkillWork;
+    /* 0x70 */ Stg20TechGroup groups[4];
+    /* 0xA8 */ int tech;
+} Stg20TechWork;
 
 /* Work of the stage loader task (Stg20_StaticBgUpdate). */
 typedef struct {
@@ -382,7 +382,7 @@ extern void Snd_PlayById(int, int);
 
 extern Stg20Cell Stg20_LabPairNamePos[2];
 extern SysState Sys_State;
-extern int Skill_GetType(int);
+extern int Tech_GetType(int);
 extern void SetGeomOffset(int, int);
 extern void Gfx_FadeOutToBlack(int);
 extern void Stg20_OpenText(void *t, int text, int id, Stg20Cell *pos, int color);
@@ -482,7 +482,7 @@ typedef struct {
     /* 0x58 */ int ownedCount;
 } Stg20ShopWork;
 extern Halves Stg20_LabRosterTextPos[4][4];
-extern int Digi_GetRank(int);
+extern int Digi_GetEvoLvl(int);
 
 extern int Stg20_CellDistWeighted(Stg20Cell *c, int x, int y, int flag);
 
@@ -511,9 +511,9 @@ extern CVECTOR Gfx_NeutralRgb;
 
 extern int Stg20_LabRosterPanelIds[4];
 
-extern Stg20Cell Stg20_LabSkillsPositions[14];
-extern int Stg20_LabSkillsColHideMasks[4];
-extern int Stg20_LabSkillsArrowBlinkMasks[4];
+extern Stg20Cell Stg20_LabTechsPositions[14];
+extern int Stg20_LabTechsColHideMasks[4];
+extern int Stg20_LabTechsArrowBlinkMasks[4];
 extern void Gfx_HidePartsByMask(GfxPart *, int);
 extern int Math_PingPongRange(int v, int div, int lo, int hi);
 
@@ -580,7 +580,7 @@ extern void Gfx_FadeInFromWhite(int);
 
 extern void Digi_AddNew(int);
 
-extern int Skill_GetNameText(int);
+extern int Tech_GetNameText(int);
 extern const Halves Stg20_BeetleMenuPartsPos;
 extern const Halves Stg20_BeetleMenuUpgradePos;
 extern void Item_RemoveFromBag(int i);
@@ -594,11 +594,11 @@ typedef struct {
 
 extern Stg20Cell Stg20_LabInfoTextPos[13];
 extern u_char Stg20_DigivolveRuleTbl[4][4];
-extern int Digi_GetSpecialty(int);
+extern int Digi_GetElement(int);
 extern int Digi_GetEvolutionTarget(int id, int val);
 
 extern void Snd_StopById(int);
-extern u_char Digi_GetLearnedSkill(int);
+extern u_char Digi_GetLearnedTech(int);
 
 extern void Gpu_AllocPacketBufs(int a0);
 extern void Sys_SetFrameRate30(void);
@@ -681,12 +681,12 @@ typedef struct {
 extern int Stg20_PartsPageCategory[10];
 extern int Stg20_PartsPageSlot[10];
 
-extern int Skill_GetRank(int id);
-extern int Skill_GetPower(int id);
+extern int Tech_GetEvoLvl(int id);
+extern int Tech_GetPower(int id);
 
 extern void Stg20_MsgWinShowDigiMsg(int text, int digi);
 
-extern void Stg20_LabSkillsSetText(Actor *a);
+extern void Stg20_LabTechsSetText(Actor *a);
 
 /* Task descriptors (Stg20_TaskDescs rows). */
 extern TaskDesc Stg20_MapBgDesc;
@@ -701,7 +701,7 @@ extern TaskDesc Stg20_LabRosterDesc;
 extern TaskDesc Stg20_MsgWinDesc;
 extern TaskDesc Stg20_LabCaptionDesc;
 extern TaskDesc Stg20_LabInfoDesc;
-extern TaskDesc Stg20_LabSkillsDesc;
+extern TaskDesc Stg20_LabTechsDesc;
 extern TaskDesc Stg20_LabPairDesc;
 extern TaskDesc Stg20_ShadowDesc;
 extern TaskDesc Stg20_LabJogBgDesc;

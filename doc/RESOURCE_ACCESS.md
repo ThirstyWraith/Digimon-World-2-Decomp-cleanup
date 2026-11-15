@@ -23,8 +23,8 @@ Sources: [cd.c](../src/main/cd.c), [cdread.c](../src/main/cdread.c).
 | Area | Actual grouping | Constraint |
 |---|---|---|
 | Digimon models/animations | MODELDT0/1/2 contain an explicit model file ID and 11 explicit animation file IDs per record | Animation-bank **positions** have fixed meanings; the referenced files need not have consecutive IDs or LBAs |
-| Skill FX | WAZADATA contains explicit cast/hit model and animation IDs, plus a packed popup reference | No file-ID adjacency required for those references |
-| Skill popups | WAZADATA -> WAZANM00 entry -> GfxPart -> PGWZ metadata entry; texture upload uses PGWZ entry 0 | Preserve/rebuild internal offset tables and record terminators; individual PGWZ files can have arbitrary IDs |
+| Tech FX | WAZADATA contains explicit cast/hit model and animation IDs, plus a packed popup reference | No file-ID adjacency required for those references |
+| Tech popups | WAZADATA -> WAZANM00 entry -> GfxPart -> PGWZ metadata entry; texture upload uses PGWZ entry 0 | Preserve/rebuild internal offset tables and record terminators; individual PGWZ files can have arbitrary IDs |
 | Messages/name-entry grids | Arithmetic on lower entry indices of SYS_MESS | Entry ranges must retain their order/meaning unless callers are changed |
 | Town/map backgrounds | Maps selected from entries inside file 0x309; background tasks build `(fileId << 16) + entry` | This is an internal-entry group, not successive disc files |
 | Dungeon floors | Configuration entry 0xE20000A stores explicit dungeon and floor-texture IDs; floor texture uses entries 0 and 1 | Preserve configuration references and each texture container's entry contract |
@@ -34,7 +34,7 @@ Sources: [cd.c](../src/main/cd.c), [cdread.c](../src/main/cdread.c).
 | Battle XA | Explicit file ID/channel, then fixed sector offsets selected by resolved target count | Physical stream windows/interleaving matter; updating just the base LBA is insufficient for arbitrary internal changes |
 
 Sources: [digidata.c](../src/main/digidata.c),
-[skill.c](../src/main/skill.c), [actionload.c](../src/stag3000/actionload.c),
+[tech.c](../src/main/tech.c), [actionload.c](../src/stag3000/actionload.c),
 [parts.c](../src/main/parts.c), [texslot.c](../src/main/texslot.c),
 [nameentry.c](../src/main/nameentry.c), [stag2000.c](../src/stag2000/stag2000.c),
 [staticbg.c](../src/stag2000/staticbg.c), [stag4000.c](../src/stag4000/stag4000.c),
@@ -57,7 +57,7 @@ these examined loading paths. It does not establish that all unparsed event
 bytecode and binary tables are free of such dependencies. Do not infer a range
 constraint solely from neighboring filenames or neighboring numeric literals.
 
-## Specific result for adding skill-popup graphics
+## Specific result for adding tech-popup graphics
 
 The 256 WAZADATA definitions have 207 nonzero popup references and 49 zero
 references (IDs 253..301). The 207 references cover all 207 WAZANM00 entries.
@@ -74,13 +74,13 @@ The filenames already do not follow file-ID order:
 | PGWZ0003.BIN | 0x0424 |
 | PGWZ0006.BIN | 0x0427 |
 
-For example, Flower Cannon (skill ID 18 decimal) uses WAZANM00 entry 0x2F,
+For example, Flower Cannon (tech ID 18 decimal) uses WAZANM00 entry 0x2F,
 which references `0x04270003`: PGWZ0006, metadata entry 3. There is no calculation
-of its graphics file ID from the skill ID.
+of its graphics file ID from the tech ID.
 
 A resource-level extension can therefore append a new PGWZ file ID, add an
-appropriately formed WAZANM00 entry (or point the skill at another compatible
-parts container), and set the new skill's explicit `partsEntry`. Existing file
+appropriately formed WAZANM00 entry (or point the tech at another compatible
+parts container), and set the new tech's explicit `partsEntry`. Existing file
 IDs need not shift. WAZADATA has no zero-ID terminator inside its current file
 payload; its lookup scans for one, so future authoring should provide an explicit
 terminator rather than depending on sector padding for an unsuccessful lookup.
@@ -95,7 +95,7 @@ subheader level. Active audio sectors follow the eight-way channel phase (0..7).
 also contain non-audio padding; those sectors need not carry the corresponding
 channel number. The duplicated subheaders agree. The existing contiguous XAP
 run occupies retail LBAs [61915,140523). WAZADATA explicitly selects among all 27 SHOT
-files. Channel sharing is data-driven, not derived from skill ID order.
+files. Channel sharing is data-driven, not derived from tech ID order.
 
 Battle playback computes:
 
@@ -108,7 +108,7 @@ The six-target envelope ends 9600 sectors after the named file's base.
 
 A static check using normal target-mode capacities identifies ten definitions
 whose possible selected window exceeds their named SHOT file's extent:
-7, 33, 58, 74, 80, 104, 132, 210, 220 and 221 (decimal IDs). For example, skill
+7, 33, 58, 74, 80, 104, 132, 210, 220 and 221 (decimal IDs). For example, tech
 33's three-target path selects [2850,3960) relative to SHOT0000, although that
 file has only 1352 sectors. This is a source/data finding, not a runtime
 confirmation of intended audio or of every reachable battle path.
@@ -122,7 +122,7 @@ file-ID manifest. Movies have their own playback path and need separate checks.
 
 Sources: [xaplay.c](../src/stag3000/xaplay.c),
 [battlescript.c](../src/stag3000/battlescript.c),
-[skilleffect.c](../src/stag3000/skilleffect.c),
+[techeffect.c](../src/stag3000/techeffect.c),
 [itemeffect.c](../src/stag3000/itemeffect.c). The model viewer and STAG3500 have
 related XA implementations; the above window audit is centered on STAG3000.
 

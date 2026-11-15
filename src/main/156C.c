@@ -8,7 +8,7 @@
 
 /* Main's own task descriptors (defined by their modules) and the overlays' rows. */
 extern TaskDesc Text_PortraitDesc, Gfx_TexSlotDesc, Menu_NameEntryDesc, Sys_GameModeDesc, Menu_TopMenuDesc, Menu_SubMenuDesc;
-extern TaskDesc Menu_StatusDesc, Menu_ItemUseDesc, Menu_ItemDesc, Menu_DigiListDesc, Menu_DigiStatusDesc, Menu_SkillListDesc;
+extern TaskDesc Menu_StatusDesc, Menu_ItemUseDesc, Menu_ItemDesc, Menu_DigiListDesc, Menu_DigiStatusDesc, Menu_TechListDesc;
 extern TaskDesc Task_SpawnListDesc, Text_WinFrameDesc, Text_BoxDesc, Gfx_ShadowDesc, Fx_ModelDesc;
 extern TaskDesc *Stg00_TaskDescs[], *Stg10_TaskDescs[], *Stg11_TaskDescs[], *Stg20_TaskDescs[];
 extern TaskDesc *Stg30_TaskDescs[], *Stg35_TaskDescs[], *Stg40_TaskDescs[];
@@ -19,7 +19,7 @@ int D_80040CF0 = 0;
 TaskDesc *Task_MainDescs[] = {
     0, &Sys_GameModeDesc, 0, &Task_SpawnListDesc, &Text_WinFrameDesc, &Text_PortraitDesc, &Gfx_ShadowDesc, &Fx_ModelDesc,
     0, &Text_BoxDesc, &Gfx_TexSlotDesc, &Menu_TopMenuDesc, &Menu_SubMenuDesc, &Menu_StatusDesc, &Menu_ItemUseDesc, &Menu_ItemDesc,
-    &Menu_DigiListDesc, &Menu_DigiStatusDesc, &Menu_SkillListDesc, &Menu_DigiStatusDesc, &Menu_DigiStatusDesc, &Menu_DigiStatusDesc, &Menu_NameEntryDesc,
+    &Menu_DigiListDesc, &Menu_DigiStatusDesc, &Menu_TechListDesc, &Menu_DigiStatusDesc, &Menu_DigiStatusDesc, &Menu_DigiStatusDesc, &Menu_NameEntryDesc,
 };
 /* Task ids are (row << 8) | index; row 0 is main, rows 1-7 the overlay that is loaded. */
 TaskDesc **Task_DescTable[] = {

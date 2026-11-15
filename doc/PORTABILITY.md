@@ -185,7 +185,7 @@ Matching fixes:
   directly with its pointer parameters. Menu cursor APIs accept `short *` instead
   of addresses carried as integers or a casted function call.
 - Text descriptors and cursor copies use shared types and `memcpy` where needed.
-- The lab-skill coordinate table is one 14-entry array. The old access to entries
+- The lab-tech coordinate table is one 14-entry array. The old access to entries
   8–11 of a four-entry array actually reached the following text-position table.
   The corrected declaration names the entire table and preserves those bytes.
 
@@ -318,7 +318,7 @@ Validation artifacts: `.cache/interrupt-state-matching.log`,
 
 ## Menu array and grid interface pass
 
-Corrected contiguous handle arrays in the skill list, submenu, Digimon-status,
+Corrected contiguous handle arrays in the tech list, submenu, Digimon-status,
 top, item and item-use menus. Text helpers no longer walk adjacent scalar fields
 or padding through an undersized array. See [STRUCT_LAYOUT.md](STRUCT_LAYOUT.md#menu-handle-arrays-and-grid-layouts).
 

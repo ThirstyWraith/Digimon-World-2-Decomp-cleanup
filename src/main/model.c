@@ -17,7 +17,7 @@
 #include "main/itemmenu.h"
 #include "main/digilist.h"
 #include "main/digistatus.h"
-#include "main/skilllist.h"
+#include "main/techlist.h"
 #include "main/spawnlist.h"
 #include "main/winframe.h"
 #include "main/sound.h"
@@ -33,7 +33,7 @@
 #include "main/flagtable.h"
 #include "main/digidata.h"
 #include "main/shadow.h"
-#include "main/skill.h"
+#include "main/tech.h"
 #include "main/anim.h"
 
 ActorModel *Gfx_AttachModel(Actor *a0, int id) {

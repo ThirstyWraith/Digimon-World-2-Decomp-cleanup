@@ -102,7 +102,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
         switch (a->stateLevel3) {
         case 0:
         default:
-            Stg20_MenuState.skillRosterIndex = Stg20_MenuState.pickedIndex;
+            Stg20_MenuState.techRosterIndex = Stg20_MenuState.pickedIndex;
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
@@ -184,7 +184,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
         switch (a->stateLevel3) {
         case 0:
         default:
-            Stg20_MenuState.skillRosterIndex = Stg20_MenuState.pickedIndex;
+            Stg20_MenuState.techRosterIndex = Stg20_MenuState.pickedIndex;
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
@@ -275,7 +275,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             }
             p = &Save_GameState.elems[Stg20_MenuState.dnaParent0];
             q = &Save_GameState.elems[Stg20_MenuState.dnaParent1];
-            t = Digi_GetRank(Stg20_MenuState.evoTargetId);
+            t = Digi_GetEvoLvl(Stg20_MenuState.evoTargetId);
             w->busy = 0;
             Snd_PlayById(0x101, 1);
             Mem_Zero(&nd, sizeof(DigiRosterEntry));
@@ -378,31 +378,31 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             best = 0;
             bestv = 0;
             for (i = 0; i < 12; i++) {
-                if (p->skills[i] != 0 && t >= Skill_GetRank(p->skills[i])) {
-                    v = Skill_GetPower(p->skills[i]);
+                if (p->techs[i] != 0 && t >= Tech_GetEvoLvl(p->techs[i])) {
+                    v = Tech_GetPower(p->techs[i]);
                     if (bestv < v) {
                         bestv = v;
-                        best = p->skills[i];
+                        best = p->techs[i];
                     }
                 }
-                if (q->skills[i] != 0 && t >= Skill_GetRank(q->skills[i])) {
-                    v = Skill_GetPower(q->skills[i]);
+                if (q->techs[i] != 0 && t >= Tech_GetEvoLvl(q->techs[i])) {
+                    v = Tech_GetPower(q->techs[i]);
                     if (bestv < v) {
                         bestv = v;
-                        best = q->skills[i];
+                        best = q->techs[i];
                     }
                 }
             }
-            nd.skills[0] = Digi_GetLearnedSkill(nd.digiId);
-            if (best != 0 && nd.skills[0] != best) {
-                nd.skills[1] = best;
+            nd.techs[0] = Digi_GetLearnedTech(nd.digiId);
+            if (best != 0 && nd.techs[0] != best) {
+                nd.techs[1] = best;
             }
             for (j = 0, n = 0; j < 12; j++) {
-                if (p->skills[j] != nd.skills[0] && p->skills[j] != nd.skills[1]) {
-                    nd.learnableSkills[n++] = p->skills[j];
+                if (p->techs[j] != nd.techs[0] && p->techs[j] != nd.techs[1]) {
+                    nd.learnableTechs[n++] = p->techs[j];
                 }
-                if (q->skills[j] != nd.skills[0] && q->skills[j] != nd.skills[1]) {
-                    nd.learnableSkills[n++] = q->skills[j];
+                if (q->techs[j] != nd.techs[0] && q->techs[j] != nd.techs[1]) {
+                    nd.learnableTechs[n++] = q->techs[j];
                 }
             }
             nd.parents[0] = p->digiId;
@@ -474,7 +474,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
         switch (a->stateLevel3) {
         case 0:
         default:
-            Stg20_MenuState.skillRosterIndex = Stg20_MenuState.pickedIndex;
+            Stg20_MenuState.techRosterIndex = Stg20_MenuState.pickedIndex;
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
@@ -566,7 +566,7 @@ void Stg20_LabDigivolve(Actor *a) {
         switch (a->stateLevel3) {
         case 0:
         default:
-            Stg20_MenuState.skillRosterIndex = Stg20_MenuState.pickedIndex;
+            Stg20_MenuState.techRosterIndex = Stg20_MenuState.pickedIndex;
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:
@@ -663,7 +663,7 @@ void Stg20_LabDigivolve(Actor *a) {
                 }
                 e->maxMp = v;
                 e->mp = v;
-                e->pendingSkill = Digi_GetLearnedSkill(e->digiId);
+                e->pendingTech = Digi_GetLearnedTech(e->digiId);
                 Task_NextState2(a);
             }
             break;
@@ -701,7 +701,7 @@ void Stg20_LabDigivolve(Actor *a) {
         switch (a->stateLevel3) {
         case 0:
         default:
-            Stg20_MenuState.skillRosterIndex = Stg20_MenuState.pickedIndex;
+            Stg20_MenuState.techRosterIndex = Stg20_MenuState.pickedIndex;
             Task_Create(0x310, &slot[3], 0);
             Task_NextState3(a);
         case 1:

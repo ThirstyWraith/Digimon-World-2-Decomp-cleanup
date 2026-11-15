@@ -11,11 +11,11 @@
         build/USA/src/stag3000/commandinput.c.o(.rodata);
         build/USA/src/stag3000/commandmenu.c.o(.rodata);
         build/USA/src/stag3000/itemmenu.c.o(.rodata);
-        build/USA/src/stag3000/skillmenu.c.o(.rodata);
+        build/USA/src/stag3000/techmenu.c.o(.rodata);
         build/USA/src/stag3000/targetselect.c.o(.rodata);
         build/USA/src/stag3000/battle.c.o(.rodata);
         build/USA/src/stag3000/turn.c.o(.rodata);
-        build/USA/src/stag3000/skilleffect.c.o(.rodata);
+        build/USA/src/stag3000/techeffect.c.o(.rodata);
         build/USA/src/stag3000/battlescript.c.o(.rodata);
         build/USA/src/stag3000/itemeffect.c.o(.rodata);
         build/USA/src/stag3000/battlestate.c.o(.rodata);
@@ -27,7 +27,7 @@
         build/USA/src/stag3000/camera.c.o(.rodata);
         build/USA/src/stag3000/fighterhud.c.o(.rodata);
         build/USA/src/stag3000/result.c.o(.rodata);
-        build/USA/src/stag3000/skilllearn.c.o(.rodata);
+        build/USA/src/stag3000/techlearn.c.o(.rodata);
         build/USA/src/stag3000/joinprompt.c.o(.rodata);
         . = ALIGN(., 4);
         stag3000_RODATA_END = .;
@@ -39,11 +39,11 @@
         build/USA/src/stag3000/commandinput.c.o(.text);
         build/USA/src/stag3000/commandmenu.c.o(.text);
         build/USA/src/stag3000/itemmenu.c.o(.text);
-        build/USA/src/stag3000/skillmenu.c.o(.text);
+        build/USA/src/stag3000/techmenu.c.o(.text);
         build/USA/src/stag3000/targetselect.c.o(.text);
         build/USA/src/stag3000/battle.c.o(.text);
         build/USA/src/stag3000/turn.c.o(.text);
-        build/USA/src/stag3000/skilleffect.c.o(.text);
+        build/USA/src/stag3000/techeffect.c.o(.text);
         build/USA/src/stag3000/battlescript.c.o(.text);
         build/USA/src/stag3000/itemeffect.c.o(.text);
         build/USA/src/stag3000/battlestate.c.o(.text);
@@ -55,7 +55,7 @@
         build/USA/src/stag3000/camera.c.o(.text);
         build/USA/src/stag3000/fighterhud.c.o(.text);
         build/USA/src/stag3000/result.c.o(.text);
-        build/USA/src/stag3000/skilllearn.c.o(.text);
+        build/USA/src/stag3000/techlearn.c.o(.text);
         build/USA/src/stag3000/joinprompt.c.o(.text);
         . = ALIGN(., 4);
         stag3000_TEXT_END = .;
@@ -67,11 +67,11 @@
         build/USA/src/stag3000/commandinput.c.o(.data);
         build/USA/src/stag3000/commandmenu.c.o(.data);
         build/USA/src/stag3000/itemmenu.c.o(.data);
-        build/USA/src/stag3000/skillmenu.c.o(.data);
+        build/USA/src/stag3000/techmenu.c.o(.data);
         build/USA/src/stag3000/targetselect.c.o(.data);
         build/USA/src/stag3000/battle.c.o(.data);
         build/USA/src/stag3000/turn.c.o(.data);
-        build/USA/src/stag3000/skilleffect.c.o(.data);
+        build/USA/src/stag3000/techeffect.c.o(.data);
         build/USA/src/stag3000/battlescript.c.o(.data);
         build/USA/src/stag3000/itemeffect.c.o(.data);
         build/USA/src/stag3000/battlestate.c.o(.data);
@@ -83,7 +83,7 @@
         build/USA/src/stag3000/camera.c.o(.data);
         build/USA/src/stag3000/fighterhud.c.o(.data);
         build/USA/src/stag3000/result.c.o(.data);
-        build/USA/src/stag3000/skilllearn.c.o(.data);
+        build/USA/src/stag3000/techlearn.c.o(.data);
         build/USA/src/stag3000/joinprompt.c.o(.data);
         . = ALIGN(., 4);
         stag3000_DATA_END = .;

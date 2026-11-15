@@ -40,7 +40,7 @@ void Stg30_FighterInit(Actor *a0, int argument) {
     w->startDowned = args[2];
 }
 
-void Stg30_SpawnSkillCastFx(Actor *a0, int k) {
+void Stg30_SpawnTechCastFx(Actor *a0, int k) {
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
     FxModelWork args;
     Actor **slots;
@@ -51,7 +51,7 @@ void Stg30_SpawnSkillCastFx(Actor *a0, int k) {
     int i;
 
     slots = a0->children;
-    Skill_GetFxSet(w->skillId, 0, a, b);
+    Tech_GetFxSet(w->techId, 0, a, b);
     Digi_GetCastFxOffsets(a0->digiId, rows);
     r = &rows[k];
     for (i = 0; i < 3; i++) {
@@ -85,7 +85,7 @@ void Stg30_SpawnSkillCastFx(Actor *a0, int k) {
     }
 }
 
-void Stg30_SpawnSkillHitFx(Actor *a0) {
+void Stg30_SpawnTechHitFx(Actor *a0) {
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
     FxModelWork args;
     Actor **slots;
@@ -94,7 +94,7 @@ void Stg30_SpawnSkillHitFx(Actor *a0) {
     int i;
 
     slots = a0->children;
-    Skill_GetFxSet(w->skillId, 1, a, b);
+    Tech_GetFxSet(w->techId, 1, a, b);
     for (i = 0; i < 3; i++) {
         if (a[i] != 0) {
             args.modelFile = a[i];
@@ -271,8 +271,8 @@ void Stg30_FighterTask(Actor *arg0) {
             switch (arg0->stateLevel2) {
             case 0:
             default:
-                w->skillId = arg0->stateLevel4;
-                Stg30_SpawnSkillHitFx(arg0);
+                w->techId = arg0->stateLevel4;
+                Stg30_SpawnTechHitFx(arg0);
                 arg0->elapsed = 0;
                 Task_NextState2(arg0);
                 break;
@@ -301,8 +301,8 @@ void Stg30_FighterTask(Actor *arg0) {
             switch (arg0->stateLevel2) {
             case 0:
             default:
-                w->skillId = arg0->stateLevel4;
-                Stg30_SpawnSkillHitFx(arg0);
+                w->techId = arg0->stateLevel4;
+                Stg30_SpawnTechHitFx(arg0);
                 if (w->anim == 0) {
                     Task_SetState0(arg0, 1);
                     break;
@@ -318,9 +318,9 @@ void Stg30_FighterTask(Actor *arg0) {
             }
             break;
         case 1:
-            w->skillId = arg0->stateLevel4;
-            k = Skill_GetCastAnim(w->skillId);
-            Stg30_SpawnSkillCastFx(arg0, k);
+            w->techId = arg0->stateLevel4;
+            k = Tech_GetCastAnim(w->techId);
+            Stg30_SpawnTechCastFx(arg0, k);
             switch (k) {
             case 0:
             default:
@@ -343,8 +343,8 @@ void Stg30_FighterTask(Actor *arg0) {
             switch (arg0->stateLevel2) {
             case 0:
             default:
-                w->skillId = arg0->stateLevel4;
-                Stg30_SpawnSkillHitFx(arg0);
+                w->techId = arg0->stateLevel4;
+                Stg30_SpawnTechHitFx(arg0);
                 Stg30_FighterSetAnim(arg0, 0xA);
                 Task_NextState2(arg0);
                 break;
@@ -360,8 +360,8 @@ void Stg30_FighterTask(Actor *arg0) {
             switch (arg0->stateLevel2) {
             case 0:
             default:
-                w->skillId = arg0->stateLevel4;
-                Stg30_SpawnSkillHitFx(arg0);
+                w->techId = arg0->stateLevel4;
+                Stg30_SpawnTechHitFx(arg0);
                 Task_NextState2(arg0);
             case 1:
                 Stg30_HitReactUpdate(arg0, arg0->stateLevel1 - 4);
@@ -369,8 +369,8 @@ void Stg30_FighterTask(Actor *arg0) {
             }
             break;
         case 13:
-            w->skillId = arg0->stateLevel4;
-            Stg30_SpawnSkillHitFx(arg0);
+            w->techId = arg0->stateLevel4;
+            Stg30_SpawnTechHitFx(arg0);
             if (arg0->model->animId != 0) {
                 Stg30_FighterSetAnim(arg0, 0);
             }

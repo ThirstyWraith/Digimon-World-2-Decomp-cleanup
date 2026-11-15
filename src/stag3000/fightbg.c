@@ -13,7 +13,7 @@ void Stg30_FightBgUpdate(Actor *a0) {
         if (Stg30_Battle.fromCity != 0) {
             a0->digiId = Stg30_SpecialFightBgModel;
         } else {
-            a0->digiId = Stg30_FightBgModels[Stg30_FightBgByFloorElem[Dung_State.floorSpecialty]];
+            a0->digiId = Stg30_FightBgModels[Stg30_FightBgByFloorElem[Dung_State.floorElement]];
         }
         Actor_InitTransform(a0, Gfx_ZeroVector, 0);
         Gfx_AttachModel(a0, a0->digiId)->otIndex = 5;

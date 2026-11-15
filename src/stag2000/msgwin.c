@@ -80,13 +80,13 @@ void Stg20_MsgWinClear(void) {
     }
 }
 
-void Stg20_MsgWinShowSkillDesc(int id) {
+void Stg20_MsgWinShowTechDesc(int id) {
     Actor *e = Task_FindFirst(0x30D, -1, -1);
 
     if (e != NULL) {
         Stg20MsgWinWork *w = (Stg20MsgWinWork *)e->work;
 
-        w->msgText = Skill_GetDescText(id);
+        w->msgText = Tech_GetDescText(id);
         w->msgPending = 1;
     }
 }

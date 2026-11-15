@@ -1,7 +1,7 @@
 #include "common.h"
 #include "file_ids.h"
 #include "main/game.h"
-#include "main/skilllist.h"
+#include "main/techlist.h"
 #include "main/task.h"
 #include "main/cdpreload.h"
 #include "main/portrait.h"
@@ -14,24 +14,24 @@
 #include "main/status.h"
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
-#include "main/skill.h"
+#include "main/tech.h"
 #include "main/parts.h"
 
 /* Small data this file defines (.sdata). Retail reaches it with %gp_rel here. */
-Halves Menu_SkillMsgPos = { 0x10, 0xBA };
+Halves Menu_TechMsgPos = { 0x10, 0xBA };
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Menu_SkillListInit(Actor *arg0, int argument);
-void Menu_SkillListTask(Actor *a0);
-void Menu_SkillListDraw(Actor *actor);
+void Menu_TechListInit(Actor *arg0, int argument);
+void Menu_TechListTask(Actor *a0);
+void Menu_TechListDraw(Actor *actor);
 
-u_short Menu_SkillPaneMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
-TaskDesc Menu_SkillListDesc = {
-    Menu_SkillListInit, Menu_SkillListTask, Task_DefaultDestroy, Menu_SkillListDraw, 0x128, 4,
+u_short Menu_TechPaneMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
+TaskDesc Menu_TechListDesc = {
+    Menu_TechListInit, Menu_TechListTask, Task_DefaultDestroy, Menu_TechListDraw, 0x128, 4,
 };
 
-void Menu_SkillListBuildTabs(a)
-MenuSkillListWork *a;
+void Menu_TechListBuildTabs(a)
+MenuTechListWork *a;
 {
     u_char *tbl;
     int i;
@@ -48,7 +48,7 @@ MenuSkillListWork *a;
     for (i = 0; i < 0xC; i++) {
         q = tbl + i;
         if (q[0x22] == 0) continue;
-        r = Skill_GetType(q[0x22]);
+        r = Tech_GetType(q[0x22]);
         c = a->records[r].count;
         a->records[r].arr[c] = q[0x22];
         a->records[r].count = (u_short)a->records[r].count + 1;
@@ -63,7 +63,7 @@ MenuSkillListWork *a;
     }
 }
 
-void Menu_SkillListOpenNames(MenuSkillListWork *w, int arg1)
+void Menu_TechListOpenNames(MenuTechListWork *w, int arg1)
 {
   int new_var;
   TextDesc st;
@@ -112,7 +112,7 @@ void Menu_SkillListOpenNames(MenuSkillListWork *w, int arg1)
       }
       new_var = 11;
       st.color = f;
-      st.text = Skill_GetNameText(w->records[ch].arr[j + i]);
+      st.text = Tech_GetNameText(w->records[ch].arr[j + i]);
       m = j + 6;
       Text_OpenDesc(&w->textBoxes[(ch * 3) + m], &st);
       st.pos.hi += new_var;
@@ -123,13 +123,13 @@ void Menu_SkillListOpenNames(MenuSkillListWork *w, int arg1)
 
 }
 
-void Menu_SkillListInit(Actor *arg0, int argument) {
+void Menu_TechListInit(Actor *arg0, int argument) {
     short arg1 = (short)argument;
-    ((MenuSkillListWork *)arg0->work)->mode = arg1;
+    ((MenuTechListWork *)arg0->work)->mode = arg1;
 }
 
-void Menu_SkillListTask(Actor *a0) {
-    MenuSkillListWork *w = (MenuSkillListWork *)a0->work;
+void Menu_TechListTask(Actor *a0) {
+    MenuTechListWork *w = (MenuTechListWork *)a0->work;
     Halves h;
     TextDesc st;
     int i;
@@ -143,7 +143,7 @@ void Menu_SkillListTask(Actor *a0) {
     case 0:
     default:
         w->selRecord = Menu_Ctx->selRecord;
-        Menu_SkillListBuildTabs(w);
+        Menu_TechListBuildTabs(w);
         w->activePane = 0;
         Mem_FillWordsNeg1(w->textBoxes, 0x15);
         Task_NextState0(a0);
@@ -156,7 +156,7 @@ void Menu_SkillListTask(Actor *a0) {
                 break;
             }
             Text_PrintIdList(w->textBoxes, Cd_GetFileEntrySubPtr(0x5130024, 0), 1);
-            Menu_SkillListOpenNames(w, 1);
+            Menu_TechListOpenNames(w, 1);
             h.lo = 0x13;
             h.hi = 0x32;
             Text_OpenPacked(&w->textBoxes[20], (int)&w->selRecord[0x4C], 1, h);
@@ -169,14 +169,14 @@ void Menu_SkillListTask(Actor *a0) {
             Text_Close(&w->textBoxes[19]);
             if (k < w->records[i].count) {
                 id = w->records[i].arr[w->cursors[i].values[1]];
-                st.pos = Menu_SkillMsgPos;
+                st.pos = Menu_TechMsgPos;
                 st.packedStyle = 0x80;
                 st.color = 0;
-                st.text = Skill_GetDescText(id);
+                st.text = Tech_GetDescText(id);
                 Text_OpenDesc(&w->textBoxes[18], &st);
                 st.pos.hi = 0xCA;
                 st.text = (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x150));
-                Text_FormatNumber(w->numBuf, Skill_GetMpCost(id), -4);
+                Text_FormatNumber(w->numBuf, Tech_GetMpCost(id), -4);
                 st.strArg0 = (int)w->numBuf;
                 Text_OpenDesc(&w->textBoxes[19], &st);
             }
@@ -193,13 +193,13 @@ void Menu_SkillListTask(Actor *a0) {
                 }
                 w->activePane = n & 3;
                 Snd_PlayById(0xD, 0);
-                Menu_SkillListOpenNames(w, 0);
+                Menu_TechListOpenNames(w, 0);
                 Task_SetState1(a0, 1);
             } else {
                 j = w->activePane;
                 if (Menu_MoveGridCursorP1(w->cursors[j].values, w->grids[j].gridSize) != 0) {
                     Menu_ScrollToShow(&w->scroll[j], w->cursors[j].values[1], 3);
-                    Menu_SkillListOpenNames(w, 0);
+                    Menu_TechListOpenNames(w, 0);
                     Snd_PlayById(0xD, 0);
                     Task_SetState1(a0, 1);
                 } else if (Pad_State[0].triangle > 0 || Pad_State[0].circle > 0) {
@@ -233,8 +233,8 @@ void Menu_SkillListTask(Actor *a0) {
     }
 }
 
-void Menu_SkillListDraw(Actor *actor) {
-    MenuSkillListWork *w = (MenuSkillListWork *)actor->work;
+void Menu_TechListDraw(Actor *actor) {
+    MenuTechListWork *w = (MenuTechListWork *)actor->work;
     int *p;
     int *list;
     void *obj;
@@ -254,7 +254,7 @@ void Menu_SkillListDraw(Actor *actor) {
         switch (i) {
         case 0:
             k = w->activePane;
-            v = Menu_SkillPaneMasks[k];
+            v = Menu_TechPaneMasks[k];
             if (w->records[k].count != 0) {
                 tmp = w->cursors[k];
                 tmp.values[1] = w->cursors[k].values[1] - w->scroll[k];
