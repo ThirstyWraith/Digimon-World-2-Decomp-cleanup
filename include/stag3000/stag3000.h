@@ -630,16 +630,6 @@ extern Stg30Battle Stg30_Battle;
 extern int Stg30_CamShotVariant; /* random camera variant (0..3) */
 
 typedef enum {
-    ELEMENT_WATER    = 0,
-    ELEMENT_FIRE     = 1,
-    ELEMENT_NATURE   = 2,
-    ELEMENT_MACHINE  = 3,
-    ELEMENT_DARKNESS = 4,
-    ELEMENT_NONE     = 5,
-    ELEMENT_RANDOM   = 6
-} Element;
-
-typedef enum {
     TILE_WATER = 2,
     TILE_FIRE  = 3,
     TILE_GREEN = 4,

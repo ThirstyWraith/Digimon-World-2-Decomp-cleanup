@@ -95,7 +95,7 @@ int Tech_GetPower(int id) {
 int Tech_GetElement(int id) {
     u_short v = Tech_FindById(id)->element;
 
-    if (v == 6) {
+    if (v == ELEMENT_RANDOM) {
         return Rand_Next() % 5;
     }
     return v;

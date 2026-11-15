@@ -26,4 +26,14 @@ typedef enum {
     DIGIMON_TYPE_VIRUS=2
 } DigimonType;
 
+typedef enum {
+    ELEMENT_WATER    = 0,
+    ELEMENT_FIRE     = 1,
+    ELEMENT_NATURE   = 2,
+    ELEMENT_MACHINE  = 3,
+    ELEMENT_DARKNESS = 4,
+    ELEMENT_NONE     = 5,
+    ELEMENT_RANDOM   = 6
+} Element;
+
 #endif /* COMMON_H */
