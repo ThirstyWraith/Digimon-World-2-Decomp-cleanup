@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tech.h"
 #include "stag3000/stag3000.h"
 #include "stag3000/techeffect.h"
 
@@ -641,19 +642,19 @@ int Stg30_TechHitCheck(int idx, short *tgt, int n, int id) {
     attackerSpeed = Stg30_Battle.digis[idx].speed;
     min = 0x270F;
     if ((Stg30_Battle.isBossFight != 0) && (idx < 3)) {
-        if (id == 0xA8) {
+        if (id == TECH_MP_DESTROYER) {
             return 0;
         }
-        if (id == 0x3A) {
+        if (id == TECH_OCEAN_LOVE) {
             return 0;
         }
-        if (id == 0x49) {
+        if (id == TECH_CONCERT_CRUSH) {
             return 0;
         }
-        if (id == 0x73) {
+        if (id == TECH_PRETTY_ATTACK) {
             return 0;
         }
-        if (id == 0xA3) {
+        if (id == TECH_GIGA_SCISSOR_CLAW) {
             return 0;
         }
     }
@@ -870,9 +871,9 @@ void Stg30_BuildTechScript(int idx) {
                 }
             }
         }
-        if (id == 0xF1 || id == 0xF4) {
+        if (id == TECH_FANTASMIC_BOMB || id == TECH_FANTASMIC_RAY) {
             Stg30_Battle.statusMsg = 0x11E;
-        } else if (id == 0xDD) {
+        } else if (id == TECH_BLIND_ATTACK) {
             Stg30_Battle.statusMsg = 0x202;
         }
         for (i = 0; i < num; i++) {
@@ -1002,9 +1003,9 @@ void Stg30_BuildTechScript(int idx) {
         *mp = 0;
     }
     do {
-        if (id == 0x4D || id == 0xFB) {
+        if (id == TECH_SHADOW_SCYTHE || id == TECH_SHADOW_SCYTHE_0MP) {
             if (Stg30_Battle.digis[targets[0]].hp == 0) {
-                Stg30_Battle.turns[idx].techId = 0xFB;
+                Stg30_Battle.turns[idx].techId = TECH_SHADOW_SCYTHE_0MP;
                 if (idx < 3) {
                     Stg30_Battle.turns[idx].target = Stg30_PickTarget(0x4D, 1, idx);
                 } else {
@@ -1016,7 +1017,7 @@ void Stg30_BuildTechScript(int idx) {
                 break;
             }
         }
-        if (id == 0x68 && Tech_GetMpCost(0x68) <= Stg30_Battle.digis[idx].mp) {
+        if (id == TECH_GIGA_CANNON && Tech_GetMpCost(TECH_GIGA_CANNON) <= Stg30_Battle.digis[idx].mp) {
             if (idx < 3) {
                 Stg30_Battle.turns[idx].target = Stg30_PickTarget(0x4D, 1, idx);
             } else {
@@ -1027,12 +1028,12 @@ void Stg30_BuildTechScript(int idx) {
             }
             break;
         }
-        if (id == 0xDC) {
+        if (id == TECH_CHAOS_CANNON) {
             if (Stg30_RepeatTechCount == 0) {
                 Stg30_RepeatTechCount = Rand_Next() % 3 + 1;
             }
             if (--Stg30_RepeatTechCount != 0) {
-                if (Tech_GetMpCost(0xDC) <= Stg30_Battle.digis[idx].mp) {
+                if (Tech_GetMpCost(TECH_CHAOS_CANNON) <= Stg30_Battle.digis[idx].mp) {
                     if (idx < 3) {
                         Stg30_Battle.turns[idx].target = Stg30_PickTarget(0x4D, 1, idx);
                     } else {
