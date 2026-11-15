@@ -660,7 +660,7 @@ int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
     if ((n == 1) && (Stg30_Battle.statusFlags[tgt[0]] & STATUS_UNTARGETABLE)) {
         return 0;
     }
-    if (func_8001F0E4(id) & 4) {
+    if (func_8001F0E4(id) & COUNTER_FAIL_UNTRIGGERED) {
         return Stg30_Battle.turns[idx].turnType == TURN_COUNTER_ATTACK;
     }
     if (Stg30_Battle.preventFlags[idx] & 0x10) {
@@ -689,7 +689,7 @@ int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
     }
 
     t = func_8001F0E4(id);
-    if (t & 8) {
+    if (t & FAST_PRIORITY_MOVE) {
         attackerSpeed *= 10;
     }
     chance = min << 7;
@@ -992,7 +992,7 @@ void Stg30_BuildSkillScript(int idx) {
         }
     }
     cost = Skill_GetMpCost(id);
-    if (rec->turnType == TURN_COUNTER_ATTACK && (func_8001F0E4(id) & 0x1000)) {
+    if (rec->turnType == TURN_COUNTER_ATTACK && (func_8001F0E4(id) & COUNTER_MP_PAYBACK)) {
         mp = &Stg30_Battle.digis[targets[0]].mp;
     } else {
         mp = &Stg30_Battle.digis[idx].mp;

@@ -640,11 +640,11 @@ typedef enum {
 } Element;
 
 typedef enum {
-    TILE_WATER=2,
-    TILE_FIRE=3,
-    TILE_GREEN=4,
-    TILE_GOLD=5,
-    TILE_BLACK=6
+    TILE_WATER = 2,
+    TILE_FIRE  = 3,
+    TILE_GREEN = 4,
+    TILE_GOLD  = 5,
+    TILE_BLACK = 6
 } FloorTile;
 
 typedef enum {
@@ -655,23 +655,23 @@ typedef enum {
 } ApplyTechPreventFlags;
 
 typedef enum {
-    CANT_RECOVER_HP        = 1 << 1,
-    CANT_RECOVER_STATUS    = 1 << 2,
-    INVINCIBLE_THIS_TURN   = 1 << 3
+    CANT_RECOVER_HP      = 1 << 1,
+    CANT_RECOVER_STATUS  = 1 << 2,
+    INVINCIBLE_THIS_TURN = 1 << 3
 } TechPreventFlagsStatus;
 
 typedef enum {
-    ATTACK_DEBUFF   = 1 << 0,
-    ATTACK_BUFF     = 1 << 1,
-    DEFENSE_DEBUFF  = 1 << 2,
-    DEFENSE_BUFF    = 1 << 3,
-    SPEED_DEBUFF    = 1 << 4,
-    SPEED_BUFF      = 1 << 5,
-    REMOVE_DEBUFFS  = 1 << 8,
-    REMOVE_BUFFS    = 1 << 9,
-    VACCINE_DEBUFF  = 1 << 10,
-    VIRUS_DEBUFF    = 1 << 11,
-    DATA_DEBUFF     = 1 << 12
+    ATTACK_DEBUFF  = 1 << 0,
+    ATTACK_BUFF    = 1 << 1,
+    DEFENSE_DEBUFF = 1 << 2,
+    DEFENSE_BUFF   = 1 << 3,
+    SPEED_DEBUFF   = 1 << 4,
+    SPEED_BUFF     = 1 << 5,
+    REMOVE_DEBUFFS = 1 << 8,
+    REMOVE_BUFFS   = 1 << 9,
+    VACCINE_DEBUFF = 1 << 10,
+    VIRUS_DEBUFF   = 1 << 11,
+    DATA_DEBUFF    = 1 << 12
 } TechBuffFlags;
 
 
@@ -731,6 +731,8 @@ typedef enum  {
 typedef enum {
     DMG_150_PERCENT_RETURNED                   = 1 << 0,
     HEAL_TARGET_IF_DISADVANTAGE                = 1 << 1,
+    COUNTER_FAIL_UNTRIGGERED                   = 1 << 2,
+    FAST_PRIORITY_MOVE                         = 1 << 3,
     PWR_BUILDUP_PER_USE                        = 1 << 4,
     DMG_150_PERC_IF_COUNTER                    = 1 << 5,
     DMG_150_PERC_IF_SELF_POISONED              = 1 << 6,
@@ -740,6 +742,7 @@ typedef enum {
     DMG_150_PERC_IF_TARGET_COUNTERS_INTERRUPTS = 1 << 9,
     UNKNOWNFLAG1                               = 1 << 10,
     ABSORB_HP_FROM_DMG                         = 1 << 11,
+    COUNTER_MP_PAYBACK                         = 1 << 12,
     STEAL_UP_TO_100MP                          = 1 << 13,
     ABSORB_TARGET_TECH_MP                      = 1 << 14
 } TechUnk1Flags;
@@ -756,24 +759,24 @@ typedef enum {
 
 typedef enum {
     DISADVANTAGE = -1,
-    NEUTRAL = 0,
-    ADVANTAGE = 1
+    NEUTRAL      = 0,
+    ADVANTAGE    = 1
 } AdvantageState;
 
-typedef enum BattleTurnType {
-    TURN_ATTACK = 1,
+typedef enum {
+    TURN_ATTACK         = 1,
     TURN_COUNTER_ATTACK = 2,
-    TURN_INTERRUPT = 3,
-    TURN_ASSIST = 4,
-    TURN_GUARD = 5
+    TURN_INTERRUPT      = 3,
+    TURN_ASSIST         = 4,
+    TURN_GUARD          = 5
 } BattleTurnType;
 
-typedef enum eEvoStage {
-    ROOKIE=0,
-    CHAMPION=1,
-    ULTIMATE=2,
-    MEGA=3
-} eEvoStage;
+typedef enum {
+    ROOKIE   = 0,
+    CHAMPION = 1,
+    ULTIMATE = 2,
+    MEGA     = 3
+} EvoStage;
 
 
 
