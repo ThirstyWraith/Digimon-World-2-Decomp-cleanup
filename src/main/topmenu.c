@@ -16,11 +16,11 @@
 /* Declarations the original file made before this code. */
 
 /* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
-s32 Menu_TopMenuResult;
+int Menu_TopMenuResult;
 MenuCtx *Menu_Ctx;
 
 /* Task callbacks the descriptors below name (defined further down). */
-void Menu_TopMenuInit(Actor *arg0, s32 argument);
+void Menu_TopMenuInit(Actor *arg0, int argument);
 void Menu_TopMenuTask(Actor *a0);
 void Menu_TopMenuDraw(Actor *actor);
 
@@ -43,7 +43,7 @@ void Text_OpenDesc(void *arg0, TextDesc *arg1) {
     Text_Open(arg0, &local);
 }
 
-void Text_OpenPacked(void *arg0, s32 arg1, u32 arg2, Halves arg3) {
+void Text_OpenPacked(void *arg0, int arg1, u_int arg2, Halves arg3) {
     TextOpenArgs local;
     local.bigFont = (arg2 >> 7) & 1;
     local.text = arg1;
@@ -56,12 +56,12 @@ void Text_OpenPacked(void *arg0, s32 arg1, u32 arg2, Halves arg3) {
     Text_Open(arg0, &local);
 }
 
-s32 Text_PrintIdList(s32 *a0, TextIdListEntry *a1, u32 a2) {
-    s32 n = 0;
+int Text_PrintIdList(int *a0, TextIdListEntry *a1, u_int a2) {
+    int n = 0;
 
     while (a1->key != 0) {
         n++;
-        Text_OpenPacked(a0, (s32)Cd_GetFileEntry((a1->key & 0xFFF) | 0x1FD0000),
+        Text_OpenPacked(a0, (int)Cd_GetFileEntry((a1->key & 0xFFF) | 0x1FD0000),
                       a2 | ((a1->key & 0xF000) >> 10), a1->h);
         a1++;
         a0++;
@@ -69,25 +69,25 @@ s32 Text_PrintIdList(s32 *a0, TextIdListEntry *a1, u32 a2) {
     return n;
 }
 
-void Text_PrintList(s32 *a0, Halves *a1, const void *const *a2, u32 a3) {
+void Text_PrintList(int *a0, Halves *a1, const void *const *a2, u_int a3) {
     while (*a2 != 0) {
-        Text_OpenPacked(a0, (s32)*a2, a3, *a1);
+        Text_OpenPacked(a0, (int)*a2, a3, *a1);
         a2++;
         a1++;
         a0++;
     }
 }
 
-s32 Text_WaitYesNo(s32 box) {
-    s32 result = Text_IsFinished(box);
+int Text_WaitYesNo(int box) {
+    int result = Text_IsFinished(box);
     if (result != 0) {
         result = Flag_Test(0x11) == 0 ? 1 : -1;
     }
     return result;
 }
 
-s32 Math_RampToOne(Actor *arg0, s32 *arg1) {
-    s32 v = *arg1 + 0x333;
+int Math_RampToOne(Actor *arg0, int *arg1) {
+    int v = *arg1 + 0x333;
     *arg1 = v;
     if (v >= 0x1000) {
         *arg1 = 0x1000;
@@ -96,8 +96,8 @@ s32 Math_RampToOne(Actor *arg0, s32 *arg1) {
     return 1;
 }
 
-s32 Math_RampToZero(Actor *arg0, s32 *arg1) {
-    s32 v = *arg1 - 0x333;
+int Math_RampToZero(Actor *arg0, int *arg1) {
+    int v = *arg1 - 0x333;
     *arg1 = v;
     if (v <= 0) {
         *arg1 = 0;
@@ -106,11 +106,11 @@ s32 Math_RampToZero(Actor *arg0, s32 *arg1) {
     return 1;
 }
 
-void Menu_SetPartsGridPos(void *arg0, s32 mask, const s16 *cursor, const MenuGridLayout *grid) {
+void Menu_SetPartsGridPos(void *arg0, int mask, const short *cursor, const MenuGridLayout *grid) {
     GfxPart *p = arg0;
     GfxPart *q = p;
-    s32 x = grid->origin[0] + cursor[0] * grid->cellStep[0];
-    s32 y = grid->origin[1] + cursor[1] * grid->cellStep[1];
+    int x = grid->origin[0] + cursor[0] * grid->cellStep[0];
+    int y = grid->origin[1] + cursor[1] * grid->cellStep[1];
 
     while (p->fileId != 0) {
         if (q->groupMask & mask) {
@@ -122,7 +122,7 @@ void Menu_SetPartsGridPos(void *arg0, s32 mask, const s16 *cursor, const MenuGri
     }
 }
 
-void Gfx_SetPartsPalette(GfxPart *p, s32 mask, s32 v) {
+void Gfx_SetPartsPalette(GfxPart *p, int mask, int v) {
     GfxPart *q = p;
 
     while (p->fileId != 0) {
@@ -134,7 +134,7 @@ void Gfx_SetPartsPalette(GfxPart *p, s32 mask, s32 v) {
     }
 }
 
-void Menu_SetPartsPos(GfxPart *p, s32 mask, u16 *xy) {
+void Menu_SetPartsPos(GfxPart *p, int mask, u_short *xy) {
     GfxPart *q = p;
 
     while (p->fileId != 0) {
@@ -147,9 +147,9 @@ void Menu_SetPartsPos(GfxPart *p, s32 mask, u16 *xy) {
     }
 }
 
-s32 Menu_BlinkOrHideParts(GfxPart *p, s32 mask, s32 n) {
+int Menu_BlinkOrHideParts(GfxPart *p, int mask, int n) {
     GfxPart *q;
-    s32 r = 0;
+    int r = 0;
 
     if (n <= 0) {
         r = mask;
@@ -166,11 +166,11 @@ s32 Menu_BlinkOrHideParts(GfxPart *p, s32 mask, s32 n) {
     return r;
 }
 
-s32 Menu_MoveGridCursor(s16 *a0, s16 *a1, s32 a2) {
-    s16 *p0 = a0;
-    s16 *p1 = a1;
+int Menu_MoveGridCursor(short *a0, short *a1, int a2) {
+    short *p0 = a0;
+    short *p1 = a1;
     S16Pair saved;
-    s32 changed;
+    int changed;
 
     changed = 0;
     memcpy(saved.values, p0, sizeof(saved));
@@ -206,12 +206,12 @@ tail:
     return changed;
 }
 
-s32 Menu_MoveGridCursorP1(s16 *arg0, s16 *arg1) {
+int Menu_MoveGridCursorP1(short *arg0, short *arg1) {
     return Menu_MoveGridCursor(arg0, arg1, 0);
 }
 
-s32 Menu_ScrollToShow(s32 *arg0, s32 arg1, s32 arg2) {
-    s32 old = *arg0;
+int Menu_ScrollToShow(int *arg0, int arg1, int arg2) {
+    int old = *arg0;
 
     if (arg2 - 1 < arg1 - old) {
         *arg0 = arg1 - (arg2 - 1);
@@ -221,25 +221,25 @@ s32 Menu_ScrollToShow(s32 *arg0, s32 arg1, s32 arg2) {
     return *arg0 - old;
 }
 
-s32 Menu_GridIndexColMajor(s16 *arg0, s16 *arg1) {
+int Menu_GridIndexColMajor(short *arg0, short *arg1) {
     return arg1[1] * arg0[0] + arg0[1];
 }
 
-s32 Menu_GridIndexRowMajor(s16 *arg0, s16 *arg1) {
+int Menu_GridIndexRowMajor(short *arg0, short *arg1) {
     return arg1[0] * arg0[1] + arg0[0];
 }
 
-void *Cd_GetFileEntrySubPtr(s32 arg0, s32 arg1) {
-    s32 *p = (s32 *)Cd_GetFileEntry(arg0);
-    s32 r = Cd_GetFileOrNull(arg0 >> 16);
-    return (void *)((u32)p[arg1] + (u32)r);
+void *Cd_GetFileEntrySubPtr(int arg0, int arg1) {
+    int *p = (int *)Cd_GetFileEntry(arg0);
+    int r = Cd_GetFileOrNull(arg0 >> 16);
+    return (void *)((u_int)p[arg1] + (u_int)r);
 }
 
-void Text_FormatNumber(u8 *out, s32 val, s32 width) {
-    u8 buf[8];
-    s32 sign = 0;
-    s32 done = 0;
-    s32 i;
+void Text_FormatNumber(u_char *out, int val, int width) {
+    u_char buf[8];
+    int sign = 0;
+    int done = 0;
+    int i;
 
     if (width < 0) {
         width = -width;
@@ -249,7 +249,7 @@ void Text_FormatNumber(u8 *out, s32 val, s32 width) {
         val = 99999999;
     }
     for (i = 0; i < width; i++) {
-        u8 *p = &buf[i];
+        u_char *p = &buf[i];
         if (!done) {
             *p = val % 10;
         } else {
@@ -267,8 +267,8 @@ void Text_FormatNumber(u8 *out, s32 val, s32 width) {
     *out = 0xFF;
 }
 
-void Menu_TopMenuInit(Actor *arg0, s32 argument) {
-    s16 arg1 = (s16)argument;
+void Menu_TopMenuInit(Actor *arg0, int argument) {
+    short arg1 = (short)argument;
     ((MenuTopWork *)arg0->work)->mode = arg1;
 }
 
@@ -276,9 +276,9 @@ void Menu_TopMenuTask(Actor *a0) {
     MenuTopWork *w = (MenuTopWork *)a0->work;
     Actor **slot = a0->children;
     S16Pair *tbl;
-    s32 v;
-    s32 k;
-    s32 snd;
+    int v;
+    int k;
+    int snd;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -341,7 +341,7 @@ void Menu_TopMenuTask(Actor *a0) {
                 if (k == 5 && (Menu_Ctx->flags & 1)) {
                     k = 6;
                 }
-                if ((u32)(k - 1) < 3 && (Menu_Ctx->flags & 0x10)) {
+                if ((u_int)(k - 1) < 3 && (Menu_Ctx->flags & 0x10)) {
                     snd = 0x10;
                 } else if (k == 4 && !(Menu_Ctx->flags & 2)) {
                     snd = 0x10;
@@ -426,16 +426,16 @@ void Menu_TopMenuTask(Actor *a0) {
 
 void Menu_TopMenuDraw(Actor *actor) {
     MenuTopWork *w = (MenuTopWork *)actor->work;
-    s32 *p;
-    s32 *list;
+    int *p;
+    int *list;
     void *obj;
-    s32 i;
+    int i;
     GfxPart *base;
     GfxPart *q;
     GfxPart *r;
 
     if (w->ramp != 0) {
-        p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x4));
+        p = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x4));
         if (*p != 0) {
             i = 0;
             list = p;

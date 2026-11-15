@@ -32,21 +32,21 @@
  * given at create time; drawn while that actor lives. Created by the digimon status menu and the
  * stag0000 / stag3000 / stag3500 fighters; stag2000 has its own copy (Stg20_ShadowDesc).
  * Task callbacks the descriptor below names (defined further down). */
-void Gfx_ShadowInit(Actor *arg0, s32 argument);
+void Gfx_ShadowInit(Actor *arg0, int argument);
 void Gfx_ShadowUpdate(Actor *arg0);
 void Gfx_ShadowDraw(Actor *arg0);
 
 TaskDesc Gfx_ShadowDesc = { Gfx_ShadowInit, Gfx_ShadowUpdate, Task_DefaultDestroy, Gfx_ShadowDraw, 8, 0 };
 
 /* work field_0 = the actor to follow. */
-void Gfx_ShadowInit(Actor *arg0, s32 argument) {
-    s32 * arg1 = (s32 *)argument;
+void Gfx_ShadowInit(Actor *arg0, int argument) {
+    int * arg1 = (int *)argument;
     ((GfxShadowWork *)arg0->work)->target = (Actor *)*arg1;
 }
 
 /* Follow the target's root bone XZ at y 0; work field_4 = 1 while the target is alive. */
 void Gfx_ShadowUpdate(Actor *arg0) {
-    s32 state = arg0->stateLevel0;
+    int state = arg0->stateLevel0;
 
     switch (state) {
     case 0:
@@ -60,11 +60,11 @@ void Gfx_ShadowUpdate(Actor *arg0) {
         Actor *v1 = w->target;
         w->visible = 0;
         if (v1 != 0) {
-            s32 st = v1->stateLevel0;
+            int st = v1->stateLevel0;
             if (st != 0 && st != 3) {
                 ModelBone *de = v1->model->bones;
                 ActorTransform *dst = arg0->transform;
-                s32 t = de->worldTx;
+                int t = de->worldTx;
                 dst->pos.y = 0;
                 dst->pos.x = t;
                 dst->pos.z = de->worldTz;

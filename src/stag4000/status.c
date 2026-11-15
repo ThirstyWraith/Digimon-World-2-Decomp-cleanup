@@ -18,7 +18,7 @@
 #include "stag4000/trap.h"
 #include "stag4000/status.h"
 
-u8 Stg40_HazardRevealChance[6][5] = {
+u_char Stg40_HazardRevealChance[6][5] = {
     { 0,   0,   0,   0,  0 },
     { 80,  50,  0,   0,  0 },
     { 100, 80,  50,  0,  0 },
@@ -27,23 +27,23 @@ u8 Stg40_HazardRevealChance[6][5] = {
     { 100, 100, 100, 100, 80 },
 };
 
-u8 Stg40_BugNestRevealChance[4][3] = {
+u_char Stg40_BugNestRevealChance[4][3] = {
     { 0,   0,   0 },
     { 80,  50,  0 },
     { 100, 80,  50 },
     { 100, 100, 80 },
 };
 
-s32 Stg40_TickStatusEffects(Actor *a0) {
+int Stg40_TickStatusEffects(Actor *a0) {
     DungStatus *st;
-    u8 *stack;
-    u8 *p;
-    s16 *count;
-    s32 sfx;
-    s32 i;
-    s32 slot;
-    s32 n;
-    s32 r;
+    u_char *stack;
+    u_char *p;
+    short *count;
+    int sfx;
+    int i;
+    int slot;
+    int n;
+    int r;
     DigiRosterEntry *ent;
 
     sfx = 0;
@@ -76,8 +76,8 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
             Dung_StatePtr->status.bugLevels[0] = 0;
         } else {
             if (Save_GameStatePtr->bits != 0) {
-                s32 cost[4] = { 0, 20, 50, 100 };   // Little BITs Bug eating values per step
-                s32 v = Save_GameStatePtr->bits -= cost[st->bugLevels[0]];
+                int cost[4] = { 0, 20, 50, 100 };   // Little BITs Bug eating values per step
+                int v = Save_GameStatePtr->bits -= cost[st->bugLevels[0]];
                 if (v < 0) {
                     v = 0;
                 }
@@ -98,8 +98,8 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
             stack[(*count)++] = 3;
             Dung_StatePtr->status.bugLevels[1] = 0;
         } else {
-            s32 cost[4] = { 0, 2, 4, 6 };
-            s16 v = Save_GameStatePtr->mp - cost[st->bugLevels[1]];
+            int cost[4] = { 0, 2, 4, 6 };
+            short v = Save_GameStatePtr->mp - cost[st->bugLevels[1]];
             Save_GameStatePtr->mp = v;
             if (v < 0) {
                 v = 0;
@@ -111,7 +111,7 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
         st->statusFlags |= DUNG_STATUS_BUGGED_ENERGY;
     }
     if (Dung_StatePtr->status.bugLevels[2] != 0) {  // Return Bug Digimon dumping routine
-        s32 chance[4] = { 0, 50, 40, 30 };  // Per-level chances of Return Bug leaving each step
+        int chance[4] = { 0, 50, 40, 30 };  // Per-level chances of Return Bug leaving each step
         n = Stg40_ListPartyDigi(1);
         if ((Stg40_RandPercent() < chance[st->bugLevels[2]] && (st->statusFlags & DUNG_STATUS_BUGGED_RETURN)) || n < 2 ||
             Digi_CountByState(1) >= 24) {
@@ -161,10 +161,10 @@ s32 Stg40_TickStatusEffects(Actor *a0) {
 
 void Stg40_RollObjectReveal(void) {
     Stg40Ent48 *e = Dung_StatePtr->ents;
-    s32 a;
-    s32 b;
-    s32 i;
-    s32 v;
+    int a;
+    int b;
+    int i;
+    int v;
 
     a = Stg40_GetPartLevel(13);
     a = MAX(a, 0);

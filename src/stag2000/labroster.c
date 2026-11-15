@@ -13,15 +13,15 @@ Halves Stg20_LabRosterTextPos[4][4] = {
     { { 194, 128 }, { 95, 116 }, { 194, 116 }, { 95, 128 } },
     { { 194, 162 }, { 95, 150 }, { 194, 150 }, { 95, 162 } },
 };
-s32 Stg20_LabRosterPanelIds[4] = { 0x0D120003, 0x0D120004, 0x0D120005, 0x0D120006 };
+int Stg20_LabRosterPanelIds[4] = { 0x0D120003, 0x0D120004, 0x0D120005, 0x0D120006 };
 TaskDesc Stg20_LabRosterDesc = { 0, Stg20_LabRosterUpdate, Task_DefaultDestroy, Stg20_LabRosterDraw, 0x78, 0 };
 
-void Stg20_LabRosterSetText(Actor *a, s32 i) {
+void Stg20_LabRosterSetText(Actor *a, int i) {
     Stg20SlotWork *w = (Stg20SlotWork *)a->work;
     Stg20Slot *s = &w->slots[i];
     Halves *pos = Stg20_LabRosterTextPos[i];
-    s32 digi = Save_GameState.elems[s->slot].digiId;
-    s32 j;
+    int digi = Save_GameState.elems[s->slot].digiId;
+    int j;
 
     if (s->enabled != 0) {
         for (j = 0; j < 4; j++) {
@@ -29,8 +29,8 @@ void Stg20_LabRosterSetText(Actor *a, s32 i) {
         }
         if (s->used != 0) {
             Text_OpenById(&w->texts[i * 4 + 0], 0x81, 0, pos[0]);
-            Text_OpenPacked(&w->texts[i * 4 + 1], (s32)Save_GameState.elems[s->slot].name, 0, pos[1]);
-            Text_OpenPacked(&w->texts[i * 4 + 2], (s32)Digi_GetDefaultName(digi), 0, pos[2]);
+            Text_OpenPacked(&w->texts[i * 4 + 1], (int)Save_GameState.elems[s->slot].name, 0, pos[1]);
+            Text_OpenPacked(&w->texts[i * 4 + 2], (int)Digi_GetDefaultName(digi), 0, pos[2]);
             Text_OpenById(&w->texts[i * 4 + 3], Digi_GetRank(digi) + 0xC6, 0, pos[3]);
         }
     }
@@ -38,7 +38,7 @@ void Stg20_LabRosterSetText(Actor *a, s32 i) {
 
 void Stg20_LabRosterFillSlots(Actor *a) {
     Stg20SlotWork *w = (Stg20SlotWork *)a->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 4; i++) {
         w->slots[i].used = Save_GameState.elems[i + Stg20_MenuState.rosterTop].state != 0;
@@ -49,10 +49,10 @@ void Stg20_LabRosterFillSlots(Actor *a) {
 
 void Stg20_LabRosterUpdate(Actor *a) {
     Stg20SlotWork *w = (Stg20SlotWork *)a->work;
-    s32 i;
-    s32 j;
-    s32 snd;
-    s32 idx;
+    int i;
+    int j;
+    int snd;
+    int idx;
 
     switch (a->stateLevel0) {
     case 0:
@@ -131,7 +131,7 @@ void Stg20_LabRosterDraw(Actor *a) {
     GfxPart *r;
     GfxPart *q;
     GfxPart *s;
-    s32 i;
+    int i;
 
     w->timer++;
     p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x2));

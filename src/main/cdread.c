@@ -46,8 +46,8 @@
 
 CdReadState Cd_ReadState = { 0 };
 
-s32 Cd_CheckNextSector(void) {
-    s32 x;
+int Cd_CheckNextSector(void) {
+    int x;
     CdGetSector(Cd_SectorHeader, 3);
     x = CdPosToInt(Cd_SectorHeader);
     if (x == Cd_ReadState.nextLba) {
@@ -57,7 +57,7 @@ s32 Cd_CheckNextSector(void) {
     return -1;
 }
 
-void Cd_ReadSectorCallback(s32 a0, u8 *result) {
+void Cd_ReadSectorCallback(int a0, u_char *result) {
     if (a0 == 1 && Cd_CheckNextSector() == 0) {
         CdGetSector(Cd_ReadState.dest, 0x200);
         Cd_ReadState.dest += 0x800;
@@ -72,7 +72,7 @@ void Cd_ReadSectorCallback(s32 a0, u8 *result) {
     CdControlF(9, 0);
 }
 
-void Cd_ReadSyncCallback(s32 ev, u8 *result) {
+void Cd_ReadSyncCallback(int ev, u_char *result) {
     if (ev == 5) {
         if (Cd_ReadState.state == 4) {
             CdControlF(9, 0);
@@ -110,7 +110,7 @@ void Cd_ReadSyncCallback(s32 ev, u8 *result) {
     }
 }
 
-s32 Cd_PollRead(void) {
+int Cd_PollRead(void) {
     switch (Cd_ReadState.state) {
     case 0:
         return 0;
@@ -121,9 +121,9 @@ s32 Cd_PollRead(void) {
     return 1;
 }
 
-void Cd_ReadFileAsync(s32 arg0, void *arg1) {
-    u8 sp10[8];
-    s32 r;
+void Cd_ReadFileAsync(int arg0, void *arg1) {
+    u_char sp10[8];
+    int r;
 
     if (Cd_ReadState.state != 0) {
         while (Cd_PollRead() != 0) {}

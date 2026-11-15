@@ -4,9 +4,9 @@
 #include "main/game.h"
 
 /* Functions src/main/gamemode.c defines. */
-extern void Ovl_Load(s32);
-void Ovl_Load(s32 id);
-s32 Ovl_GetCurrentId(void);
+extern void Ovl_Load(int);
+void Ovl_Load(int id);
+int Ovl_GetCurrentId(void);
 void Sys_GameModeTask(Actor *a0);
 void Sys_GameModeDestroy(Actor *arg0);
 

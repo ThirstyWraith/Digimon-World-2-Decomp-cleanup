@@ -4,8 +4,8 @@
 
 TaskDesc Stg30_BattleScriptDesc = { 0, Stg30_BattleScriptTask, Task_DefaultDestroy, 0, 4, 0x18 };
 
-void Stg30_BuildGuardScript(s32 idx) {
-    s16 *p = Stg30_BattleScript;
+void Stg30_BuildGuardScript(int idx) {
+    short *p = Stg30_BattleScript;
 
     *p++ = 2;
     *p++ = idx + 10;
@@ -23,7 +23,7 @@ void Stg30_BuildGuardScript(s32 idx) {
     }
 }
 
-s32 Stg30_PrepareAction(s32 idx) {
+int Stg30_PrepareAction(int idx) {
     switch (Stg30_Battle.turns[idx].turnType) {
     case 1:
     case 2:
@@ -41,18 +41,18 @@ s32 Stg30_PrepareAction(s32 idx) {
 void Stg30_BattleScriptTask(Actor *a0) {
     Stg30WorkPc *w = (Stg30WorkPc *)a0->work;
     Stg30Slots *sl = a0->children;
-    s32 a[2];
+    int a[2];
     Stg30PopupArgs b;
     Stg30PopupArgs c;
     Stg30PopupArgs d;
     Stg30PopupArgs e;
     Stg30PopupArgs f;
     Stg30XaArgs g;
-    s16 *h[1];
+    short *h[1];
     Actor *t;
     SkillShotXa *q;
-    s32 cont;
-    s32 v;
+    int cont;
+    int v;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -139,7 +139,7 @@ void Stg30_BattleScriptTask(Actor *a0) {
                     t = Task_FindFirst(0x509, -1, w->pc[1]);
                     Task_SetState0((Actor *)t, 2);
                     Task_SetState1((Actor *)t, 1);
-                    Task_SetState4((Actor *)t, (u8)w->pc[2]);
+                    Task_SetState4((Actor *)t, (u_char)w->pc[2]);
                 }
                 w->pc += 3;
                 break;
@@ -194,11 +194,11 @@ void Stg30_BattleScriptTask(Actor *a0) {
             case 14:
                 a[0] = w->pc[1];
                 a[1] = w->pc[2];
-                Task_Create(0x50C, &sl->field_0, (s32)a);
+                Task_Create(0x50C, &sl->field_0, (int)a);
                 if (Stg30_Battle.statusMsg != 0) {
                     b.kind = 8;
                     b.status = Stg30_Battle.statusMsg;
-                    Task_Create(0x50D, &sl->field_8, (s32)&b);
+                    Task_Create(0x50D, &sl->field_8, (int)&b);
                 }
                 w->pc += 3;
                 break;
@@ -206,19 +206,19 @@ void Stg30_BattleScriptTask(Actor *a0) {
                 c.kind = 0;
                 c.value = w->pc[1];
                 c.status = 0;
-                Task_Create(0x50D, &sl->field_4, (s32)&c);
+                Task_Create(0x50D, &sl->field_4, (int)&c);
                 w->pc += 2;
                 break;
             case 17:
                 d.kind = w->pc[1] + 4;
                 d.status = 0;
-                Task_Create(0x50D, &sl->field_0, (s32)&d);
+                Task_Create(0x50D, &sl->field_0, (int)&d);
                 w->pc += 2;
                 break;
             case 18:
                 e.kind = 7;
                 e.status = 0;
-                Task_Create(0x50D, &sl->field_8, (s32)&e);
+                Task_Create(0x50D, &sl->field_8, (int)&e);
                 w->pc += 1;
                 break;
             case 16:
@@ -229,12 +229,12 @@ void Stg30_BattleScriptTask(Actor *a0) {
                 }
                 f.value = v;
                 f.status = w->pc[3];
-                Task_Create(0x50D, &sl->field_4, (s32)&f);
+                Task_Create(0x50D, &sl->field_4, (int)&f);
                 w->pc += 4;
                 break;
             case 21:
                 h[0] = Stg30_BattleScript;
-                Task_Create(0x50E, &sl->actionLoadTask, (s32)h);
+                Task_Create(0x50E, &sl->actionLoadTask, (int)h);
                 w->pc += 1;
                 break;
             case 22:
@@ -252,7 +252,7 @@ void Stg30_BattleScriptTask(Actor *a0) {
                     g.file = q->file;
                     g.channel = q->channel;
                     g.track = w->pc[2];
-                    Task_Create(0x511, &sl->xaTask, (s32)&g);
+                    Task_Create(0x511, &sl->xaTask, (int)&g);
                     Task_NextState1(a0);
                 case 1:
                     if (sl->xaTask->stateLevel0 != 1) {

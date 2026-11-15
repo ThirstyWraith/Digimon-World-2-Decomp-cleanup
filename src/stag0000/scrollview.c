@@ -51,7 +51,7 @@ void Stg00_ScrollViewTask(Actor *arg0) {
     }
 }
 
-void Stg00_InitTileSprt(Sprt1CE9C *arg0, GfxTexSlot *arg1, s32 arg2, s32 arg3) {
+void Stg00_InitTileSprt(Sprt1CE9C *arg0, GfxTexSlot *arg1, int arg2, int arg3) {
     arg0->c = Gfx_NeutralRgb;
     arg0->tag.len = 4;
     arg0->c.code = 0x64;
@@ -69,10 +69,10 @@ void Stg00_ScrollViewDraw(Actor *arg0) {
     GfxPartOTag *ot = (GfxPartOTag *)Sys_State.otLayers.addr[6];
     GfxPartPkt *p = (GfxPartPkt *)Sys_State.packet.addr;
     GfxTexSlot *t;
-    s32 i;
-    s32 j;
-    s32 x;
-    s32 y;
+    int i;
+    int j;
+    int x;
+    int y;
 
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 20; j++) {
@@ -81,14 +81,14 @@ void Stg00_ScrollViewDraw(Actor *arg0) {
             y = w->scrollY - 0x78;
             Stg00_InitTileSprt(&p->s, t, j * 64 + x, i * 256 + y);
             p->s.tag.addr = ot->addr;
-            ot->addr = (u32)p;
+            ot->addr = (u_int)p;
             p = (GfxPartPkt *)(&p->s + 1);
             p->t.tag.len = 1;
             p->t.code = 0xE1000600 | (t->tpage & 0x9FF);
             p->t.tag.addr = ot->addr;
-            ot->addr = (u32)p;
+            ot->addr = (u_int)p;
             p = (GfxPartPkt *)(&p->t + 1);
         }
     }
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
 }

@@ -11,7 +11,7 @@
 MenuGridLayout Stg11_VsPartyLayout = { { 1, 1 }, { -60, -66 }, { 0, 0x21 } };
 Halves Stg11_VsPromptPos = { 0x10, 0xBA };
 Halves D_80068208 = { 0x21, 0x9E };
-u16 Stg11_VsRowMasks[] = { 0x0E04, 0x0E04, 0x0C04, 0x0A04, 0x0604 };
+u_short Stg11_VsRowMasks[] = { 0x0E04, 0x0E04, 0x0C04, 0x0A04, 0x0604 };
 TaskDesc Stg11_VsPartyDesc = {
     Stg11_VsPartyInit, Stg11_VsPartyUpdate, Task_DefaultDestroy, Stg11_VsPartyDraw, 0x1A8, 4,
 };
@@ -20,8 +20,8 @@ void Stg11_VsPartyBuildList(Stg11VsPartyWork *arg0) {
     Stg11Slot *s = arg0->rows;
     Stg11Party *pt = &Stg11_VsParty;
     DigiRosterEntry *e;
-    s32 i;
-    s32 n;
+    int i;
+    int n;
 
     for (i = 0; i < 0x26; i++) {
         s[i].rowState = 0;
@@ -54,10 +54,10 @@ void Stg11_VsPartyBuildList(Stg11VsPartyWork *arg0) {
     }
 }
 
-void Stg11_VsPartyOpenRowText(Stg11VsPartyWork *arg0, u8 arg1) {
+void Stg11_VsPartyOpenRowText(Stg11VsPartyWork *arg0, u_char arg1) {
     TextDesc st;
     Stg11Slot *s;
-    s32 i;
+    int i;
 
     st.strArg0 = 0;
     st.packedStyle = arg1;
@@ -70,19 +70,19 @@ void Stg11_VsPartyOpenRowText(Stg11VsPartyWork *arg0, u8 arg1) {
         if (s->kind != 0) if (s->kind == 1) {
             st.pos.lo = 0x6D;
             st.pos.hi = i * 0x21 + 0x3E;
-            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x82));
+            st.text = (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x82));
             Text_OpenDesc(&arg0->texts[i * 4], &st);
             st.pos.lo = 0xD0;
             st.pos.hi = i * 0x21 + 0x3E;
-            st.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xBB));
+            st.text = (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xBB));
             Text_OpenDesc(&arg0->texts[i * 4 + 1], &st);
             st.pos.hi = i * 0x21 + 0x32;
             st.pos.lo = 0x6D;
-            st.text = (s32)s->entry->name;
+            st.text = (int)s->entry->name;
             Text_OpenDesc(&arg0->texts[i * 4 + 2], &st);
             st.pos.lo = 0xD0;
             st.pos.hi = i * 0x21 + 0x32;
-            st.text = (s32)Digi_GetDefaultName(s->entry->digiId);
+            st.text = (int)Digi_GetDefaultName(s->entry->digiId);
             Text_OpenDesc(&arg0->texts[i * 4 + 3], &st);
         }
     }
@@ -90,9 +90,9 @@ void Stg11_VsPartyOpenRowText(Stg11VsPartyWork *arg0, u8 arg1) {
 
 void Stg11_VsPartyPick(Actor *arg0) {
     Stg11VsPartyWork *w = (Stg11VsPartyWork *)arg0->work;
-    s32 idx;
+    int idx;
     Stg11Slot *s;
-    s32 i;
+    int i;
     DigiRosterEntry *d;
 
     idx = Menu_GridIndexColMajor(w->cursor.values, w->menu.gridSize);
@@ -130,8 +130,8 @@ void Stg11_VsPartyUnpick(Actor *arg0) {
     }
 }
 
-void Stg11_VsPartyInit(Actor *arg0, s32 argument) {
-    s16 arg1 = (s16)argument;
+void Stg11_VsPartyInit(Actor *arg0, int argument) {
+    short arg1 = (short)argument;
     Stg11VsPartyWork *w = (Stg11VsPartyWork *)arg0->work;
     w->kind = arg1;
     w->padIndex = (arg1 - 1) % 2;
@@ -141,8 +141,8 @@ void Stg11_VsPartyInit(Actor *arg0, s32 argument) {
 void Stg11_VsPartyUpdate(Actor *arg0) {
     Stg11VsPartyWork *w = (Stg11VsPartyWork *)arg0->work;
     Actor **slot;
-    s32 r;
-    s32 r3;
+    int r;
+    int r3;
     Actor **slot2;
 
     switch (arg0->stateLevel0) {
@@ -178,8 +178,8 @@ void Stg11_VsPartyUpdate(Actor *arg0) {
                 break;
             case 3:
             case 4:
-                Text_OpenPacked(&w->texts[0x10], (s32)Cd_GetFileEntry(w->pickCount + 0x1FD0109), 0x80, Stg11_VsPromptPos);
-                Text_OpenPacked(&w->texts[0x12], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFA)), 0, D_80068208);
+                Text_OpenPacked(&w->texts[0x10], (int)Cd_GetFileEntry(w->pickCount + 0x1FD0109), 0x80, Stg11_VsPromptPos);
+                Text_OpenPacked(&w->texts[0x12], (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0xFA)), 0, D_80068208);
                 Task_NextState1(arg0);
                 break;
             }
@@ -207,7 +207,7 @@ void Stg11_VsPartyUpdate(Actor *arg0) {
             switch (arg0->stateLevel2) {
             case 0:
             default:
-                Text_OpenPacked(&w->texts[0x10], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x1A9)), 0x81, Stg11_VsPromptPos);
+                Text_OpenPacked(&w->texts[0x10], (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x1A9)), 0x81, Stg11_VsPromptPos);
                 Text_SetInputPad(w->texts[0x10], w->padIndex);
                 Task_NextState2(arg0);
                 break;
@@ -227,7 +227,7 @@ void Stg11_VsPartyUpdate(Actor *arg0) {
             switch (arg0->stateLevel2) {
             case 0:
             default:
-                Text_OpenPacked(&w->texts[0x10], (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x1AA)), 0x81, Stg11_VsPromptPos);
+                Text_OpenPacked(&w->texts[0x10], (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x1AA)), 0x81, Stg11_VsPromptPos);
                 Text_SetInputPad(w->texts[0x10], w->padIndex);
                 Task_NextState2(arg0);
                 break;
@@ -294,21 +294,21 @@ void Stg11_VsPartyUpdate(Actor *arg0) {
 
 void Stg11_VsPartyDraw(Actor *arg0) {
     Stg11VsPartyWork *w = (Stg11VsPartyWork *)arg0->work;
-    s32 *ids;
+    int *ids;
     GfxPart *parts;
     Stg11Slot *e;
     DigiRosterEntry *cell;
     S16Pair p;
-    s32 i;
-    s32 k;
-    s32 mask;
-    s32 pal;
-    s32 top;
+    int i;
+    int k;
+    int mask;
+    int pal;
+    int top;
 
     if (w->scale == 0) {
         return;
     }
-    ids = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xD));
+    ids = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0xD));
     for (i = 0; ids[i] != 0; i++) {
         parts = (GfxPart *)Cd_GetFileEntry(ids[i]);
         if (i == 0) {
@@ -346,10 +346,10 @@ void Stg11_VsPartyDraw(Actor *arg0) {
                 case 1:
                     cell = e->entry;
                     Gfx_HidePartsByMask((GfxPart *)parts, pal | Stg11_VsRowMasks[e->rowState - 1]);
-                    Gfx_SetPartsNumber(parts, 0x20, 3, (s16)cell->maxHp);
-                    Gfx_SetPartsNumber(parts, 0x40, 3, (s16)cell->hp);
-                    Gfx_SetPartsNumber(parts, 0x80, 3, (s16)cell->maxMp);
-                    Gfx_SetPartsNumber(parts, 0x100, 3, (s16)cell->mp);
+                    Gfx_SetPartsNumber(parts, 0x20, 3, (short)cell->maxHp);
+                    Gfx_SetPartsNumber(parts, 0x40, 3, (short)cell->hp);
+                    Gfx_SetPartsNumber(parts, 0x80, 3, (short)cell->maxMp);
+                    Gfx_SetPartsNumber(parts, 0x100, 3, (short)cell->mp);
                     break;
                 case 2:
                 case 3:

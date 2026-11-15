@@ -17,7 +17,7 @@
 void Stg00_WindowTestTask(Actor *arg0);
 void Stg00_WindowTestDraw(Actor *arg0);
 
-s32 Stg00_WindowTestMasks[] = { 0xA2C, 0x8B2, 0x2CA };
+int Stg00_WindowTestMasks[] = { 0xA2C, 0x8B2, 0x2CA };
 Stg00PartMasks Stg00_WindowTestParts[] = {
     { 0x80, 0x100, 0x180, 0x1E00 },
     { 0x200, 0x400, 0x600, 0x1980 },
@@ -27,8 +27,8 @@ TaskDesc Stg00_WindowTestDesc = { 0, Stg00_WindowTestTask, Task_DefaultDestroy, 
 
 void Stg00_WindowTestTask(Actor *arg0) {
     Stg00CountWork *w = (Stg00CountWork *)arg0->work;
-    s32 i;
-    s32 n;
+    int i;
+    int n;
 
     switch (arg0->stateLevel0) {
     case 0:

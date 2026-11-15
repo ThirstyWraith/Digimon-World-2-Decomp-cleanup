@@ -10,7 +10,7 @@ void Stg35_MatchupDraw(Actor *arg0);
 Stg35XY Stg35_MatchupLabelPos[] = {
     { 177, 28 }, { 18, 137 }, { 177, 45 }, { 18, 154 }, { 177, 66 }, { 18, 175 },
 };
-s16 Stg35_MatchupLabelMsgs[] = { 441, 442, 443, 443, 444, 444 };
+short Stg35_MatchupLabelMsgs[] = { 441, 442, 443, 443, 444, 444 };
 Stg35XY Stg35_MatchupPartyPos[] = { { 213, 78 }, { 54, 187 } };
 Stg35XY Stg35_MatchupTamerPos[] = { { 222, 45 }, { 63, 154 } };
 TaskDesc Stg35_MatchupDesc = { 0, Stg35_MatchupUpdate, Stg35_MatchupDestroy, Stg35_MatchupDraw, 0x3C, 4 };
@@ -18,11 +18,11 @@ TaskDesc Stg35_MatchupDesc = { 0, Stg35_MatchupUpdate, Stg35_MatchupDestroy, Stg
 void Stg35_MatchupUpdate(Actor *arg0) {
     Stg35Work1 *w = (Stg35Work1 *)arg0->work;
     Actor **slot = arg0->children;
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 l;
-    s32 v;
+    int i;
+    int j;
+    int k;
+    int l;
+    int v;
 
     switch (arg0->stateLevel0) {
     case 0:
@@ -64,12 +64,12 @@ void Stg35_MatchupUpdate(Actor *arg0) {
                     }
                     for (k = 0; k < 6; k++) {
                         Stg35_TextSetLayout(&w->text[k + 6], 1, Stg35_MatchupPartyPos[k / 3].x, Stg35_MatchupPartyPos[k / 3].y + (k % 3) * 12);
-                        Stg35_TextSetString(&w->text[k + 6], (s32)Digi_GetDefaultName(Save_GameState.elems[k].digiId));
+                        Stg35_TextSetString(&w->text[k + 6], (int)Digi_GetDefaultName(Save_GameState.elems[k].digiId));
                         Stg35_TextOpen(&w->text[k + 6]);
                     }
                     for (l = 0; l < 2; l++) {
                         Stg35_TextSetLayout(&w->text[l + 12], 1, Stg35_MatchupTamerPos[l].x, Stg35_MatchupTamerPos[l].y);
-                        Stg35_TextSetString(&w->text[l + 12], (s32)Save_GameState.elems[l + 6].name);
+                        Stg35_TextSetString(&w->text[l + 12], (int)Save_GameState.elems[l + 6].name);
                         Stg35_TextOpen(&w->text[l + 12]);
                     }
                 }
@@ -112,7 +112,7 @@ void Stg35_MatchupUpdate(Actor *arg0) {
 
 void Stg35_MatchupDestroy(Actor *arg0) {
     Stg35Work1 *w = (Stg35Work1 *)arg0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 1; i++) {
         Stg35_PartsFree(&w->load[i]);

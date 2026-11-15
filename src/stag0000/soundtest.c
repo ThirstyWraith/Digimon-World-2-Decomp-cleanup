@@ -18,7 +18,7 @@ void Stg00_SoundTestTask(Actor *arg0);
 void Stg00_SoundTestDraw(Actor *task);
 
 /* "SOUNDTEST  VAB SEQ" in the game's glyph encoding (0x0A 'A', 0xFE space, 0xFF end). */
-u8 Stg00_SoundTestTitle[] = {
+u_char Stg00_SoundTestTitle[] = {
     0x1C, 0x18, 0x1E, 0x17, 0x0D, 0x1D, 0x0E, 0x1C, 0x1D, 0xFE, 0xFE, 0x1F, 0x0A, 0x0B, 0xFE, 0x1C, 0x0E, 0x1A, 0xFF,
 };
 TaskDesc Stg00_SoundTestDesc = {
@@ -81,7 +81,7 @@ void Stg00_SoundTestTask(Actor *arg0) {
                 Snd_StopAll();
             }
         text:
-            t.text = (s32)Stg00_SoundTestTitle;
+            t.text = (int)Stg00_SoundTestTitle;
             t.bigFont = 1;
             t.color = 0;
             t.pos.x = 0x28;
@@ -90,7 +90,7 @@ void Stg00_SoundTestTask(Actor *arg0) {
             t.charAdvance = 0xE;
             t.lineAdvance = 0x14;
             Text_Open(&w->titleText, &t);
-            t.text = (s32)Stg00_GetBankLabel(w->bank);
+            t.text = (int)Stg00_GetBankLabel(w->bank);
             t.bigFont = 1;
             t.color = 0;
             t.pos.x = 0x78;
@@ -99,7 +99,7 @@ void Stg00_SoundTestTask(Actor *arg0) {
             t.charAdvance = 0xE;
             t.lineAdvance = 0x14;
             Text_Open(&w->bankText, &t);
-            t.text = (s32)Stg00_GetSoundIdLabel(w->bank, w->sound);
+            t.text = (int)Stg00_GetSoundIdLabel(w->bank, w->sound);
             t.bigFont = 1;
             t.color = 0;
             t.pos.x = 0x78;

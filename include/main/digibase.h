@@ -4,12 +4,12 @@
 #include "main/game.h"
 
 /* Functions src/main/digibase.c defines. */
-DigiBaseData *Digi_FindBaseData(s32 id);
-s32 Digi_GetDnaGroup(s32);
-s32 Digi_GetType(s32);
-s32 Digi_GetRank(s32);
-s32 Digi_GetSpecialty(s32);
-u8 Digi_GetLearnedSkill(s32);
-s32 Digi_GetStatGrowth(s32 id, s32 k);
+DigiBaseData *Digi_FindBaseData(int id);
+int Digi_GetDnaGroup(int);
+int Digi_GetType(int);
+int Digi_GetRank(int);
+int Digi_GetSpecialty(int);
+u_char Digi_GetLearnedSkill(int);
+int Digi_GetStatGrowth(int id, int k);
 
 #endif /* MAIN_DIGIBASE_H */

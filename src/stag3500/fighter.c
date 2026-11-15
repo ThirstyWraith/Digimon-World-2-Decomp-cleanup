@@ -10,7 +10,7 @@
 #include "stag3500/battle.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg35_FighterInit(Actor *arg0, s32 argument);
+void Stg35_FighterInit(Actor *arg0, int argument);
 void Stg35_FighterTask(Actor *arg0);
 void Stg35_FighterDestroy(Actor *arg0);
 void Stg35_FighterDraw(Actor *arg0);
@@ -22,7 +22,7 @@ TaskDesc Stg35_FighterDesc = {
     Stg35_FighterInit, Stg35_FighterTask, Stg35_FighterDestroy, Stg35_FighterDraw, 0x3C, 0x10,
 };
 
-void Stg35_FighterSetAnim(Actor *arg0, s32 arg1) {
+void Stg35_FighterSetAnim(Actor *arg0, int arg1) {
     Stg35FighterWork *w = (Stg35FighterWork *)arg0->work;
 
     if (w->curAnim != arg1) {
@@ -31,11 +31,11 @@ void Stg35_FighterSetAnim(Actor *arg0, s32 arg1) {
     }
 }
 
-void Stg35_FighterInit(Actor *arg0, s32 argument) {
+void Stg35_FighterInit(Actor *arg0, int argument) {
     Stg35Vec3 * arg1 = (Stg35Vec3 *)argument;
-    s32 i = arg1->field_4;
+    int i = arg1->field_4;
     Stg35FighterWork *w = (Stg35FighterWork *)arg0->work;
-    s32 n;
+    int n;
 
     arg0->param = i;
     arg0->digiId = Stg35_Battle.rec[i].digiId;
@@ -52,15 +52,15 @@ void Stg35_FighterInit(Actor *arg0, s32 argument) {
     w->startDowned = arg1->field_8;
 }
 
-void Stg35_SpawnSkillCastFx(Actor *arg0, s32 arg1) {
+void Stg35_SpawnSkillCastFx(Actor *arg0, int arg1) {
     Stg35FighterWork *w = (Stg35FighterWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg35SpawnArgs args;
-    s16 a[4];
-    s16 b[4];
+    short a[4];
+    short b[4];
     Row6 ofs[3];
     Row6 *o;
-    s32 i;
+    int i;
 
     Skill_GetFxSet(w->skillId, 0, a, b);
     Digi_GetCastFxOffsets(arg0->digiId, ofs);
@@ -92,7 +92,7 @@ void Stg35_SpawnSkillCastFx(Actor *arg0, s32 arg1) {
             default:
                 break;
             }
-            Task_Create(7, &slot[i], (s32)&args);
+            Task_Create(7, &slot[i], (int)&args);
         }
     }
 }
@@ -101,9 +101,9 @@ void Stg35_SpawnSkillHitFx(Actor *arg0) {
     Stg35FighterWork *w = (Stg35FighterWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg35SpawnArgs args;
-    s16 a[4];
-    s16 b[4];
-    s32 i;
+    short a[4];
+    short b[4];
+    int i;
 
     Skill_GetFxSet(w->skillId, 1, a, b);
     for (i = 0; i < 3; i++) {
@@ -126,7 +126,7 @@ void Stg35_SpawnSkillHitFx(Actor *arg0) {
             default:
                 break;
             }
-            Task_Create(7, &slot[i], (s32)&args);
+            Task_Create(7, &slot[i], (int)&args);
         }
     }
 }
@@ -135,7 +135,7 @@ void Stg35_PlayHitReactSound(Actor *arg0) {
     Snd_PlayById(!func_8001E8D0(arg0->digiId) ? 0x204 : 0x205, 0);
 }
 
-void Stg35_HitReactUpdate(Actor *arg0, s32 arg1) {
+void Stg35_HitReactUpdate(Actor *arg0, int arg1) {
     ActorTransform *t = arg0->transform;
 
     if (arg0->stateLevel3 == 0 && arg0->stateLevel4 == 0) {
@@ -245,16 +245,16 @@ void Stg35_FighterTask(Actor *arg0) {
     Stg35Arg1 a1;
     ActorTransform *t;
     ActorModel *m0;
-    s32 k;
+    int k;
 
     switch (arg0->stateLevel0) {
     case 0:
-        Actor_InitTransform(arg0, &w->homeX, (u16)w->facing);
+        Actor_InitTransform(arg0, &w->homeX, (u_short)w->facing);
         Gfx_AttachModel(arg0, w->modelFile)->otIndex = 3;
         w->curAnim = -1;
         Stg35_FighterSetAnim(arg0, 0);
-        a1.field_0 = (s32)arg0;
-        Task_Create(6, &((Actor **)arg0->children)[3], (s32)&a1);
+        a1.field_0 = (int)arg0;
+        Task_Create(6, &((Actor **)arg0->children)[3], (int)&a1);
         m0 = arg0->model;
         w->drawTex = 1;
         w->drawWire = 0;
@@ -470,7 +470,7 @@ void Stg35_FighterDraw(Actor *arg0) {
     }
 }
 
-void Stg35_FighterSetVisible(Actor *arg0, s32 arg1) {
+void Stg35_FighterSetVisible(Actor *arg0, int arg1) {
     ((Stg35FighterWork *)arg0->work)->visible = arg1;
     if (arg1 != 0) {
         arg0->childCount = 4;

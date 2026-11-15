@@ -12,7 +12,7 @@
 #include "main/topmenu.h"
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Menu_SubMenuInit(Actor *arg0, s32 argument);
+void Menu_SubMenuInit(Actor *arg0, int argument);
 void Menu_SubMenuTask(Actor *a);
 void Menu_SubMenuDraw(Actor *actor);
 
@@ -20,8 +20,8 @@ TaskDesc Menu_SubMenuDesc = {
     Menu_SubMenuInit, Menu_SubMenuTask, Task_DefaultDestroy, Menu_SubMenuDraw, 0x44, 4,
 };
 
-void Menu_SubMenuInit(Actor *arg0, s32 argument) {
-    s16 arg1 = (s16)argument;
+void Menu_SubMenuInit(Actor *arg0, int argument) {
+    short arg1 = (short)argument;
     MenuSubMenuWork *w = arg0->work;
 
     w->menuId = arg1;
@@ -35,7 +35,7 @@ void Menu_SubMenuTask(Actor *a) {
     MenuSubMenuWork *w = (MenuSubMenuWork *)a->work;
     Actor **p = a->children;
     S16Pair *tbl;
-    s32 idx;
+    int idx;
 
     switch (a->stateLevel0) {
     default:
@@ -172,19 +172,19 @@ void Menu_SubMenuTask(Actor *a) {
     }
 }
 
-extern void Gfx_SetPartsPalette(GfxPart *, s32, s32);
-extern void Gfx_HidePartsByMask(GfxPart *, s32);
+extern void Gfx_SetPartsPalette(GfxPart *, int, int);
+extern void Gfx_HidePartsByMask(GfxPart *, int);
 
 void Menu_SubMenuDraw(Actor *actor) {
     MenuSubMenuWork *w = actor->work;
-    s32 *p;
-    s32 i;
+    int *p;
+    int i;
     void *obj;
 
     if (w->ramp == 0) {
         return;
     }
-    p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x9));
+    p = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x9));
     for (i = 0; p[i] != 0; i++) {
         obj = Cd_GetFileEntry(p[i]);
         if (w->grid.gridSize[0] != 0 && w->optionsHidden == 0) {

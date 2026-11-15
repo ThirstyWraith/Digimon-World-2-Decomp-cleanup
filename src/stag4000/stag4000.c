@@ -5,13 +5,13 @@
 #include "stag4000/stag4000_funcs.h"
 
 /* Task callbacks used by the descriptor below. */
-void Stg40_RootInit(Actor *task, s32 argument);
+void Stg40_RootInit(Actor *task, int argument);
 void Stg40_RootUpdate(Actor *arg0);
 void Stg40_RootDestroy(Actor *a0);
 void Stg40_RootDraw(Actor *task);
 
 /* Unreferenced: CD file ids of DGFL0001.BIN and DGFL0002.BIN, -1 ends. */
-s32 Stg40_FloorFileIds[] = { 0x020E0000, 0x020F0000, -1 };
+int Stg40_FloorFileIds[] = { 0x020E0000, 0x020F0000, -1 };
 TaskDesc Stg40_RootDesc = {
     Stg40_RootInit, Stg40_RootUpdate, Stg40_RootDestroy, Stg40_RootDraw, 0x14, 0xE0,
 };
@@ -41,7 +41,7 @@ void Stg40_InitFloorHeader(void) {
 
 void Stg40_InitDungeonEntry(Stg40RootWork *work) {
     Stg40DungEntry *tbl;
-    s32 i;
+    int i;
     Stg40Ent48 *e;
 
     Dung_StatePtr->entryMode = 1;
@@ -53,7 +53,7 @@ void Stg40_InitDungeonEntry(Stg40RootWork *work) {
         Dung_StatePtr->fromMode32B = 1;
     }
     if (Sys_State.gameMode != 0x200) {
-        Dung_StatePtr->dungeonIdx = (u16)Sys_State.gameMode - 0x201;
+        Dung_StatePtr->dungeonIdx = (u_short)Sys_State.gameMode - 0x201;
     } else {
         Dung_StatePtr->dungeonIdx = Sys_State.modeArg;
     }
@@ -91,12 +91,12 @@ const Stg40BeetleIdTable Stg40_BeetleDigiIds = { { 0x1F8, 0x1FB, 0x1FE, 0x1F5, 0
 void Stg40_SetupStage(Actor *a0) {
     Stg40RootWork *work = a0->work;
     Actor **slots = a0->children;
-    s32 reset = 0;
+    int reset = 0;
     Actor **cur;
-    s32 j;
+    int j;
     Stg40Ent48 *e;
     DungState *blk;
-    s32 mode;
+    int mode;
 
     Stg40_InitDisplay();
     Stg40_InitFloorHeader();
@@ -120,9 +120,9 @@ void Stg40_SetupStage(Actor *a0) {
     Stg40_LoadEventTiles(((Stg40DungFloor *)Stg40_RootState->floorMap)->eventTable);
     if (Dung_StatePtr->entryMode == 1) {
         Stg40Ent48 *p;
-        s32 i;
+        int i;
         Stg40BeetleIdTable buf;
-        s32 level;
+        int level;
 
         blk = Dung_StatePtr;
         blk->entCount = 0;
@@ -180,19 +180,19 @@ void Stg40_SetupStage(Actor *a0) {
     Stg40_SyncVisitedBits(1);
     Task_Create(9, slots, 0);
     cur = slots + 6;
-    Task_Create(0x203, cur, (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x0)));
+    Task_Create(0x203, cur, (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA4000, 0x0)));
     cur = slots + 7;
     j = 0;
     e = Dung_StatePtr->ents;
     while (j < Dung_StatePtr->entCount) {
         if (e->flags & 0x8000) {
-            Task_Create(0x204, cur, (s32)e);
+            Task_Create(0x204, cur, (int)e);
             cur++;
             }
         e++;
         j++;
     }
-    Task_Create(0x202, cur, (s32)&Dung_StatePtr->floorTexId0);
+    Task_Create(0x202, cur, (int)&Dung_StatePtr->floorTexId0);
     cur++;
     Task_Create(0x206, cur, 0);
     cur++;
@@ -205,19 +205,19 @@ void Stg40_SetupStage(Actor *a0) {
     Dung_StatePtr->floorHdr->field_4 = 1;
 }
 
-void Stg40_RootInit(Actor *task, s32 argument) {
+void Stg40_RootInit(Actor *task, int argument) {
 }
 
 const Blk13 Stg40_FloorSpecialtyByCell = { { 0, 0, 0, 3, 2, 6, 5, 4, 0, 0, 0, 0, 0 } };
-s32 Stg40_BeginTransition(Actor *arg0) {
+int Stg40_BeginTransition(Actor *arg0) {
     Blk13 sp10;
     Stg40Ent48 *e;
     Stg40RootWork *w = arg0->work;
-    s16 q;
-    s32 a0v;
-    s32 a1v;
-    s32 ret;
-    u8 **slot;
+    short q;
+    int a0v;
+    int a1v;
+    int ret;
+    u_char **slot;
 
     if (Dung_StatePtr->transitionReq == 0) {
         return 0;
@@ -233,9 +233,9 @@ s32 Stg40_BeginTransition(Actor *arg0) {
         Dung_StatePtr->floorSpecialty = sp10.b[Stg40_GetCellFlags(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]) & 0xF];
         slot = &e->params;
         Dung_StatePtr->partyPointsPerLevel = ((Stg40EnemyParty *)e->params)->pointsPerLevel;
-        q = ((Stg40EnemyParty *)*slot)->giftPoints / (s16)((Stg40EnemyParty *)*slot)->pointsPerLevel;
+        q = ((Stg40EnemyParty *)*slot)->giftPoints / (short)((Stg40EnemyParty *)*slot)->pointsPerLevel;
         Dung_StatePtr->giftLevel = q;
-        if ((s16)q >= 4) {
+        if ((short)q >= 4) {
             q = 3;
         }
         Dung_StatePtr->giftLevel = q;
@@ -294,10 +294,10 @@ s32 Stg40_BeginTransition(Actor *arg0) {
 
 void Stg40_RootUpdate(Actor *arg0) {
     Stg40RootWork *work = arg0->work;
-    s32 st;
+    int st;
     Stg40RootTasks *ctx = arg0->children;
     Actor *bt;
-    s32 a0v;
+    int a0v;
     switch (arg0->stateLevel0) {
     default:
     case 0:
@@ -489,7 +489,7 @@ void Stg40_RootDestroy(Actor *a0) {
 }
 
 void Stg40_ClearPreloadList(void) {
-    s32 i;
+    int i;
 
     for (i = 0x3F; i >= 0; i--) {
         Cd_PreloadIds[i] = 0;
@@ -497,12 +497,12 @@ void Stg40_ClearPreloadList(void) {
     Cd_PreloadCount = 0;
 }
 
-s32 Stg40_AddPreloadId(s32 val) {
-    s32 i;
-    s32 *p;
-    s32 *list;
-    s32 count;
-    s32 ret;
+int Stg40_AddPreloadId(int val) {
+    int i;
+    int *p;
+    int *list;
+    int count;
+    int ret;
 
     i = 0;
     ret = 0;
@@ -530,7 +530,7 @@ s32 Stg40_AddPreloadId(s32 val) {
 }
 
 /* Unnamed: dead code, no callers, no table ref; sets state0 = 2 and state1 = a1. */
-void func_80064930(Actor *a0, s32 a1) {
+void func_80064930(Actor *a0, int a1) {
     Task_SetState0(a0, 2);
-    Task_SetState1(a0, (u8)a1);
+    Task_SetState1(a0, (u_char)a1);
 }

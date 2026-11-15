@@ -3,7 +3,7 @@
 #include "stag2000/staticbg.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
-void Stg20_StaticBgInit(Actor *a, s32 v);
+void Stg20_StaticBgInit(Actor *a, int v);
 void Stg20_StaticBgUpdate(Actor *a);
 void Stg20_StaticBgDraw(Actor *a);
 
@@ -11,18 +11,18 @@ TaskDesc Stg20_StaticBgDesc = {
     Stg20_StaticBgInit, Stg20_StaticBgUpdate, Task_DefaultDestroy, Stg20_StaticBgDraw, 0x40, 0,
 };
 
-void Stg20_StaticBgInit(Actor *a, s32 v) {
+void Stg20_StaticBgInit(Actor *a, int v) {
     ((Stg20Work *)a->work)->field_0 = v;
 }
 
 void Stg20_StaticBgUpdate(Actor *a) {
     Stg20LoadWork *w = (Stg20LoadWork *)a->work;
-    s32 *tbl;
-    s32 i;
+    int *tbl;
+    int i;
 
     switch (a->stateLevel0) {
     case 0:
-        tbl = (s32 *)Cd_GetFileOrNull(w->fileId);
+        tbl = (int *)Cd_GetFileOrNull(w->fileId);
         for (i = 0; i < 10; i++) {
             if (tbl[i] != 0) {
                 w->ids[i] = (w->fileId << 16) + i;
@@ -69,8 +69,8 @@ void Stg20_StaticBgDraw(Actor *a)
   GfxPartPkt *p = (GfxPartPkt *) Sys_State.packet.addr;
   GfxPartOTag *ot = (GfxPartOTag *) Sys_State.otLayers.addr[6];
   GfxTexSlot *t;
-  s32 i;
-  s16 x;
+  int i;
+  short x;
   i = 0;
   while (i < 10)
   {
@@ -86,12 +86,12 @@ void Stg20_StaticBgDraw(Actor *a)
       {
         if (x <= 0xA0)
         {
- do { p->s.u0 = t->uOffset; p->s.w = 0x40; p->s.y0 = -0x80; p->s.v0 = 0; p->s.h = 0xFF; p->s.clut = (t->index + 0x1E0) << 6; p->s.tag.addr = ot->addr; ot->addr = (u32) p; p = (GfxPartPkt *) ((&p->s) + 1); p->t.tag.len = 1; p->t.code = 0xE1000600 | (t->tpage & 0x9FF); p->t.tag.addr = ot->addr; ot->addr = (u32) p; p = (GfxPartPkt *) ((&p->t) + 1); } while (0);
+ do { p->s.u0 = t->uOffset; p->s.w = 0x40; p->s.y0 = -0x80; p->s.v0 = 0; p->s.h = 0xFF; p->s.clut = (t->index + 0x1E0) << 6; p->s.tag.addr = ot->addr; ot->addr = (u_int) p; p = (GfxPartPkt *) ((&p->s) + 1); p->t.tag.len = 1; p->t.code = 0xE1000600 | (t->tpage & 0x9FF); p->t.tag.addr = ot->addr; ot->addr = (u_int) p; p = (GfxPartPkt *) ((&p->t) + 1); } while (0);
         }
       }
     }
     i++;
   }
 
-  Sys_State.packet.addr = (s32) p;
+  Sys_State.packet.addr = (int) p;
 }

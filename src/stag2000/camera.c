@@ -29,7 +29,7 @@
 
 TaskDesc Stg20_CameraDesc = { 0, Stg20_CameraUpdate, Task_DefaultDestroy, Stg20_CameraDraw, 0x94, 0 };
 /* Unreferenced: the word before .bss (garbage text in retail). */
-u8 D_80070764[4] = { '1', '6', '6', '0' };
+u_char D_80070764[4] = { '1', '6', '6', '0' };
 
 void Stg20_CameraUpdate(Actor *a) {
     Stg20CamWork *w = (Stg20CamWork *)a->work;

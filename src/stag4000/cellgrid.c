@@ -17,9 +17,9 @@
 #include "stag4000/automap.h"
 #include "stag4000/cellgrid.h"
 
-u16 Stg40_FloorBitsPal[10] = { 2, 1, 4, 3, 7, 6, 5 };
-u16 Stg40_SpecialFloorValues[6] = { 4, 3, 7, 6, 5, 2 };
-s32 Stg40_FillNeighbours[8] = { 0, -1, 0, 1, -1, 0, 1, 0 };
+u_short Stg40_FloorBitsPal[10] = { 2, 1, 4, 3, 7, 6, 5 };
+u_short Stg40_SpecialFloorValues[6] = { 4, 3, 7, 6, 5, 2 };
+int Stg40_FillNeighbours[8] = { 0, -1, 0, 1, -1, 0, 1, 0 };
 
 /* Room Stg40_LabelRooms is labeling (written only). */
 
@@ -33,8 +33,8 @@ void Stg40_FreeCellGrid(void) {
     Mem_Free(Dung_StatePtr->cells);
 }
 
-u16 Stg40_ReadFloorBits(u16 *pal, u32 *bits, s32 x, s32 y) {
-    s32 w = Dung_StatePtr->floorHdr->cols / 8;
+u_short Stg40_ReadFloorBits(u_short *pal, u_int *bits, int x, int y) {
+    int w = Dung_StatePtr->floorHdr->cols / 8;
 
     return pal[(bits[w * y + x / 8] >> ((x % 8) * 4)) & 0xF];
 }
@@ -45,17 +45,17 @@ void Stg40_FillCellGrid(void) {
     Stg40FloorHeader *dims;
     Stg40DungFloor *map;
     Stg40DungLayout *room;
-    u32 *bits;
-    s32 cols;
-    s32 rows;
-    s32 lastX;
-    s32 x;
-    s32 y;
-    u16 up;
-    u16 down;
-    u16 left;
-    u16 right;
-    u16 v;
+    u_int *bits;
+    int cols;
+    int rows;
+    int lastX;
+    int x;
+    int y;
+    u_short up;
+    u_short down;
+    u_short left;
+    u_short right;
+    u_short v;
 
     cell = (Stg40Cell *)g->cells;
     map = (Stg40DungFloor *)Stg40_RootState->floorMap;
@@ -128,13 +128,13 @@ void Stg40_FillCellGrid(void) {
     }
 }
 
-u16 Stg40_GetCellFlags(s32 x, s32 y) {
+u_short Stg40_GetCellFlags(int x, int y) {
     DungState *b = Dung_StatePtr;
     Stg40FloorHeader *d = b->floorHdr;
     Stg40Cell *cells = (Stg40Cell *)b->cells;
-    s32 w = d->cols;
-    s32 h = d->rows;
-    u16 r = 0;
+    int w = d->cols;
+    int h = d->rows;
+    u_short r = 0;
 
     if (x >= 0 && y >= 0 && x < w && y < h) {
         r = cells[w * y + x].flags;
@@ -142,11 +142,11 @@ u16 Stg40_GetCellFlags(s32 x, s32 y) {
     return r;
 }
 
-Stg40Cell *Stg40_GetCell(s32 x, s32 y) {
+Stg40Cell *Stg40_GetCell(int x, int y) {
     DungState *b = Dung_StatePtr;
     Stg40FloorHeader *d = b->floorHdr;
-    s32 w = d->cols;
-    s32 h = d->rows;
+    int w = d->cols;
+    int h = d->rows;
     Stg40Cell *r = NULL;
 
     if (x >= 0 && y >= 0 && x < w && y < h) {
@@ -155,16 +155,16 @@ Stg40Cell *Stg40_GetCell(s32 x, s32 y) {
     return r;
 }
 
-void Stg40_FloodFillRoom(Stg40FillPt *buf, s32 p1, s32 x, s32 y, s32 fill)
+void Stg40_FloodFillRoom(Stg40FillPt *buf, int p1, int x, int y, int fill)
 {
     Stg40Cell *grid = (Stg40Cell *)Dung_StatePtr->cells;
-    s32 width = Dung_StatePtr->floorHdr->cols;
-    s32 maxRun = 0;
-    s32 count;
-    s32 k;
-    s32 nx;
-    s32 ny;
-    s32 r;
+    int width = Dung_StatePtr->floorHdr->cols;
+    int maxRun = 0;
+    int count;
+    int k;
+    int nx;
+    int ny;
+    int r;
 
     if (!(Stg40_GetCellFlags(x, y) & 0x4000)) {
         return;
@@ -201,13 +201,13 @@ void Stg40_FloodFillRoom(Stg40FillPt *buf, s32 p1, s32 x, s32 y, s32 fill)
     } while (count != 0);
 }
 
-s32 Stg40_FindUnlabeledRoom(void) {
+int Stg40_FindUnlabeledRoom(void) {
     DungState *b = Dung_StatePtr;
     Stg40Cell *c = (Stg40Cell *)b->cells;
-    s32 h = b->floorHdr->rows;
-    s32 w = b->floorHdr->cols;
-    s32 x;
-    s32 y;
+    int h = b->floorHdr->rows;
+    int w = b->floorHdr->cols;
+    int x;
+    int y;
 
     for (y = 0; y < h; y++) {
         for (x = 0; x < w; x++, c++) {
@@ -221,10 +221,10 @@ s32 Stg40_FindUnlabeledRoom(void) {
 
 void Stg40_LabelFilledCells(void) {
     DungState *b = Dung_StatePtr;
-    s32 n = b->floorHdr->cols * b->floorHdr->rows;
-    u8 v = Stg40_RootState->roomCount;
+    int n = b->floorHdr->cols * b->floorHdr->rows;
+    u_char v = Stg40_RootState->roomCount;
     Stg40Cell *c = (Stg40Cell *)b->cells;
-    s32 i;
+    int i;
 
     for (i = 0; i < n; i++, c++) {
         if (c->flags & 0x2000) {
@@ -235,9 +235,9 @@ void Stg40_LabelFilledCells(void) {
 }
 
 void Stg40_LabelRooms(void) {
-    s32 w = Dung_StatePtr->floorHdr->cols;
+    int w = Dung_StatePtr->floorHdr->cols;
     Stg40FillPt *buf = Mem_Alloc(0x3FF8, 2);
-    s32 i;
+    int i;
 
     Stg40_RootState->roomCount = 0;
     while ((Stg40_LabelRoomsCur = i = Stg40_FindUnlabeledRoom()) != -1) {
@@ -248,11 +248,11 @@ void Stg40_LabelRooms(void) {
     Mem_Free(buf);
 }
 
-Stg40Cell *Stg40_GetCell2(s32 x, s32 y) {
+Stg40Cell *Stg40_GetCell2(int x, int y) {
     DungState *b = Dung_StatePtr;
     Stg40FloorHeader *d = b->floorHdr;
-    s32 w = d->cols;
-    s32 h = d->rows;
+    int w = d->cols;
+    int h = d->rows;
     Stg40Cell *r = NULL;
 
     if (x >= 0 && y >= 0 && x < w && y < h) {
@@ -261,11 +261,11 @@ Stg40Cell *Stg40_GetCell2(s32 x, s32 y) {
     return r;
 }
 
-void Stg40_SetCellOccupied(s32 x, s32 y, s32 flag) {
+void Stg40_SetCellOccupied(int x, int y, int flag) {
     DungState *b = Dung_StatePtr;
     Stg40FloorHeader *d = b->floorHdr;
-    s32 w = d->cols;
-    s32 h = d->rows;
+    int w = d->cols;
+    int h = d->rows;
     Stg40Cell *c;
 
     if (x >= 0 && y >= 0 && x < w && y < h) {
@@ -274,11 +274,11 @@ void Stg40_SetCellOccupied(s32 x, s32 y, s32 flag) {
     }
 }
 
-void Stg40_ClearCellOccupied(s32 x, s32 y) {
+void Stg40_ClearCellOccupied(int x, int y) {
     DungState *b = Dung_StatePtr;
     Stg40FloorHeader *d = b->floorHdr;
-    s32 w = d->cols;
-    s32 h = d->rows;
+    int w = d->cols;
+    int h = d->rows;
     Stg40Cell *c;
 
     if (x >= 0 && y >= 0 && x < w && y < h) {
@@ -290,7 +290,7 @@ void Stg40_ClearCellOccupied(s32 x, s32 y) {
 void Stg40_ApplyTrapCells(void) {
     Stg40CellPoint *r = Dung_StatePtr->trapCells;
     Stg40Cell *c;
-    s32 i;
+    int i;
 
     for (i = 0; i < Dung_StatePtr->trapCount; r++, i++) {
         c = Stg40_GetCell2(r->x, r->y);

@@ -5,12 +5,12 @@
 
 /* Functions src/main/mem.c defines. */
 void Mem_Free(void *arg0);
-void Mem_FreeTag(s32 tag);
-void Mem_InitHeap(MemBlock *heap, s32 size);
-void *Mem_TryAlloc(s32 arg0, s32 tag);
-void *Mem_Alloc(s32 arg0, s32 arg1);
-void Mem_Zero(void *a0, s32 a1);
-void Mem_SumSizesByTag(s32 *tbl);
-u32 Mem_GetLargestFree(void);
+void Mem_FreeTag(int tag);
+void Mem_InitHeap(MemBlock *heap, int size);
+void *Mem_TryAlloc(int arg0, int tag);
+void *Mem_Alloc(int arg0, int arg1);
+void Mem_Zero(void *a0, int a1);
+void Mem_SumSizesByTag(int *tbl);
+u_int Mem_GetLargestFree(void);
 
 #endif /* MAIN_MEM_H */

@@ -63,10 +63,10 @@ Stg35SkillGroupEntry *Stg35_SkillGroups[6] = {
     Stg35_SkillGroup0, Stg35_SkillGroup1, Stg35_SkillGroup2, Stg35_SkillGroup3, Stg35_SkillGroup4, Stg35_SkillGroup5,
 };
 
-void Stg35_FindSkillGroup(u8 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
+void Stg35_FindSkillGroup(u_char arg0, int *arg1, int *arg2, int *arg3, int *arg4) {
     Stg35SkillGroupEntry *p;
-    s32 i;
-    s32 j;
+    int i;
+    int j;
 
     for (i = 0; i < 6; i++) {
         p = Stg35_SkillGroups[i];
@@ -90,16 +90,16 @@ void Stg35_FindSkillGroup(u8 arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     *arg2 = 100;
 }
 
-void Stg35_BuildCommandList(s32 arg0) {
-    u8 *ids = Stg35_Battle.rec[arg0].skills;
+void Stg35_BuildCommandList(int arg0) {
+    u_char *ids = Stg35_Battle.rec[arg0].skills;
     Stg35Action *b = &Stg35_Battle.actions[arg0];
-    s32 best[6];
-    s32 grp;
-    s32 idx;
-    s32 v4;
-    s32 v2;
-    s32 found;
-    s32 i;
+    int best[6];
+    int grp;
+    int idx;
+    int v4;
+    int v2;
+    int found;
+    int i;
 
     for (i = 0; i < 6; i++) {
         b->skills[i] = 0;

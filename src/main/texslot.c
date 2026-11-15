@@ -15,12 +15,12 @@
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
 
-GfxTexSlot *Gfx_GetTexSlot(s32 arg0) {
+GfxTexSlot *Gfx_GetTexSlot(int arg0) {
     return &Gfx_TexSlots[arg0];
 }
 
 void Gfx_InitTexSlots(void) {
-    s32 i;
+    int i;
     for (i = 0; i < 0x40; i++) {
         Gfx_TexSlots[i].vramX = 0x3E0 - (i / 2) * 32;
         Gfx_TexSlots[i].index = i;
@@ -33,20 +33,20 @@ void Gfx_InitTexSlots(void) {
     }
 }
 
-s32 Gfx_GetTimPixelMode(u32 fileId) {
-    u32 *header = Cd_GetFileEntry(fileId);
+int Gfx_GetTimPixelMode(u_int fileId) {
+    u_int *header = Cd_GetFileEntry(fileId);
     return header[1] & 7;
 }
 
 void Gfx_LoadTexSlotImage(GfxTexSlot *a0) {
-    u32 *p;
-    u32 flags;
+    u_int *p;
+    u_int flags;
     RECT clut;
     RECT img;
-    s32 hasClut;
-    s32 mode;
+    int hasClut;
+    int mode;
 
-    p = (u32 *)Cd_GetFileEntry(a0->fileId);
+    p = (u_int *)Cd_GetFileEntry(a0->fileId);
     p++;
     flags = *p++;
     hasClut = flags & 8;
@@ -59,7 +59,7 @@ void Gfx_LoadTexSlotImage(GfxTexSlot *a0) {
             clut.h = 1;
             LoadImage(&clut, (TimBlk *)p + 1);
         }
-        p = (u32 *)((u8 *)p + *p);
+        p = (u_int *)((u_char *)p + *p);
     }
     img.x = a0->vramX;
     img.y = a0->vramY;
@@ -68,16 +68,16 @@ void Gfx_LoadTexSlotImage(GfxTexSlot *a0) {
     LoadImage(&img, (TimBlk *)p + 1);
 }
 
-GfxTexSlot *Gfx_FindOrLoadTexSlot(s32 id) {
+GfxTexSlot *Gfx_FindOrLoadTexSlot(int id) {
     GfxTexSlot *e;
     GfxTexSlot *p;
-    s32 i;
-    s32 j;
-    u32 best;
-    s32 idx;
-    s32 n;
-    s32 tp;
-    s32 t;
+    int i;
+    int j;
+    u_int best;
+    int idx;
+    int n;
+    int tp;
+    int t;
 
     p = Gfx_TexSlots;
     for (i = 0; i < 0x40; i++, p++) {
@@ -134,8 +134,8 @@ GfxTexSlot *Gfx_FindOrLoadTexSlot(s32 id) {
     return e;
 }
 
-void Gfx_SetTexSlotCount(s32 arg0) {
-    s32 i;
+void Gfx_SetTexSlotCount(int arg0) {
+    int i;
     for (i = 0; i < 0x40; i++) {
         GfxTexSlot *p = Gfx_GetTexSlot(i);
         if (i >= arg0) {
@@ -147,9 +147,9 @@ void Gfx_SetTexSlotCount(s32 arg0) {
 }
 
 GfxTexSlot *Gfx_ReserveTexSlot(void) {
-    u32 min = -1;
-    s32 best = 0;
-    s32 i;
+    u_int min = -1;
+    int best = 0;
+    int i;
     GfxTexSlot *p = Gfx_TexSlots;
 
     for (i = 0; i < 24; i++, p++) {
@@ -160,7 +160,7 @@ GfxTexSlot *Gfx_ReserveTexSlot(void) {
             best = i;
             break;
         }
-        if ((u32)p->lastUsed < min) {
+        if ((u_int)p->lastUsed < min) {
             min = p->lastUsed;
             best = i;
         }

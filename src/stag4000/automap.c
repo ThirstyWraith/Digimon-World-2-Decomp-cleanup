@@ -16,27 +16,27 @@
 #include "stag4000/entity.h"
 
 /* Task callbacks this unit defines further down (the descriptor comes first). */
-void Stg40_AutomapInit(Actor *task, s32 argument);
+void Stg40_AutomapInit(Actor *task, int argument);
 void Stg40_AutomapUpdate(Actor *a0);
 void Stg40_AutomapDestroy(Actor *a0);
 void Stg40_AutomapDraw(Actor *a0);
 
-s32 D_80072944 = 0;
+int D_80072944 = 0;
 INCLUDE_BIN(Stg40_AutomapClut, "assets/stag4000/automap_clut.bin");
 TaskDesc Stg40_AutomapDesc = {
     Stg40_AutomapInit, Stg40_AutomapUpdate, Stg40_AutomapDestroy, Stg40_AutomapDraw, 0xB70, 4,
 };
 
-void Stg40_AutomapSetCell(s32 idx, s32 row, s32 val) {
+void Stg40_AutomapSetCell(int idx, int row, int val) {
     Stg40AutomapWork *t = Stg40_AutomapWork;
-    s32 sh = (idx % 4) * 4;
-    u16 *p = &t->pixels[(row + 1) * 18 + idx / 4 + 1];
+    int sh = (idx % 4) * 4;
+    u_short *p = &t->pixels[(row + 1) * 18 + idx / 4 + 1];
     *p = (*p & ~(0xF << sh)) | (val << sh);
     t->texDirty = -1;
 }
 
-void Stg40_AutomapMoveMarker(s32 x, s32 y, s32 ox, s32 oy, s32 dir) {
-    s32 v;
+void Stg40_AutomapMoveMarker(int x, int y, int ox, int oy, int dir) {
+    int v;
 
     if (ox != -1) {
         Stg40_AutomapSetCell(ox, oy, (Stg40_GetCellFlags(ox, oy) >> 13) & 1);
@@ -65,10 +65,10 @@ void Stg40_AutomapMoveMarker(s32 x, s32 y, s32 ox, s32 oy, s32 dir) {
 }
 
 void Stg40_AutomapRedraw(Stg40AutomapWork *a0) {
-    s32 h = a0->rows;
-    s32 w = a0->cols;
-    s32 x;
-    s32 y;
+    int h = a0->rows;
+    int w = a0->cols;
+    int x;
+    int y;
 
     for (y = 0; y < h; y++) {
         for (x = 0; x < w; x++) {
@@ -78,8 +78,8 @@ void Stg40_AutomapRedraw(Stg40AutomapWork *a0) {
 }
 
 void Stg40_ClearVisitedBits(void) {
-    s32 i;
-    u8 *p = Dung_StatePtr->visitedBits;
+    int i;
+    u_char *p = Dung_StatePtr->visitedBits;
 
     i = 0x17F;
     do {
@@ -89,11 +89,11 @@ void Stg40_ClearVisitedBits(void) {
     D_80072944 = 0;
 }
 
-void Stg40_SyncVisitedBits(s32 arg0) {
-    s32 n;
-    u8 *p;
+void Stg40_SyncVisitedBits(int arg0) {
+    int n;
+    u_char *p;
     Stg40Cell *c;
-    s32 i;
+    int i;
 
     p = Dung_StatePtr->visitedBits;
     c = (Stg40Cell *)Dung_StatePtr->cells;
@@ -147,8 +147,8 @@ void Stg40_ResetVisitedCells(void) {
 
 void Stg40_AutomapRevealAll(void) {
     Stg40AutomapWork *t = Stg40_AutomapWork;
-    s32 x;
-    s32 y;
+    int x;
+    int y;
 
     for (y = 0; y < Dung_StatePtr->floorHdr->rows; y++) {
         for (x = 0; x < Dung_StatePtr->floorHdr->cols; x++) {
@@ -170,11 +170,11 @@ void Stg40_AutomapFlush(Stg40AutomapWork *a0) {
 
 void Stg40_AutomapCycleClut(Stg40AutomapWork *a0) {
     Stg40AutomapWork *p = a0;
-    s32 c;
-    s32 v;
-    s32 h;
-    s32 g;
-    s32 b;
+    int c;
+    int v;
+    int h;
+    int g;
+    int b;
 
     p->clutTimer++;
     c = 15 - ((p->clutTimer & 0xF) >> 1);
@@ -186,7 +186,7 @@ void Stg40_AutomapCycleClut(Stg40AutomapWork *a0) {
     p->palette[12] = (v << 5) | 0x8000 | v;
     p->palette[11] = g;
     h = (c / 2) & 0x1F;
-    p->palette[10] = b | ((h << 5) | 0x8000) | h;
+    p->palette[10] = (long)(b | ((h << 5) | 0x8000)) | h;
     if (Pad_State[0].start != 0) {
         p->palette[16] = 0xA94A;
         p->palette[17] = 0xE318;
@@ -200,12 +200,12 @@ void Stg40_AutomapCycleClut(Stg40AutomapWork *a0) {
 void Stg40_AutomapInitTex(Stg40AutomapWork *w) {
     GfxTexSlot *s;
     RECT *r;
-    u16 *d;
-    u16 *src;
-    s32 i;
-    s32 n;
-    s32 j;
-    s32 k;
+    u_short *d;
+    u_short *src;
+    int i;
+    int n;
+    int j;
+    int k;
 
     w->slot = Gfx_ReserveTexSlot();
     s = w->slot;
@@ -241,7 +241,7 @@ void Stg40_AutomapReleaseTex(Stg40AutomapWork *a0) {
     Gfx_ReleaseTexSlot(a0->slot);
 }
 
-s16 Stg40_AutomapInitDims(Stg40AutomapWork *a0) {
+short Stg40_AutomapInitDims(Stg40AutomapWork *a0) {
     DungState *b = Dung_StatePtr;
 
     a0->cols = b->floorHdr->cols;
@@ -250,19 +250,19 @@ s16 Stg40_AutomapInitDims(Stg40AutomapWork *a0) {
 }
 
 const Stg40Offs8 Stg40_NeighborOffsets = { { -1, 0, 1, 0, 0, -1, 0, 1 } };
-void Stg40_RevealRoom(Stg40AutomapWork *w, s32 x, s32 y)
+void Stg40_RevealRoom(Stg40AutomapWork *w, int x, int y)
 {
-    s32 group;
-    s32 row;
-    s32 n;
-    u32 mask;
-    u8 kind;
-    s32 dim1;
+    int group;
+    int row;
+    int n;
+    u_int mask;
+    u_char kind;
+    int dim1;
     Stg40FloorHeader *dims;
-    s32 count;
+    int count;
     Stg40Cell *grid;
-    s32 col;
-    s32 t;
+    int col;
+    int t;
 
     dims = Dung_StatePtr->floorHdr;
     dim1 = dims->cols;
@@ -290,8 +290,8 @@ void Stg40_RevealRoom(Stg40AutomapWork *w, s32 x, s32 y)
                     Stg40Offs8 o = Stg40_NeighborOffsets;
 
                     for (n = 0; n < 4; n++) {
-                        s32 nx = col + o.v[n * 2];
-                        s32 ny = row + o.v[n * 2 + 1];
+                        int nx = col + o.v[n * 2];
+                        int ny = row + o.v[n * 2 + 1];
 
                         if ((Stg40_GetCellFlags(nx, ny) & 0xC000) == 0x8000) {
                             do {
@@ -309,7 +309,7 @@ void Stg40_RevealRoom(Stg40AutomapWork *w, s32 x, s32 y)
     }
 }
 
-void Stg40_RevealCell(Stg40AutomapWork *a0, s32 x, s32 y) {
+void Stg40_RevealCell(Stg40AutomapWork *a0, int x, int y) {
     if (Stg40_GetCellFlags(x, y) & 0x8000) {
         ((Stg40Cell *)Dung_StatePtr->cells)[a0->cols * y + x].flags |= 0x2000;
         Stg40_AutomapSetCell(x, y, 1);
@@ -317,10 +317,10 @@ void Stg40_RevealCell(Stg40AutomapWork *a0, s32 x, s32 y) {
 }
 
 void Stg40_AutomapRevealAround(Stg40AutomapWork *w) {
-    s32 x = Dung_StatePtr->playerLoc->u0.pair.values[0];
-    s32 y = Dung_StatePtr->playerLoc->u0.pair.values[1];
-    s32 dx = w->lastPlayerX - x;
-    s32 dy = w->lastPlayerY - y;
+    int x = Dung_StatePtr->playerLoc->u0.pair.values[0];
+    int y = Dung_StatePtr->playerLoc->u0.pair.values[1];
+    int dx = w->lastPlayerX - x;
+    int dy = w->lastPlayerY - y;
 
     if (dx == 0 && dy == 0) {
         return;
@@ -351,19 +351,19 @@ void Stg40_AutomapRevealAround(Stg40AutomapWork *w) {
     w->lastPlayerY = Dung_StatePtr->playerLoc->u0.pair.values[1];
 }
 
-void Stg40_AutomapDrawWindow(Stg40AutomapWork *w, s32 x, s32 y, s32 cx, s32 cy, s32 cw, s32 ch, s32 scale, s32 shade) {
+void Stg40_AutomapDrawWindow(Stg40AutomapWork *w, int x, int y, int cx, int cy, int cw, int ch, int scale, int shade) {
     Stg40FT4 a;
     Stg40FT4 b;
     Stg40FT4 *p = (Stg40FT4 *)Sys_State.packet.addr;
-    s32 *ot = Sys_State.otLayers.s[1];
-    s32 maxX = w->cols;
-    s32 maxY = w->rows;
-    s32 left;
-    s32 right;
-    s32 top;
-    s32 bottom;
-    s32 width;
-    s32 height;
+    int *ot = Sys_State.otLayers.s[1];
+    int maxX = w->cols;
+    int maxY = w->rows;
+    int left;
+    int right;
+    int top;
+    int bottom;
+    int width;
+    int height;
 
     cw = (cw - 1) / 2;
     ch = (ch - 1) / 2;
@@ -390,8 +390,8 @@ void Stg40_AutomapDrawWindow(Stg40AutomapWork *w, s32 x, s32 y, s32 cx, s32 cy, 
     a.r0 = shade;
     a.g0 = shade;
     a.b0 = shade;
-    a.tpage = 0x20 | ((w->slot->vramY & 0x100) >> 4) | ((w->slot->vramX & 0x3FF) >> 6) | (((u16)w->slot->vramY & 0x200) << 2);
-    a.clut = ((u16)w->clut.y << 6) | (((u16)w->clut.x >> 4) & 0x3F);
+    a.tpage = 0x20 | ((w->slot->vramY & 0x100) >> 4) | ((w->slot->vramX & 0x3FF) >> 6) | (((u_short)w->slot->vramY & 0x200) << 2);
+    a.clut = ((u_short)w->clut.y << 6) | (((u_short)w->clut.x >> 4) & 0x3F);
     a.code = 0x2E;
     width = right - left;
     height = bottom - top;
@@ -412,29 +412,29 @@ void Stg40_AutomapDrawWindow(Stg40AutomapWork *w, s32 x, s32 y, s32 cx, s32 cy, 
     a.x3 = x + (right - cx) * scale;
     a.y3 = y + ((top + height) - cy) * scale;
     b = a;
-    b.tpage = 0x40 | ((w->slot->vramY & 0x100) >> 4) | ((w->slot->vramX & 0x3FF) >> 6) | (((u16)w->slot->vramY & 0x200) << 2);
-    b.clut = (((u16)w->clut.y + 1) << 6) | (((u16)w->clut.x >> 4) & 0x3F);
+    b.tpage = 0x40 | ((w->slot->vramY & 0x100) >> 4) | ((w->slot->vramX & 0x3FF) >> 6) | (((u_short)w->slot->vramY & 0x200) << 2);
+    b.clut = (((u_short)w->clut.y + 1) << 6) | (((u_short)w->clut.x >> 4) & 0x3F);
     *p = a;
     p->tag.word = (p->tag.word & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((s32)p & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((int)p & 0xFFFFFF);
     p++;
     *p = b;
     p->tag.word = (p->tag.word & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((s32)p & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((int)p & 0xFFFFFF);
     p++;
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
 }
 
 void Stg40_AutomapDrawModes(Stg40AutomapWork *w) {
     Stg40AutomapWork *t = w;
     Stg40Loc *loc;
-    s32 i;
+    int i;
 
     for (i = 0; i < 2; i++) {
         if (i == Stg40_RootState->automapMode - 1) {
-            t->modeFade[i] = (t->modeFade[i] + 0x20 < 0x100) ? (u16)t->modeFade[i] + 0x20 : 0xFF;
+            t->modeFade[i] = (t->modeFade[i] + 0x20 < 0x100) ? (u_short)t->modeFade[i] + 0x20 : 0xFF;
         } else {
-            t->modeFade[i] = (t->modeFade[i] - 0x20 >= 0) ? (u16)t->modeFade[i] - 0x20 : 0;
+            t->modeFade[i] = (t->modeFade[i] - 0x20 >= 0) ? (u_short)t->modeFade[i] - 0x20 : 0;
         }
         if (t->modeFade[i] != 0) {
             switch (i) {
@@ -450,7 +450,7 @@ void Stg40_AutomapDrawModes(Stg40AutomapWork *w) {
     }
 }
 
-void Stg40_AutomapInit(Actor *task, s32 argument) {
+void Stg40_AutomapInit(Actor *task, int argument) {
 }
 
 void Stg40_AutomapUpdate(Actor *a0) {

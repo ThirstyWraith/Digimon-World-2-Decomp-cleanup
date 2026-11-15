@@ -4,7 +4,7 @@
 #include "stag3000/banner.h"
 
 
-s32 Stg30_BannerParts[] = {
+int Stg30_BannerParts[] = {
     CD_ENTRY(CD_FILE_FIGHT000, 0x1),
     CD_ENTRY(CD_FILE_FIGHT000, 0x12),
     CD_ENTRY(CD_FILE_FIGHT000, 0x1F),
@@ -14,7 +14,7 @@ TaskDesc Stg30_BannerDesc = {
     Stg30_BannerInit, Stg30_BannerUpdate, Task_DefaultDestroy, Stg30_BannerDraw, 0, 0,
 };
 
-void Stg30_BannerInit(Actor *a0, s32 a1) {
+void Stg30_BannerInit(Actor *a0, int a1) {
     a0->param = a1;
 }
 

@@ -18,8 +18,8 @@
 
 void Stg40_TurnQueueReset(void) {
     Stg40TurnQueue *p = &Dung_StatePtr->turnQueue;
-    s16 *q = p->ids;
-    s32 i;
+    short *q = p->ids;
+    int i;
 
     p->capacity = 10;
     p->count = 0;
@@ -30,9 +30,9 @@ void Stg40_TurnQueueReset(void) {
     *q = -2;
 }
 
-s16 *Stg40_TurnQueueFind(s16 v) {
+short *Stg40_TurnQueueFind(short v) {
     Stg40TurnQueue *f = &Dung_StatePtr->turnQueue;
-    s16 *p = f->ids;
+    short *p = f->ids;
 
     while (*p != -2) {
         if (*p == v) {
@@ -43,7 +43,7 @@ s16 *Stg40_TurnQueueFind(s16 v) {
     return NULL;
 }
 
-void Stg40_TurnQueueAdd(s32 v) {
+void Stg40_TurnQueueAdd(int v) {
     Stg40TurnQueue *f = &Dung_StatePtr->turnQueue;
 
     if (Stg40_TurnQueueFind(v) == NULL && f->count < f->capacity) {
@@ -52,10 +52,10 @@ void Stg40_TurnQueueAdd(s32 v) {
     }
 }
 
-void Stg40_TurnQueueRemove(s16 v) {
+void Stg40_TurnQueueRemove(short v) {
     Stg40TurnQueue *f = &Dung_StatePtr->turnQueue;
-    s16 *p = Stg40_TurnQueueFind(v);
-    s16 *q;
+    short *p = Stg40_TurnQueueFind(v);
+    short *q;
 
     if (p != NULL) {
         for (q = p + 1; *q != -2;) {
@@ -69,14 +69,14 @@ void Stg40_TurnQueueRemove(s16 v) {
     }
 }
 
-s16 Stg40_TurnQueueNext(void) {
+short Stg40_TurnQueueNext(void) {
     Stg40TurnQueue *p = &Dung_StatePtr->turnQueue;
 
     p->cursor = (p->cursor + 1 < p->count) ? p->cursor + 1 : 0;
     return p->ids[p->cursor];
 }
 
-s16 Stg40_TurnQueueCurrent(void) {
+short Stg40_TurnQueueCurrent(void) {
     Stg40TurnQueue *p = &Dung_StatePtr->turnQueue;
 
     return p->ids[p->cursor];

@@ -2,25 +2,25 @@
 #define STAG2000_AREASELECT_H
 
 /* Functions src/stag2000/areaselect.c defines. */
-s32 Stg20_TestSpecialFlag(s32 id);
-void Stg20_SetSpecialFlag(s32 id, s32 on);
-s32 Stg20_IsOnCellCenter(Actor *a);
-s32 Stg20_AreaSelectFindDir(Actor *a, s32 dir);
+int Stg20_TestSpecialFlag(int id);
+void Stg20_SetSpecialFlag(int id, int on);
+int Stg20_IsOnCellCenter(Actor *a);
+int Stg20_AreaSelectFindDir(Actor *a, int dir);
 void Stg20_AreaSelectUpdate(Actor *a);
 void Stg20_AreaSelectDraw(Actor *a);
-void Stg20_ApplyStartPreset(s32 arg0);
-s32 Stg20_OwnsDigi(s32 id);
-void Stg20_AddBits(s32 d);
-void Stg20_RemoveOwnedDigi(s32 id);
-void Stg20_OpenText(void *t, s32 text, s32 id, Stg20Cell *pos, s32 color);
+void Stg20_ApplyStartPreset(int arg0);
+int Stg20_OwnsDigi(int id);
+void Stg20_AddBits(int d);
+void Stg20_RemoveOwnedDigi(int id);
+void Stg20_OpenText(void *t, int text, int id, Stg20Cell *pos, int color);
 Stg20Cell *Stg20_GetActorCell(Actor *a);
-void Stg20_SnapToCell(Actor *a, s32 doX, s32 doZ);
-void Stg20_SetMoveParams(Actor *a, s32 i);
-Stg20Cell *Stg20_GetCellInDir(Actor *a, s32 dir);
-s32 Stg20_IsCellBlocked(Actor *a, s32 dir);
-void Stg20_AddOccupantMark(Actor *a, Stg20Marks *m, s32 dir, s32 timer);
+void Stg20_SnapToCell(Actor *a, int doX, int doZ);
+void Stg20_SetMoveParams(Actor *a, int i);
+Stg20Cell *Stg20_GetCellInDir(Actor *a, int dir);
+int Stg20_IsCellBlocked(Actor *a, int dir);
+void Stg20_AddOccupantMark(Actor *a, Stg20Marks *m, int dir, int timer);
 void Stg20_TickOccupantMarks(Actor *a, Stg20Marks *m);
-s32 Stg20_CellDistWeighted(Stg20Cell *c, s32 x, s32 y, s32 flag);
-void Stg20_AreaSelectShowName(Actor *a, s32 open);
+int Stg20_CellDistWeighted(Stg20Cell *c, int x, int y, int flag);
+void Stg20_AreaSelectShowName(Actor *a, int open);
 
 #endif /* STAG2000_AREASELECT_H */

@@ -15,9 +15,9 @@
 #include "main/itemuse.h"
 #include "main/itemmenu.h"
 
-DigiBaseData *Digi_FindBaseData(s32 id) {
+DigiBaseData *Digi_FindBaseData(int id) {
     DigiBaseData *p = (DigiBaseData *)Cd_GetFileOrNull(CD_FILE_DIGIMNDT);
-    s16 v;
+    short v;
 
 loop:
     v = p->id;
@@ -34,27 +34,27 @@ fail:
 }
 
 /* DIGIMNDT byte +3 (0..8): the parent's index into Stg20_DnaResultTbl (Stg20_GetDnaResult). */
-s32 Digi_GetDnaGroup(s32 digiId) {
+int Digi_GetDnaGroup(int digiId) {
     return Digi_FindBaseData(digiId)->dnaGroup;
 }
 
-s32 Digi_GetType(s32 digiId) {
+int Digi_GetType(int digiId) {
     return Digi_FindBaseData(digiId)->u4.attrsLo & 0xF;
 }
 
-s32 Digi_GetRank(s32 digiId) {
+int Digi_GetRank(int digiId) {
     return (Digi_FindBaseData(digiId)->u4.field_4h >> 4) & 0xF;
 }
 
-s32 Digi_GetSpecialty(s32 digiId) {
+int Digi_GetSpecialty(int digiId) {
     return (Digi_FindBaseData(digiId)->u4.field_4h >> 8) & 0xF;
 }
 
-u8 Digi_GetLearnedSkill(s32 digiId) {
+u_char Digi_GetLearnedSkill(int digiId) {
     return Digi_FindBaseData(digiId)->learnedSkill;
 }
 
-s32 Digi_GetStatGrowth(s32 id, s32 k) {
+int Digi_GetStatGrowth(int id, int k) {
     switch (k) {
     default:
     case 0:

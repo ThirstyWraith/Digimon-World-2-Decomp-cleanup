@@ -22,7 +22,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
     Actor **children = arg0->children;
     Actor *e;
     SkillShotXa *q;
-    s32 cont;
+    int cont;
     Stg35Arg1 a1;
     Stg35Arg3 a3;
 
@@ -110,7 +110,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 e = Task_FindFirst(0x707, -1, w->script[1]);
                 Task_SetState0(e, 2);
                 Task_SetState1(e, 1);
-                Task_SetState4(e, (u8)w->script[2]);
+                Task_SetState4(e, (u_char)w->script[2]);
                 w->script += 3;
                 break;
             case 9:
@@ -145,8 +145,8 @@ void Stg35_BattleScriptTask(Actor *arg0) {
             case 16:
                 break;
             case 17:
-                a1.field_0 = (s32)Stg35_BattleScript;
-                Task_Create(0x70A, &children[3], (s32)&a1);
+                a1.field_0 = (int)Stg35_BattleScript;
+                Task_Create(0x70A, &children[3], (int)&a1);
                 w->script += 1;
                 break;
             case 18:
@@ -164,7 +164,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                     a3.field_0 = q->file;
                     a3.field_4 = q->channel;
                     a3.field_8 = w->script[2];
-                    Task_Create(0x70B, &children[4], (s32)&a3);
+                    Task_Create(0x70B, &children[4], (int)&a3);
                     Task_NextState1(arg0);
                 case 1:
                     break;
@@ -187,19 +187,19 @@ void Stg35_BattleScriptTask(Actor *arg0) {
     }
 }
 
-void Stg35_BuildSkillScript(s32 arg0) {
+void Stg35_BuildSkillScript(int arg0) {
     Stg35Action *b = &Stg35_Battle.actions[arg0];
-    s16 *p;
-    s16 targets[6];
-    s32 dmg[6];
-    s16 kind = 1;
-    s16 skill = (s16)b->skillId;
-    s32 hit;
-    s32 n;
-    s32 c;
-    s32 i;
+    short *p;
+    short targets[6];
+    int dmg[6];
+    short kind = 1;
+    short skill = (short)b->skillId;
+    int hit;
+    int n;
+    int c;
+    int i;
 
-    hit = Skill_GetPower((s16)b->skillId) > 0;
+    hit = Skill_GetPower((short)b->skillId) > 0;
     p = Stg35_BattleScript;
     for (i = 0; i < 6; i++) {
         dmg[i] = 0;
@@ -331,7 +331,7 @@ void Stg35_BuildSkillScript(s32 arg0) {
     }
 }
 
-s32 Stg35_PrepareAction(s32 arg0) {
+int Stg35_PrepareAction(int arg0) {
     Stg35_BuildSkillScript(arg0);
     return 1;
 }

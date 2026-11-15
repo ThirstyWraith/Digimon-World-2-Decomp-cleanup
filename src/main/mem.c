@@ -46,7 +46,7 @@ DigiSortRank Digi_StateSortRank[1] = { { 0, 5, 4, 1, 2, 3 } };
 MemHeap Mem_Heap;
 
 void Mem_Free(void *arg0) {
-    MemBlock *n = (MemBlock *)((u8 *)arg0 - 0xC);
+    MemBlock *n = (MemBlock *)((u_char *)arg0 - 0xC);
     MemBlock *m = n->prev;
     MemBlock *nx = n->next;
     n->tag = 0;
@@ -60,7 +60,7 @@ void Mem_Free(void *arg0) {
     }
 }
 
-void Mem_FreeTag(s32 tag) {
+void Mem_FreeTag(int tag) {
     MemBlock *b = Mem_Heap.head;
 
         while (b->tag != 1) {
@@ -71,12 +71,12 @@ void Mem_FreeTag(s32 tag) {
         } 
 }
 
-void Mem_InitHeap(MemBlock *heap, s32 size) {
+void Mem_InitHeap(MemBlock *heap, int size) {
     MemBlock *end;
 
     Mem_Heap.size = size;
     Mem_Heap.head = heap;
-    end = (MemBlock *)((u8 *)heap + size) - 1;
+    end = (MemBlock *)((u_char *)heap + size) - 1;
     heap->prev = NULL;
     heap->next = end;
     heap->tag = 0;
@@ -85,19 +85,19 @@ void Mem_InitHeap(MemBlock *heap, s32 size) {
     end->tag = 1;
 }
 
-void *Mem_TryAlloc(s32 arg0, s32 tag) {
-    u32 size = (((u32)arg0 + 3) >> 2) << 2;
+void *Mem_TryAlloc(int arg0, int tag) {
+    u_int size = (((u_int)arg0 + 3) >> 2) << 2;
     MemBlock *b = Mem_Heap.head;
     MemBlock *n;
-    u32 avail;
-    u32 lim = size + 0x14;
+    u_int avail;
+    u_int lim = size + 0x14;
 
     while (b->tag != 1) {
         if (b->tag == 0) {
-            avail = (u32)b->next - (u32)b - 0xC;
+            avail = (u_int)b->next - (u_int)b - 0xC;
             if (avail >= size) {
                 if (lim < avail) {
-                    n = (MemBlock *)((u8 *)b + size + 0xC);
+                    n = (MemBlock *)((u_char *)b + size + 0xC);
                     n->prev = b;
                     n->next = b->next;
                     n->tag = 0;
@@ -113,7 +113,7 @@ void *Mem_TryAlloc(s32 arg0, s32 tag) {
     return 0;
 }
 
-void *Mem_Alloc(s32 arg0, s32 arg1) {
+void *Mem_Alloc(int arg0, int arg1) {
     void *r;
     while ((r = Mem_TryAlloc(arg0, arg1)) == 0) {
         Cd_EvictLruFile();
@@ -121,35 +121,35 @@ void *Mem_Alloc(s32 arg0, s32 arg1) {
     return r;
 }
 
-void Mem_Zero(void *a0, s32 a1) {
-    s32 i;
+void Mem_Zero(void *a0, int a1) {
+    int i;
     if (a1 & 3) {
-        u8 *b = (u8 *)a0;
+        u_char *b = (u_char *)a0;
         for (i = 0; i < a1; i++) b[i] = 0;
     } else {
-        s32 *w = (s32 *)a0;
+        int *w = (int *)a0;
         a1 >>= 2;
         for (i = 0; i < a1; i++) *w++ = 0;
     }
 }
 
-void Mem_SumSizesByTag(s32 *tbl) {
+void Mem_SumSizesByTag(int *tbl) {
     MemBlock *b = Mem_Heap.head;
 
     while (b->tag != 1) {
-        tbl[b->tag] += (u32)b->next - (u32)b;
+        tbl[b->tag] += (u_int)b->next - (u_int)b;
         b = b->next;
     }
 }
 
-u32 Mem_GetLargestFree(void) {
+u_int Mem_GetLargestFree(void) {
     MemBlock *b = Mem_Heap.head;
-    u32 best = 0;
-    u32 sz;
+    u_int best = 0;
+    u_int sz;
 
     while (b->tag != 1) {
         if (b->tag == 0) {
-            sz = (u32)b->next - (u32)b;
+            sz = (u_int)b->next - (u_int)b;
             if (best < sz) {
                 best = sz;
             }

@@ -13,25 +13,25 @@ TaskDesc Stg20_DigiLabDesc = { 0, Stg20_DigiLabUpdate, Task_DefaultDestroy, Stg2
 void Stg20_LabDnaDigivolve(Actor *a) {
     Stg20CtrlWork *w = (Stg20CtrlWork *)a->work;
     Actor **slot = a->children;
-    s32 buf[9];
+    int buf[9];
     Stg20WarpFx args;
     DigiRosterEntry nd;
     DigiRosterEntry *p;
     DigiRosterEntry *q;
-    s32 t;
-    s32 i;
-    s32 ok;
-    s32 v;
-    s32 hi;
-    s32 lo;
-    s32 best;
-    s32 bestv;
-    s32 n;
-    s32 s;
-    u8 ml;
-    s32 j;
-    s32 k;
-    s32 f;
+    int t;
+    int i;
+    int ok;
+    int v;
+    int hi;
+    int lo;
+    int best;
+    int bestv;
+    int n;
+    int s;
+    u_char ml;
+    int j;
+    int k;
+    int f;
 
     Stg20_MenuState.labIsDna = 1;
     switch (a->stateLevel2) {
@@ -227,7 +227,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
                 buf[0] = 0x512;
                 buf[1] = 1;
                 buf[2] = 0x2A3;
-                Task_Create(0x313, &slot[8], (s32)buf);
+                Task_Create(0x313, &slot[8], (int)buf);
                 Task_NextState4(a);
                 Snd_StopById(0x101);
                 break;
@@ -254,7 +254,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
             args.z = 0;
             args.y = 0;
             args.x = 0;
-            Task_Create(7, &slot[6], (s32)&args);
+            Task_Create(7, &slot[6], (int)&args);
             Task_SetState1(slot[1], 2);
             Task_SetState1(slot[2], 1);
             Task_NextState3(a);
@@ -427,7 +427,7 @@ void Stg20_LabDnaDigivolve(Actor *a) {
         default:
             buf[4] = 0;
             buf[5] = Stg20_MenuState.dnaNewSlot;
-            Task_Create(0x16, &slot[7], (s32)&buf[4]);
+            Task_Create(0x16, &slot[7], (int)&buf[4]);
             Task_NextState3(a);
             break;
         case 1:
@@ -490,12 +490,12 @@ void Stg20_LabDnaDigivolve(Actor *a) {
 void Stg20_LabDigivolve(Actor *a) {
     Stg20CtrlWork *w = (Stg20CtrlWork *)a->work;
     Actor **slot = a->children;
-    s32 buf[5];
+    int buf[5];
     Stg20WarpFx args;
-    s32 i;
-    s32 ok;
+    int i;
+    int ok;
     DigiRosterEntry *e;
-    s16 v;
+    short v;
 
     Stg20_MenuState.labIsDna = 0;
     switch (a->stateLevel2) {
@@ -605,7 +605,7 @@ void Stg20_LabDigivolve(Actor *a) {
                 buf[0] = 0x512;
                 buf[1] = 0;
                 buf[2] = 0x2A3;
-                Task_Create(0x313, &slot[8], (s32)buf);
+                Task_Create(0x313, &slot[8], (int)buf);
                 Task_NextState4(a);
                 Snd_StopById(0x101);
                 break;
@@ -629,7 +629,7 @@ void Stg20_LabDigivolve(Actor *a) {
                 args.z = 0;
                 args.y = 0;
                 args.x = 0;
-                Task_Create(7, &slot[6], (s32)&args);
+                Task_Create(7, &slot[6], (int)&args);
                 Task_NextState3(a);
                 break;
             }

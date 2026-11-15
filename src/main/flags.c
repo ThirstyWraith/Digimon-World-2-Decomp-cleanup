@@ -36,18 +36,18 @@
 #include "main/model.h"
 #include "main/12550.h"
 
-s32 Mem_TestBit(u8 *arg0, s32 arg1) {
-    s32 i = arg1 >> 3;
-    s32 m = 1 << (arg1 & 7);
+int Mem_TestBit(u_char *arg0, int arg1) {
+    int i = arg1 >> 3;
+    int m = 1 << (arg1 & 7);
 
     return (arg0[i] & m) != 0;
 }
 
-extern s32 Mem_TestBit(u8 *, s32);
-extern s32 Stg20_TestSpecialFlag(s32);
+extern int Mem_TestBit(u_char *, int);
+extern int Stg20_TestSpecialFlag(int);
 
-s32 Flag_Test(s32 arg0) {
-    s32 i;
+int Flag_Test(int arg0) {
+    int i;
 
     if (arg0 < 0x258) {
         return Mem_TestBit(Save_GameState.eventFlags.flags0, arg0);
@@ -79,7 +79,7 @@ s32 Flag_Test(s32 arg0) {
         return Save_GameState.storageCounts[arg0 - 0x7D0] != 0;
     }
     if (arg0 < 0xFA0) {
-        s32 key = arg0 - 0xBB8;
+        int key = arg0 - 0xBB8;
         for (i = 0; i < 0x24; i++) {
             if (Save_GameState.elems[i].digiId == key) {
                 if (Save_GameState.elems[i].state >= 2) {
@@ -95,8 +95,8 @@ s32 Flag_Test(s32 arg0) {
     return 0;
 }
 
-s32 Flag_TestConds(Ent22038 *p) {
-    s32 i;
+int Flag_TestConds(Ent22038 *p) {
+    int i;
     for (i = 0; i < 6; i++) {
         if (p[i].id != -1) {
             if (p[i].flag != 0) {
@@ -113,9 +113,9 @@ s32 Flag_TestConds(Ent22038 *p) {
     return 1;
 }
 
-void Mem_WriteBit(u8 *arg0, s32 arg1, s32 arg2) {
-    s32 idx = arg1 >> 3;
-    s32 mask = 1 << (arg1 & 7);
+void Mem_WriteBit(u_char *arg0, int arg1, int arg2) {
+    int idx = arg1 >> 3;
+    int mask = 1 << (arg1 & 7);
     if (arg2 != 0) {
         arg0[idx] |= mask;
     } else {
@@ -123,8 +123,8 @@ void Mem_WriteBit(u8 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void Digi_AddNew(s32 arg0) {
-    s32 i;
+void Digi_AddNew(int arg0) {
+    int i;
     for (i = 0; i < 0x24; i++) {
         if (Save_GameState.elems[i].state == 0) {
             break;
@@ -138,7 +138,7 @@ void Digi_AddNew(s32 arg0) {
     }
 }
 
-void Flag_Set(s32 id, s32 val) {
+void Flag_Set(int id, int val) {
     if (id < 600) {
         if (id == 0x10 && val == 0) {
             Mem_WriteBit(Save_GameState.eventFlags.flags0, 0x11, 0);
@@ -177,7 +177,7 @@ void Flag_Set(s32 id, s32 val) {
 }
 
 void Flag_ApplySets(FlagSetPair *p) {
-    s32 i;
+    int i;
 
     for (i = 0; i < 6; i++) {
         if (p[i].flag != -1) {
@@ -186,8 +186,8 @@ void Flag_ApplySets(FlagSetPair *p) {
     }
 }
 
-s32 Math_CycleRange(s32 v, s32 div, s32 lo, s32 hi) {
-    s32 r;
+int Math_CycleRange(int v, int div, int lo, int hi) {
+    int r;
     v /= div;
     if (lo < hi) {
         r = v % (hi - lo + 1);
@@ -198,9 +198,9 @@ s32 Math_CycleRange(s32 v, s32 div, s32 lo, s32 hi) {
     }
 }
 
-s32 Math_PingPongRange(s32 v, s32 div, s32 lo, s32 hi) {
-    s32 span;
-    s32 r;
+int Math_PingPongRange(int v, int div, int lo, int hi) {
+    int span;
+    int r;
 
     v /= div;
     span = hi - lo;

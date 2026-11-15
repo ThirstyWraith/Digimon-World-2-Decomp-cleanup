@@ -7,14 +7,14 @@
 void Stg10_StageSetup(Actor *a0);
 
 /* Unreferenced. */
-s32 D_800651B4[3] = { 0 };
+int D_800651B4[3] = { 0 };
 RECT Stg10_VramClearRect = { 0, 0, 0x400, 0x200 };
 /* by game mode 0x402.. */
-s16 Stg10_MovieFileIds[] = { 0x282, 0xE2F, 0x510, 0x511, 0xE28, 0xD4E };
+short Stg10_MovieFileIds[] = { 0x282, 0xE2F, 0x510, 0x511, 0xE28, 0xD4E };
 TaskDesc Stg10_StageSetupDesc = { 0, Stg10_StageSetup, Task_DefaultDestroy, 0, 0, 0xC };
 
 void Stg10_StageSetup(Actor *a0) {
-    s32 args[2];
+    int args[2];
     Actor **slot = a0->children;
 
     if (a0->stateLevel0 != 0) {
@@ -52,13 +52,13 @@ void Stg10_StageSetup(Actor *a0) {
         Sys_SetFrameRate60();
         Gpu_InitDoubleBuffer(0x140, 0x1E0, 2, 1);
         ResetGraph(1);
-        ClearImage2((s32)&Stg10_VramClearRect, 0, 0, 0);
+        ClearImage2((int)&Stg10_VramClearRect, 0, 0, 0);
         DrawSync(0);
         Sys_State.bufIndex = 0;
         Snd_StopAll();
         args[0] = Stg10_MovieFileIds[Sys_State.gameMode - 0x402];
         args[1] = Cd_GetFileSectors(args[0]) / 10 - 10;
-        Task_Create(0x402, slot + 2, (s32)args);
+        Task_Create(0x402, slot + 2, (int)args);
         break;
     }
     Task_NextState0(a0);

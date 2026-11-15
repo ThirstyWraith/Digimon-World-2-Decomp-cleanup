@@ -4,11 +4,11 @@
 #include "stag3000/fighterhud.h"
 
 
-s32 Stg30_FighterHudFadeDelay[] = { 5, 11, 17, 5, 11, 17 };
+int Stg30_FighterHudFadeDelay[] = { 5, 11, 17, 5, 11, 17 };
 TextPos Stg30_FighterHudNamePos[] = { { 17, 215 }, { 116, 215 }, { 215, 215 }, { 17, 16 }, { 116, 16 }, { 215, 16 } };
-u8 Stg30_OrderLabelMsgs[] = { 0xA, 0xB, 0xC, 0xD, 6 };
+u_char Stg30_OrderLabelMsgs[] = { 0xA, 0xB, 0xC, 0xD, 6 };
 Halves Stg30_OrderLabelPos[] = { { 0x12, 0xAB }, { 0x75, 0xAB }, { 0xD8, 0xAB } };
-s32 Stg30_FighterHudParts[] = {
+int Stg30_FighterHudParts[] = {
     CD_ENTRY(CD_FILE_FIGHT000, 0x23),
     CD_ENTRY(CD_FILE_FIGHT000, 0x24),
     CD_ENTRY(CD_FILE_FIGHT000, 0x25),
@@ -16,15 +16,15 @@ s32 Stg30_FighterHudParts[] = {
     CD_ENTRY(CD_FILE_FIGHT000, 0x21),
     CD_ENTRY(CD_FILE_FIGHT000, 0x22),
 };
-s32 Stg30_StatusIconGroups[] = { 4, 8, 0x10, 0x40000, 0x80000, 0x100000 };
-s32 Stg30_StatusIconFlags[] = { 1, 2, 4, 8, 0x10000, 0x8000 };
+int Stg30_StatusIconGroups[] = { 4, 8, 0x10, 0x40000, 0x80000, 0x100000 };
+int Stg30_StatusIconFlags[] = { 1, 2, 4, 8, 0x10000, 0x8000 };
 TextPos Stg30_StatusIconPos[] = { { -99, 85 }, { 0, 85 }, { 99, 85 }, { -99, -90 }, { 0, -90 }, { 99, -90 } };
 TaskDesc Stg30_FighterHudDesc = {
     Stg30_FighterHudInit, Stg30_FighterHudUpdate, Stg30_FighterHudDestroy,
     Stg30_FighterHudDraw, 0x14, 0,
 };
 
-void Stg30_FighterHudInit(Actor *a0, s32 argument) {
+void Stg30_FighterHudInit(Actor *a0, int argument) {
     Actor **args = (Actor **)argument;
     ((Stg30FighterHudWork *)a0->work)->ref = args[0];
     a0->param = args[0]->param;
@@ -33,7 +33,7 @@ void Stg30_FighterHudInit(Actor *a0, s32 argument) {
 void Stg30_FighterHudUpdate(Actor *a0) {
     Stg30FighterHudWork *w = (Stg30FighterHudWork *)a0->work;
     TextOpenArgs args;
-    s32 v;
+    int v;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -53,7 +53,7 @@ void Stg30_FighterHudUpdate(Actor *a0) {
             }
             break;
         case 1:
-            args.text = (s32)Stg30_Battle.digis[a0->param].name;
+            args.text = (int)Stg30_Battle.digis[a0->param].name;
             args.bigFont = 0;
             args.color = 0;
             args.pos.x = Stg30_FighterHudNamePos[a0->param].x;
@@ -106,11 +106,11 @@ void Stg30_FighterHudDestroy(Actor *a0) {
     Task_DefaultDestroy(a0);
 }
 
-void Stg30_SetGaugeParts(GfxPart *p, s32 unit, s32 num, s32 den) {
-    s32 lv[4];
-    s32 masks[4];
-    s32 n;
-    s32 i;
+void Stg30_SetGaugeParts(GfxPart *p, int unit, int num, int den) {
+    int lv[4];
+    int masks[4];
+    int n;
+    int i;
 
     if (num != 0) {
         n = num * 40 / den;
@@ -159,11 +159,11 @@ void Stg30_FighterHudDraw(Actor *a0) {
     GfxPart *p;
     GfxPart *q;
     DigiRosterEntry *d;
-    s32 off;
-    s32 j;
-    s32 m;
-    s32 k;
-    s32 t;
+    int off;
+    int j;
+    int m;
+    int k;
+    int t;
 
     if (a0->stateLevel0 != 2) {
         p = (GfxPart *)Cd_GetFileEntry(Stg30_FighterHudParts[a0->param]);

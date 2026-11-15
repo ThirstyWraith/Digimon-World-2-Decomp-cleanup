@@ -14,9 +14,9 @@ void Stg20_LabDigiModelUpdate(Actor *a) {
     ActorTransform *o = a->transform;
     Stg20DrawWork *w = (Stg20DrawWork *)a->work;
     ActorModel *t;
-    s32 f;
-    s32 st;
-    s32 v;
+    int f;
+    int st;
+    int v;
 
     switch (a->stateLevel0) {
     case 0:

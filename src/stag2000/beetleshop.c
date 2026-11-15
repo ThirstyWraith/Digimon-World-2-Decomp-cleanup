@@ -5,14 +5,14 @@
 /* Task callbacks the descriptors below need (defined further down). */
 void Stg20_BeetleShopUpdate(Actor *a);
 /* by engine level */
-u16 Stg20_EngineHpTbl[] = {
+u_short Stg20_EngineHpTbl[] = {
     800, 900, 1000, 1100, 1200, 1200, 1300, 1400, 1500, 1600, 1600, 1700,
     1800, 1900, 2000, 2000, 2100, 2200, 2300, 2400, 2400, 2500, 2600, 2700,
     2800, 2800, 2900, 3000, 3100, 3200, 3200, 3300, 3400, 3500, 3600, 3600,
     3700, 3800, 3900, 4000, 4000, 4100, 4200, 4300, 4400, 9999,
 };
 /* by battery level */
-u16 Stg20_BatteryEpTbl[] = {
+u_short Stg20_BatteryEpTbl[] = {
     100, 200, 300, 400, 500, 1000, 1200, 1400, 1600, 1800, 2000, 2200,
     2400, 2600, 2800, 3000, 3200, 3400, 3600, 3800, 9999,
 };

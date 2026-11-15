@@ -2,8 +2,8 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/battlestate.h"
 
-s32 Stg30_GetSkillEffectKind(s32 id) {
-    s32 r = Skill_GetPower(id);
+int Stg30_GetSkillEffectKind(int id) {
+    int r = Skill_GetPower(id);
 
     if (r > 0) {
         return 0;
@@ -17,9 +17,9 @@ s32 Stg30_GetSkillEffectKind(s32 id) {
     return 2;
 }
 
-s32 Stg30_TargetFirst(s32 team, s32 flag, s32 mode) {
-    s32 i;
-    s32 lo = team * 3;
+int Stg30_TargetFirst(int team, int flag, int mode) {
+    int i;
+    int lo = team * 3;
 
     for (i = lo; i < lo + 3; i++) {
         if (Stg30_Battle.digis[i].digiId != 0 && (mode == 3 || Stg30_Battle.digis[i].hp != 0)) {
@@ -31,9 +31,9 @@ s32 Stg30_TargetFirst(s32 team, s32 flag, s32 mode) {
     return lo;
 }
 
-s32 Stg30_TargetPrev(s32 team, s32 cur, s32 flag, s32 mode) {
-    s32 i;
-    s32 lo = team * 3;
+int Stg30_TargetPrev(int team, int cur, int flag, int mode) {
+    int i;
+    int lo = team * 3;
 
     for (i = cur - 1; i >= lo; i--) {
         if (Stg30_Battle.digis[i].digiId != 0 && (mode == 3 || Stg30_Battle.digis[i].hp != 0)) {
@@ -45,8 +45,8 @@ s32 Stg30_TargetPrev(s32 team, s32 cur, s32 flag, s32 mode) {
     return cur;
 }
 
-s32 Stg30_TargetNext(s32 team, s32 cur, s32 flag, s32 mode) {
-    s32 i;
+int Stg30_TargetNext(int team, int cur, int flag, int mode) {
+    int i;
 
     for (i = cur + 1; i < team * 3 + 3; i++) {
         if (Stg30_Battle.digis[i].digiId != 0 && (mode == 3 || Stg30_Battle.digis[i].hp != 0)) {
@@ -59,16 +59,16 @@ s32 Stg30_TargetNext(s32 team, s32 cur, s32 flag, s32 mode) {
 }
 
 void Stg30_TurnOrderClear(void) {
-    s32 v = -1;
-    s32 i;
+    int v = -1;
+    int i;
 
     for (i = 11; i >= 0; i--) {
         Stg30_TurnOrder[i] = v;
     }
 }
 
-void Stg30_TurnOrderInsert(s32 idx, s32 v) {
-    s32 i;
+void Stg30_TurnOrderInsert(int idx, int v) {
+    int i;
 
     for (i = 10; i >= idx; i--) {
         Stg30_TurnOrder[i + 1] = Stg30_TurnOrder[i];
@@ -76,14 +76,14 @@ void Stg30_TurnOrderInsert(s32 idx, s32 v) {
     Stg30_TurnOrder[idx] = v;
 }
 
-void Stg30_TurnOrderRemove(s32 i) {
+void Stg30_TurnOrderRemove(int i) {
     for (; i < 11; i++) {
         Stg30_TurnOrder[i] = Stg30_TurnOrder[i + 1];
     }
 }
 
-s32 Stg30_TurnOrderFind(s32 v) {
-    s32 i;
+int Stg30_TurnOrderFind(int v) {
+    int i;
 
     for (i = 0; i < 12; i++) {
         if (v == Stg30_TurnOrder[i]) {
@@ -93,8 +93,8 @@ s32 Stg30_TurnOrderFind(s32 v) {
     return -1;
 }
 
-s32 Stg30_TurnOrderFreeIndex(void) {
-    s32 i;
+int Stg30_TurnOrderFreeIndex(void) {
+    int i;
 
     for (i = 0; i < 12; i++) {
         if (Stg30_TurnOrder[i] == -1) {
@@ -104,12 +104,12 @@ s32 Stg30_TurnOrderFreeIndex(void) {
     return i - 1;
 }
 
-s32 Stg30_TurnOrderGet(s32 i) {
+int Stg30_TurnOrderGet(int i) {
     return Stg30_TurnOrder[i];
 }
 
 void Stg30_SaveFighterStates(void) {
-    s32 i;
+    int i;
 
     for (i = 0; i < 6; i++) {
         Stg30_FighterStateBackup.digis[i] = Stg30_Battle.digis[i];
@@ -123,7 +123,7 @@ void Stg30_SaveFighterStates(void) {
 }
 
 void Stg30_RestoreFighterStates(void) {
-    s32 i;
+    int i;
 
     for (i = 0; i < 6; i++) {
         Stg30_Battle.digis[i] = Stg30_FighterStateBackup.digis[i];

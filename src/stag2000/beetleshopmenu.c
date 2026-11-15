@@ -15,8 +15,8 @@ TaskDesc Stg20_BeetleShopMenuDesc = {
 const Halves Stg20_BeetleMenuPartsPos = { 0x1B, 0x17 };
 const Halves Stg20_BeetleMenuUpgradePos = { 0x54, 0x17 };
 void Stg20_BeetleShopMenuUpdate(Actor *a) {
-    s32 state = a->stateLevel0;
-    s32 *w = (s32 *)a->work;
+    int state = a->stateLevel0;
+    int *w = (int *)a->work;
 
     switch (state) {
     case 0:
@@ -29,7 +29,7 @@ void Stg20_BeetleShopMenuUpdate(Actor *a) {
     case 1:
         do {
             /* p[-18] is Stg20_MenuState.result */
-            s32 *p = &Stg20_MenuState.menuChoice;
+            int *p = &Stg20_MenuState.menuChoice;
 
             if (Pad_State[0].right > 0) {
                 if (*p != 0) {
@@ -61,7 +61,7 @@ void Stg20_BeetleShopMenuUpdate(Actor *a) {
 }
 
 void Stg20_BeetleShopMenuDestroy(Actor *a) {
-    Text_CloseArray((s32 *)a->work, 2);
+    Text_CloseArray((int *)a->work, 2);
     Task_DefaultDestroy(a);
 }
 

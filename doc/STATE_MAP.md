@@ -92,7 +92,7 @@ are separate contiguous objects, rather than overlapping symbols. The debug scro
 viewer's descriptor/word interpretation is an explicit union; its retail out-of-bounds
 reads remain unchanged.
 
-`Sys_VsPartyConfirmed` is consistently declared `s16`, matching its actual accesses.
+`Sys_VsPartyConfirmed` is consistently declared `short`, matching its actual accesses.
 `GsWSMATRIX` uses the same matrix type in main and STAG4000.
 
 `Actor` is the 0x40-byte task header. Its transform and model are separate
@@ -125,7 +125,7 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
 | `Dung_StatePtr` | main/12550.c | `DungState *` | 0x4 | - | Bug_CompactMemBugs, Bug_GetMaxMemBugLevel, Item_UseOnBeetle, Menu_BuildDigiList, Menu_OpenBugTexts, Menu_StatusTask, Menu_UseBugZapItem, Stg00_DungSelPickFlag +75 | Constant pointer to Dung_State (all users but two stag3000 functions go through it). |
-| `Sys_VsPartyConfirmed` | main/skill.c | `s16` | 0x4 reserved | Stg11_RootUpdate, Stg11_StateVsPartySelect, Stg11_VsPartyUpdate | Stg11_StateVsPartySelect, Stg35_RootUpdate | VS mode: YES to "Digi-Line OK?" (SYS_MESS 0x1AA); stag1100 then copies the picked party into Save_GameState.elems, stag3500 reads it as modeArg. Accessed as s16; four bytes reserved in retail SBSS. |
+| `Sys_VsPartyConfirmed` | main/skill.c | `short` | 0x4 reserved | Stg11_RootUpdate, Stg11_StateVsPartySelect, Stg11_VsPartyUpdate | Stg11_StateVsPartySelect, Stg35_RootUpdate | VS mode: YES to "Digi-Line OK?" (SYS_MESS 0x1AA); stag1100 then copies the picked party into Save_GameState.elems, stag3500 reads it as modeArg. Accessed as short; four bytes reserved in retail SBSS. |
 | `Flag_EntryIter` | main/flagtable.c | `FlagEntryState` | 0x3C | Flag_SetTableFile | Flag_FirstPassingEntry, Flag_GetBranchCondBlock, Flag_GetBranchSetBlock, Flag_GetEntry, Flag_GetEntryCondBlock, Flag_GetEntryPosList, Flag_GetTableBase, Flag_NextPassingEntry +1 | Iterator over the current event flag table file (Flag_SetTableFile): which entry / branch passes the flag tests. Event script state. |
 | `Dung_State` | main/12550.c | `DungState` | 0x1080 | - | Stg30_BattleWonUpdate, Stg30_FightBgUpdate, Stg30_GetFloorSpecialty, Stg30_InitBattle | Dungeon session (DungState, 0x1080): floor, entities ents[41], party status and bugs (DungStatus), chests, hazards, traps, cell grid, automap bits, turn queue, encounters, floor specialty, gift level. |
 
@@ -133,30 +133,30 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Bug_LastZappedLevel` | main/itemeffect.c | `u8` | 0x1 | Item_UseOnBeetle | Menu_UseBugZapItem | Level of the bug the last Bug Zapper item removed, for the menu message. |
-| `Menu_TopMenuResult` | main/topmenu.c | `s32` | 0x4 | Menu_TopMenuTask | Stg20_StageMain, Stg40_RootUpdate | Result of the field top menu; stag2000 / stag4000 root tasks read it. |
+| `Bug_LastZappedLevel` | main/itemeffect.c | `u_char` | 0x1 | Item_UseOnBeetle | Menu_UseBugZapItem | Level of the bug the last Bug Zapper item removed, for the menu message. |
+| `Menu_TopMenuResult` | main/topmenu.c | `int` | 0x4 | Menu_TopMenuTask | Stg20_StageMain, Stg40_RootUpdate | Result of the field top menu; stag2000 / stag4000 root tasks read it. |
 | `Menu_Ctx` | main/topmenu.c | `MenuCtx *` | 0x4 | Menu_TopMenuTask | Menu_BlinkOrHideParts, Menu_BuildDigiList, Menu_ConfirmMultiPick, Menu_ConfirmSinglePick, Menu_DigiListTask, Menu_DigiStatusInit, Menu_DigiStatusTask, Menu_DigiTransferPickSrc +18 | Field menu context (MenuCtx, heap): picked item / records, cursor, results; shared by all field menu tasks. |
-| `Menu_PartGridSlots` | main/itemuse.c | `u8 *` | 0x4 | Menu_ItemUseTask | Menu_OpenItemNameTexts, Menu_ShowPartSlotInfo, Menu_UseItemOnTarget | Item use menu: current part grid slot table. |
-| `Menu_PartGridLabels` | main/itemuse.c | `u8 *` | 0x4 | Menu_ItemUseTask | Menu_ShowPartSlotInfo | Item use menu: current part grid label table. |
+| `Menu_PartGridSlots` | main/itemuse.c | `u_char *` | 0x4 | Menu_ItemUseTask | Menu_OpenItemNameTexts, Menu_ShowPartSlotInfo, Menu_UseItemOnTarget | Item use menu: current part grid slot table. |
+| `Menu_PartGridLabels` | main/itemuse.c | `u_char *` | 0x4 | Menu_ItemUseTask | Menu_ShowPartSlotInfo | Item use menu: current part grid label table. |
 | `Text_ReturnStack` | main/text.c | `TextStack` | 0x28 | Text_PopReturn, Text_PushReturn, Text_UpdateAllBoxes | Text_PopReturn, Text_PushReturn | Text script call stack (Text_PushReturn / Text_PopReturn). |
 
 ### stag1000 (title / movies), presentation
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg10_AttractCount` | stag1000/title.c | `s32` | 0x4 | Stg10_TitleUpdate | Stg10_TitleUpdate | Title idle timeouts: the first goes to mode 0x403, later ones to 0x402; wraps at 20. |
+| `Stg10_AttractCount` | stag1000/title.c | `int` | 0x4 | Stg10_TitleUpdate | Stg10_TitleUpdate | Title idle timeouts: the first goes to mode 0x403, later ones to 0x402; wraps at 20. |
 
 ### stag1100 (memory card / VS party), presentation
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg11_LoadDone` | stag1100/vsparty.c | `s16` | 0x2 | Stg11_ModeMenuInit, Stg11_StateSelectSlot, Stg11_VsPartyUpdate | Stg11_ModeMenuUpdate | Set when a card save is loaded or a VS party is confirmed; the mode menu checks it. |
+| `Stg11_LoadDone` | stag1100/vsparty.c | `short` | 0x2 | Stg11_ModeMenuInit, Stg11_StateSelectSlot, Stg11_VsPartyUpdate | Stg11_ModeMenuUpdate | Set when a card save is loaded or a VS party is confirmed; the mode menu checks it. |
 
 ### stag2000 (city), simulation
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg20_MapGrid` | stag2000/mapbg.c | `u8[24][24]` | 0x240 | - | Stg20_BuildMapGrid, Stg20_GetGridCell, Stg20_MarkGridOccupant | City map grid 24x24 (Stg20_BuildMapGrid, Stg20_MarkGridOccupant, Stg20_GetGridCell). |
+| `Stg20_MapGrid` | stag2000/mapbg.c | `u_char[24][24]` | 0x240 | - | Stg20_BuildMapGrid, Stg20_GetGridCell, Stg20_MarkGridOccupant | City map grid 24x24 (Stg20_BuildMapGrid, Stg20_MarkGridOccupant, Stg20_GetGridCell). |
 | `Stg20_CellTmp` | stag2000/areaselect.c | `Stg20Cell` | 0x4 | Stg20_GetActorCell | Stg20_GetActorCell | Scratch cell result of Stg20_GetActorCell. |
 
 ### stag2000 (city), presentation
@@ -170,9 +170,9 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg30_RepeatSkillCount` | stag3000/skilleffect.c | `s32` | 0x4 | Stg30_BuildSkillScript | Stg30_BuildSkillScript | Hits left of a repeating skill (1..3 random, Stg30_BuildSkillScript). |
-| `Stg30_BattleScript` | stag3000/skilleffect.c | `s16[0xC8]` | 0x190 | Stg30_BuildGuardScript | Stg30_BattleScriptTask, Stg30_BuildGuardScript, Stg30_BuildItemScript, Stg30_BuildSkillScript | Action script of the current turn (s16 opcodes the script task plays). |
-| `Stg30_TurnOrder` | stag3000/battlestate.c | `s32[12]` | 0x30 | - | Stg30_TurnOrderClear, Stg30_TurnOrderFind, Stg30_TurnOrderFreeIndex, Stg30_TurnOrderGet, Stg30_TurnOrderInsert, Stg30_TurnOrderRemove | Turn order list of the round (slot ids). |
+| `Stg30_RepeatSkillCount` | stag3000/skilleffect.c | `int` | 0x4 | Stg30_BuildSkillScript | Stg30_BuildSkillScript | Hits left of a repeating skill (1..3 random, Stg30_BuildSkillScript). |
+| `Stg30_BattleScript` | stag3000/skilleffect.c | `short[0xC8]` | 0x190 | Stg30_BuildGuardScript | Stg30_BattleScriptTask, Stg30_BuildGuardScript, Stg30_BuildItemScript, Stg30_BuildSkillScript | Action script of the current turn (short opcodes the script task plays). |
+| `Stg30_TurnOrder` | stag3000/battlestate.c | `int[12]` | 0x30 | - | Stg30_TurnOrderClear, Stg30_TurnOrderFind, Stg30_TurnOrderFreeIndex, Stg30_TurnOrderGet, Stg30_TurnOrderInsert, Stg30_TurnOrderRemove | Turn order list of the round (slot ids). |
 | `Stg30_FighterStateBackup` | stag3000/battlestate.c | `Stg30FighterBackup` | 0x270 | - | Stg30_RestoreFighterStates, Stg30_SaveFighterStates | Copy of the fighters, status and stat buffs taken before each action; restored when an interrupt cuts in (Stg30_BattleUpdate). |
 | `Stg30_Battle` | stag3000/battlestate.c | `Stg30Battle` | 0x3E0 | Stg30_BattleUpdate, Stg30_BuildSkillScript, Stg30_CommandInputTask, Stg30_InitBattle, Stg30_InterruptSelectTask, Stg30_ItemMenuUpdate, Stg30_SkillMenuUpdate, Stg30_TargetSelectUpdate | Stg30_ActionLoadUpdate, Stg30_AiCanUseAction, Stg30_AiCheckCondition, Stg30_ApplyItemEffect, Stg30_ApplySkillDamage, Stg30_ApplySkillStatus, Stg30_BannerDraw, Stg30_BattleDestroy +40 | Battle state (Stg30Battle, 0x3E0): command header, digis[6] (0..2 party copies, 3..5 enemies), enemy AI, turns, status, stat buffs, item / target picks, join candidate, boss flag. |
 
@@ -180,37 +180,37 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg30_CommandMenuCursor` | stag3000/commandmenu.c | `s32` | 0x4 | Stg30_CommandMenuUpdate | Stg30_CommandMenuDraw, Stg30_CommandMenuUpdate | Command menu cursor. |
-| `Stg30_ItemMenuColumn` | stag3000/itemmenu.c | `s16` | 0x2 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu column. |
-| `Stg30_ItemMenuRow` | stag3000/itemmenu.c | `s16[3]` | 0x6 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu row per column. |
-| `Stg30_ItemMenuScroll` | stag3000/itemmenu.c | `s16[3]` | 0x6 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu scroll per column. |
-| `Stg30_SkillMenuColumn` | stag3000/skillmenu.c | `s16` | 0x2 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu column. |
-| `Stg30_SkillMenuRow` | stag3000/skillmenu.c | `s16[4]` | 0x8 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu row per column. |
-| `Stg30_SkillMenuScroll` | stag3000/skillmenu.c | `s16[4]` | 0x8 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu scroll per column. |
+| `Stg30_CommandMenuCursor` | stag3000/commandmenu.c | `int` | 0x4 | Stg30_CommandMenuUpdate | Stg30_CommandMenuDraw, Stg30_CommandMenuUpdate | Command menu cursor. |
+| `Stg30_ItemMenuColumn` | stag3000/itemmenu.c | `short` | 0x2 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu column. |
+| `Stg30_ItemMenuRow` | stag3000/itemmenu.c | `short[3]` | 0x6 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu row per column. |
+| `Stg30_ItemMenuScroll` | stag3000/itemmenu.c | `short[3]` | 0x6 | Stg30_ItemMenuUpdate | Stg30_ItemMenuDraw, Stg30_ItemMenuRefreshText, Stg30_ItemMenuUpdate | Battle item menu scroll per column. |
+| `Stg30_SkillMenuColumn` | stag3000/skillmenu.c | `short` | 0x2 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu column. |
+| `Stg30_SkillMenuRow` | stag3000/skillmenu.c | `short[4]` | 0x8 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu row per column. |
+| `Stg30_SkillMenuScroll` | stag3000/skillmenu.c | `short[4]` | 0x8 | Stg30_SkillMenuUpdate | Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu scroll per column. |
 | `Stg30_SkillMenuLists` | stag3000/skillmenu.c | `Stg30SkillList[4]` | 0x6C | - | Stg30_SkillMenuBuildLists, Stg30_SkillMenuDraw, Stg30_SkillMenuRefreshText, Stg30_SkillMenuUpdate | Battle skill menu lists. |
-| `Stg30_CamShotVariant` | stag3000/camera.c | `s32` | 0x4 | Stg30_CameraUpdate | Stg30_CameraUpdate | Battle camera: shot variant picked for the next close-up. |
+| `Stg30_CamShotVariant` | stag3000/camera.c | `int` | 0x4 | Stg30_CameraUpdate | Stg30_CameraUpdate | Battle camera: shot variant picked for the next close-up. |
 
 ### stag3500 (VS battle), simulation
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg35_TurnOrder` | stag3500/turn.c | `s32[12]` | 0x30 | - | Stg35_TurnOrderClear, Stg35_TurnOrderFind, Stg35_TurnOrderFreeIndex, Stg35_TurnOrderGet, Stg35_TurnOrderInsert, Stg35_TurnOrderRemove | VS turn order list. |
+| `Stg35_TurnOrder` | stag3500/turn.c | `int[12]` | 0x30 | - | Stg35_TurnOrderClear, Stg35_TurnOrderFind, Stg35_TurnOrderFreeIndex, Stg35_TurnOrderGet, Stg35_TurnOrderInsert, Stg35_TurnOrderRemove | VS turn order list. |
 | `Stg35_Battle` | stag3500/turn.c | `Stg35Battle` | 0x358 | - | Stg35_ActionLoadUpdate, Stg35_ApplySkillDamage, Stg35_BattleUpdate, Stg35_BuildCommandList, Stg35_BuildSkillScript, Stg35_BuildTurnOrder, Stg35_CameraUpdate, Stg35_ClearBattle +3 | VS battle state (Stg35Battle, 0x358): rec[6] (P1 0..2, P2 3..5 copies of Save_GameState.elems), per-slot actions, script targets. |
-| `Stg35_BattleScript` | stag3500/battlescript.c | `s16[0xC8]` | 0x190 | - | Stg35_BattleScriptTask, Stg35_BuildSkillScript | VS action script of the current turn. |
+| `Stg35_BattleScript` | stag3500/battlescript.c | `short[0xC8]` | 0x190 | - | Stg35_BattleScriptTask, Stg35_BuildSkillScript | VS action script of the current turn. |
 
 ### stag3500 (VS battle), presentation
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg35_CamShotVariant` | stag3500/camera.c | `s32` | 0x4 | Stg35_CameraUpdate | Stg35_CameraUpdate | VS camera shot variant. |
+| `Stg35_CamShotVariant` | stag3500/camera.c | `int` | 0x4 | Stg35_CameraUpdate | Stg35_CameraUpdate | VS camera shot variant. |
 
 ### stag4000 (dungeon), simulation
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg40_FloorBitsPal` | stag4000/cellgrid.c | `u16[10]` | 0x14 | - | Stg40_FillCellGrid | Cell code palette; entry 7 is patched per floor from Stg40_SpecialFloorValues. |
+| `Stg40_FloorBitsPal` | stag4000/cellgrid.c | `u_short[10]` | 0x14 | - | Stg40_FillCellGrid | Cell code palette; entry 7 is patched per floor from Stg40_SpecialFloorValues. |
 | `Stg40_RootState` | stag4000/stag4000.c | `Stg40B60 *` | 0x4 | Stg40_RootUpdate | Stg40_AddEntity, Stg40_AiPathChase, Stg40_AiPathChaseInRoom, Stg40_AiPathFlee, Stg40_AiPathToTarget, Stg40_ApplyFloorLayout, Stg40_ApplyTrapEffect, Stg40_AutomapDraw +69 | Dungeon floor state (Stg40B60, heap 0x190): message / target / trap state, item menu list, gift shot, party picks, event tiles, AI command, hazard mask. |
-| `Stg40_LabelRoomsCur` | stag4000/cellgrid.c | `s32` | 0x4 | Stg40_LabelRooms | - | Written only (room labelling counter). |
+| `Stg40_LabelRoomsCur` | stag4000/cellgrid.c | `int` | 0x4 | Stg40_LabelRooms | - | Written only (room labelling counter). |
 
 ### stag4000 (dungeon), presentation
 
@@ -221,8 +221,8 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | `Stg40_ItemMenuTask` | stag4000/itemmenu.c | `Actor *` | 0x4 | Stg40_ItemMenuInit, Stg40_ItemMenuUpdate | Stg40_ItemMenuGetTextIds, Stg40_ItemMenuSetCursor | Dungeon item menu task (+ its work pointer). |
 | `Stg40_EnemyInfoTask` | stag4000/enemyinfo.c | `Actor *` | 0x4 | Stg40_EnemyInfoUpdate | - | Enemy info window task. |
 | `Stg40_MsgWinTask` | stag4000/msgwin.c | `Actor *` | 0x4 | Stg40_MsgWinUpdate | - | Message window task. |
-| `Stg40_MsgWinTexts` | stag4000/msgwin.c | `s32 *` | 0x4 | Stg40_MsgWinUpdate | Stg40_MsgWinClose, Stg40_MsgWinGetChoice, Stg40_MsgWinIsFinished, Stg40_MsgWinOpen | Message window text handles. |
-| `Stg40_DigitBufs` | stag4000/msgwin.c | `u8[4][8]` | 0x20 | - | Stg40_NumToDigits | Number-to-digits scratch strings. |
+| `Stg40_MsgWinTexts` | stag4000/msgwin.c | `int *` | 0x4 | Stg40_MsgWinUpdate | Stg40_MsgWinClose, Stg40_MsgWinGetChoice, Stg40_MsgWinIsFinished, Stg40_MsgWinOpen | Message window text handles. |
+| `Stg40_DigitBufs` | stag4000/msgwin.c | `u_char[4][8]` | 0x20 | - | Stg40_NumToDigits | Number-to-digits scratch strings. |
 | `Stg40_AutomapWork` | stag4000/automap.c | `Stg40TileGrid *` | 0x4 | Stg40_AutomapUpdate | Stg40_AutomapRevealAll, Stg40_AutomapSetCell | Automap work (tile grid). |
 | `Stg40_CameraTask` | stag4000/camera.c | `Actor *` | 0x4 | Stg40_CameraInit | Stg40_CamIsMoving, Stg40_CamLoadScript, Stg40_CamStartMove | Dungeon camera task. |
 
@@ -244,49 +244,49 @@ The save block and the copies the VS party pick makes. Field layout: `GameState`
 | `Gfx_PartRotCache` | main/parts.c | `GfxPartRotCache` | 0x38 | - | Gfx_DrawPartsEx | Cached rotation matrix + scale for Gfx_DrawPartsEx. |
 | `Cd_ReadState` | main/cdread.c | `CdReadState` | 0x20 | Cd_PollRead, Cd_ReadFileAsync, Cd_ReadSectorCallback, Cd_ReadSyncCallback | Cd_CheckNextSector, Cd_PollRead, Cd_ReadFileAsync, Cd_ReadSectorCallback, Cd_ReadSyncCallback | Current async CD read (state, file id, sectors left, destination, next LBA). |
 | `Mem_HeapStart` | main/task.c | `MemBlock *` | 0x4 | - | Sys_Main | Heap start 0x80075000 (memory map constant in .sdata; = _gp symbol address). |
-| `Ovl_CurrentId` | main/gamemode.c | `s32` | 0x4 | Ovl_Load | Ovl_GetCurrentId, Ovl_Load | Id of the loaded overlay (Ovl_FileIds index), -1 at boot. |
-| `Snd_CurrentId` | main/sound.c | `s32` | 0x4 | Snd_PlayById, Snd_StopAll, Snd_StopById | Snd_PlayById, Snd_SaveCurrentId, Snd_SetSlotContent, Snd_StopById | Sound id playing now, -1 none. |
-| `Sys_VSyncsSinceFlip` | main/sys.c | `s32` | 0x4 | Sys_VSyncHandler | Sys_VSyncHandler | VSync count since the last buffer flip (Sys_VSyncHandler). |
-| `Sys_LastVSyncTime` | main/sys.c | `s32` | 0x4 | Sys_Main | Sys_Main | VSync counter at the last frame (Sys_Main frame pacing). |
-| `Sys_MovieActive` | main/sys.c | `u8` | 0x1 | Stg10_MovieDestroy, Stg10_MovieInit | - | Set while a stag1000 movie plays; nothing reads it. |
-| `Cd_QueueActive` | main/cd.c | `s32` | 0x4 | Cd_QueueFile, Cd_ServiceQueue | Cd_ServiceQueue | The file queue is being serviced. |
-| `D_80050758` | main/task.c | `s32` | 0x4 | Sys_Start | Sys_Start | First .sbss word: crt0 (Sys_Start) clears from here to the end of bss. |
-| `Cd_PreloadCount` | main/cdpreload.c | `s32` | 0x4 | Stg40_AddPreloadId, Stg40_ClearPreloadList | Cd_QueueStag4000Files, Stg40_AddPreloadId | Count of Cd_PreloadIds. |
-| `Snd_SavedId` | main/sound.c | `s32` | 0x4 | Snd_SaveCurrentId | Snd_RestoreSavedId | Snd_CurrentId saved around name entry (Snd_SaveCurrentId / Snd_RestoreSavedId). |
+| `Ovl_CurrentId` | main/gamemode.c | `int` | 0x4 | Ovl_Load | Ovl_GetCurrentId, Ovl_Load | Id of the loaded overlay (Ovl_FileIds index), -1 at boot. |
+| `Snd_CurrentId` | main/sound.c | `int` | 0x4 | Snd_PlayById, Snd_StopAll, Snd_StopById | Snd_PlayById, Snd_SaveCurrentId, Snd_SetSlotContent, Snd_StopById | Sound id playing now, -1 none. |
+| `Sys_VSyncsSinceFlip` | main/sys.c | `int` | 0x4 | Sys_VSyncHandler | Sys_VSyncHandler | VSync count since the last buffer flip (Sys_VSyncHandler). |
+| `Sys_LastVSyncTime` | main/sys.c | `int` | 0x4 | Sys_Main | Sys_Main | VSync counter at the last frame (Sys_Main frame pacing). |
+| `Sys_MovieActive` | main/sys.c | `u_char` | 0x1 | Stg10_MovieDestroy, Stg10_MovieInit | - | Set while a stag1000 movie plays; nothing reads it. |
+| `Cd_QueueActive` | main/cd.c | `int` | 0x4 | Cd_QueueFile, Cd_ServiceQueue | Cd_ServiceQueue | The file queue is being serviced. |
+| `D_80050758` | main/task.c | `int` | 0x4 | Sys_Start | Sys_Start | First .sbss word: crt0 (Sys_Start) clears from here to the end of bss. |
+| `Cd_PreloadCount` | main/cdpreload.c | `int` | 0x4 | Stg40_AddPreloadId, Stg40_ClearPreloadList | Cd_QueueStag4000Files, Stg40_AddPreloadId | Count of Cd_PreloadIds. |
+| `Snd_SavedId` | main/sound.c | `int` | 0x4 | Snd_SaveCurrentId | Snd_RestoreSavedId | Snd_CurrentId saved around name entry (Snd_SaveCurrentId / Snd_RestoreSavedId). |
 | `Skill_Xa` | main/skill.c | `SkillShotXa` | 0x8 | Skill_GetShotXa | shot tasks | XA file and channel returned together by Skill_GetShotXa. |
 | `Mem_Heap` | main/mem.c | `MemHeap` | 0x8 | Mem_InitHeap | heap functions | Heap size and first block pointer. |
-| `Sys_FlipPending` | main/sys.c | `s32` | 0x4 | Sys_Main, Sys_VSyncHandler | Sys_Main, Sys_VSyncHandler | A buffer flip waits for the VSync handler. |
-| `Rand_Index` | main/sys.c | `s32` | 0x4 | Rand_Seed, Rand_Step | Rand_Next, Rand_Step | Index into Rand_Table: the one random stream of the game (Rand_Seed / Rand_Step / Rand_Next). |
+| `Sys_FlipPending` | main/sys.c | `int` | 0x4 | Sys_Main, Sys_VSyncHandler | Sys_Main, Sys_VSyncHandler | A buffer flip waits for the VSync handler. |
+| `Rand_Index` | main/sys.c | `int` | 0x4 | Rand_Seed, Rand_Step | Rand_Next, Rand_Step | Index into Rand_Table: the one random stream of the game (Rand_Seed / Rand_Step / Rand_Next). |
 | `Task_List` | main/task.c | `TaskList` | 0x1A0 | Task_Alloc, Task_ClearList | Task_Alloc, Task_ClearList, Task_FindNext, Task_Free | The task list: count + 100 entries. |
 | `Task_FindFilter` | main/task.c | `TaskFindFilter` | 0x10 | Task_FindFirst | Task_FindFirst, Task_FindNext | Task_FindFirst / Task_FindNext iterator state. |
-| `Cd_PreloadIds` | main/cdpreload.c | `s32[0x40]` | 0x100 | - | Cd_QueueStag4000Files, Stg40_AddPreloadId, Stg40_ClearPreloadList | CD file ids stag4000 asks main to queue (Cd_QueueStag4000Files). |
-| `Snd_SeqAttrTable` | main/sound.c | `u8[176*6*16]` | 0x4200 | - | Snd_Init | SEQ attribute work area given to the sound library (Snd_Init). |
+| `Cd_PreloadIds` | main/cdpreload.c | `int[0x40]` | 0x100 | - | Cd_QueueStag4000Files, Stg40_AddPreloadId, Stg40_ClearPreloadList | CD file ids stag4000 asks main to queue (Cd_QueueStag4000Files). |
+| `Snd_SeqAttrTable` | main/sound.c | `u_char[176*6*16]` | 0x4200 | - | Snd_Init | SEQ attribute work area given to the sound library (Snd_Init). |
 | `Snd_Slots` | main/sound.c | `SndSlot[3]` | 0x84 | - | Snd_AnySlotLoading, Snd_Init, Snd_PlayById, Snd_ServiceSlotLoads, Snd_SetSlotContent, Snd_StopAll, Snd_StopById, Snd_UnloadSlot | 3 sound bank slots (content id, load state, VAB id, SEQ ids, VB/VH file ids). |
 | `Gpu_Ot` | main/ot.c | `GpuOtState` | 0x8068 | OT functions | OT functions | Two ordering tables, layout mode, and four reserved bytes. |
 | `Gfx_TexSlots` | main/texslot.c | `GfxTexSlot[0x40]` | 0x800 | - | Gfx_FindOrLoadTexSlot, Gfx_GetTexSlot, Gfx_InitTexSlots, Gfx_ReserveTexSlot | 0x40 VRAM texture slots (file id, VRAM x/y, tpage, colour mode, last use). |
 | `Pad_PortButtons` | main/pad.c | `Elm678[2]` | 0x30 | - | Pad_PollPort, Pad_Update | Raw button words per port (Pad_PollPort). |
-| `Pad_RecvBufs` | main/pad.c | `u8[0x48]` | 0x48 | - | Pad_Init, Pad_Update | Pad receive buffers handed to PadInitDirect. |
+| `Pad_RecvBufs` | main/pad.c | `u_char[0x48]` | 0x48 | - | Pad_Init, Pad_Update | Pad receive buffers handed to PadInitDirect. |
 | `Pad_State` | main/pad.c | `PadState[2]` | 0x80 | - | Menu_ConfirmMultiPick, Menu_ConfirmSinglePick, Menu_DigiListTask, Menu_DigiStatusTask, Menu_DigiTransferPickSrc, Menu_DigiTransferPlace, Menu_ItemTask, Menu_ItemUseTask +64 | Per port input (PadState[2]): button words, held / pressed / repeat masks, connected. Pad_State[0] = player 1, [1] = player 2. |
 | `Sys_State` | main/sys.c | `SysState` | 0x158 | Gfx_AddQuadsGT4, Gfx_AddTrisGT3, Gfx_AnimateModelTex, Gfx_DrawPartQuadsRot, Gfx_DrawPartSprites, Gfx_DrawWireQuads, Gfx_DrawWireTris, Gfx_FadeInFromBlack +25 | Anim_StepModelAnim, Cd_FindLruCachedFile, Cd_GetFileState, Cd_GetFileSync, Cd_QueueFile, Cd_ServiceQueue, Digi_InitFromTable, Enemy_InitRosterEntry +90 | Frame and display state (SysState, 0x158): frame counters, frame delta, draw pass, gameMode / nextGameMode / prevGameMode / modeArg (the scene switch), double buffer index, packet cursor, draw/disp envs, OT layer pointers. |
 | `Cd_FileCache` | main/cd.c | `CdCacheEntry[0x50]` | 0x500 | - | Cd_ClearFileCache, Cd_FindCachedFile, Cd_FindFreeCacheSlot, Cd_FindLruCachedFile, Cd_FreeUnlockedFiles, Cd_ServiceQueue | 0x50 loaded file slots (state, lock, file id, last use, data pointer). |
-| `Cd_SectorHeader` | main/cdread.c | `u8[0x10]` | 0x10 | - | Cd_CheckNextSector | Header bytes of the last sector read. |
+| `Cd_SectorHeader` | main/cdread.c | `u_char[0x10]` | 0x10 | - | Cd_CheckNextSector | Header bytes of the last sector read. |
 
 ### stag1000 (title / movies)
 
 | Global | File | Type | Size | Written by | Read by (load / address) | Meaning |
 |---|---|---|---|---|---|---|
-| `Stg10_StrWidth` | stag1000/movie.c | `s32` | 0x4 | Stg10_StrNext | Stg10_StrNext | Movie frame width. |
-| `Stg10_StrHeight` | stag1000/movie.c | `s32` | 0x4 | Stg10_StrNext | Stg10_StrNext | Movie frame height. |
-| `Stg10_StrRingBuf` | stag1000/movie.c | `u32 *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrInit | STR ring buffer (heap). |
-| `Stg10_VlcBuf0` | stag1000/movie.c | `u32 *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | MDEC VLC buffer 0 (heap). |
-| `Stg10_VlcBuf1` | stag1000/movie.c | `u32 *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | MDEC VLC buffer 1 (heap). |
-| `Stg10_ImgBuf0` | stag1000/movie.c | `u32 *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | Decoded image buffer 0 (heap). |
-| `Stg10_ImgBuf1` | stag1000/movie.c | `u32 *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | Decoded image buffer 1 (heap). |
-| `Stg10_StrEndFlag` | stag1000/movie.c | `s32` | 0x4 | Stg10_MovieUpdate, Stg10_StrNext | Stg10_MovieUpdate | Movie reached its last frame. |
-| `Stg10_MovieFileId` | stag1000/movie.c | `s32` | 0x4 | Stg10_MovieInit | Stg10_MovieUpdate | CD file id of the movie playing. |
-| `Stg10_MovieEndFrame` | stag1000/movie.c | `s32` | 0x4 | Stg10_MovieInit | Stg10_StrNext | Last frame number of the movie. |
+| `Stg10_StrWidth` | stag1000/movie.c | `int` | 0x4 | Stg10_StrNext | Stg10_StrNext | Movie frame width. |
+| `Stg10_StrHeight` | stag1000/movie.c | `int` | 0x4 | Stg10_StrNext | Stg10_StrNext | Movie frame height. |
+| `Stg10_StrRingBuf` | stag1000/movie.c | `u_int *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrInit | STR ring buffer (heap). |
+| `Stg10_VlcBuf0` | stag1000/movie.c | `u_int *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | MDEC VLC buffer 0 (heap). |
+| `Stg10_VlcBuf1` | stag1000/movie.c | `u_int *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | MDEC VLC buffer 1 (heap). |
+| `Stg10_ImgBuf0` | stag1000/movie.c | `u_int *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | Decoded image buffer 0 (heap). |
+| `Stg10_ImgBuf1` | stag1000/movie.c | `u_int *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_StrSetDefDecEnv | Decoded image buffer 1 (heap). |
+| `Stg10_StrEndFlag` | stag1000/movie.c | `int` | 0x4 | Stg10_MovieUpdate, Stg10_StrNext | Stg10_MovieUpdate | Movie reached its last frame. |
+| `Stg10_MovieFileId` | stag1000/movie.c | `int` | 0x4 | Stg10_MovieInit | Stg10_MovieUpdate | CD file id of the movie playing. |
+| `Stg10_MovieEndFrame` | stag1000/movie.c | `int` | 0x4 | Stg10_MovieInit | Stg10_StrNext | Last frame number of the movie. |
 | `Stg10_DecEnv` | stag1000/movie.c | `StrDecEnv` | 0x38 | - | Stg10_MovieUpdate, Stg10_StrCallback | MDEC decode environment. |
-| `Stg10_VlcTable` | stag1000/movie.c | `u32 *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_MovieUpdate, Stg10_StrNextVlc | Unpacked VLC table (heap, from Stg10_VlcTablePacked). |
+| `Stg10_VlcTable` | stag1000/movie.c | `u_int *` | 0x4 | Stg10_MovieUpdate | Stg10_MovieDestroy, Stg10_MovieUpdate, Stg10_StrNextVlc | Unpacked VLC table (heap, from Stg10_VlcTablePacked). |
 
 ### stag1100 (memory card / VS party)
 

@@ -4,11 +4,11 @@
 /* Functions src/stag0000/font.c defines. */
 void Stg00_FontInit(void);
 void func_80064E44(void);
-void Stg00_FontSetColor(s16 arg0);
+void Stg00_FontSetColor(short arg0);
 void Stg00_FontFree(void);
-void Stg00_FontDrawStr(s32 arg0, s32 arg1, u8 *arg2);
+void Stg00_FontDrawStr(int arg0, int arg1, u_char *arg2);
 void Stg00_FontDrawSheet(void);
-void Stg00_FontPrintBuf(s32 arg0, s32 arg1);
-void Stg00_FontPrintBufCentered(s32 arg0, s32 arg1);
+void Stg00_FontPrintBuf(int arg0, int arg1);
+void Stg00_FontPrintBufCentered(int arg0, int arg1);
 
 #endif /* STAG0000_FONT_H */

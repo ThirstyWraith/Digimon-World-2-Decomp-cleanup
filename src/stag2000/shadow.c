@@ -4,7 +4,7 @@
 #include "stag2000/shadow.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
-void Stg20_ShadowInit(Actor *a, s32 v);
+void Stg20_ShadowInit(Actor *a, int v);
 void Stg20_ShadowUpdate(Actor *a);
 void Stg20_ShadowDraw(Actor *a);
 
@@ -12,7 +12,7 @@ TaskDesc Stg20_ShadowDesc = {
     Stg20_ShadowInit, Stg20_ShadowUpdate, Task_DefaultDestroy, Stg20_ShadowDraw, 4, 0,
 };
 
-void Stg20_ShadowInit(Actor *a, s32 v) {
+void Stg20_ShadowInit(Actor *a, int v) {
     ((Stg20Work *)a->work)->field_0 = v;
 }
 

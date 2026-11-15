@@ -3,7 +3,7 @@
 #include "stag3500/actionload.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg35_ActionLoadInit(Actor *arg0, s32 argument);
+void Stg35_ActionLoadInit(Actor *arg0, int argument);
 void Stg35_ActionLoadUpdate(Actor *arg0);
 void Stg35_ActionLoadDestroy(Actor *arg0);
 
@@ -11,16 +11,16 @@ TaskDesc Stg35_ActionLoadDesc = {
     Stg35_ActionLoadInit, Stg35_ActionLoadUpdate, Stg35_ActionLoadDestroy, 0, 0x320, 0,
 };
 
-void Stg35_ActionLoadInit(Actor *arg0, s32 argument) {
-    s32 * arg1 = (s32 *)argument;
+void Stg35_ActionLoadInit(Actor *arg0, int argument) {
+    int * arg1 = (int *)argument;
     ((Stg35FighterWork *)arg0->work)->field_0 = *arg1;
 }
 
-void Stg35_ActionLoadAddSorted(Actor *arg0, s32 arg1, s32 arg2) {
+void Stg35_ActionLoadAddSorted(Actor *arg0, int arg1, int arg2) {
     Stg35ActionLoadWork *w = (Stg35ActionLoadWork *)arg0->work;
-    s32 found = 0;
-    s32 i;
-    s32 j;
+    int found = 0;
+    int i;
+    int j;
 
     for (i = 0; i < w->sortedCount; i++) {
         if (arg2 < w->sortedLbas[i]) {
@@ -41,13 +41,13 @@ void Stg35_ActionLoadAddSorted(Actor *arg0, s32 arg1, s32 arg2) {
 
 void Stg35_ActionLoadUpdate(Actor *arg0) {
     Stg35ActionLoadWork *w = (Stg35ActionLoadWork *)arg0->work;
-    s16 *p;
+    short *p;
     GfxPart *part;
-    s16 a[4];
-    s16 b[4];
-    s32 i;
-    s32 j;
-    s32 k;
+    short a[4];
+    short b[4];
+    int i;
+    int j;
+    int k;
 
     if (arg0->stateLevel0 != 0) {
         return;
@@ -195,7 +195,7 @@ void Stg35_ActionLoadUpdate(Actor *arg0) {
 
 void Stg35_ActionLoadDestroy(Actor *arg0) {
     Stg35ActionLoadWork *w = (Stg35ActionLoadWork *)arg0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < w->tempCount; i++) {
         if (w->tempFiles[i] != 0) {

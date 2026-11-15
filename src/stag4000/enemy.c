@@ -12,13 +12,13 @@
 #include "stag4000/obj.h"
 #include "stag4000/player.h"
 
-s32 Stg40_AiPathFlee(Stg40Ent48 *e, S16Pair *out) {
+int Stg40_AiPathFlee(Stg40Ent48 *e, S16Pair *out) {
     Stg40Loc *loc = &e->loc;
     S16Pair c[3];
-    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
-    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
-    s32 n;
-    s32 i;
+    short dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
+    short dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
+    int n;
+    int i;
 
     if (abs(dx) >= 3 || abs(dy) >= 3) {
         return 0;
@@ -64,10 +64,10 @@ s32 Stg40_AiPathFlee(Stg40Ent48 *e, S16Pair *out) {
     return n;
 }
 
-s32 Stg40_AiPathToTarget(Stg40Ent48 *e, S16Pair *out) {
+int Stg40_AiPathToTarget(Stg40Ent48 *e, S16Pair *out) {
     S16Pair *p = &e->loc.u0.pair;
-    s16 dx = Stg40_RootState->cmdArgs.values[0] - p->values[0];
-    s16 dy = Stg40_RootState->cmdArgs.values[1] - p->values[1];
+    short dx = Stg40_RootState->cmdArgs.values[0] - p->values[0];
+    short dy = Stg40_RootState->cmdArgs.values[1] - p->values[1];
 
     if (dx == 0 && dy == 0) {
         return 0;
@@ -82,13 +82,13 @@ s32 Stg40_AiPathToTarget(Stg40Ent48 *e, S16Pair *out) {
     return 1;
 }
 
-s32 Stg40_AiPathChase(Stg40Ent48 *e, S16Pair *out) {
+int Stg40_AiPathChase(Stg40Ent48 *e, S16Pair *out) {
     Stg40Loc *loc = &e->loc;
     S16Pair c[3];
-    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
-    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
-    s32 n;
-    s32 i;
+    short dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
+    short dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
+    int n;
+    int i;
 
     if (abs(dx) + abs(dy) < 2) {
         return 0;
@@ -124,15 +124,15 @@ s32 Stg40_AiPathChase(Stg40Ent48 *e, S16Pair *out) {
     return n;
 }
 
-s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, S16Pair *out) {
-    s16 k = e->params[4];
-    s32 i;
-    s32 n;
-    s32 m = 0;
+int Stg40_AiPathChaseInRoom(Stg40Ent48 *e, S16Pair *out) {
+    short k = e->params[4];
+    int i;
+    int n;
+    int m = 0;
     Stg40Loc *loc = &e->loc;
     S16Pair c[3];
-    s16 dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
-    s16 dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
+    short dx = Stg40_RootState->playerEnt->loc.u0.pair.values[0] - loc->u0.pair.values[0];
+    short dy = Stg40_RootState->playerEnt->loc.u0.pair.values[1] - loc->u0.pair.values[1];
 
     if (dx != 0) {
         if (dy != 0) {
@@ -159,7 +159,7 @@ s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, S16Pair *out) {
         m = 1;
     }
     for (i = 0, n = 0; i < m; i++) {
-        if (k == (s16)(Stg40_GetCellFlags(c[i].values[0], c[i].values[1]) & 0xF)) {
+        if (k == (short)(Stg40_GetCellFlags(c[i].values[0], c[i].values[1]) & 0xF)) {
             out[n].values[0] = c[i].values[0];
             out[n].values[1] = c[i].values[1];
             n++;
@@ -168,12 +168,12 @@ s32 Stg40_AiPathChaseInRoom(Stg40Ent48 *e, S16Pair *out) {
     return n;
 }
 
-s32 Stg40_AiTryStep(Stg40Ent48 *e, s32 mode) {
+int Stg40_AiTryStep(Stg40Ent48 *e, int mode) {
     S16Pair buf[3];
     S16Pair *sel = NULL;
     Stg40Loc *loc = &e->loc;
-    s32 i;
-    s32 n;
+    int i;
+    int n;
 
     for (i = 0; i < 3; i++) {
         buf[i].values[0] = buf[i].values[1] = -1;
@@ -222,9 +222,9 @@ void Stg40_EnemyUpdate(Actor *a0) {
     Stg40Ent48 *e = w->ent;
     Stg40Ent48 *other = Stg40_RootState->playerEnt;
     ActorModel *m;
-    s32 lvl2;
-    s32 n;
-    s32 v;
+    int lvl2;
+    int n;
+    int v;
 
     Stg40_SetCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1], 1);
     if (e->flags & 0x1000) {
@@ -233,8 +233,8 @@ void Stg40_EnemyUpdate(Actor *a0) {
     }
     if (a0->stateLevel1 != 4) {
         Stg40EnemyParty *info = (Stg40EnemyParty *)e->params;
-        s32 t = info->giftPoints / (s16)info->pointsPerLevel;
-        s32 lvl;
+        int t = info->giftPoints / (short)info->pointsPerLevel;
+        int lvl;
         lvl = 3;
         if (t < 4) {
             lvl = t;
@@ -390,7 +390,7 @@ void Stg40_EnemyUpdate(Actor *a0) {
                 w->pendingLinkedModel = lvl2;
                 break;
             case 2: {
-                s32 v = e->scaleX - 0x51;
+                int v = e->scaleX - 0x51;
                 if (v < 0) {
                     v = 0;
                 }

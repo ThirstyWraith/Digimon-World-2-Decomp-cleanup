@@ -20,13 +20,13 @@ TaskDesc Stg40_CameraDesc = {
     Stg40_CameraInit, Stg40_CameraUpdate, Task_DefaultDestroy, Stg40_CameraDraw, 0x274, 0,
 };
 /* Unreferenced: 8-byte module alignment (see stag4000.h .bss). */
-s32 D_80072A9C = 0;
+int D_80072A9C = 0;
 
-s32 Stg40_CamIsMoving(void) {
+int Stg40_CamIsMoving(void) {
     return Stg40_CameraTask->stateLevel1;
 }
 
-void Stg40_CamStartMove(Stg40Blk20 *blk, s32 a1, s32 a2, s32 a3) {
+void Stg40_CamStartMove(Stg40Blk20 *blk, int a1, int a2, int a3) {
     Actor *t = Stg40_CameraTask;
     Stg40CameraWork *w = (Stg40CameraWork *)t->work;
 
@@ -39,7 +39,7 @@ void Stg40_CamStartMove(Stg40Blk20 *blk, s32 a1, s32 a2, s32 a3) {
 
 void Stg40_CamLoadScript(Stg40CamCmd *src) {
     Stg40CameraWork *w = (Stg40CameraWork *)Stg40_CameraTask->work;
-    s32 i;
+    int i;
 
     w->scriptPos = w->script;
     w->scriptLeft = 0;
@@ -63,17 +63,17 @@ void Stg40_CamNextCommand(Actor *a0) {
 
 void Stg40_CamMoveStep(Actor *task) {
     Stg40CameraWork *w = (Stg40CameraWork *)task->work;
-    s32 dx;
-    s32 x0;
-    s32 y0;
-    s32 z0;
+    int dx;
+    int x0;
+    int y0;
+    int z0;
 
     if (task->stateLevel2 >= w->moveFrames) {
         do {
             w->view.words[0] = w->moveGoal.words[4];
             w->view.words[1] = w->moveGoal.words[5];
             w->view.words[2] = w->moveGoal.words[6];
-            w->rot[1] = (u16)w->rotYEnd;
+            w->rot[1] = (u_short)w->rotYEnd;
             if (w->scriptLeft != 0) {
                 Stg40_CamNextCommand(task);
             } else {
@@ -90,11 +90,11 @@ void Stg40_CamMoveStep(Actor *task) {
     w->view.words[1] = y0 - ((y0 - w->moveGoal.words[5]) / w->moveFrames) * task->stateLevel2;
     w->view.words[2] = z0 - ((z0 - w->moveGoal.words[6]) / w->moveFrames) * task->stateLevel2;
     w->dirty = 1;
-    w->rot[1] = (u16)w->rotYEnd + (w->rotYDelta / w->moveFrames) * (w->moveFrames - task->stateLevel2);
+    w->rot[1] = (u_short)w->rotYEnd + (w->rotYDelta / w->moveFrames) * (w->moveFrames - task->stateLevel2);
     task->stateLevel2 = task->stateLevel2 + 1;
 }
 
-void Stg40_CameraInit(Actor *a0, s32 argument) {
+void Stg40_CameraInit(Actor *a0, int argument) {
     Block1C * a1 = (Block1C *)argument;
     Stg40CameraWork *w = (Stg40CameraWork *)a0->work;
 

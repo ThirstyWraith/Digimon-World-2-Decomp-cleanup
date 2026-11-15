@@ -10,29 +10,29 @@
 #include "stag3500/battle.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg35_XaPlayInit(Actor *arg0, s32 argument);
+void Stg35_XaPlayInit(Actor *arg0, int argument);
 void Stg35_XaPlayTask(Actor *arg0);
 void Stg35_XaPlayDestroy(Actor *arg0);
 
-s32 Stg35_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
-s32 Stg35_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x50A, 0x5BE, 0x672 };
+int Stg35_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
+int Stg35_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x50A, 0x5BE, 0x672 };
 TaskDesc Stg35_XaPlayDesc = {
     Stg35_XaPlayInit, Stg35_XaPlayTask, Stg35_XaPlayDestroy, 0, 0x14, 0,
 };
 
-void Stg35_XaPlayInit(Actor *arg0, s32 argument) {
+void Stg35_XaPlayInit(Actor *arg0, int argument) {
     Stg35Vec3 * arg1 = (Stg35Vec3 *)argument;
     ((Stg35VecWork *)arg0->work)->field_0 = *arg1;
 }
 
 void Stg35_XaPlayTask(Actor *arg0) {
     Stg35CdWork *w = (Stg35CdWork *)arg0->work;
-    u8 filter[8];
-    u8 mode[8];
-    u8 loc[8];
-    u8 res[8];
-    u8 res2[8];
-    s32 r;
+    u_char filter[8];
+    u_char mode[8];
+    u_char loc[8];
+    u_char res[8];
+    u_char res2[8];
+    int r;
 
     switch (arg0->stateLevel0) {
     case 0:

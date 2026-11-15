@@ -5,24 +5,24 @@
 
 /* Functions src/main/topmenu.c defines. */
 void Text_OpenDesc(void *arg0, TextDesc *arg1);
-void Text_OpenPacked(void *arg0, s32 arg1, u32 arg2, Halves arg3);
-s32 Text_PrintIdList(s32 *a0, TextIdListEntry *a1, u32 a2);
-void Text_PrintList(s32 *a0, Halves *a1, const void *const *a2, u32 a3);
-s32 Text_WaitYesNo(s32);
-s32 Math_RampToOne(Actor *arg0, s32 *arg1);
-s32 Math_RampToZero(Actor *arg0, s32 *arg1);
-void Menu_SetPartsGridPos(void *arg0, s32 mask, const s16 *cursor, const MenuGridLayout *grid);
-void Gfx_SetPartsPalette(GfxPart *p, s32 mask, s32 v);
-void Menu_SetPartsPos(GfxPart *p, s32 mask, u16 *xy);
-s32 Menu_BlinkOrHideParts(GfxPart *p, s32 mask, s32 n);
-s32 Menu_MoveGridCursor(s16 *a0, s16 *a1, s32 a2);
-s32 Menu_MoveGridCursorP1(s16 *arg0, s16 *arg1);
-s32 Menu_ScrollToShow(s32 *arg0, s32 arg1, s32 arg2);
-s32 Menu_GridIndexColMajor(s16 *arg0, s16 *arg1);
-s32 Menu_GridIndexRowMajor(s16 *arg0, s16 *arg1);
-void *Cd_GetFileEntrySubPtr(s32 arg0, s32 arg1);
-void Text_FormatNumber(u8 *out, s32 val, s32 width);
-void Menu_TopMenuInit(Actor *arg0, s32 argument);
+void Text_OpenPacked(void *arg0, int arg1, u_int arg2, Halves arg3);
+int Text_PrintIdList(int *a0, TextIdListEntry *a1, u_int a2);
+void Text_PrintList(int *a0, Halves *a1, const void *const *a2, u_int a3);
+int Text_WaitYesNo(int);
+int Math_RampToOne(Actor *arg0, int *arg1);
+int Math_RampToZero(Actor *arg0, int *arg1);
+void Menu_SetPartsGridPos(void *arg0, int mask, const short *cursor, const MenuGridLayout *grid);
+void Gfx_SetPartsPalette(GfxPart *p, int mask, int v);
+void Menu_SetPartsPos(GfxPart *p, int mask, u_short *xy);
+int Menu_BlinkOrHideParts(GfxPart *p, int mask, int n);
+int Menu_MoveGridCursor(short *a0, short *a1, int a2);
+int Menu_MoveGridCursorP1(short *arg0, short *arg1);
+int Menu_ScrollToShow(int *arg0, int arg1, int arg2);
+int Menu_GridIndexColMajor(short *arg0, short *arg1);
+int Menu_GridIndexRowMajor(short *arg0, short *arg1);
+void *Cd_GetFileEntrySubPtr(int arg0, int arg1);
+void Text_FormatNumber(u_char *out, int val, int width);
+void Menu_TopMenuInit(Actor *arg0, int argument);
 void Menu_TopMenuTask(Actor *a0);
 void Menu_TopMenuDraw(Actor *actor);
 

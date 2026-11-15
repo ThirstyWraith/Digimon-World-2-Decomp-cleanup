@@ -9,7 +9,7 @@ void Stg35_BattleDestroy(Actor *arg0);
 
 TaskDesc Stg35_BattleDesc = { 0, Stg35_BattleUpdate, Stg35_BattleDestroy, 0, 0x10, 0x50 };
 
-void Stg35_SetDigiAction(Actor *arg0, s32 arg1, s32 arg2) {
+void Stg35_SetDigiAction(Actor *arg0, int arg1, int arg2) {
     arg0->stateLevel0 = 2;
     arg0->stateLevel1 = arg1;
     arg0->stateLevel2 = 0;
@@ -17,9 +17,9 @@ void Stg35_SetDigiAction(Actor *arg0, s32 arg1, s32 arg2) {
     arg0->stateLevel4 = arg2;
 }
 
-void Stg35_ShowWinnerSide(Stg35ChildOwner *arg0, s32 arg1) {
+void Stg35_ShowWinnerSide(Stg35ChildOwner *arg0, int arg1) {
     Stg35BattleChildren *l = arg0->children;
-    s32 i;
+    int i;
 
     for (i = 0; i < 6; i++) {
         Actor *a = l->fighters[i];
@@ -46,7 +46,7 @@ void Stg35_ShowWinnerSide(Stg35ChildOwner *arg0, s32 arg1) {
 
 void Stg35_ShowAllDigi(Stg35ChildOwner *arg0) {
     Stg35BattleChildren *l = arg0->children;
-    s32 i;
+    int i;
 
     for (i = 0; i < 6; i++) {
         if (l->fighters[i] != NULL) {
@@ -60,19 +60,19 @@ void Stg35_BattleUpdate(Actor *arg0) {
     Stg35BattleWork *w = (Stg35BattleWork *)arg0->work;
     Actor **c = arg0->children;
     Stg35Arg3 a;
-    s32 buf[6];
-    s32 cnt[2];
+    int buf[6];
+    int cnt[2];
     Actor *e;
     Actor *e2;
-    s32 i;
-    s32 k;
-    s32 n;
-    s32 m;
-    s32 j;
-    s32 r;
-    s32 sum;
-    s32 wait;
-    s32 f;
+    int i;
+    int k;
+    int n;
+    int m;
+    int j;
+    int r;
+    int sum;
+    int wait;
+    int f;
 
     switch (arg0->stateLevel0) {
     case 0:
@@ -101,7 +101,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
             a.field_8 = 0;
             a.field_0 = Stg35_Battle.rec[j].digiId;
             a.field_4 = j;
-            Task_Create(0x707, &c[11 + j], (s32)&a);
+            Task_Create(0x707, &c[11 + j], (int)&a);
         }
         for (j = 0; j < 6; j++) {
             Stg35_BuildCommandList(j);
@@ -221,7 +221,7 @@ void Stg35_BattleUpdate(Actor *arg0) {
                 Stg35_TurnOrderRemove(0);
                 if (Stg35_TurnOrderGet(0) == -1) {
                 if (++w->round == 3) {
-                memset((u8 *)cnt, 0, 8);
+                memset((u_char *)cnt, 0, 8);
                 for (n = 0; n < 3; n++) {
                     if (Stg35_Battle.rec[n].hp != 0) {
                         cnt[0]++;

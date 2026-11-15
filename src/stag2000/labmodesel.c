@@ -77,7 +77,7 @@ void Stg20_LabModeSelDraw(Actor *a) {
         if (q->groupMask & 2) {
             q->x = w->field_0 * 0x36 - 0x8E;
             q->y = -0x60;
-            q->visible = (((u32)t->frameCount >> 4) ^ 1) & 1;
+            q->visible = (((u_int)t->frameCount >> 4) ^ 1) & 1;
         }
     }
     Gfx_DrawParts(p);

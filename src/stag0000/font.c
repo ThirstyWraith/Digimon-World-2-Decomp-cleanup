@@ -14,7 +14,7 @@ INCLUDE_BIN(Stg00_FontGlyphs, "assets/stag0000/font_glyphs.bin");
 void func_80064E44(void) {
 }
 
-void Stg00_FontSetColor(s16 arg0) {
+void Stg00_FontSetColor(short arg0) {
     Stg00Work *w = Stg00_FontWork;
     if (arg0 < 6) {
         w->color = arg0;
@@ -24,11 +24,11 @@ void Stg00_FontSetColor(s16 arg0) {
 }
 
 void Stg00_FontInit(void) {
-    s32 i;
-    s32 n;
-    s32 fill;
-    u8 *src;
-    u16 *p;
+    int i;
+    int n;
+    int fill;
+    u_char *src;
+    u_short *p;
     RECT *r;
 
     Stg00_FontWork = Mem_Alloc(sizeof(Stg00Work), 2);
@@ -52,7 +52,7 @@ void Stg00_FontInit(void) {
         p[i] = fill;
     }
     for (i = 0; i < n; i++, src++) {
-        s32 k = (i / 64) * 128;
+        int k = (i / 64) * 128;
 
         k += (i % 8) * 16;
         k += ((i / 8) % 8) * 2;
@@ -94,25 +94,25 @@ void Stg00_FontFree(void) {
     Mem_Free((void *)Stg00_FontWork);
 }
 
-void Stg00_FontDrawStr(s32 arg0, s32 arg1, u8 *arg2)
+void Stg00_FontDrawStr(int arg0, int arg1, u_char *arg2)
 {
     Stg00PolyFT4 *poly = (Stg00PolyFT4 *) Sys_State.packet.addr;
     GfxPartOTag *ot = (GfxPartOTag *) Sys_State.otLayers.s[0];
     Stg00Work *work = Stg00_FontWork;
-    u8 ch;
-    s32 x;
-    s32 y = arg1 - Sys_State.centerY.s;
+    u_char ch;
+    int x;
+    int y = arg1 - Sys_State.centerY.s;
     GfxTexSlot *tex;
-    u16 clut;
-    u16 tpage;
-    s32 c;
+    u_short clut;
+    u_short tpage;
+    int c;
 
-    clut = (((u16)work->clutRect.y + work->color) << 6) | (((u16)work->clutRect.x >> 4) & 0x3F);
+    clut = (((u_short)work->clutRect.y + work->color) << 6) | (((u_short)work->clutRect.x >> 4) & 0x3F);
     tex = work->texSlot;
     x = arg0 - Sys_State.centerX.s;
     tpage = (1 << 5) | ((tex->vramY & 0x100) >> 4) | ((tex->vramX & 0x3FF) >> 6) | ((tex->vramY & 0x200) << 2);
     while ((ch = *arg2) != 0) {
-        if ((u32) (ch - 0x20) < 0x50) {
+        if ((u_int) (ch - 0x20) < 0x50) {
             c = *arg2;
             if (c >= 0x60) {
                 c -= 0x20;
@@ -142,21 +142,21 @@ void Stg00_FontDrawStr(s32 arg0, s32 arg1, u8 *arg2)
             poly->x3 = x + 8;
             poly->y3 = y + 8;
             poly->tag.addr = ot->addr;
-            ot->addr = (u32) poly;
+            ot->addr = (u_int) poly;
             poly++;
         }
         arg2++;
         x += 8;
     }
-    Sys_State.packet.addr = (s32) poly;
+    Sys_State.packet.addr = (int) poly;
 }
 
 void Stg00_FontDrawSheet(void) {
     Stg00PolyFT4 *p = (Stg00PolyFT4 *)Sys_State.packet.ptr;
-    u32 *ot = Sys_State.otLayers.u[0];
+    u_int *ot = Sys_State.otLayers.u[0];
     Stg00Work *w;
     GfxTexSlot *t;
-    s32 h;
+    int h;
 
     p->tag.len = 9;
     p->code = 0x2C;
@@ -166,7 +166,7 @@ void Stg00_FontDrawSheet(void) {
     w = Stg00_FontWork;
     t = w->texSlot;
     p->tpage = (0 << 7) | (1 << 5) | ((t->vramY & 0x100) >> 4) | ((t->vramX & 0x3FF) >> 6) | ((t->vramY & 0x200) << 2);
-    p->clut = ((u16)w->clutRect.y << 6) | (((u16)w->clutRect.x >> 4) & 0x3F);
+    p->clut = ((u_short)w->clutRect.y << 6) | (((u_short)w->clutRect.x >> 4) & 0x3F);
     p->u0 = w->texSlot->uOffset;
     p->v0 = 0;
     p->u1 = Stg00_FontWork->texSlot->uOffset + 0x40;
@@ -185,15 +185,15 @@ void Stg00_FontDrawSheet(void) {
     p->y3 = 0x20;
     p->code &= ~2;
     p->tag.addr = *ot;
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u_int)p & 0xFFFFFF);
     p++;
     Sys_State.packet.ptr = (void *)p;
 }
 
-void Stg00_FontPrintBuf(s32 arg0, s32 arg1) {
+void Stg00_FontPrintBuf(int arg0, int arg1) {
     Stg00_FontDrawStr(arg0, arg1, Stg00_FontTextBuf);
 }
 
-void Stg00_FontPrintBufCentered(s32 arg0, s32 arg1) {
+void Stg00_FontPrintBufCentered(int arg0, int arg1) {
     Stg00_FontDrawStr(arg0 + Sys_State.centerX.s, arg1 + Sys_State.centerY.s, Stg00_FontTextBuf);
 }

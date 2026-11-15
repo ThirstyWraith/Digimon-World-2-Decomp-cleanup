@@ -15,28 +15,28 @@
 #include "main/itemmenu.h"
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Text_WinFrameInit(Actor *arg0, s32 arg1);
+void Text_WinFrameInit(Actor *arg0, int arg1);
 void Text_WinFrameTask(Actor *a0);
 void Text_WinFrameDraw(Actor *arg0);
 /* Window frame part resources (Cd_GetFileEntry ids). */
-s32 Text_WinFrameParts[] = { 0x03120001, 0x03120003, 0x03120000, 0x03120004 };
+int Text_WinFrameParts[] = { 0x03120001, 0x03120003, 0x03120000, 0x03120004 };
 TaskDesc Text_WinFrameDesc = {
     Text_WinFrameInit, Text_WinFrameTask, Task_DefaultDestroy, Text_WinFrameDraw, 2, 0,
 };
 
-void Text_WinFrameInit(Actor *arg0, s32 arg1) {
+void Text_WinFrameInit(Actor *arg0, int arg1) {
     arg0->param = arg1;
 }
 
 void Text_WinFrameTask(Actor *a0) {
-    s32 v1 = a0->stateLevel0;
-    u16 *a1 = (u16 *)a0->work;
+    int v1 = a0->stateLevel0;
+    u_short *a1 = (u_short *)a0->work;
     switch (v1) {
     case 1:
         if (a0->stateLevel1 == 0 || a0->stateLevel1 != v1) {
-            u16 nv = *a1 + 0x555;
+            u_short nv = *a1 + 0x555;
             *a1 = nv;
-            if ((s16)nv >= 0x1000) {
+            if ((short)nv >= 0x1000) {
                 *a1 = 0x1000;
                 Task_NextState1(a0);
             }
@@ -46,7 +46,7 @@ void Text_WinFrameTask(Actor *a0) {
         Task_NextState0(a0);
         break;
     case 2: {
-        s16 nv = *a1 - 0x555;
+        short nv = *a1 - 0x555;
         *a1 = nv;
         if (nv <= 0) {
             *a1 = 0;
@@ -58,8 +58,8 @@ void Text_WinFrameTask(Actor *a0) {
 }
 
 void Text_WinFrameDraw(Actor *arg0) {
-    u16 *w = arg0->work;
+    u_short *w = arg0->work;
     void *e = Cd_GetFileEntry(Text_WinFrameParts[arg0->param]);
-    Gfx_SetPartsScale(e, 0x1000, *(s16 *)w);
+    Gfx_SetPartsScale(e, 0x1000, *(short *)w);
     Gfx_DrawParts(e);
 }

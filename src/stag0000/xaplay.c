@@ -13,28 +13,28 @@
 #include "stag0000/digimodel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg00_XaPlayInit(Actor *arg0, s32 argument);
+void Stg00_XaPlayInit(Actor *arg0, int argument);
 void Stg00_XaPlayTask(Actor *arg0);
 void Stg00_XaPlayDestroy(Actor *arg0);
 
-s32 Stg00_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
-s32 Stg00_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x474, 0x528, 0x672 };
+int Stg00_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
+int Stg00_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x474, 0x528, 0x672 };
 TaskDesc Stg00_XaPlayDesc = {
     Stg00_XaPlayInit, Stg00_XaPlayTask, Stg00_XaPlayDestroy, 0, 0x14, 0,
 };
 
-void Stg00_XaPlayInit(Actor *arg0, s32 argument) {
+void Stg00_XaPlayInit(Actor *arg0, int argument) {
     Stg00Vec3 * arg1 = (Stg00Vec3 *)argument;
     *(Stg00Vec3 *)arg0->work = *arg1;
 }
 
 void Stg00_XaPlayTask(Actor *arg0) {
     Stg00CdWork *w = (Stg00CdWork *)arg0->work;
-    u8 param[8];
-    u8 mode[8];
-    u8 loc[8];
-    u8 res[8];
-    u8 res2[8];
+    u_char param[8];
+    u_char mode[8];
+    u_char loc[8];
+    u_char res[8];
+    u_char res2[8];
 
     switch (arg0->stateLevel0) {
     case 0:

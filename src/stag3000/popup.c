@@ -4,23 +4,23 @@
 #include "stag3000/popup.h"
 
 
-s32 Stg30_PopupItemMasks[] = { 0xB, 0xD, 0xE, 0x7 };
-s32 Stg30_PopupNumMasks[] = { 0x16, 0xD, 0xB };
-s32 Stg30_PopupNumParts[] = {
+int Stg30_PopupItemMasks[] = { 0xB, 0xD, 0xE, 0x7 };
+int Stg30_PopupNumMasks[] = { 0x16, 0xD, 0xB };
+int Stg30_PopupNumParts[] = {
     8, 0x10, 0x10,
 };
 TaskDesc Stg30_PopupDesc = {
     Stg30_PopupInit, Stg30_PopupUpdate, Task_DefaultDestroy, Stg30_PopupDraw, 0x14, 0,
 };
 
-void Stg30_PopupInit(Actor *a0, s32 argument) {
+void Stg30_PopupInit(Actor *a0, int argument) {
     Stg30PopupArgs *args = (Stg30PopupArgs *)argument;
     ((Stg30PopupWork *)a0->work)->args = *args;
 }
 
 void Stg30_PopupUpdate(Actor *a0) {
     Stg30PopupWork *w = (Stg30PopupWork *)a0->work;
-    s32 t;
+    int t;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -68,8 +68,8 @@ void Stg30_PopupDraw(Actor *a0) {
     Stg30PopupWork *w = (Stg30PopupWork *)a0->work;
     GfxPart *p = NULL;
     GfxPart *q;
-    s32 draw = 1;
-    s32 id;
+    int draw = 1;
+    int id;
 
     switch (w->args.kind) {
     case 0:
@@ -120,7 +120,7 @@ void Stg30_PopupDraw(Actor *a0) {
             break;
         }
         p = (GfxPart *)Cd_GetFileEntry(id);
-        Gfx_HidePartsByMask(p, ~(1U << ((u8)w->args.status - 1)));
+        Gfx_HidePartsByMask(p, ~(1U << ((u_char)w->args.status - 1)));
         for (q = p; q->fileId != 0; q++) {
             if (w->scale != 0x1000) {
                 q->unscaled = 0;

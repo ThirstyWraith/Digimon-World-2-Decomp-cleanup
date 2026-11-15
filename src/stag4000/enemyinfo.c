@@ -6,26 +6,26 @@
 #include "stag4000/enemyinfo.h"
 
 /* (x, y) pairs */
-u16 Stg40_EnemyInfoTextPos[] = {
+u_short Stg40_EnemyInfoTextPos[] = {
     0x0F, 0xC5, 0x0F, 0xB6, 0x37, 0xC5, 0x0F, 0xD1,
     0x73, 0xC5, 0x73, 0xB6, 0x9B, 0xC5, 0x73, 0xD1,
     0xD7, 0xC5, 0xD7, 0xB6, 0xFF, 0xC5, 0xD7, 0xD1,
 };
-s32 Stg40_EnemyInfoParts[] = { 0x07D40004, 0x07D40005, 0x07D40006 };
+int Stg40_EnemyInfoParts[] = { 0x07D40004, 0x07D40005, 0x07D40006 };
 TaskDesc Stg40_EnemyInfoDesc = {
     Stg40_EnemyInfoInit, Stg40_EnemyInfoUpdate, Task_DefaultDestroy, Stg40_EnemyInfoDraw, 0x38, 0,
 };
 
-void Stg40_EnemyInfoInit(Actor *task, s32 argument) {
+void Stg40_EnemyInfoInit(Actor *task, int argument) {
 }
 
 void Stg40_EnemyInfoUpdate(Actor *a0) {
     Stg40EnemyInfoWork *w = (Stg40EnemyInfoWork *)a0->work;
     Stg40EnemyParty *info;
     TextOpenArgs args;
-    u16 *pos;
-    s32 i;
-    s32 k;
+    u_short *pos;
+    int i;
+    int k;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -54,16 +54,16 @@ void Stg40_EnemyInfoUpdate(Actor *a0) {
                     switch (i % 4) {
                     case 0:
                     default:
-                        args.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x81));
+                        args.text = (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x81));
                         break;
                     case 1:
-                        args.text = (s32)Digi_GetDefaultName(k);
+                        args.text = (int)Digi_GetDefaultName(k);
                         break;
                     case 2:
-                        args.text = (s32)Cd_GetFileEntry(Digi_GetType(k) + 0x1FD00C3);
+                        args.text = (int)Cd_GetFileEntry(Digi_GetType(k) + 0x1FD00C3);
                         break;
                     case 3:
-                        args.text = (s32)Cd_GetFileEntry(Digi_GetRank(k) + 0x1FD00C6);
+                        args.text = (int)Cd_GetFileEntry(Digi_GetRank(k) + 0x1FD00C6);
                         break;
                     }
                     Text_Open(&w->texts[i], &args);
@@ -100,7 +100,7 @@ void Stg40_EnemyInfoDraw(Actor *a0) {
     Stg40EnemyInfoWork *w = a0->work;
     Stg40EnemyParty *info;
     GfxPart *p;
-    s32 i;
+    int i;
 
     if (w->scale != 0) {
         info = (Stg40EnemyParty *)Stg40_RootState->enemyList[Stg40_RootState->enemyIndex]->params;

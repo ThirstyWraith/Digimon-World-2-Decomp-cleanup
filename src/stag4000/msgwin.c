@@ -8,12 +8,12 @@ TaskDesc Stg40_MsgWinDesc = {
     Stg40_MsgWinInit, Stg40_MsgWinUpdate, Task_DefaultDestroy, Stg40_MsgWinDraw, 0x28, 0,
 };
 
-u8 *Stg40_NumToDigits(s32 i, s32 v) {
-    s32 d = 10000;
-    s32 nz = 0;
-    u8 *p = Stg40_DigitBufs[i];
-    s32 k;
-    s32 q;
+u_char *Stg40_NumToDigits(int i, int v) {
+    int d = 10000;
+    int nz = 0;
+    u_char *p = Stg40_DigitBufs[i];
+    int k;
+    int q;
 
     v = (v > 99999) ? 99999 : v;
     for (k = 0; k < 4; k++) {
@@ -32,9 +32,9 @@ u8 *Stg40_NumToDigits(s32 i, s32 v) {
     return p;
 }
 
-void Stg40_MsgWinOpen(s32 i, s32 file, s32 a2, s32 a3) {
+void Stg40_MsgWinOpen(int i, int file, int a2, int a3) {
     TextOpenArgs arg;
-    s32 *p;
+    int *p;
 
     arg.bigFont = 1;
     arg.color = 0;
@@ -42,7 +42,7 @@ void Stg40_MsgWinOpen(s32 i, s32 file, s32 a2, s32 a3) {
     arg.pos.y = 0;
     arg.charAdvance = 0;
     arg.lineAdvance = 0xF;
-    arg.text = (s32)Cd_GetFileEntry(file);
+    arg.text = (int)Cd_GetFileEntry(file);
     arg.charDelay = 1;
     p = &Stg40_MsgWinTexts[i];
     p[5] = 0;
@@ -51,18 +51,18 @@ void Stg40_MsgWinOpen(s32 i, s32 file, s32 a2, s32 a3) {
     Text_Open(p, &arg);
 }
 
-void Stg40_MsgWinClose(s32 i) {
+void Stg40_MsgWinClose(int i) {
     Text_Close(&Stg40_MsgWinTexts[i]);
 }
 
-s32 Stg40_MsgWinIsFinished(s32 i) {
-    s32 *p = &Stg40_MsgWinTexts[i];
+int Stg40_MsgWinIsFinished(int i) {
+    int *p = &Stg40_MsgWinTexts[i];
 
     return Text_IsFinished(*p);
 }
 
-s32 Stg40_MsgWinCloseIfDone(s32 i) {
-    s32 r = 0;
+int Stg40_MsgWinCloseIfDone(int i) {
+    int r = 0;
 
     if (Stg40_MsgWinIsFinished(i) == 1) {
         Stg40_MsgWinClose(i);
@@ -71,19 +71,19 @@ s32 Stg40_MsgWinCloseIfDone(s32 i) {
     return r;
 }
 
-s32 Stg40_MsgWinGetChoice(s32 i) {
-    s32 *p = &Stg40_MsgWinTexts[i];
+int Stg40_MsgWinGetChoice(int i) {
+    int *p = &Stg40_MsgWinTexts[i];
 
     return Text_WaitYesNo(*p);
 }
 
-void Stg40_MsgWinInit(Actor *task, s32 argument) {
+void Stg40_MsgWinInit(Actor *task, int argument) {
 }
 
 void Stg40_MsgWinUpdate(Actor *a0) {
-    s32 *w = (s32 *)a0->work;
-    s32 i;
-    s32 m;
+    int *w = (int *)a0->work;
+    int i;
+    int m;
 
     switch (a0->stateLevel0) {
     case 1:

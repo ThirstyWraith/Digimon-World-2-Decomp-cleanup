@@ -37,10 +37,10 @@ Blk16 Gfx_FlatLights[] = {
     { 0x3200, 0, 0, 0x37, 0x37, 0x37 },
 };
 
-void Anim_SetModelAnim(Actor *a, s32 n) {
+void Anim_SetModelAnim(Actor *a, int n) {
     ActorModel *s = a->model;
-    s32 i;
-    s32 k;
+    int i;
+    int k;
 
     s->animId = n;
     s->animPos = 0;
@@ -57,7 +57,7 @@ void Anim_SetModelAnim(Actor *a, s32 n) {
     s->animDone = 0;
 }
 
-void Anim_SetModelAnimFile(Actor *arg0, s32 arg1, s32 arg2) {
+void Anim_SetModelAnimFile(Actor *arg0, int arg1, int arg2) {
     ActorModel *p = arg0->model;
     p->animId = arg1;
     p->animPos = 0;
@@ -68,11 +68,11 @@ void Anim_SetModelAnimFile(Actor *arg0, s32 arg1, s32 arg2) {
     p->animDone = 0;
 }
 
-s32 Anim_HasModelAnim(Actor *a0, s32 n) {
+int Anim_HasModelAnim(Actor *a0, int n) {
     ActorModel *sub = a0->model;
-    s32 id;
-    s32 k;
-    s32 *p;
+    int id;
+    int k;
+    int *p;
 
     if (n < 10) {
         id = Digi_GetAnimFile(a0->digiId, 0);
@@ -84,28 +84,28 @@ s32 Anim_HasModelAnim(Actor *a0, s32 n) {
         id = Digi_GetAnimFile(a0->digiId, 2);
         k = n - 20;
     }
-    p = (s32 *)(Cd_GetFileOrNull(id) + ((sub->boneCount + 1) << 2));
+    p = (int *)(Cd_GetFileOrNull(id) + ((sub->boneCount + 1) << 2));
     sub->animTable = p;
     return p[k] != 0;
 }
 
 void Anim_StepModelAnim(Actor *a) {
     ActorModel *s = a->model;
-    s32 *data = (s32 *)Cd_GetFileOrNull(s->animFileId);
-    s32 i;
-    s32 j;
-    s32 k;
+    int *data = (int *)Cd_GetFileOrNull(s->animFileId);
+    int i;
+    int j;
+    int k;
     ModelBone *e;
-    u8 *f;
-    u8 *q;
-    s32 pos;
+    u_char *f;
+    u_char *q;
+    int pos;
     Rec18 *r;
 
     if (data != s->animData) {
         s->animData = data;
         s->bonePoseTables = data + 1;
         {
-            s32 n = s->boneCount + 1;
+            int n = s->boneCount + 1;
             s->animTable = &data[n];
         }
     }
@@ -113,18 +113,18 @@ void Anim_StepModelAnim(Actor *a) {
         data[0] = 1;
         for (k = 0; s->animTable[k] != 1; k++) {
             if (s->animTable[k] != 0) {
-                s->animTable[k] += (s32)data;
+                s->animTable[k] += (int)data;
             }
         }
         for (k = 0; k < s->boneCount; k++) {
-            s->bonePoseTables[k] += (s32)data;
+            s->bonePoseTables[k] += (int)data;
         }
     }
     s->animTimer += Sys_State.frameDelta;
     while (s->animTimer >= 2) {
         s->animTimer -= 2;
         e = s->bones;
-        f = (u8 *)s->animTable[s->animIndex];
+        f = (u_char *)s->animTable[s->animIndex];
         pos = s->animPos;
         for (i = 0; i < s->boneCount; i++) {
             e->keyIndex = f[s->animPos++];
@@ -147,7 +147,7 @@ void Anim_StepModelAnim(Actor *a) {
 done:
     {
         ModelBone *b = s->bones;
-        s32 n;
+        int n;
         for (n = 0; n < s->boneCount; n++, b++) {
             r = &((Rec18 *)s->bonePoseTables[n])[b->keyIndex];
             memcpy(b->localMat.m, r->m.m, sizeof(r->m));
@@ -161,7 +161,7 @@ done:
 void Gfx_ResetModelBones(Actor *a0) {
     ActorModel *sub = a0->model;
     ModelBone *p = sub->bones;
-    s32 i = 0;
+    int i = 0;
     while (i < sub->boneCount) {
         i++;
         p->localMat = Gfx_IdentityMatrix;
@@ -169,15 +169,15 @@ void Gfx_ResetModelBones(Actor *a0) {
     }
 }
 
-void Gfx_AddFlatQuad3D(GfxQuadColor *col, GfxQuadVert *v, s32 flags, s32 idx) {
+void Gfx_AddFlatQuad3D(GfxQuadColor *col, GfxQuadVert *v, int flags, int idx) {
     Coord1F668 coord;
     Mat1F668 m;
-    s32 pz;
-    s32 flag;
+    int pz;
+    int flag;
     PolyF4_1F668 *p;
     PolyF4_1F668 *q;
     DrMode1F668 *dm;
-    s32 *ot;
+    int *ot;
     SysState *g;
 
     GsInitCoordinate2(0, &coord);
@@ -187,7 +187,7 @@ void Gfx_AddFlatQuad3D(GfxQuadColor *col, GfxQuadVert *v, s32 flags, s32 idx) {
     p = (PolyF4_1F668 *)g->packet.ptr;
     ot = g->otLayers.s[idx];
     p->c = *col;
-    SetPolyF4((u8 *)p);
+    SetPolyF4((u_char *)p);
     q = p;
     if (flags & 4) {
         p->c.code |= 2;
@@ -205,18 +205,18 @@ void Gfx_AddFlatQuad3D(GfxQuadColor *col, GfxQuadVert *v, s32 flags, s32 idx) {
     p->xy[3].x /= 2;
     p->xy[3].y /= 2;
     p->tag.addr = ((Tag1F668 *)ot)->addr;
-    ((Tag1F668 *)ot)->addr = (u32)p;
+    ((Tag1F668 *)ot)->addr = (u_int)p;
     p++;
     SetDrawMode((DrMode1F668 *)p, 0, 0, (flags & 3) << 5, 0);
     dm = (DrMode1F668 *)(q + 1);
     dm->tag.addr = ((Tag1F668 *)ot)->addr;
-    ((Tag1F668 *)ot)->addr = (u32)p;
+    ((Tag1F668 *)ot)->addr = (u_int)p;
     p = (PolyF4_1F668 *)(dm + 1);
     g->packet.ptr = (void *)p;
 }
 
 void Gfx_InitLights(void) {
-    s32 i;
+    int i;
     for (i = 0; i < 3; i++) {
         GsSetFlatLight(i, &Gfx_FlatLights[i]);
     }
@@ -224,7 +224,7 @@ void Gfx_InitLights(void) {
     GsSetLightMode(0);
 }
 
-s32 Gfx_AnimAllowsBlink(s32 arg0) {
+int Gfx_AnimAllowsBlink(int arg0) {
     if (arg0 == 0x64 || arg0 == 0xA || arg0 == 0x14) {
         return 0;
     }
@@ -238,16 +238,16 @@ void Gfx_AnimateModelTex(Actor *a0) {
     ActorModel *w = a0->model;
     GfxTexAnimPart *r = (GfxTexAnimPart *)w->texAnimParts;
     GfxTexSlot *pos = w->texSlot;
-    s32 k = 0;
-    s32 j;
-    s32 i;
-    s32 c;
-    s32 m;
+    int k = 0;
+    int j;
+    int i;
+    int c;
+    int m;
     DR_MOVE *prim;
     RECT rc;
     RECT rc2;
     GfxModelTexAnim *q;
-    u8 n;
+    u_char n;
 
     if (r->dstX != 0xFF) {
         if (Gfx_AnimAllowsBlink(w->animId) != 0) {
@@ -334,5 +334,5 @@ void Gfx_AnimateModelTex(Actor *a0) {
             prim++;
         }
     }
-    Sys_State.packet.addr = (s32)prim;
+    Sys_State.packet.addr = (int)prim;
 }

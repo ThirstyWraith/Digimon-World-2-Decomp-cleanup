@@ -29,7 +29,7 @@
 #include "main/digibase.h"
 #include "main/gamedata.h"
 
-void Flag_SetTableFile(s32 arg0) {
+void Flag_SetTableFile(int arg0) {
     Flag_EntryIter.fileId = arg0;
 }
 
@@ -38,22 +38,22 @@ Blk18 *Flag_GetEntryCondBlock(FlagEntryIdx *arg0) {
     return &base[arg0->condIdx];
 }
 
-Blk18 *Flag_GetBranchCondBlock(FlagEntryIdx *arg0, s32 arg1) {
+Blk18 *Flag_GetBranchCondBlock(FlagEntryIdx *arg0, int arg1) {
     Blk18 *base = (Blk18 *)Cd_GetFileEntry((Flag_EntryIter.fileId << 16) | 2);
-    return &base[((FlagEntryIdx *)((u8 *)arg0 + arg1))->altCondIdx];
+    return &base[((FlagEntryIdx *)((u_char *)arg0 + arg1))->altCondIdx];
 }
 
-Blk18 *Flag_GetBranchSetBlock(FlagEntryIdx *arg0, s32 arg1) {
+Blk18 *Flag_GetBranchSetBlock(FlagEntryIdx *arg0, int arg1) {
     Blk18 *base = (Blk18 *)Cd_GetFileEntry((Flag_EntryIter.fileId << 16) | 2);
-    return &base[((FlagEntryIdx *)((u8 *)arg0 + arg1))->altSetIdx];
+    return &base[((FlagEntryIdx *)((u_char *)arg0 + arg1))->altSetIdx];
 }
 
-s32 Flag_NextPassingEntry(void) {
+int Flag_NextPassingEntry(void) {
     while (Flag_EntryIter.cursor->digiId != 0) {
         if (Flag_TestConds(Flag_GetEntryCondBlock((FlagEntryIdx *)Flag_EntryIter.cursor)) != 0) {
             Flag_EntryIter.match = *Flag_EntryIter.cursor;
             {
-                s32 r = Flag_EntryIter.entryIndex;
+                int r = Flag_EntryIter.entryIndex;
 
                 Flag_EntryIter.cursor++;
                 Flag_EntryIter.entryIndex = r + 1;
@@ -73,18 +73,18 @@ void Flag_FirstPassingEntry(void) {
     Flag_NextPassingEntry();
 }
 
-FlagBranchEntry *Flag_GetEntry(s32 arg0) {
+FlagBranchEntry *Flag_GetEntry(int arg0) {
     FlagBranchEntry *base = (FlagBranchEntry *)Cd_GetFileEntry(Flag_EntryIter.fileId << 16);
     return &base[arg0];
 }
 
-extern s32 Flag_TestConds();
+extern int Flag_TestConds();
 extern void Flag_ApplySets();
 
-s32 Flag_SelectBranch(s32 arg0) {
+int Flag_SelectBranch(int arg0) {
     FlagBranchEntry *base;
-    s32 r;
-    s32 i;
+    int r;
+    int i;
     r = Cd_GetFileOrNull(Flag_EntryIter.fileId);
     base = Flag_GetEntry(arg0);
     for (i = 0; i < 6; i++) {
@@ -99,20 +99,20 @@ s32 Flag_SelectBranch(s32 arg0) {
     return base->branchOffsets[i] + r;
 }
 
-s32 Flag_GetTableBase(void) {
+int Flag_GetTableBase(void) {
     return Cd_GetFileOrNull(Flag_EntryIter.fileId);
 }
 
-Blk12 *Flag_GetEntryPosList(s32 index) {
+Blk12 *Flag_GetEntryPosList(int index) {
     FlagBranchEntry *e = Flag_GetEntry(index);
     Blk12 *base = (Blk12 *)Cd_GetFileEntry((Flag_EntryIter.fileId << 16) | 1);
     return &base[e->blockIndex];
 }
 
-s16 Flag_GetEntryDigiId(s32 index) {
+short Flag_GetEntryDigiId(int index) {
     return Flag_GetEntry(index)->digiId;
 }
 
-s16 Flag_GetEntryDir(s32 index) {
+short Flag_GetEntryDir(int index) {
     return Flag_GetEntry(index)->dir;
 }

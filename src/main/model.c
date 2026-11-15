@@ -36,17 +36,17 @@
 #include "main/skill.h"
 #include "main/anim.h"
 
-ActorModel *Gfx_AttachModel(Actor *a0, s32 id) {
-    s32 fresh = 0;
+ActorModel *Gfx_AttachModel(Actor *a0, int id) {
+    int fresh = 0;
     GfxModelFile *m = (GfxModelFile *)Cd_GetFileOrNull(id);
     GfxModelFile *base = m;
     ActorModel *t = a0->model;
     ActorModel *s;
-    s32 i;
+    int i;
     GfxModelSection *p;
     GfxModelSection *q;
     GfxModelSection *r;
-    s32 v;
+    int v;
     ModelQuadGT4 *e;
 
     if (t == NULL) {
@@ -63,13 +63,13 @@ ActorModel *Gfx_AttachModel(Actor *a0, s32 id) {
     s->boneVerts = (GfxVectorBank **)(base + 1);
     s->boneNormals = s->boneVerts + s->boneCount;
     s->bonePolys = (GfxModelSection **)(s->boneNormals + s->boneCount);
-    s->boneDepths = (s32 *)(s->bonePolys + s->boneCount);
+    s->boneDepths = (int *)(s->bonePolys + s->boneCount);
     s->texAnimParts = s->boneDepths + s->boneCount;
     if (m->relocated == 0) {
         for (i = 0; i < s->boneCount; i++) {
-            s->boneVerts[i] = (GfxVectorBank *)((u32)s->boneVerts[i] + (u32)base);
-            s->boneNormals[i] = (GfxVectorBank *)((u32)s->boneNormals[i] + (u32)base);
-            s->bonePolys[i] = (GfxModelSection *)((u32)s->bonePolys[i] + (u32)base);
+            s->boneVerts[i] = (GfxVectorBank *)((u_int)s->boneVerts[i] + (u_int)base);
+            s->boneNormals[i] = (GfxVectorBank *)((u_int)s->boneNormals[i] + (u_int)base);
+            s->bonePolys[i] = (GfxModelSection *)((u_int)s->bonePolys[i] + (u_int)base);
         }
         m->relocated = 1;
     }
@@ -92,7 +92,7 @@ ActorModel *Gfx_AttachModel(Actor *a0, s32 id) {
             e = (ModelQuadGT4 *)(q + 1);
             r = (GfxModelSection *)(e + q->n);
             /* Skip the translucent triangles to the opaque triangle count. */
-            v = ((GfxModelSection *)((u32)r + ((u32)r->n << 4)) + 1)->n;
+            v = ((GfxModelSection *)((u_int)r + ((u_int)r->n << 4)) + 1)->n;
             if (s->maxOpaqueTris < v) {
                 s->maxOpaqueTris = v;
             }
@@ -116,10 +116,10 @@ void Gfx_CalcModelBoneMatrices(Actor *a0) {
     Mat1F668 *r;
     Mat1F668 *in;
     Mat1F668 *out;
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 n;
+    int i;
+    int j;
+    int k;
+    int n;
 
     s = a0->model;
     o = a0->transform;
@@ -193,15 +193,15 @@ void Gfx_CalcModelBoneMatrices(Actor *a0) {
     }
 }
 
-void Gfx_DrawTexModel(Actor *a0, s32 mode) {
+void Gfx_DrawTexModel(Actor *a0, int mode) {
     ActorModel *s;
     ModelBone *e;
     GfxModelSection *p;
     ModelQuadGT4 *q;
     GfxModelTriGT3 *r;
-    s32 i;
-    s32 j;
-    s32 n;
+    int i;
+    int j;
+    int n;
 
     s = a0->model;
     i = 0;
@@ -250,15 +250,15 @@ void Gfx_DrawTexModel(Actor *a0, s32 mode) {
     Gfx_AnimateModelTex(a0);
 }
 
-void Gfx_DrawWireModel(Actor *a0, s32 mode, CVECTOR *col) {
+void Gfx_DrawWireModel(Actor *a0, int mode, CVECTOR *col) {
     ActorModel *s;
     ModelBone *e;
     GfxModelSection *p;
     ModelQuadGT4 *q;
     GfxModelTriGT3 *r;
-    s32 i;
-    s32 j;
-    s32 n;
+    int i;
+    int j;
+    int n;
 
     i = 0;
     s = a0->model;
@@ -295,12 +295,12 @@ void Gfx_DrawWireModel(Actor *a0, s32 mode, CVECTOR *col) {
     }
 }
 
-extern void RotMatrixYXZ(s16 *, Mat1F668 *);
-extern void ScaleMatrix(void *, s32 *);
+extern void RotMatrixYXZ(short *, Mat1F668 *);
+extern void ScaleMatrix(void *, int *);
 
 void Actor_UpdateTransform(Actor *arg0) {
     ActorTransform *obj = arg0->transform;
-    s32 local[3];
+    int local[3];
 
     obj->prevPos = obj->pos;
     RotMatrixYXZ(&obj->rotX, &obj->matrix);
@@ -318,11 +318,11 @@ void Actor_UpdateTransform(Actor *arg0) {
     obj->moveDelta.x = 0;
 }
 
-s32 Actor_ProjectToScreen(Actor *a0) {
+int Actor_ProjectToScreen(Actor *a0) {
     Mat1F668 m;
     ActorTransform *p;
-    s32 *t;
-    s32 x, y;
+    int *t;
+    int x, y;
 
     p = a0->transform;
     t = p->matrix.t;
@@ -359,9 +359,9 @@ void Actor_RefreshTransform(Actor *arg0) {
     Actor_ProjectToScreen(arg0);
 }
 
-extern void Mem_Zero(void *, s32);
+extern void Mem_Zero(void *, int);
 
-void Actor_InitTransform(Actor *a0, s32 *a1, s32 a2) {
+void Actor_InitTransform(Actor *a0, int *a1, int a2) {
     ActorTransform *p;
     if (a0->transform == 0) {
         a0->transform = Mem_Alloc(sizeof(ActorTransform), 2);
@@ -380,8 +380,8 @@ void Actor_InitTransform(Actor *a0, s32 *a1, s32 a2) {
     Actor_RefreshTransform(a0);
 }
 
-void Actor_StepAxisMotion(AxisMotion *a0, s32 a1) {
-    s32 v = a0->speed + a0->accel;
+void Actor_StepAxisMotion(AxisMotion *a0, int a1) {
+    int v = a0->speed + a0->accel;
     a0->speed = v;
     if (v > 0) {
         if (v >= a0->maxSpeed) {
@@ -398,7 +398,7 @@ void Actor_StepAxisMotion(AxisMotion *a0, s32 a1) {
     }
 }
 
-s32 Actor_ApplyAxisMotion(Actor *a0, s32 i) {
+int Actor_ApplyAxisMotion(Actor *a0, int i) {
     ActorTransform *p = a0->transform;
     AxisMotion *e = &p->axisMotion[i];
 
@@ -415,7 +415,7 @@ s32 Actor_ApplyAxisMotion(Actor *a0, s32 i) {
     return e->speed >> 8;
 }
 
-s32 Actor_ApplyAxisMotionRev(Actor *a0, s32 i) {
+int Actor_ApplyAxisMotionRev(Actor *a0, int i) {
     ActorTransform *p = a0->transform;
     AxisMotion *e = &p->axisMotion[i];
 
@@ -432,14 +432,14 @@ s32 Actor_ApplyAxisMotionRev(Actor *a0, s32 i) {
     return e->speed >> 8;
 }
 
-void Actor_SetAxisMotion(Actor *arg0, s32 arg1, AxisMotion *arg2) {
+void Actor_SetAxisMotion(Actor *arg0, int arg1, AxisMotion *arg2) {
     AxisMotion *e = &arg0->transform->axisMotion[arg1];
     e->speed = arg2->speed;
     e->accel = arg2->accel;
     e->maxSpeed = arg2->maxSpeed;
 }
 
-void Actor_StopAxisMotion(Actor *arg0, s32 arg1) {
+void Actor_StopAxisMotion(Actor *arg0, int arg1) {
     AxisMotion *e = &arg0->transform->axisMotion[arg1];
     e->maxSpeed = 0;
     e->accel = 0;
@@ -447,10 +447,10 @@ void Actor_StopAxisMotion(Actor *arg0, s32 arg1) {
 }
 
 void Gfx_CalcNormalColors(const GfxVectorBank *data, ActorModel *o) {
-    s32 n;
+    int n;
     CVECTOR *c;
-    s32 i;
-    const u8 *v = (const u8 *)data;
+    int i;
+    const u_char *v = (const u_char *)data;
 
     n = ((const GfxVectorBank *)v)->count;
     c = o->vertColors;
@@ -476,18 +476,18 @@ void Gfx_CalcNormalColors(const GfxVectorBank *data, ActorModel *o) {
     }
 }
 
-void Gfx_AddTrisGT3(GfxModelTriGT3 *t, s32 n, ActorModel *s, s32 mode) {
-    s32 sxy[3];
-    s32 opz;
-    s32 *xy;
-    s32 *sz;
+void Gfx_AddTrisGT3(GfxModelTriGT3 *t, int n, ActorModel *s, int mode) {
+    int sxy[3];
+    int opz;
+    int *xy;
+    int *sz;
     CVECTOR *col;
     GfxTexSlot *tex;
-    s32 idx;
-    u8 code;
+    int idx;
+    u_char code;
     PolyGT3_20FD0 *p;
-    s32 i;
-    s32 z;
+    int i;
+    int z;
 
     xy = s->screenXY;
     col = (CVECTOR *)s->vertColors;
@@ -542,25 +542,25 @@ void Gfx_AddTrisGT3(GfxModelTriGT3 *t, s32 n, ActorModel *s, s32 mode) {
             p->v1 = t->v1;
             p->v2 = t->v2;
             p->tag.addr = ((GfxModelOTag *)&Sys_State.otLayers.s[idx][z])->addr;
-            ((GfxModelOTag *)&Sys_State.otLayers.s[idx][z])->addr = (u32)p;
+            ((GfxModelOTag *)&Sys_State.otLayers.s[idx][z])->addr = (u_int)p;
             p++;
         } while (0);
     }
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
 }
 
-void Gfx_AddQuadsGT4(ModelQuadGT4 *t, s32 n, ActorModel *s, s32 mode) {
-    s32 sxy[4];
-    s32 opz;
-    s32 *xy;
-    s32 *sz;
+void Gfx_AddQuadsGT4(ModelQuadGT4 *t, int n, ActorModel *s, int mode) {
+    int sxy[4];
+    int opz;
+    int *xy;
+    int *sz;
     CVECTOR *col;
     GfxTexSlot *tex;
-    s32 idx;
-    u8 code;
+    int idx;
+    u_char code;
     PolyGT4_2130C *p;
-    s32 i;
-    s32 z;
+    int i;
+    int z;
     SysState *g;
 
     tex = (GfxTexSlot *)s->texSlot;
@@ -619,25 +619,25 @@ void Gfx_AddQuadsGT4(ModelQuadGT4 *t, s32 n, ActorModel *s, s32 mode) {
             p->v2 = t->v2;
             p->v3 = t->v3;
             p->tag.addr = ((GfxModelOTag *)&g->otLayers.s[idx][z])->addr;
-            ((GfxModelOTag *)&g->otLayers.s[idx][z])->addr = (u32)p;
+            ((GfxModelOTag *)&g->otLayers.s[idx][z])->addr = (u_int)p;
             p++;
         } while (0);
     }
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
 }
 
-s32 Gfx_ProjectModelVerts(const GfxVectorBank *data, ActorModel *o, s32 noCheck) {
-    s32 otz;
-    s32 flag;
-    s32 n;
+int Gfx_ProjectModelVerts(const GfxVectorBank *data, ActorModel *o, int noCheck) {
+    int otz;
+    int flag;
+    int n;
     GfxScreenXY *sxy;
-    s32 *z;
-    s32 zs;
-    s32 xs;
-    s32 ys;
-    s32 i;
+    int *z;
+    int zs;
+    int xs;
+    int ys;
+    int i;
     SysState *scr;
-    const u8 *v = (const u8 *)data;
+    const u_char *v = (const u_char *)data;
 
     n = ((const GfxVectorBank *)v)->count;
     v += sizeof(GfxVectorBank);
@@ -677,9 +677,9 @@ s32 Gfx_ProjectModelVerts(const GfxVectorBank *data, ActorModel *o, s32 noCheck)
     return 0;
 }
 
-s32 Gfx_IsOriginOffscreen(void) {
+int Gfx_IsOriginOffscreen(void) {
     GfxScreenXY sxy;
-    s32 flag;
+    int flag;
 
     gte_ldv0(Gfx_ZeroVector);
     gte_rtps();
@@ -700,16 +700,16 @@ s32 Gfx_IsOriginOffscreen(void) {
     return sxy.vy > 0x110;
 }
 
-void Gfx_DrawWireTris(GfxModelTriGT3 *t, s32 n, ActorModel *o, CVECTOR *col) {
-    s32 i;
-    s32 z;
-    u32 *ot;
-    s32 *sxy;
-    s32 *sz;
+void Gfx_DrawWireTris(GfxModelTriGT3 *t, int n, ActorModel *o, CVECTOR *col) {
+    int i;
+    int z;
+    u_int *ot;
+    int *sxy;
+    int *sz;
     GfxModelOTag *pk;
     LINE_F4 *l;
     Tpage21ABC *tp;
-    s32 idx;
+    int idx;
 
     pk = (GfxModelOTag *)Sys_State.packet.ptr;
     sxy = o->screenXY;
@@ -718,7 +718,7 @@ void Gfx_DrawWireTris(GfxModelTriGT3 *t, s32 n, ActorModel *o, CVECTOR *col) {
     for (i = 0; i < n; i++, t++) {
         do {
             z = (sz[t->v[0]] + sz[t->v[1]] + sz[t->v[2]]) / 3;
-            ot = (u32 *)Sys_State.otLayers.s[idx] + z;
+            ot = (u_int *)Sys_State.otLayers.s[idx] + z;
             l = (LINE_F4 *)pk;
             l->c = *col;
             l->tag.len = 6;
@@ -728,33 +728,33 @@ void Gfx_DrawWireTris(GfxModelTriGT3 *t, s32 n, ActorModel *o, CVECTOR *col) {
             l->xy[1] = sxy[t->v[1]];
             l->xy[2] = sxy[t->v[2]];
             pk->addr = ((GfxModelOTag *)ot)->addr;
-            ((GfxModelOTag *)ot)->addr = (u32)pk;
+            ((GfxModelOTag *)ot)->addr = (u_int)pk;
             pk = (GfxModelOTag *)((LINE_F4 *)pk + 1);
             tp = (Tpage21ABC *)pk;
             tp->tag.len = 1;
             tp->code = 0xE1000620;
             pk->addr = ((GfxModelOTag *)ot)->addr;
-            ((GfxModelOTag *)ot)->addr = (u32)pk;
+            ((GfxModelOTag *)ot)->addr = (u_int)pk;
             pk = (GfxModelOTag *)((Tpage21ABC *)pk + 1);
         } while (0);
     }
-    Sys_State.packet.addr = (s32)pk;
+    Sys_State.packet.addr = (int)pk;
 }
 
-void Gfx_DrawWireQuads(ModelQuadGT4 *q, s32 n, ActorModel *o, CVECTOR *col) {
-    s32 i;
-    s32 z;
-    u32 *ot;
-    s32 xy[4];
-    s32 *sxy;
-    s32 *sz;
+void Gfx_DrawWireQuads(ModelQuadGT4 *q, int n, ActorModel *o, CVECTOR *col) {
+    int i;
+    int z;
+    u_int *ot;
+    int xy[4];
+    int *sxy;
+    int *sz;
     GfxModelOTag *pk;
     LINE_F4 *l4;
     LINE_F2 *l2;
-    s32 *layer;
+    int *layer;
     Tpage21ABC *tp;
     ModelQuadGT4 *last;
-    s32 idx;
+    int idx;
 
     pk = (GfxModelOTag *)Sys_State.packet.ptr;
     sxy = o->screenXY;
@@ -764,7 +764,7 @@ void Gfx_DrawWireQuads(ModelQuadGT4 *q, s32 n, ActorModel *o, CVECTOR *col) {
         do {
             z = (sz[q->v[0]] + sz[q->v[1]] + sz[q->v[2]] + sz[q->v[3]]) / 4;
             layer = Sys_State.otLayers.s[idx];
-            ot = (u32 *)layer;
+            ot = (u_int *)layer;
             xy[0] = sxy[q->v[0]];
             xy[1] = sxy[q->v[1]];
             xy[2] = sxy[q->v[2]];
@@ -781,7 +781,7 @@ void Gfx_DrawWireQuads(ModelQuadGT4 *q, s32 n, ActorModel *o, CVECTOR *col) {
             l4->xy[3] = xy[2];
             ot += z;
             pk->addr = ((GfxModelOTag *)ot)->addr;
-            ((GfxModelOTag *)ot)->addr = (u32)pk;
+            ((GfxModelOTag *)ot)->addr = (u_int)pk;
             pk = (GfxModelOTag *)((LINE_F4 *)pk + 1);
             l2 = (LINE_F2 *)pk;
             l2->c = *col;
@@ -790,15 +790,15 @@ void Gfx_DrawWireQuads(ModelQuadGT4 *q, s32 n, ActorModel *o, CVECTOR *col) {
             l2->xy[0] = xy[2];
             l2->xy[1] = xy[0];
             pk->addr = ((GfxModelOTag *)ot)->addr;
-            ((GfxModelOTag *)ot)->addr = (u32)pk;
+            ((GfxModelOTag *)ot)->addr = (u_int)pk;
             pk = (GfxModelOTag *)((LINE_F2 *)pk + 1);
             tp = (Tpage21ABC *)pk;
             tp->tag.len = 1;
             tp->code = 0xE1000620;
             pk->addr = ((GfxModelOTag *)ot)->addr;
-            ((GfxModelOTag *)ot)->addr = (u32)pk;
+            ((GfxModelOTag *)ot)->addr = (u_int)pk;
             pk = (GfxModelOTag *)((Tpage21ABC *)pk + 1);
         } while (0);
     }
-    Sys_State.packet.addr = (s32)pk;
+    Sys_State.packet.addr = (int)pk;
 }

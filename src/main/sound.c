@@ -17,38 +17,38 @@
 #include "main/digilist.h"
 
 /* Small data this file defines (.sdata, .sbss). Retail reaches it with %gp_rel here. */
-s32 Snd_CurrentId = -1;
+int Snd_CurrentId = -1;
 /* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
-s32 Snd_SavedId;
+int Snd_SavedId;
 
 /* Sound-bank arrays: VB file, VH file, then the SEQ/SEP entries, 0-ended. Each entry
  * is (resource file id << 16) | sub-entry index. */
-u32 Snd_BankComm00[] = { 0x00E50000, 0x00E60000, 0x00E60001, 0x00E60002, 0x00E60003, 0x00E60004, 0x00000000 };
-u32 Snd_BankMap001[] = { 0x07BE0000, 0x07BF0000, 0x07BF0001, 0x00000000 };
-u32 Snd_BankMap002[] = { 0x07C00000, 0x07C10000, 0x07C10001, 0x00000000 };
-u32 Snd_BankMap003[] = { 0x07C20000, 0x07C30000, 0x07C30001, 0x00000000 };
-u32 Snd_BankMap004[] = { 0x07C40000, 0x07C50000, 0x07C50001, 0x00000000 };
-u32 Snd_BankMap005[] = { 0x07C60000, 0x07C70000, 0x07C70001, 0x00000000 };
-u32 Snd_BankMap006[] = { 0x07C80000, 0x07C90000, 0x07C90001, 0x00000000 };
-u32 Snd_BankMap007[] = { 0x07CA0000, 0x07CB0000, 0x07CB0001, 0x00000000 };
-u32 Snd_BankMap008[] = { 0x07CC0000, 0x07CD0000, 0x07CD0001, 0x00000000 };
-u32 Snd_BankMap009[] = { 0x07CE0000, 0x07CF0000, 0x07CF0001, 0x00000000 };
-u32 Snd_BankMap010[] = { 0x07D00000, 0x07D10000, 0x07D10001, 0x00000000 };
-u32 Snd_BankMap011[] = { 0x07D20000, 0x07D30000, 0x07D30001, 0x00000000 };
-u32 Snd_BankMap012[] = { 0x0D180000, 0x0D190000, 0x0D190001, 0x00000000 };
-u32 Snd_BankSave00[] = { 0x0E330000, 0x0E350000, 0x0E350001, 0x00000000 };
-u32 Snd_BankShop00[] = { 0x0D1C0000, 0x0D1D0000, 0x0D1D0001, 0x00000000 };
-u32 Snd_BankBoss00[] = { 0x00E30000, 0x00E40000, 0x00E40001, 0x00000000 };
-u32 Snd_BankBoss01[] = { 0x02670000, 0x02680000, 0x02680001, 0x00000000 };
-u32 Snd_BankBoss02[] = { 0x02DD0000, 0x02DE0000, 0x02DE0001, 0x00000000 };
-u32 Snd_BankBoss03[] = { 0x02DF0000, 0x02E00000, 0x02E00001, 0x00000000 };
-u32 Snd_BankBoss04[] = { 0x02E90000, 0x02EA0000, 0x02EA0001, 0x00000000 };
-u32 Snd_BankBoss05[] = { 0x02EB0000, 0x02EC0000, 0x02EC0001, 0x00000000 };
-u32 Snd_BankBoss06[] = { 0x02ED0000, 0x02EE0000, 0x02EE0001, 0x00000000 };
-u32 Snd_BankBoss07[] = { 0x02EF0000, 0x02F00000, 0x02F00001, 0x00000000 };
-u32 Snd_BankVs2P00[] = { 0x0D4A0000, 0x0D4B0000, 0x0D4B0001, 0x00000000 };
-u32 Snd_BankSeD00[] = { 0x07BD0000, 0x07BC0000, 0x07BC0001, 0x00000000 };
-u32 *Snd_BankDescs[] = {
+u_int Snd_BankComm00[] = { 0x00E50000, 0x00E60000, 0x00E60001, 0x00E60002, 0x00E60003, 0x00E60004, 0x00000000 };
+u_int Snd_BankMap001[] = { 0x07BE0000, 0x07BF0000, 0x07BF0001, 0x00000000 };
+u_int Snd_BankMap002[] = { 0x07C00000, 0x07C10000, 0x07C10001, 0x00000000 };
+u_int Snd_BankMap003[] = { 0x07C20000, 0x07C30000, 0x07C30001, 0x00000000 };
+u_int Snd_BankMap004[] = { 0x07C40000, 0x07C50000, 0x07C50001, 0x00000000 };
+u_int Snd_BankMap005[] = { 0x07C60000, 0x07C70000, 0x07C70001, 0x00000000 };
+u_int Snd_BankMap006[] = { 0x07C80000, 0x07C90000, 0x07C90001, 0x00000000 };
+u_int Snd_BankMap007[] = { 0x07CA0000, 0x07CB0000, 0x07CB0001, 0x00000000 };
+u_int Snd_BankMap008[] = { 0x07CC0000, 0x07CD0000, 0x07CD0001, 0x00000000 };
+u_int Snd_BankMap009[] = { 0x07CE0000, 0x07CF0000, 0x07CF0001, 0x00000000 };
+u_int Snd_BankMap010[] = { 0x07D00000, 0x07D10000, 0x07D10001, 0x00000000 };
+u_int Snd_BankMap011[] = { 0x07D20000, 0x07D30000, 0x07D30001, 0x00000000 };
+u_int Snd_BankMap012[] = { 0x0D180000, 0x0D190000, 0x0D190001, 0x00000000 };
+u_int Snd_BankSave00[] = { 0x0E330000, 0x0E350000, 0x0E350001, 0x00000000 };
+u_int Snd_BankShop00[] = { 0x0D1C0000, 0x0D1D0000, 0x0D1D0001, 0x00000000 };
+u_int Snd_BankBoss00[] = { 0x00E30000, 0x00E40000, 0x00E40001, 0x00000000 };
+u_int Snd_BankBoss01[] = { 0x02670000, 0x02680000, 0x02680001, 0x00000000 };
+u_int Snd_BankBoss02[] = { 0x02DD0000, 0x02DE0000, 0x02DE0001, 0x00000000 };
+u_int Snd_BankBoss03[] = { 0x02DF0000, 0x02E00000, 0x02E00001, 0x00000000 };
+u_int Snd_BankBoss04[] = { 0x02E90000, 0x02EA0000, 0x02EA0001, 0x00000000 };
+u_int Snd_BankBoss05[] = { 0x02EB0000, 0x02EC0000, 0x02EC0001, 0x00000000 };
+u_int Snd_BankBoss06[] = { 0x02ED0000, 0x02EE0000, 0x02EE0001, 0x00000000 };
+u_int Snd_BankBoss07[] = { 0x02EF0000, 0x02F00000, 0x02F00001, 0x00000000 };
+u_int Snd_BankVs2P00[] = { 0x0D4A0000, 0x0D4B0000, 0x0D4B0001, 0x00000000 };
+u_int Snd_BankSeD00[] = { 0x07BD0000, 0x07BC0000, 0x07BC0001, 0x00000000 };
+u_int *Snd_BankDescs[] = {
     0,
     Snd_BankComm00, Snd_BankMap001, Snd_BankMap002,
     Snd_BankMap003, Snd_BankMap004, Snd_BankMap005,
@@ -60,17 +60,17 @@ u32 *Snd_BankDescs[] = {
     Snd_BankBoss06, Snd_BankBoss07, Snd_BankVs2P00,
     Snd_BankSeD00,
 };
-s32 Snd_SlotBufSizes[3] = { 0x114D0, 0x13FE4, 0xBF44 };
+int Snd_SlotBufSizes[3] = { 0x114D0, 0x13FE4, 0xBF44 };
 
 void Snd_ServiceSlotLoads(void) {
-    s32 i;
+    int i;
     SndSlot *e;
-    u32 n;
-    u32 k;
-    s32 *src;
-    s32 *dst;
-    s32 p;
-    s32 j;
+    u_int n;
+    u_int k;
+    int *src;
+    int *dst;
+    int p;
+    int j;
 
     for (i = 0; i < 3; i++) {
         e = &Snd_Slots[i];
@@ -89,11 +89,11 @@ void Snd_ServiceSlotLoads(void) {
             break;
         case 2:
             if (Cd_GetFileState(e->vhFileId) == 3) {
-                src = (s32 *)Cd_GetFileSync(e->vhFileId);
+                src = (int *)Cd_GetFileSync(e->vhFileId);
                 n = Snd_SlotBufSizes[i];
                 dst = e->headerBuf;
-                if ((u32)src + n > 0x801FFFFF) {
-                    n = 0x801FFFFC - (u32)src;
+                if ((u_int)src + n > 0x801FFFFF) {
+                    n = 0x801FFFFC - (u_int)src;
                 }
                 n >>= 2;
                 for (k = 0; k < n; k++) {
@@ -113,7 +113,7 @@ void Snd_ServiceSlotLoads(void) {
         case 5:
             if (Cd_GetFileState(e->vbFileId) == 3) {
                 Cd_LockFile(e->vbFileId);
-                e->vabId = SsVabTransBody((s32)Cd_GetFileEntry(Snd_BankDescs[e->contentId][0]), e->vabId);
+                e->vabId = SsVabTransBody((int)Cd_GetFileEntry(Snd_BankDescs[e->contentId][0]), e->vabId);
                 e->loadState++;
             }
             break;
@@ -140,9 +140,9 @@ void Snd_ServiceSlotLoads(void) {
     }
 }
 
-s32 Snd_AnySlotLoading(void) {
-    s32 found = 0;
-    s32 i = 0;
+int Snd_AnySlotLoading(void) {
+    int found = 0;
+    int i = 0;
     SndSlot *p = Snd_Slots;
     for (; i < 3; i++, p++) {
         if (p->loadState != 0) found = 1;
@@ -153,9 +153,9 @@ s32 Snd_AnySlotLoading(void) {
 
 void Snd_StopAll(void) {
     SndSlot *p;
-    s32 i;
-    s32 j;
-    s32 k;
+    int i;
+    int j;
+    int k;
 
     for (i = 0; i < 3; i++) {
         p = &Snd_Slots[i];
@@ -171,10 +171,10 @@ void Snd_StopAll(void) {
     Snd_CurrentId = -1;
 }
 
-void Snd_StopById(s32 id) {
-    s32 i;
-    s32 j;
-    s32 k;
+void Snd_StopById(int id) {
+    int i;
+    int j;
+    int k;
 
     if (id != -1) {
         i = id >> 8;
@@ -189,9 +189,9 @@ void Snd_StopById(s32 id) {
     }
 }
 
-void Snd_UnloadSlot(s32 idx) {
-    s32 i;
-    s32 k;
+void Snd_UnloadSlot(int idx) {
+    int i;
+    int k;
 
     if (Snd_Slots[idx].vabId == -1) {
         return;
@@ -209,7 +209,7 @@ void Snd_UnloadSlot(s32 idx) {
     Snd_Slots[idx].vabId = -1;
 }
 
-void Snd_SetSlotContent(s32 idx, s32 v) {
+void Snd_SetSlotContent(int idx, int v) {
     if (Snd_Slots[idx].contentId != v) {
         Snd_UnloadSlot(idx);
         Snd_Slots[idx].loadState = 1;
@@ -220,10 +220,10 @@ void Snd_SetSlotContent(s32 idx, s32 v) {
     }
 }
 
-void Snd_PlayById(s32 id, s32 set) {
-    s32 k;
-    s32 i;
-    s32 j;
+void Snd_PlayById(int id, int set) {
+    int k;
+    int i;
+    int j;
     if (Snd_CurrentId != id) {
         if (set != 0 && Snd_CurrentId != -1) {
             Snd_StopById(Snd_CurrentId);
@@ -240,21 +240,21 @@ void Snd_PlayById(s32 id, s32 set) {
     }
 } /* libsnd sequence table: SS_SEQ_TABSIZ * 6 seqs * 16 */
 
-extern void SsSetTableSize(void *, s16, s16);
-extern void SsSetTickMode(s32);
+extern void SsSetTableSize(void *, short, short);
+extern void SsSetTickMode(int);
 extern void SsStart2();
-extern void SsSetMVol(s16, s16);
-extern void SsSetSerialAttr(s8, s8, s8);
-extern void SsSetSerialVol(s8, s16, s16);
-extern s16 SsUtSetReverbType(s16);
-extern void SsUtSetReverbDepth(s16, s16);
+extern void SsSetMVol(short, short);
+extern void SsSetSerialAttr(signed char, signed char, signed char);
+extern void SsSetSerialVol(signed char, short, short);
+extern short SsUtSetReverbType(short);
+extern void SsUtSetReverbDepth(short, short);
 extern void SsUtReverbOn();
-extern void Snd_SetSlotContent(s32, s32);
+extern void Snd_SetSlotContent(int, int);
 extern void Cd_ServiceQueue();
 
 void Snd_Init(void) {
-    u8 *v0;
-    s32 i;
+    u_char *v0;
+    int i;
     SndSlot *e;
 
     SsSetTableSize(Snd_SeqAttrTable, 6, 0x10);
@@ -269,11 +269,11 @@ void Snd_Init(void) {
 
     v0 = Mem_Alloc(Snd_SlotBufSizes[0] + Snd_SlotBufSizes[1] + Snd_SlotBufSizes[2], 4);
     e = Snd_Slots;
-    e[0].headerBuf = (s32 *)v0;
+    e[0].headerBuf = (int *)v0;
     v0 += Snd_SlotBufSizes[0];
-    e[1].headerBuf = (s32 *)v0;
+    e[1].headerBuf = (int *)v0;
     v0 += Snd_SlotBufSizes[1];
-    e[2].headerBuf = (s32 *)v0;
+    e[2].headerBuf = (int *)v0;
     for (i = 0; i < 3; i++) {
         e[i].loadState = 0;
         e[i].contentId = -1;

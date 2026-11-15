@@ -9,7 +9,7 @@
 #include "stag4000/player.h"
 
 /* Ten x/y pairs: eight directions with duplicated endpoints for adjacent tests. */
-s16 Stg40_DirOffsets[20] = {
+short Stg40_DirOffsets[20] = {
     1, 1,  0, 1,  -1, 1,  -1, 0,  -1, -1,
     0, -1,  1, -1,  1, 0,  1, 1,  0, 1,
 };
@@ -23,18 +23,18 @@ Stg40ItemReq Stg40_ObstacleItemReqs[] = {
     { 0x0C, { 0x27, 0x28, -1, -1 }, {0}, 0x01FD003D },
 };
 Stg40ItemReq Stg40_GiftGunReq = { 8, { 0x22, 0x23, 0x24, 0x1B }, {0}, 0x01FD0051 };
-s32 Stg40_StatusMsgIds[] = {
+int Stg40_StatusMsgIds[] = {
     0x01FD001E, 0x01FD001C, 0x01FD002F, 0x01FD0030, 0x01FD0031, 0x01FD0032, 0x01FD0033, 0x01FD0034,
 };
-u8 Stg40_GiftTakeChance[] = { 96, 92, 88, 84, 80, 76, 72, 68, 64 };
-u8 Stg40_GiftPointsByLevel[] = { 10, 20, 40, 80, 160 };
-s32 Stg40_ShootMsgIds[] = {
+u_char Stg40_GiftTakeChance[] = { 96, 92, 88, 84, 80, 76, 72, 68, 64 };
+u_char Stg40_GiftPointsByLevel[] = { 10, 20, 40, 80, 160 };
+int Stg40_ShootMsgIds[] = {
     0x01FD0020, 0x01FD0021, 0x01FD0022, 0x01FD0023, 0, 0, 0x01FD0035,
     0x01FD0039, 0x01FD0036, 0x01FD003A, 0x01FD0037, 0x01FD003B, 0x01FD0038, 0x01FD003C,
 };
-s16 Stg40_PadDirTable[] = { -1, 0, 4, -1, 6, 7, 5, -1, 2, 1, 3, -1, -1, -1, -1, -1 };
+short Stg40_PadDirTable[] = { -1, 0, 4, -1, 6, 7, 5, -1, 2, 1, 3, -1, -1, -1, -1, -1 };
 
-void Stg40_PlayerAnimThenMsg(Actor *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6) {
+void Stg40_PlayerAnimThenMsg(Actor *a0, int a1, int a2, int a3, int a4, int a5, int a6) {
     Stg40_ObjSetAnim(a0, a1);
     Task_SetState1(a0, 9);
     Stg40_RootState->msgAnim = a2;
@@ -44,17 +44,17 @@ void Stg40_PlayerAnimThenMsg(Actor *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, 
     Stg40_RootState->msgArg1 = a6;
 }
 
-void Stg40_PlayerShowMsg(Actor *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+void Stg40_PlayerShowMsg(Actor *a0, int a1, int a2, int a3, int a4, int a5) {
     Stg40_ObjSetAnim(a0, a1);
     Task_SetState1(a0, 0xB);
     Stg40_RootState->msgNextState = a2;
     Stg40_MsgWinOpen(1, a3, a4, a5);
 }
 
-s32 Stg40_PlayerCheckEnemyInfo(Actor *a0) {
+int Stg40_PlayerCheckEnemyInfo(Actor *a0) {
     Stg40Ent48 *self = ((Stg40ActWork *)a0->work)->ent;
     Stg40Ent48 *e;
-    s32 i;
+    int i;
 
     if (Pad_State[0].square > 0 && self->roomId != 0xFF) {
         e = Dung_StatePtr->ents;
@@ -74,18 +74,18 @@ s32 Stg40_PlayerCheckEnemyInfo(Actor *a0) {
     return 0;
 }
 
-s32 Stg40_PlayerInteract(Actor *a0)
+int Stg40_PlayerInteract(Actor *a0)
 {
     Stg40Ent48 *e;
     Stg40Ent48 *found;
-    s32 snd;
-    s32 r;
-    s32 idx;
-    s32 lim;
-    s32 snd2;
+    int snd;
+    int r;
+    int idx;
+    int lim;
+    int snd2;
     Actor *child;
-    s32 r2;
-    s32 r3;
+    int r2;
+    int r3;
 
     e = ((Stg40ActWork *)a0->work)->ent;
     if (Pad_State[0].cross <= 0) {
@@ -171,21 +171,21 @@ end:
     return -1;
 }
 
-s32 Stg40_PlayerTryMove(Stg40Ent48 *e) {
+int Stg40_PlayerTryMove(Stg40Ent48 *e) {
     Stg40Loc *loc = &e->loc;
-    s32 bits;
-    s32 idx;
-    s32 oct;
-    s32 k;
-    s32 dir;
-    s16 d;
-    s32 nx;
-    s32 ny;
-    u16 f;
-    u16 fl;
-    u16 fr;
-    s16 *pl;
-    s16 *tbl;
+    int bits;
+    int idx;
+    int oct;
+    int k;
+    int dir;
+    short d;
+    int nx;
+    int ny;
+    u_short f;
+    u_short fl;
+    u_short fr;
+    short *pl;
+    short *tbl;
 
     if (loc->moving != 0) {
         return 0;
@@ -200,7 +200,7 @@ s32 Stg40_PlayerTryMove(Stg40Ent48 *e) {
     }
     idx = dir | (Pad_State[0].down != 0);
     k = Stg40_PadDirTable[idx];
-    oct = (s16)k;
+    oct = (short)k;
     if (k < 0) {
         return 0;
     }
@@ -217,14 +217,14 @@ s32 Stg40_PlayerTryMove(Stg40Ent48 *e) {
     }
     dir = oct + 1;
     oct = dir;
-    if ((s16)e->targetHeading != e->heading) {
+    if ((short)e->targetHeading != e->heading) {
         return 0;
     }
     nx = ny = -1;
     loc->moveFlags &= 0xFFFE;
     d = dir;
     {
-        s16 *p = Stg40_DirOffsets;
+        short *p = Stg40_DirOffsets;
 
         f = Stg40_GetCellFlags(loc->u0.pair.values[0] + p[d << 1], loc->u0.pair.values[1] + p[(d << 1) | 1]);
     }
@@ -269,8 +269,8 @@ s32 Stg40_PlayerTryMove(Stg40Ent48 *e) {
     loc->prevTile.values[0] = loc->u0.pair.values[0];
     loc->prevTile.values[1] = loc->u0.pair.values[1];
     tbl = Stg40_DirOffsets;
-    loc->u0.pair.values[0] += tbl[(s16)oct << 1];
-    loc->u0.pair.values[1] += tbl[((s16)oct << 1) | 1];
+    loc->u0.pair.values[0] += tbl[(short)oct << 1];
+    loc->u0.pair.values[1] += tbl[((short)oct << 1) | 1];
     loc->moveFrames = 0xC;
     loc->moveFramesLeft = 0xC;
     dir = loc->prevTile.values[1];
@@ -284,7 +284,7 @@ Stg40Ent48 *Stg40_FindObjAtSameTile(Stg40Ent48 *a0) {
     DungState *b = Dung_StatePtr;
     Stg40Ent48 *e = b->ents;
     Stg40Ent48 *r = NULL;
-    s32 i;
+    int i;
 
     for (i = 0; i < b->entCount; i++, e++) {
         if ((e->flags & 0x8000) && e != a0 && e->loc.u0.tileXY == a0->loc.u0.tileXY) {
@@ -295,20 +295,20 @@ Stg40Ent48 *Stg40_FindObjAtSameTile(Stg40Ent48 *a0) {
     return r;
 }
 
-s32 Stg40_PlayerCheckStepHazard(Actor *task) {
+int Stg40_PlayerCheckStepHazard(Actor *task) {
     Stg40ActWork *w = (Stg40ActWork *)task->work;
     Stg40Ent48 *ent = w->ent;
     Stg40Ent48 *other;
     GameState *gs;
-    u16 dir;
-    s32 n;
-    s32 hp;
-    s32 state;
-    s32 ret;
+    u_short dir;
+    int n;
+    int hp;
+    int state;
+    int ret;
     Actor *child;
 
     ret = 0;
-    if ((u32)((dir = Stg40_GetCellFlags(ent->loc.u0.pair.values[0], ent->loc.u0.pair.values[1]) & 0xF) - 8) < 5) {
+    if ((u_int)((dir = Stg40_GetCellFlags(ent->loc.u0.pair.values[0], ent->loc.u0.pair.values[1]) & 0xF) - 8) < 5) {
         n = dir - 7;
         if (Stg40_GetPartLevel(5) < n) {
             n *= 50;
@@ -346,9 +346,9 @@ s32 Stg40_PlayerCheckStepHazard(Actor *task) {
     return ret;
 }
 
-s32 Stg40_PlayerCheckTileEvent(Actor *a0) {
+int Stg40_PlayerCheckTileEvent(Actor *a0) {
     Stg40Ent48 *e = ((Stg40ActWork *)a0->work)->ent;
-    s32 r = 0;
+    int r = 0;
     Stg40Ent48 *f;
     Stg40B60 *b;
     Actor *t;
@@ -376,11 +376,11 @@ s32 Stg40_PlayerCheckTileEvent(Actor *a0) {
     return r;
 }
 
-s32 Stg40_PlayerCheckSporeBounce(Actor *a0) {
+int Stg40_PlayerCheckSporeBounce(Actor *a0) {
     Stg40Ent48 *e = ((Stg40ActWork *)a0->work)->ent;
     Stg40Loc *l = &e->loc;
-    s32 r = 0;
-    s16 t;
+    int r = 0;
+    short t;
 
     if (l->moveFramesLeft == l->moveFrames / 2 && (l->moveFlags & 1)) {
         Stg40_ClearCellOccupied(e->loc.u0.pair.values[0], e->loc.u0.pair.values[1]);
@@ -427,7 +427,7 @@ void Stg40_PlayerMoveStep(Actor *a0) {
     if (w->ent->loc.moveFramesLeft >= 2) {
         return;
     }
-    Save_GameStatePtr->mp = (Save_GameStatePtr->mp - 1 < 0) ? 0 : (u16)Save_GameStatePtr->mp - 1;
+    Save_GameStatePtr->mp = (Save_GameStatePtr->mp - 1 < 0) ? 0 : (u_short)Save_GameStatePtr->mp - 1;
     if (Stg40_PlayerCheckStepHazard(a0) != 0) {
         return;
     }
@@ -487,8 +487,8 @@ void Stg40_PlayerEndTurn(Actor *a0) {
 
 void Stg40_PlayerShowStatusMsgs(Actor *a0) {
     Stg40B60 *b = Stg40_RootState;
-    s32 arg = 0;
-    s32 k;
+    int arg = 0;
+    int k;
 
     if (b->statusCount == 0) {
         Task_SetState1(a0, 7);
@@ -497,21 +497,21 @@ void Stg40_PlayerShowStatusMsgs(Actor *a0) {
     b->statusCount--;
     k = b->statusCodes[b->statusCount];
     if (k >= 2 && k < 6) {
-        arg = (s32)Save_GameStatePtr->beetleName;
+        arg = (int)Save_GameStatePtr->beetleName;
     }
     if (k == 6) {
         arg = b->brokenPartText;
     }
     if (k == 7) {
-        arg = (s32)b->lostDigiName;
+        arg = (int)b->lostDigiName;
     }
     Stg40_PlayerShowMsg(a0, 0x28, 8, Stg40_StatusMsgIds[k], arg, 0);
 }
 
 void Stg40_PlayerInput(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
-    s32 v;
-    s32 n;
+    int v;
+    int n;
 
     Stg40_ObjSetAnimIfNew(a0, 0x28);
     if (Dung_StatePtr->freeze != 0) {
@@ -578,7 +578,7 @@ void Stg40_PlayerAnimThenMsgUpdate(Actor *a0) {
         break;
     case 1:
         if (Stg40_MsgWinCloseIfDone(1) == 1) {
-            Task_SetState1(a0, (u8)Stg40_RootState->msgNextState);
+            Task_SetState1(a0, (u_char)Stg40_RootState->msgNextState);
         }
         break;
     }
@@ -586,13 +586,13 @@ void Stg40_PlayerAnimThenMsgUpdate(Actor *a0) {
 
 void Stg40_PlayerWaitAnim(Actor *a0) {
     if (Stg40_ObjWaitAnimOrSkip(a0) == 1) {
-        Task_SetState1(a0, (u8)Stg40_RootState->msgNextState);
+        Task_SetState1(a0, (u_char)Stg40_RootState->msgNextState);
     }
 }
 
 void Stg40_PlayerWaitMsg(Actor *a0) {
     if (Stg40_MsgWinCloseIfDone(1) == 1) {
-        Task_SetState1(a0, (u8)Stg40_RootState->msgNextState);
+        Task_SetState1(a0, (u_char)Stg40_RootState->msgNextState);
     }
 }
 
@@ -612,7 +612,7 @@ void Stg40_PlayerFoundObject(Actor *a0) {
         if (Stg40_ObjWaitAnimOrSkip(a0) == 1) {
             Stg40_ObjSetAnim(a0, 0x28);
             Task_SetState1(t, 5);
-            Stg40_MsgWinOpen(1, 0x1FD0010, (s32)Cd_GetFileEntry(e->kind + 0x1FD0064), 0);
+            Stg40_MsgWinOpen(1, 0x1FD0010, (int)Cd_GetFileEntry(e->kind + 0x1FD0064), 0);
             Task_NextState2(a0);
         }
         break;
@@ -645,9 +645,9 @@ void Stg40_PlayerHurtAnim(Actor *a0) {
 void Stg40_PlayerDestroyMine(Actor *a0) {
     Stg40Ent48 *e = Stg40_RootState->targetEnt;
     Actor *t = Stg40_RootState->targetActor;
-    s32 msg;
-    s32 r;
-    s32 n;
+    int msg;
+    int r;
+    int n;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -697,7 +697,7 @@ void Stg40_PlayerSporeDamage(Actor *a0) {
     case 1:
         if (Stg40_ObjWaitAnimOrSkip(a0) == 1) {
             Stg40_ObjSetAnim(a0, 0x28);
-            Stg40_MsgWinOpen(1, 0x1FD001F, (s32)Save_GameStatePtr->beetleName, (s32)Stg40_NumToDigits(0, Stg40_RootState->damage));
+            Stg40_MsgWinOpen(1, 0x1FD001F, (int)Save_GameStatePtr->beetleName, (int)Stg40_NumToDigits(0, Stg40_RootState->damage));
             Task_NextState2(a0);
         }
         break;
@@ -713,10 +713,10 @@ void Stg40_PlayerBugInvade(Actor *arg0)
 {
     Stg40Ent48 *e;
     Actor *t;
-    s32 idx;
-    s32 bit;
-    s32 r;
-    s32 n;
+    int idx;
+    int bit;
+    int r;
+    int n;
 
     e = Stg40_RootState->targetEnt;
     t = Stg40_RootState->targetActor;
@@ -768,7 +768,7 @@ void Stg40_PlayerBugInvade(Actor *arg0)
             break;
         }
         if (r == 0) {
-            Stg40_MsgWinOpen(1, e->kind + 0x1FD0022, (s32)Save_GameStatePtr + 0xD1, 0);
+            Stg40_MsgWinOpen(1, e->kind + 0x1FD0022, (int)Save_GameStatePtr + 0xD1, 0);
             Task_SetState2(arg0, 3);
         } else {
             Dung_StatePtr->status.statusFlags &= ~bit;
@@ -797,8 +797,8 @@ void Stg40_PlayerEnemyInfo(Actor *a0) {
     Stg40Ent48 *e = ((Stg40ActWork *)a0->work)->ent;
     Stg40B60 *g = Stg40_RootState;
     Stg40Ent48 *t;
-    s32 r;
-    s32 n;
+    int r;
+    int n;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -863,7 +863,7 @@ void Stg40_PlayerEnemyInfo(Actor *a0) {
 }
 
 void Stg40_PlayerShootGift(Actor *actor) {
-    s32 state = actor->stateLevel2;
+    int state = actor->stateLevel2;
     Stg40Ent48 *self = ((Stg40ActWork *)actor->work)->ent;
     Stg40Ent48 *target = Stg40_RootState->targetEnt;
     Stg40Loc *loc = &Stg40_RootState->shotLoc;
@@ -871,7 +871,7 @@ void Stg40_PlayerShootGift(Actor *actor) {
     switch (state) {
     case 0:
     default: {
-        s32 angle;
+        int angle;
 
         Stg40_ObjSetAnim(actor, 0x29);
         angle = ratan2(self->loc.posX - target->loc.posX,
@@ -887,11 +887,11 @@ void Stg40_PlayerShootGift(Actor *actor) {
         break;
     }
     case 1:
-        if ((s16)self->targetHeading != Stg40_RootState->shotAngle) {
-            s32 h = (s16)self->targetHeading;
-            s32 diff = (s16)((u16)Stg40_RootState->shotAngle - ((u16)self->targetHeading - 0x1000));
-            s32 d;
-            s32 t;
+        if ((short)self->targetHeading != Stg40_RootState->shotAngle) {
+            int h = (short)self->targetHeading;
+            int diff = (short)((u_short)Stg40_RootState->shotAngle - ((u_short)self->targetHeading - 0x1000));
+            int d;
+            int t;
 
             if (diff < 0) {
                 diff += 0x7FF;
@@ -927,8 +927,8 @@ void Stg40_PlayerShootGift(Actor *actor) {
         
         break;
     case 4: {
-        s32 ax;
-        s32 ay;
+        int ax;
+        int ay;
 
         Stg40_RootState->shotX += Stg40_RootState->shotStepX;
         Stg40_RootState->shotY += Stg40_RootState->shotStepY;
@@ -954,7 +954,7 @@ void Stg40_PlayerShootGift(Actor *actor) {
     }
     case 5: {
         Stg40EnemyParty *info;
-        s32 msg;
+        int msg;
 
         if (actor->stateLevel4++ < 0x1F) {
             break;
@@ -962,8 +962,8 @@ void Stg40_PlayerShootGift(Actor *actor) {
         info = (Stg40EnemyParty *)target->params;
         msg = 0x1FD0050;
         if (info->giftsTaken < 9) {
-            s32 r = Item_GetCategory(Stg40_RootState->selItem);
-            s32 kind;
+            int r = Item_GetCategory(Stg40_RootState->selItem);
+            int kind;
 
             if (r >= 0x25) {
                 kind = 3;
@@ -975,7 +975,7 @@ void Stg40_PlayerShootGift(Actor *actor) {
             }
             if (kind == 3 || kind == info->likedGift) {
                 if (Stg40_RandPercent() < Stg40_GiftTakeChance[info->giftsTaken]) {
-                    s32 idx;
+                    int idx;
 
                     info->giftsTaken++;
                     idx = Item_GetLevel(Stg40_RootState->selItem);
@@ -1007,9 +1007,9 @@ void Stg40_PlayerShootGift(Actor *actor) {
 }
 
 void Stg40_PlayerChestTrapPrompt(Actor *a0) {
-    u8 *d = Stg40_RootState->targetEnt->params;
-    s32 r;
-    s32 msg;
+    u_char *d = Stg40_RootState->targetEnt->params;
+    int r;
+    int msg;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -1059,7 +1059,7 @@ void Stg40_PlayerChestTrapPrompt(Actor *a0) {
 void Stg40_PlayerOpenChest(Actor *a0) {
     Stg40B60 *b = Stg40_RootState;
     Actor *t = b->targetActor;
-    u8 *d = b->targetEnt->params;
+    u_char *d = b->targetEnt->params;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -1086,7 +1086,7 @@ void Stg40_PlayerOpenChest(Actor *a0) {
 
 void Stg40_PlayerTakeChestItem(Actor *a0) {
     Actor *t = Stg40_RootState->targetActor;
-    u8 *d = Stg40_RootState->targetEnt->params;
+    u_char *d = Stg40_RootState->targetEnt->params;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -1117,8 +1117,8 @@ void Stg40_PlayerTakeChestItem(Actor *a0) {
 void Stg40_PlayerTriggerTrap(Actor *a0) {
     Stg40Ent48 *e = Stg40_RootState->targetEnt;
     Actor *t = Stg40_RootState->targetActor;
-    s32 nc = e->kind != 4;
-    u8 *d = e->params;
+    int nc = e->kind != 4;
+    u_char *d = e->params;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -1166,12 +1166,12 @@ void Stg40_PlayerExitFloor(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
     ActorModel *m = (ActorModel *)a0->model;
-    s32 v;
+    int v;
     switch (a0->stateLevel2) {
         case 0:
         default:
         {
-            u8 k = Dung_StatePtr->transitionReq;
+            u_char k = Dung_StatePtr->transitionReq;
             if (k == 2) {
                 Snd_PlayById(0x23, 0);
                 w->pendingLinkedModel = 0;
@@ -1217,8 +1217,8 @@ void Stg40_PlayerExitFloor(Actor *a0) {
 void Stg40_PlayerShootObstacle(Actor *a0) {
     Stg40Ent48 *e = Stg40_RootState->targetEnt;
     Actor *t = Stg40_RootState->targetActor;
-    s32 k = e->kind - 6;
-    s32 msg;
+    int k = e->kind - 6;
+    int msg;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -1257,14 +1257,14 @@ void Stg40_PlayerShootObstacle(Actor *a0) {
 }
 
 void Stg40_ItemMenuRefresh(void) {
-    s32 s3;
-    s32 s0;
-    s32 s1;
-    s32 e1;
-    s32 e3;
-    s32 v1;
-    s32 *dst;
-    s32 *p;
+    int s3;
+    int s0;
+    int s1;
+    int e1;
+    int e3;
+    int v1;
+    int *dst;
+    int *p;
 
     s3 = 0;
     s0 = Stg40_RootState->cursor - Stg40_RootState->scrollTop;
@@ -1299,8 +1299,8 @@ void Stg40_ItemMenuRefresh(void) {
 }
 
 void Stg40_ItemMenuMoveCursor(void) {
-    s32 old = Stg40_RootState->cursor;
-    s32 n;
+    int old = Stg40_RootState->cursor;
+    int n;
 
     if (Pad_State[0].repeat & 0x1000) {
         if (old != 0) {
@@ -1320,9 +1320,9 @@ void Stg40_ItemMenuMoveCursor(void) {
 }
 
 void Stg40_PlayerItemMenu(Actor *a0) {
-    s32 arg;
-    s32 i;
-    u16 *bag;
+    int arg;
+    int i;
+    u_short *bag;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -1331,7 +1331,7 @@ void Stg40_PlayerItemMenu(Actor *a0) {
         Stg40_RootState->scrollTop = 0;
         Stg40_ObjSetAnim(a0, 0x28);
         arg = Stg40_RootState->giftMenu != 0;
-        Task_Create(0x20B, &Stg40_RootChildren->itemMenuTask, (s32)&arg);
+        Task_Create(0x20B, &Stg40_RootChildren->itemMenuTask, (int)&arg);
         Snd_PlayById(0x37, 0);
         Stg40_ItemMenuRefresh();
         Task_NextState2(a0);
@@ -1392,7 +1392,7 @@ void Stg40_PlayerItemMenu(Actor *a0) {
 }
 
 void Stg40_PlayerBeetleDown(Actor *a0) {
-    s32 r;
+    int r;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -1404,7 +1404,7 @@ void Stg40_PlayerBeetleDown(Actor *a0) {
         if (Stg40_ObjWaitAnimOrSkip(a0) != 1) {
             return;
         }
-        Stg40_MsgWinOpen(1, 0x1FD0054, (s32)Save_GameStatePtr->beetleName, 0);
+        Stg40_MsgWinOpen(1, 0x1FD0054, (int)Save_GameStatePtr->beetleName, 0);
         break;
     case 2:
         r = Stg40_MsgWinCloseIfDone(1);

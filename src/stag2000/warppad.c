@@ -36,11 +36,11 @@ Stg20Warp Stg20_WarpPads[] = {
 };
 TaskDesc Stg20_WarpPadDesc = { Stg20_WarpPadInit, Stg20_WarpPadUpdate, Task_DefaultDestroy, 0, 4, 4 };
 
-Stg20FileRec *Stg20_GetMapDest(s32 i) {
+Stg20FileRec *Stg20_GetMapDest(int i) {
     Stg20FileRec *r = (Stg20FileRec *)Cd_GetFileEntry(Sys_State.gameMode + 0xD28FCD6);
 
     if (r[i].relocated == 0) {
-        s32 base = Cd_GetFileOrNull(CD_FILE_STMAPDAT);
+        int base = Cd_GetFileOrNull(CD_FILE_STMAPDAT);
 
         r[i].relocated = 1;
         r[i].text += base;
@@ -48,7 +48,7 @@ Stg20FileRec *Stg20_GetMapDest(s32 i) {
     return &r[i];
 }
 
-void Stg20_WarpPadInit(Actor *a, s32 v) {
+void Stg20_WarpPadInit(Actor *a, int v) {
     a->param = v;
 }
 
@@ -57,9 +57,9 @@ void Stg20_WarpPadUpdate(Actor *a) {
     Stg20Cell c;
     Stg20WarpFx args;
     ActorTransform *o;
-    s32 ok;
+    int ok;
     Actor **slot;
-    s32 v;
+    int v;
 
     switch (a->stateLevel0) {
     case 0:
@@ -114,7 +114,7 @@ void Stg20_WarpPadUpdate(Actor *a) {
             args.x = o->pos.x;
             args.y = o->pos.y;
             args.z = o->pos.z;
-            Task_Create(7, slot, (s32)&args);
+            Task_Create(7, slot, (int)&args);
             Task_NextState1(a);
             a->elapsed = 0;
         case 1:

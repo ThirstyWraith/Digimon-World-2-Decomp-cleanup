@@ -2,15 +2,15 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/turn.h"
 
-s32 Stg30_StatusWearOff4Masks[] = { 2, 4, 0x40, 0 };
-u16 Stg30_StatusWearOff4Labels[] = { 4, 6, 0x203, 0 };
-s32 Stg30_StatusWearOff3Masks[] = {
+int Stg30_StatusWearOff4Masks[] = { 2, 4, 0x40, 0 };
+u_short Stg30_StatusWearOff4Labels[] = { 4, 6, 0x203, 0 };
+int Stg30_StatusWearOff3Masks[] = {
     8, 0x10000, 0x80, 0x100, 0x200, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0,
 };
-u16 Stg30_StatusWearOff3Labels[] = { 0xD, 0x10D, 0x1C, 0x1E, 0x20, 0x102, 0x104, 0x106, 0x108, 0x10A };
+u_short Stg30_StatusWearOff3Labels[] = { 0xD, 0x10D, 0x1C, 0x1E, 0x20, 0x102, 0x104, 0x106, 0x108, 0x10A };
 
-s32 Stg30_AiCanUseAction(s32 idx, s32 i, EnemyAi *p) {
-    s32 v = p->actionKinds[i];
+int Stg30_AiCanUseAction(int idx, int i, EnemyAi *p) {
+    int v = p->actionKinds[i];
 
     switch (v) {
     case 1:
@@ -26,10 +26,10 @@ s32 Stg30_AiCanUseAction(s32 idx, s32 i, EnemyAi *p) {
     }
 }
 
-s32 Stg30_AiCheckCondition(s32 cond, s32 self) {
-    s32 r;
-    s32 i;
-    s32 ret;
+int Stg30_AiCheckCondition(int cond, int self) {
+    int r;
+    int i;
+    int ret;
 
     r = Rand_Next();
     switch (cond) {
@@ -66,7 +66,7 @@ s32 Stg30_AiCheckCondition(s32 cond, s32 self) {
     case 9:
         ret = 0;
         for (i = 3; i < 6; i++) {
-            if (Stg30_Battle.digis[i].digiId != 0 && Stg30_Battle.digis[i].hp < (s16)(Stg30_Battle.digis[i].maxHp / 10)) {
+            if (Stg30_Battle.digis[i].digiId != 0 && Stg30_Battle.digis[i].hp < (short)(Stg30_Battle.digis[i].maxHp / 10)) {
                 ret = 1;
             }
         }
@@ -139,12 +139,12 @@ s32 Stg30_AiCheckCondition(s32 cond, s32 self) {
     return 0;
 }
 
-s32 Stg30_PickTarget(s32 id, s32 kind, s32 def) {
-    s32 i;
-    s32 j;
-    s32 min;
-    s32 x;
-    s16 v;
+int Stg30_PickTarget(int id, int kind, int def) {
+    int i;
+    int j;
+    int min;
+    int x;
+    short v;
 
     switch (kind) {
     case 0:
@@ -217,13 +217,13 @@ s32 Stg30_PickTarget(s32 id, s32 kind, s32 def) {
 }
 
 void Stg30_AiChooseEnemyTurns(void) {
-    s32 col;
+    int col;
 
     for (col = 3; col < 6; col++) {
         DigiRosterEntry *d = &Stg30_Battle.digis[col];
         EnemyAi *p = &Stg30_Battle.enemyAi[col];
         Stg30Turn *out = &Stg30_Battle.turns[col];
-        s32 i;
+        int i;
 
         if (d->hp != 0) {
             out->turnType = 0;
@@ -235,7 +235,7 @@ void Stg30_AiChooseEnemyTurns(void) {
                 }
                 if (Stg30_AiCanUseAction(col, i, p)) {
                     if (Stg30_AiCheckCondition(p->conditions[i], col)) {
-                        s32 v;
+                        int v;
                         if (p->actionKinds[i] == 4) {
                             out->turnType = 5;
                             break;
@@ -254,15 +254,15 @@ void Stg30_AiChooseEnemyTurns(void) {
 }
 
 void Stg30_BuildTurnOrder(void) {
-    s32 spd[6];
-    s32 i;
-    s32 n;
-    s32 best;
-    s32 bonus;
-    s32 k;
-    s32 slot;
-    s32 slot2;
-    s32 j;
+    int spd[6];
+    int i;
+    int n;
+    int best;
+    int bonus;
+    int k;
+    int slot;
+    int slot2;
+    int j;
 
     for (i = 0; i < 6; i++) {
         if (Stg30_Battle.digis[i].hp != 0 && Stg30_Battle.turns[i].turnType != 0) {
@@ -326,7 +326,7 @@ void Stg30_BuildTurnOrder(void) {
     }
 }
 
-s32 Stg30_CompareTypes(s32 a, s32 b) {
+int Stg30_CompareTypes(int a, int b) {
     if (a == b) {
         return 0;
     }
@@ -342,12 +342,12 @@ s32 Stg30_CompareTypes(s32 a, s32 b) {
     return -1;
 }
 
-s32 Stg30_UpdateTurnStatus(s32 idx) {
-    u8 buf[12];
-    s32 i;
-    s32 n;
-    s32 tech;
-    s32 t;
+int Stg30_UpdateTurnStatus(int idx) {
+    u_char buf[12];
+    int i;
+    int n;
+    int tech;
+    int t;
 
     Stg30_Battle.statusMsg = 0;
     for (i = 0; Stg30_StatusWearOff4Masks[i] != 0; i++) {

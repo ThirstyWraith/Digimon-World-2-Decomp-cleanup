@@ -46,10 +46,10 @@ void func_80021D50(void) {
 void func_80021D58(void) {
 }
 
-s32 Bug_GetMaxMemBugLevel(void) {
-    s32 best = 0;
-    s32 i;
-    s32 v;
+int Bug_GetMaxMemBugLevel(void) {
+    int best = 0;
+    int i;
+    int v;
 
     if (Dung_StatePtr->status.memBugCount != 0) {
         for (i = 0; i < Dung_StatePtr->status.memBugCount; i++) {
@@ -60,32 +60,32 @@ s32 Bug_GetMaxMemBugLevel(void) {
 }
 
 void Save_ClearEventFlags(void) {
-    s32 i;
+    int i;
     GameState *p; /* walks one byte per step: retail strength-reduced form */
 
     i = 0x1F;
-    p = (GameState *)((u8 *)&Save_GameState + i);
+    p = (GameState *)((u_char *)&Save_GameState + i);
     do {
         p->eventFlags.flags0[0] = 0;
-        p = (GameState *)((u8 *)p - 1);
+        p = (GameState *)((u_char *)p - 1);
     } while (--i >= 0);
     i = 7;
-    p = (GameState *)((u8 *)&Save_GameState + i);
+    p = (GameState *)((u_char *)&Save_GameState + i);
     do {
         p->eventFlags.flags600[0] = 0;
-        p = (GameState *)((u8 *)p - 1);
+        p = (GameState *)((u_char *)p - 1);
     } while (--i >= 0);
     i = 7;
-    p = (GameState *)((u8 *)&Save_GameState + i);
+    p = (GameState *)((u_char *)&Save_GameState + i);
     do {
         p->eventFlags.flags700[0] = 0;
-        p = (GameState *)((u8 *)p - 1);
+        p = (GameState *)((u_char *)p - 1);
     } while (--i >= 0);
     i = 0xF;
-    p = (GameState *)((u8 *)&Save_GameState + i);
+    p = (GameState *)((u_char *)&Save_GameState + i);
     do {
         p->eventFlags.flags800[0] = 0;
-        p = (GameState *)((u8 *)p - 1);
+        p = (GameState *)((u_char *)p - 1);
     } while (--i >= 0);
     Save_GameState.eventFlags.progress = 0;
 }

@@ -26,7 +26,7 @@ void Stg35_TextFree(Stg35TextHandle *arg0) {
     }
 }
 
-void Stg35_TextSetLayout(Stg35TextHandle *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Stg35_TextSetLayout(Stg35TextHandle *arg0, int arg1, int arg2, int arg3) {
     arg0->text->bigFont = arg1 >> 8;
     arg0->text->color = 0;
     arg0->text->x = arg2;
@@ -34,19 +34,19 @@ void Stg35_TextSetLayout(Stg35TextHandle *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->text->charDelay = arg1 & 0xFF;
 }
 
-void Stg35_TextSetString(Stg35TextHandle *arg0, s32 arg1) {
+void Stg35_TextSetString(Stg35TextHandle *arg0, int arg1) {
     arg0->text->text = arg1;
 }
 
-void Stg35_TextSetColor(Stg35TextHandle *arg0, s32 arg1) {
+void Stg35_TextSetColor(Stg35TextHandle *arg0, int arg1) {
     arg0->text->color = arg1;
 }
 
-void Stg35_TextSetSysMsg(Stg35TextHandle *arg0, s32 arg1) {
-    arg0->text->text = (s32)Cd_GetFileEntry(arg1 + 0x1FD0000);
+void Stg35_TextSetSysMsg(Stg35TextHandle *arg0, int arg1) {
+    arg0->text->text = (int)Cd_GetFileEntry(arg1 + 0x1FD0000);
 }
 
-void Stg35_TextSetSkillName(Stg35TextHandle *arg0, s32 arg1) {
+void Stg35_TextSetSkillName(Stg35TextHandle *arg0, int arg1) {
     arg0->text->text = Skill_GetNameText(arg1);
 }
 
@@ -85,7 +85,7 @@ void Stg35_RectDraw(Stg35SpriteHandle *arg0) {
     Stg35Sprite *s = arg0->sprite;
     SysState *g;
     Stg35PolyG4 *p;
-    u32 *ot;
+    u_int *ot;
 
     if (s->w != 0 && s->h != 0) {
         g = &Sys_State;
@@ -105,49 +105,49 @@ void Stg35_RectDraw(Stg35SpriteHandle *arg0) {
         p->y0 = p->y1 = s->y;
         p->y2 = p->y3 = s->y + s->h;
         p->tag.word = (p->tag.word & 0xFF000000) | (*ot & 0xFFFFFF);
-        *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+        *ot = (*ot & 0xFF000000) | ((u_int)p & 0xFFFFFF);
         p++;
         if (s->semiTrans != 0) {
             SetDrawMode((Stg35DrMode *)p, 0, 0, (s->abr & 3) << 5, 0);
             ((Stg35DrMode *)p)->tag = (((Stg35DrMode *)p)->tag & 0xFF000000) | (*ot & 0xFFFFFF);
-            *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+            *ot = (*ot & 0xFF000000) | ((u_int)p & 0xFFFFFF);
             p = (Stg35PolyG4 *)((Stg35DrMode *)p + 1);
         }
         g->packet.ptr = (void *)p;
     }
 }
 
-void Stg35_RectSetDrawMode(Stg35SpriteHandle *arg0, s32 arg1, s16 arg2, s16 arg3) {
+void Stg35_RectSetDrawMode(Stg35SpriteHandle *arg0, int arg1, short arg2, short arg3) {
     Stg35Sprite *s = arg0->sprite;
     s->otLayer = arg1;
     s->semiTrans = arg2;
     s->abr = arg3;
 }
 
-void Stg35_RectSetColor(Stg35SpriteHandle *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4) {
+void Stg35_RectSetColor(Stg35SpriteHandle *arg0, int arg1, u_char arg2, u_char arg3, u_char arg4) {
     Stg35Sprite *s = arg0->sprite;
     s->colors[arg1].r = arg2;
     s->colors[arg1].g = arg3;
     s->colors[arg1].b = arg4;
 }
 
-void Stg35_RectSetWidth(Stg35SpriteHandle *arg0, s32 arg1) {
+void Stg35_RectSetWidth(Stg35SpriteHandle *arg0, int arg1) {
     arg0->sprite->w = arg1;
 }
 
-void Stg35_RectSetHeight(Stg35SpriteHandle *arg0, s32 arg1) {
+void Stg35_RectSetHeight(Stg35SpriteHandle *arg0, int arg1) {
     arg0->sprite->h = arg1;
 }
 
-void Stg35_RectSetX(Stg35SpriteHandle *arg0, s32 arg1) {
+void Stg35_RectSetX(Stg35SpriteHandle *arg0, int arg1) {
     arg0->sprite->x = arg1;
 }
 
-void Stg35_RectSetY(Stg35SpriteHandle *arg0, s32 arg1) {
+void Stg35_RectSetY(Stg35SpriteHandle *arg0, int arg1) {
     arg0->sprite->y = arg1;
 }
 
-void Stg35_RectSetBounds(Stg35SpriteHandle *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+void Stg35_RectSetBounds(Stg35SpriteHandle *arg0, short arg1, short arg2, short arg3, short arg4) {
     Stg35Sprite *s = arg0->sprite;
     s->x = arg1;
     s->y = arg2;
@@ -155,8 +155,8 @@ void Stg35_RectSetBounds(Stg35SpriteHandle *arg0, s16 arg1, s16 arg2, s16 arg3, 
     s->h = arg4;
 }
 
-s32 Stg35_ScaleBarLen(s32 arg0, s32 arg1, s32 arg2) {
-    s32 r;
+int Stg35_ScaleBarLen(int arg0, int arg1, int arg2) {
+    int r;
 
     if (arg2 >= arg1) {
         return arg0;

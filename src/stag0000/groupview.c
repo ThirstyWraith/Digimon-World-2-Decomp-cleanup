@@ -10,7 +10,7 @@
 void Stg00_GroupViewTask(Actor *arg0);
 void Stg00_GroupViewDraw(Actor *arg0);
 
-s32 Stg00_GroupWinMasks[] = { 6, 2, 4, 0 };
+int Stg00_GroupWinMasks[] = { 6, 2, 4, 0 };
 TaskDesc Stg00_GroupViewDesc = { 0, Stg00_GroupViewTask, Task_DefaultDestroy, Stg00_GroupViewDraw, 0x10, 0x18 };
 
 void Stg00_GroupViewSetVideoMode(Actor *arg0) {
@@ -36,14 +36,14 @@ void Stg00_GroupViewSetVideoMode(Actor *arg0) {
 void Stg00_SpawnRandomGroup(Actor *arg0) {
     Actor **slot = arg0->children;
     Stg00TaskArgs5 args;
-    s32 r;
-    s32 c;
-    s32 k;
-    s32 base;
-    s32 idx;
-    s32 x;
-    s32 y;
-    s32 z;
+    int r;
+    int c;
+    int k;
+    int base;
+    int idx;
+    int x;
+    int y;
+    int z;
 
     for (r = 0, z = -0x1400, y = 0x800, base = 0; r < 2; r++, base += 3) {
         for (c = 0, k = base, x = -0xA00; c < 3; k++, c++, x += 0xA00) {
@@ -56,7 +56,7 @@ void Stg00_SpawnRandomGroup(Actor *arg0) {
             args.posX = x;
             args.posY = 0;
             args.posZ = z;
-            Task_Create(0x105, &slot[k], (s32)&args);
+            Task_Create(0x105, &slot[k], (int)&args);
         }
         z += 0x2800;
         y += 0x800;
@@ -66,7 +66,7 @@ void Stg00_SpawnRandomGroup(Actor *arg0) {
 void Stg00_GroupViewTask(Actor *arg0) {
     Stg00ViewWork *w;
     Actor *cam;
-    s32 i;
+    int i;
 
     switch (arg0->stateLevel0) {
     case 0:

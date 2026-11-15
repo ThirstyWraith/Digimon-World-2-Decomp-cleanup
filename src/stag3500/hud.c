@@ -25,9 +25,9 @@ TaskDesc Stg35_BattleHudDesc = {
 
 void Stg35_HudUpdateSkillList(Actor *arg0) {
     Stg35HudWork *w = (Stg35HudWork *)arg0->work;
-    s32 sel = 6 - w->gauge[arg0->param] / 4096;
+    int sel = 6 - w->gauge[arg0->param] / 4096;
     Stg35TextHandle *t;
-    s32 i;
+    int i;
 
     for (i = 0; i < 7; i++) {
         t = &w->text[i];
@@ -52,9 +52,9 @@ void Stg35_HudUpdateSkillList(Actor *arg0) {
     }
 }
 
-void Stg35_HudUpdateGaugeColumn(Actor *arg0, s32 arg1) {
+void Stg35_HudUpdateGaugeColumn(Actor *arg0, int arg1) {
     Stg35HudWork *w = (Stg35HudWork *)arg0->work;
-    s32 s = Stg35_ScaleBarLen(0xC4, 0x7000, w->gauge[arg0->param]);
+    int s = Stg35_ScaleBarLen(0xC4, 0x7000, w->gauge[arg0->param]);
     Stg35SpriteHandle *sp;
 
     if (arg0->param == 0) {
@@ -77,9 +77,9 @@ void Stg35_HudUpdateGaugeColumn(Actor *arg0, s32 arg1) {
     }
 }
 
-void Stg35_HudUpdateGaugeBar(Actor *arg0, s32 arg1) {
+void Stg35_HudUpdateGaugeBar(Actor *arg0, int arg1) {
     Stg35HudWork *w = (Stg35HudWork *)arg0->work;
-    s32 s = Stg35_ScaleBarLen(0x70, 0x6000, w->gauge[arg0->param]);
+    int s = Stg35_ScaleBarLen(0x70, 0x6000, w->gauge[arg0->param]);
     Stg35SpriteHandle *sp;
 
     if (arg0->param == 0) {
@@ -113,9 +113,9 @@ void Stg35_HudUpdateGaugeBar(Actor *arg0, s32 arg1) {
 
 void Stg35_BattleHudTask(Actor *arg0) {
     Stg35HudWork *w = (Stg35HudWork *)arg0->work;
-    s32 i;
-    s32 j;
-    s32 order[6];
+    int i;
+    int j;
+    int order[6];
     Stg35SpriteHandle *sp;
 
     switch (arg0->stateLevel0) {
@@ -185,7 +185,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                 order[j] = 0;
             }
             for (j = 0; j < 6; j++) {
-                s32 r = Stg35_TurnOrderGet(j);
+                int r = Stg35_TurnOrderGet(j);
                 if (r != -1) {
                     order[r] = j + 1;
                 }
@@ -198,11 +198,11 @@ void Stg35_BattleHudTask(Actor *arg0) {
             Stg35_PartsSetNumber(&w->load[2], 0x80, 1, order[5]);
             break;
         case 2: {
-            s32 *gauge = &w->gauge[arg0->param];
+            int *gauge = &w->gauge[arg0->param];
             Stg35PartsHandle *load = &w->load[arg0->param + 1];
             Stg35PartsHandle *base = w->load;
-            s32 pressed = Pad_State[arg0->param].pressed & 0xFFFF;
-            s32 r;
+            int pressed = Pad_State[arg0->param].pressed & 0xFFFF;
+            int r;
 
             switch (arg0->stateLevel2) {
             default:
@@ -216,7 +216,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                     Task_NextState3(arg0);
                     arg0->elapsed = 0;
                 case 1: {
-                    s32 frame = Math_CycleRange(arg0->elapsed, 2, 0, 7);
+                    int frame = Math_CycleRange(arg0->elapsed, 2, 0, 7);
                     Stg35_PartsSetPalette(load, 2, frame);
                     if (frame == 7) {
                         arg0->elapsed = 0;
@@ -231,7 +231,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                     Task_NextState3(arg0);
                     arg0->elapsed = 0;
                 case 3: {
-                    s32 frame = Math_CycleRange(arg0->elapsed, 2, 7, 0);
+                    int frame = Math_CycleRange(arg0->elapsed, 2, 7, 0);
                     Stg35_PartsSetPalette(load, 2, frame);
                     if (frame == 0) {
                         arg0->elapsed = 0;
@@ -280,7 +280,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                         Stg35_PartsHideGroup(load, 4);
                     }
                     {
-                        s32 pct = (0x12C - arg0->elapsed) / 3;
+                        int pct = (0x12C - arg0->elapsed) / 3;
                         if (pct == 100) {
                             pct = 99;
                         }
@@ -313,7 +313,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
                         break;
                     case 2:
                         if (arg0->elapsed >= 0x3C) {
-                            s32 level = w->gauge[arg0->param] / 0x1000;
+                            int level = w->gauge[arg0->param] / 0x1000;
                             w->gaugeLevel = level;
                             w->gaugeSkill = w->gaugeSkills[5 - level];
                             Task_NextState3(arg0);
@@ -412,7 +412,7 @@ void Stg35_BattleHudTask(Actor *arg0) {
 
 void Stg35_BattleHudDestroy(Actor *arg0) {
     Stg35Work3 *w = (Stg35Work3 *)arg0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 3; i++) {
         Stg35_PartsFree(&w->load[i]);
@@ -428,7 +428,7 @@ void Stg35_BattleHudDestroy(Actor *arg0) {
 
 void Stg35_BattleHudDraw(Actor *arg0) {
     Stg35Work3 *w = (Stg35Work3 *)arg0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 3; i++) {
         Stg35_PartsDraw(&w->load[i]);
@@ -438,10 +438,10 @@ void Stg35_BattleHudDraw(Actor *arg0) {
     }
 }
 
-void Stg35_HudStartGauge(s32 arg0, s32 *arg1) {
+void Stg35_HudStartGauge(int arg0, int *arg1) {
     Actor *e = Task_FindFirst(0x708, -1, -1);
     Stg35HudWork *w;
-    s32 i;
+    int i;
 
     if (e != NULL) {
         w = (Stg35HudWork *)e->work;
@@ -453,7 +453,7 @@ void Stg35_HudStartGauge(s32 arg0, s32 *arg1) {
     }
 }
 
-s32 Stg35_HudGetGaugeStatus(void) {
+int Stg35_HudGetGaugeStatus(void) {
     Actor *e = Task_FindFirst(0x708, -1, -1);
 
     if (e != NULL && e->stateLevel1 == 2) {
@@ -465,7 +465,7 @@ s32 Stg35_HudGetGaugeStatus(void) {
 void Stg35_HudSyncHp(void) {
     Actor *e = Task_FindFirst(0x708, -1, -1);
     Stg35HudWork *w;
-    s32 i;
+    int i;
 
     if (e != NULL) {
         w = (Stg35HudWork *)e->work;
@@ -476,7 +476,7 @@ void Stg35_HudSyncHp(void) {
     }
 }
 
-s32 Stg35_HudGetGaugeLevel(void) {
+int Stg35_HudGetGaugeLevel(void) {
     Actor *e = Task_FindFirst(0x708, -1, -1);
 
     if (e != NULL) {
@@ -485,10 +485,10 @@ s32 Stg35_HudGetGaugeLevel(void) {
     return 1;
 }
 
-s32 Stg35_HudPeekGaugeLevel(s32 arg0) {
+int Stg35_HudPeekGaugeLevel(int arg0) {
     Actor *e = Task_FindFirst(0x708, -1, -1);
     Stg35HudWork *w;
-    s32 n;
+    int n;
 
     if (e != NULL) {
         w = (Stg35HudWork *)e->work;

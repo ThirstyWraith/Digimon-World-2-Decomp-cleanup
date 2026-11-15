@@ -5,12 +5,12 @@
 
 /* Small data this file defines (.sbss). Retail reaches it with %gp_rel here. */
 /* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
-u8 Bug_LastZappedLevel;
+u_char Bug_LastZappedLevel;
 
 void Bug_CompactMemBugs(void) {
-    s32 i;
-    s32 j;
-    s32 v;
+    int i;
+    int j;
+    int v;
 
     for (i = 0, j = 0; i < 12; i++) {
         v = Dung_StatePtr->status.memBugLevels[i];
@@ -21,10 +21,10 @@ void Bug_CompactMemBugs(void) {
     }
 }
 
-void *Item_GetEffectRec(s32 id) {
-    s32 *base = 0;
-    u32 i;
-    s32 key;
+void *Item_GetEffectRec(int id) {
+    int *base = 0;
+    u_int i;
+    int key;
 
     if ((i = id - 0x78) < 0x10) {
         key = 0x5130000;
@@ -35,7 +35,7 @@ void *Item_GetEffectRec(s32 id) {
     } else {
         goto end;
     }
-    base = (s32 *)Cd_GetFileEntry(key);
+    base = (int *)Cd_GetFileEntry(key);
     id = i;
 end:
     if (base != 0) {
@@ -44,14 +44,14 @@ end:
     return base;
 }
 
-s32 Item_GetUseKind(s32 arg0) {
-    s32 r = 0;
+int Item_GetUseKind(int arg0) {
+    int r = 0;
 /* Unnamed: ITEMDATA word0 bits 30-31, gates Item_GetUseKind; set/clear pattern across items
  * (disks/chips set, antidotes/gifts/parts clear) does not prove "usable". */
     if (func_8001E134(arg0) != 0) {
-        u8 *p = Item_GetEffectRec(arg0);
+        u_char *p = Item_GetEffectRec(arg0);
         if (p != 0) {
-            u8 b = *p;
+            u_char b = *p;
             if (b != 0) {
                 if (b < 5) {
                     r = 1;
@@ -64,20 +64,20 @@ s32 Item_GetUseKind(s32 arg0) {
     return r;
 }
 
-s32 Item_UseOnBeetle(s32 a0, s32 a1, s32 a2, s32 a3) {
+int Item_UseOnBeetle(int a0, int a1, int a2, int a3) {
     ItemEffect *rec;
-    s32 r;
-    s16 *p;
-    s16 *q;
-    u8 v;
-    s32 c;
-    s32 i;
-    s32 j;
-    s32 best;
-    s32 max;
-    s32 n;
-    s32 cnt;
-    s32 k;
+    int r;
+    short *p;
+    short *q;
+    u_char v;
+    int c;
+    int i;
+    int j;
+    int best;
+    int max;
+    int n;
+    int cnt;
+    int k;
     DungState *b;
 
     rec = (ItemEffect *)Item_GetEffectRec(a0);
@@ -105,7 +105,7 @@ s32 Item_UseOnBeetle(s32 a0, s32 a1, s32 a2, s32 a3) {
         if (*p >= *q) {
             return r;
         }
-        *p = (*q < *p + rec->amount) ? *q : (s16)(*p + rec->amount);
+        *p = (*q < *p + rec->amount) ? *q : (short)(*p + rec->amount);
         r = 1;
         break;
     case 0xB:
@@ -180,12 +180,12 @@ s32 Item_UseOnBeetle(s32 a0, s32 a1, s32 a2, s32 a3) {
     return r;
 }
 
-s32 Item_ApplyToDigi(s32 a0, s32 a1, s32 a2, s32 a3) {
+int Item_ApplyToDigi(int a0, int a1, int a2, int a3) {
     DigiRosterEntry *o = (DigiRosterEntry *)a3;
     ItemEffect *r = (ItemEffect *)Item_GetEffectRec(a0);
-    s16 *cur;
-    s16 *lim;
-    s16 step;
+    short *cur;
+    short *lim;
+    short step;
 
     if (r->useType == 3 && r->amount != Digi_GetType(o->digiId)) {
         return 0;
@@ -215,17 +215,17 @@ s32 Item_ApplyToDigi(s32 a0, s32 a1, s32 a2, s32 a3) {
     } else {
         step = r->amount;
     }
-    *cur = (*lim < *cur + step) ? *lim : (s16)(*cur + step);
+    *cur = (*lim < *cur + step) ? *lim : (short)(*cur + step);
     return 1;
 }
 
-s32 Item_UseStatBoost(s32 a0, s32 a1, s32 a2, s32 a3) {
+int Item_UseStatBoost(int a0, int a1, int a2, int a3) {
     DigiRosterEntry *dg = (DigiRosterEntry *)a3;
     ItemStatEffect *rec;
-    s16 *p;
-    s32 d;
-    s32 n;
-    s32 inc;
+    short *p;
+    int d;
+    int n;
+    int inc;
 
     rec = (ItemStatEffect *)Item_GetEffectRec(a0);
     if (dg->hp == 0) {
@@ -278,26 +278,26 @@ s32 Item_UseStatBoost(s32 a0, s32 a1, s32 a2, s32 a3) {
         inc = n + 1;
     }
     n = inc;
-    *p = (*p + n < 1000) ? (s16)(*p + n) : 999;
+    *p = (*p + n < 1000) ? (short)(*p + n) : 999;
     return 1;
 }
 
-s32 Item_UseRecoverAll(s32 a0, s32 a1) {
+int Item_UseRecoverAll(int a0, int a1) {
     DigiRosterEntry *e = Save_GameStatePtr->elems;
     ItemRecoverEffect *c = (ItemRecoverEffect *)Item_GetEffectRec(a0);
-    s32 n = 0;
-    s32 i;
+    int n = 0;
+    int i;
 
     for (i = 0; i < 0x24; i++, e++) {
-        s16 cur;
-        s16 max;
+        short cur;
+        short max;
         if (e->state < 2) continue;
         cur = e->hp;
         if (cur == 0) continue;
         if (c->effectType == 0 || c->effectType == 2) {
-            s32 m;
+            int m;
 
-            max = m = (u16)e->maxHp;
+            max = m = (u_short)e->maxHp;
             if (cur != max) {
                 if (c->amount == 0) {
                     e->hp = max;
@@ -307,7 +307,7 @@ s32 Item_UseRecoverAll(s32 a0, s32 a1) {
                 n++;
             }
         }
-        if ((u8)(c->effectType - 1) < 2) {
+        if ((u_char)(c->effectType - 1) < 2) {
             cur = e->mp;
             max = e->maxMp;
             if (cur != max) {
@@ -323,11 +323,11 @@ s32 Item_UseRecoverAll(s32 a0, s32 a1) {
     return n != 0;
 }
 
-s32 Item_Use(s32 a0, s32 a1, s32 a2, s32 a3) {
-    u8 *p;
-    s32 r;
+int Item_Use(int a0, int a1, int a2, int a3) {
+    u_char *p;
+    int r;
 
-    p = (u8 *)Item_GetEffectRec(a0);
+    p = (u_char *)Item_GetEffectRec(a0);
     r = 0;
     if (p != NULL) {
         switch (*p) {

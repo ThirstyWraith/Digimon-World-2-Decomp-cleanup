@@ -24,16 +24,16 @@ TaskDesc *Stg11_TaskDescs[] = {
     &Stg11_CardMenuDesc, &Stg11_VsPartyDesc, &Stg11_ModeMenuDesc,
 };
 /* Unreferenced. */
-u8 D_800684A4[4] = { 'A', 'A', 'A', '\\' };
+u_char D_800684A4[4] = { 'A', 'A', 'A', '\\' };
 
 /* Memory card title: "Digimon World 2" in Shift-JIS full-width letters. */
-const u8 Stg11_CardTitle[32] = "\x82\x63\x82\x89\x82\x87\x82\x89\x82\x8D\x82\x8F\x82\x8E"
+const u_char Stg11_CardTitle[32] = "\x82\x63\x82\x89\x82\x87\x82\x89\x82\x8D\x82\x8F\x82\x8E"
                                "\x82\x76\x82\x8F\x82\x92\x82\x8C\x82\x84\x82\x51";
 void Stg11_CardInitHeader(void) {
     Stg11SaveWork *w = (Stg11SaveWork *)Stg11_CardTask->work;
     struct Stg11CardBlock *h = &w->u34.s;
     struct Stg11CardBlock *h2 = h;
-    u8 *data = w->u34.s.data;
+    u_char *data = w->u34.s.data;
 
     h->magic[0] = 'S';
     h->magic[1] = 'C';
@@ -49,18 +49,18 @@ void Stg11_CardInitHeader(void) {
     h->version = 0x102;
 }
 
-u8 *Stg11_CardGetDataBuf(void) {
+u_char *Stg11_CardGetDataBuf(void) {
     return ((Stg11SaveWork *)Stg11_CardTask->work)->u34.s.data;
 }
 
-u8 *Stg11_CardGetTransferBuf(void) {
+u_char *Stg11_CardGetTransferBuf(void) {
     return ((Stg11SaveWork *)Stg11_CardTask->work)->transferBuf;
 }
 
-void Stg11_CardSetTitle(const u8 *arg0) {
-    s32 i = 0;
-    u8 *d = ((Stg11SaveWork *)Stg11_CardTask->work)->u34.s.title;
-    u8 c;
+void Stg11_CardSetTitle(const u_char *arg0) {
+    int i = 0;
+    u_char *d = ((Stg11SaveWork *)Stg11_CardTask->work)->u34.s.title;
+    u_char c;
 
     memset(d, i, 0x40);
 loop:
@@ -75,7 +75,7 @@ loop:
     }
 }
 
-void Stg11_CardStartOp(u8 arg0, s32 arg1) {
+void Stg11_CardStartOp(u_char arg0, int arg1) {
     Stg11SaveWork *w = (Stg11SaveWork *)Stg11_CardTask->work;
     Task_SetState1(Stg11_CardTask, arg0);
     w->port = arg1;
@@ -85,20 +85,20 @@ void Stg11_CardStartOp(u8 arg0, s32 arg1) {
     w->opStarted = 0;
 }
 
-s32 Stg11_CardGetResult(void) {
+int Stg11_CardGetResult(void) {
     return ((Stg11SaveWork *)Stg11_CardTask->work)->result;
 }
 
-void Stg11_CardSetFileName(const u8 *arg0, u8 arg1) {
+void Stg11_CardSetFileName(const u_char *arg0, u_char arg1) {
     Stg11SaveWork *w = (Stg11SaveWork *)Stg11_CardTask->work;
     strcpy(w->fileName, arg0);
     w->isTransferFile = arg1;
 }
 
-s32 Stg11_CardGetProgress(s32 arg0) {
+int Stg11_CardGetProgress(int arg0) {
     Stg11SaveWork *w = (Stg11SaveWork *)Stg11_CardTask->work;
-    s32 d = w->progressTotal;
-    s32 r;
+    int d = w->progressTotal;
+    int r;
 
     if (d != 0) {
         if (d < 0) {
@@ -112,10 +112,10 @@ s32 Stg11_CardGetProgress(s32 arg0) {
     return r;
 }
 
-s32 Stg11_CardChecksum(Stg11SaveWork *arg0) {
-    u16 *p = arg0->u34.sum;
-    u16 sum = 0;
-    s32 n = 0x1FFF;
+int Stg11_CardChecksum(Stg11SaveWork *arg0) {
+    u_short *p = arg0->u34.sum;
+    u_short sum = 0;
+    int n = 0x1FFF;
 
     while (1) {
         if (--n == -1) {
@@ -130,16 +130,16 @@ s32 Stg11_CardChecksum(Stg11SaveWork *arg0) {
     return sum;
 }
 
-s32 Stg11_CardFileOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2) {
-    s32 r = -1;
-    s32 chan = (arg2 != 0) << 4;
-    s32 cmd;
-    s32 st;
+int Stg11_CardFileOp(Stg11SaveWork *arg0, int arg1, int arg2) {
+    int r = -1;
+    int chan = (arg2 != 0) << 4;
+    int cmd;
+    int st;
 
     if (MemCardSync(1, &cmd, &st) == -1) {
         switch (arg1) {
         case 6:
-            st = MemCardCreateFile(chan, (s32)Stg11_CardWork->fileName, 2);
+            st = MemCardCreateFile(chan, (int)Stg11_CardWork->fileName, 2);
             switch (st) {
             case 1:
                 r = 0;
@@ -166,7 +166,7 @@ s32 Stg11_CardFileOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2) {
             }
             break;
         case 7:
-            st = MemCardOpen(chan, (s32)Stg11_CardWork->fileName, 1);
+            st = MemCardOpen(chan, (int)Stg11_CardWork->fileName, 1);
             switch (st) {
             case 0:
                 r = 9;
@@ -216,12 +216,12 @@ s32 Stg11_CardFileOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-s32 Stg11_CardAsyncOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2) {
-    s32 r = -1;
-    s32 chan = (arg2 != 0) << 4;
-    s32 cmd;
-    s32 st;
-    s32 sum;
+int Stg11_CardAsyncOp(Stg11SaveWork *arg0, int arg1, int arg2) {
+    int r = -1;
+    int chan = (arg2 != 0) << 4;
+    int cmd;
+    int st;
+    int sum;
 
     switch (MemCardSync(1, &cmd, &st)) {
     default:
@@ -244,15 +244,15 @@ s32 Stg11_CardAsyncOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2) {
         case 3:
             arg0->progressTotal = 0x83;
             arg0->u34.s.checksum = Stg11_CardChecksum(arg0);
-            MemCardWriteFile(chan, (s32)arg0->fileName, (s32)&arg0->u34, 0, 0x4000);
+            MemCardWriteFile(chan, (int)arg0->fileName, (int)&arg0->u34, 0, 0x4000);
             break;
         case 4:
             if (arg0->isTransferFile == 0) {
                 arg0->progressTotal = 0x81;
-                MemCardReadFile(chan, (s32)arg0->fileName, (s32)&arg0->u34, 0, 0x4000);
+                MemCardReadFile(chan, (int)arg0->fileName, (int)&arg0->u34, 0, 0x4000);
             } else {
                 arg0->progressTotal = 0x3C8;
-                MemCardReadFile(chan, (s32)arg0->fileName, (s32)arg0->transferBuf, 0, 0x1E000);
+                MemCardReadFile(chan, (int)arg0->fileName, (int)arg0->transferBuf, 0, 0x1E000);
             }
             break;
         }
@@ -369,9 +369,9 @@ s32 Stg11_CardAsyncOp(Stg11SaveWork *arg0, s32 arg1, s32 arg2) {
     return r;
 }
 
-void Stg11_CardRunOp(Actor *arg0, s32 arg1) {
+void Stg11_CardRunOp(Actor *arg0, int arg1) {
     Stg11SaveWork *w = (Stg11SaveWork *)arg0->work;
-    s32 *p;
+    int *p;
 
     switch (arg0->stateLevel2) {
     case 1:
@@ -397,7 +397,7 @@ void Stg11_CardRunOp(Actor *arg0, s32 arg1) {
     w->result = w->portResult[w->port][0];
 }
 
-void Stg11_CardTaskInit(Actor *task, s32 argument) {
+void Stg11_CardTaskInit(Actor *task, int argument) {
 }
 
 void Stg11_CardTaskUpdate(Actor *arg0) {

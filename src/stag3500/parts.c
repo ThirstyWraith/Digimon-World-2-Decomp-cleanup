@@ -25,7 +25,7 @@ void Stg35_PartsFree(Stg35PartsHandle *arg0) {
     }
 }
 
-void Stg35_PartsSetFile(Stg35PartsHandle *arg0, s32 arg1) {
+void Stg35_PartsSetFile(Stg35PartsHandle *arg0, int arg1) {
     arg0->load->fileId = arg1;
 }
 
@@ -35,10 +35,10 @@ void Stg35_PartsDraw(Stg35PartsHandle *arg0) {
     Stg35Part *q;
     Stg35Part *r;
     Stg35Slide *s;
-    s32 f;
-    s32 c;
-    s16 t;
-    s32 k;
+    int f;
+    int c;
+    short t;
+    int k;
 
     switch (l->mode) {
     case 1:
@@ -84,13 +84,13 @@ void Stg35_PartsDraw(Stg35PartsHandle *arg0) {
                     if (r->groupMask & l->slide[k].mask) {
                         if (l->slide[k].dir != 0) {
                             l->slide[k].accum += l->slide[k].speed;
-                            r->x += (s16)l->slide[k].accum >> 8;
-                            l->slide[k].accum = (u8)l->slide[k].accum;
+                            r->x += (short)l->slide[k].accum >> 8;
+                            l->slide[k].accum = (u_char)l->slide[k].accum;
                             c = l->slide[k].target > r->x;
                         } else {
                             l->slide[k].accum += l->slide[k].speed;
-                            r->x -= (s16)l->slide[k].accum >> 8;
-                            l->slide[k].accum = (u8)l->slide[k].accum;
+                            r->x -= (short)l->slide[k].accum >> 8;
+                            l->slide[k].accum = (u_char)l->slide[k].accum;
                             c = r->x > l->slide[k].target;
                         }
                         t = l->slide[k].target;
@@ -108,11 +108,11 @@ void Stg35_PartsDraw(Stg35PartsHandle *arg0) {
     Gfx_DrawParts(p);
 }
 
-void Stg35_PartsHideByMask(Stg35PartsHandle *arg0, s32 arg1) {
+void Stg35_PartsHideByMask(Stg35PartsHandle *arg0, int arg1) {
     Gfx_HidePartsByMask((GfxPart *)Cd_GetFileEntry(arg0->load->fileId), arg1);
 }
 
-void Stg35_PartsShowGroup(Stg35PartsHandle *arg0, s32 mask) {
+void Stg35_PartsShowGroup(Stg35PartsHandle *arg0, int mask) {
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(arg0->load->fileId);
     GfxPart *q = p;
 
@@ -125,7 +125,7 @@ void Stg35_PartsShowGroup(Stg35PartsHandle *arg0, s32 mask) {
     }
 }
 
-void Stg35_PartsHideGroup(Stg35PartsHandle *arg0, s32 mask) {
+void Stg35_PartsHideGroup(Stg35PartsHandle *arg0, int mask) {
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(arg0->load->fileId);
     GfxPart *q = p;
 
@@ -150,7 +150,7 @@ void Stg35_PartsStartScaleOut(Stg35PartsHandle *arg0) {
     l->scaleY = 0x1000;
 }
 
-void Stg35_PartsSetPalette(Stg35PartsHandle *arg0, s32 mask, s32 v) {
+void Stg35_PartsSetPalette(Stg35PartsHandle *arg0, int mask, int v) {
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(arg0->load->fileId);
     GfxPart *q = p;
 
@@ -163,7 +163,7 @@ void Stg35_PartsSetPalette(Stg35PartsHandle *arg0, s32 mask, s32 v) {
     }
 }
 
-void Stg35_PartsSetX(Stg35PartsHandle *arg0, s32 mask, s32 v) {
+void Stg35_PartsSetX(Stg35PartsHandle *arg0, int mask, int v) {
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(arg0->load->fileId);
     GfxPart *q = p;
 
@@ -176,7 +176,7 @@ void Stg35_PartsSetX(Stg35PartsHandle *arg0, s32 mask, s32 v) {
     }
 }
 
-void Stg35_PartsSetY(Stg35PartsHandle *arg0, s32 mask, s32 v) {
+void Stg35_PartsSetY(Stg35PartsHandle *arg0, int mask, int v) {
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(arg0->load->fileId);
     GfxPart *q = p;
 
@@ -189,7 +189,7 @@ void Stg35_PartsSetY(Stg35PartsHandle *arg0, s32 mask, s32 v) {
     }
 }
 
-void Stg35_PartsStartSlideX(Stg35PartsHandle *arg0, s32 idx, s32 mask, s32 v, s32 target, s32 speed) {
+void Stg35_PartsStartSlideX(Stg35PartsHandle *arg0, int idx, int mask, int v, int target, int speed) {
     Stg35PartsLayout *l = arg0->load;
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(l->fileId);
     GfxPart *q;
@@ -216,6 +216,6 @@ void Stg35_PartsStartSlideX(Stg35PartsHandle *arg0, s32 idx, s32 mask, s32 v, s3
     }
 }
 
-void Stg35_PartsSetNumber(Stg35PartsHandle *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Stg35_PartsSetNumber(Stg35PartsHandle *arg0, int arg1, int arg2, int arg3) {
     Gfx_SetPartsNumber((GfxPart *)Cd_GetFileEntry(arg0->load->fileId), arg1, arg2, arg3);
 }

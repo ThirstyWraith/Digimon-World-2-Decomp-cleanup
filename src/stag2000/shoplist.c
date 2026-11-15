@@ -32,34 +32,34 @@ Halves Stg20_ShopListTextPos[6] = {
     { 0x28, 0x17 }, { 0x82, 0x17 }, { 0xE7, 0x30 }, { 0xD5, 0xA2 }, { 0x10, 0xBA }, { 0x10, 0xCA },
 };
 /* Beetle part item id lists, 0-terminated. */
-u8 Stg20_PartsAnyBody[] = {
+u_char Stg20_PartsAnyBody[] = {
     0x2F, 0x30, 0x31, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x4A, 0x4B, 0x4C,
     0x50, 0x51, 0x52, 0x55, 0x56, 0x57, 0x5A, 0x5B, 0x5C, 0x5F, 0x60, 0x61, 0x62, 0x63, 0x64, 0x65,
     0x66, 0x67, 0x68, 0x69, 0x6A, 0x6B, 0x6C, 0x6D, 0x6E, 0x6F, 0x70, 0x71, 0x72, 0x73, 0x74, 0x75,
     0x76, 0x77, 0,
 };
-u8 Stg20_ShooterGunAmmo[] = {
+u_char Stg20_ShooterGunAmmo[] = {
     0xBC, 0xBD, 0xBE, 0xBF, 0xC0, 0xC1, 0xC2, 0xC3, 0xC4, 0xC5, 0xC6, 0xC7, 0xC8, 0xC9, 0xCA, 0xCB,
     0xCC, 0xCD, 0xCE, 0xCF, 0,
 };
-u8 Stg20_ZCannonAmmo[] = { 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0 };
-u8 Stg20_PartsAdmantOnly[] = {
+u_char Stg20_ZCannonAmmo[] = { 0xA6, 0xA7, 0xA8, 0xA9, 0xAA, 0xAB, 0xAC, 0xAD, 0xAE, 0xAF, 0 };
+u_char Stg20_PartsAdmantOnly[] = {
     0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x33, 0x34, 0x44, 0x45, 0x46,
     0x47, 0x48, 0x49, 0x4E, 0x4F, 0x54, 0x59, 0x5E, 0,
 };
-u8 Stg20_PartsSteelOnly[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0 };
-u8 Stg20_PartsNotAdmant[] = { 0x10, 0x11, 0x12, 0x13, 0x14, 0 };
-u8 Stg20_PartsTitanOnly[] = { 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0 };
-u8 Stg20_PartsNotSteel[] = {
+u_char Stg20_PartsSteelOnly[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xA, 0xB, 0xC, 0xD, 0xE, 0xF, 0 };
+u_char Stg20_PartsNotAdmant[] = { 0x10, 0x11, 0x12, 0x13, 0x14, 0 };
+u_char Stg20_PartsTitanOnly[] = { 0x15, 0x16, 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0 };
+u_char Stg20_PartsNotSteel[] = {
     0x1F, 0x20, 0x21, 0x22, 0x23, 0x32, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x4D, 0x53, 0x58, 0x5D, 0,
 };
-u8 Stg20_MissileGunAmmo[] = {
+u_char Stg20_MissileGunAmmo[] = {
     0x88, 0x89, 0x8A, 0x8B, 0x8C, 0x8D, 0x8E, 0x8F, 0x90, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0,
 };
-u8 Stg20_RCannonAmmo[] = { 0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0 };
+u_char Stg20_RCannonAmmo[] = { 0xB0, 0xB1, 0xB2, 0xB3, 0xB4, 0xB5, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBB, 0 };
 TaskDesc Stg20_ShopListDesc = { 0, Stg20_ShopListUpdate, Stg20_ShopListDestroy, Stg20_ShopListDraw, 0x64, 4 };
 
-s32 Stg20_ByteListHas(u8 *s, s32 c) {
+int Stg20_ByteListHas(u_char *s, int c) {
     for (; *s != 0; s++) {
         if (*s == c) {
             return 1;
@@ -68,8 +68,8 @@ s32 Stg20_ByteListHas(u8 *s, s32 c) {
     return 0;
 }
 
-s32 Stg20_IsPartInstalled(s32 id) {
-    s32 i;
+int Stg20_IsPartInstalled(int id) {
+    int i;
 
     for (i = 0; i < 0x13; i++) {
         if (Save_GameState.slotItems[i] == id) {
@@ -79,7 +79,7 @@ s32 Stg20_IsPartInstalled(s32 id) {
     return 0;
 }
 
-s32 Stg20_GetPartFitMsg(s32 id) {
+int Stg20_GetPartFitMsg(int id) {
     if (Stg20_IsPartInstalled(id)) {
         return 0x132;
     }
@@ -143,10 +143,10 @@ s32 Stg20_GetPartFitMsg(s32 id) {
     return 0;
 }
 
-s32 Stg20_CountOwnedItem(s32 id) {
-    s32 n;
-    s32 i;
-    s32 r;
+int Stg20_CountOwnedItem(int id) {
+    int n;
+    int i;
+    int r;
 
     n = 0;
     for (i = 0; i < 0x30; i++) {
@@ -162,11 +162,11 @@ s32 Stg20_CountOwnedItem(s32 id) {
     return r;
 }
 
-void Stg20_FormatPrice(u8 *out, s32 v) {
-    u8 d[5];
-    s32 n;
-    s32 i;
-    s32 lead;
+void Stg20_FormatPrice(u_char *out, int v) {
+    u_char d[5];
+    int n;
+    int i;
+    int lead;
 
     n = Item_GetPrice(v);
     if (Stg20_MenuState.sellMode != 0) {
@@ -186,12 +186,12 @@ void Stg20_FormatPrice(u8 *out, s32 v) {
     }
 }
 
-void Stg20_LoadShopBuyList(Actor *a, s32 id) {
+void Stg20_LoadShopBuyList(Actor *a, int id) {
     Stg20ShopListWork *w = (Stg20ShopListWork *)a->work;
-    s32 i;
-    s32 j;
-    u8 *name;
-    u8 *list = (u8 *)Cd_GetFileEntry(id + 0x3CF0000);
+    int i;
+    int j;
+    u_char *name;
+    u_char *list = (u_char *)Cd_GetFileEntry(id + 0x3CF0000);
 
     w->count = 0;
     for (i = 0; i < 50; i++) {
@@ -206,7 +206,7 @@ void Stg20_LoadShopBuyList(Actor *a, s32 id) {
             break;
         }
         Stg20_ShopItems.items[i] = list[i];
-        name = (u8 *)Item_GetNameText(list[i]);
+        name = (u_char *)Item_GetNameText(list[i]);
         for (j = 0; j < 10; j++) {
             if (*name == 0xFF) {
                 break;
@@ -225,11 +225,11 @@ void Stg20_LoadShopBuyList(Actor *a, s32 id) {
 
 void Stg20_LoadShopSellList(Actor *a) {
     Stg20ShopListWork *w = (Stg20ShopListWork *)a->work;
-    s32 i;
-    s32 j;
-    u8 *name;
-    u16 *list = Save_GameState.bagItems;
-    s32 k;
+    int i;
+    int j;
+    u_char *name;
+    u_short *list = Save_GameState.bagItems;
+    int k;
 
     w->count = 0;
     for (i = 0; i < 50; i++) {
@@ -244,7 +244,7 @@ void Stg20_LoadShopSellList(Actor *a) {
             break;
         }
         Stg20_ShopItems.items[k] = list[i];
-        name = (u8 *)Item_GetNameText(list[i]);
+        name = (u_char *)Item_GetNameText(list[i]);
         for (j = 0; j < 10; j++) {
             if (*name == 0xFF) {
                 break;
@@ -264,10 +264,10 @@ void Stg20_LoadShopSellList(Actor *a) {
 void Stg20_ShopListRefresh(Actor *a) {
     Stg20ShopListWork *w = (Stg20ShopListWork *)a->work;
     TextOpenArgs args;
-    s32 page;
-    s32 base;
-    s32 i;
-    s32 id;
+    int page;
+    int base;
+    int i;
+    int id;
 
     if (w->dirty != 0) {
         page = w->page;
@@ -289,7 +289,7 @@ void Stg20_ShopListRefresh(Actor *a) {
             if (Stg20_ShopItems.items[i + base] == 0) {
                 break;
             }
-            args.text = (s32)Stg20_ShopItems.names[i + base];
+            args.text = (int)Stg20_ShopItems.names[i + base];
             args.pos.y = 0x30 + i * 12;
             w->field_50 = 9;
             w->field_51 = 0xFF;
@@ -317,7 +317,7 @@ void Stg20_ShopListRefresh(Actor *a) {
         }
         Text_Close(&w->text14);
         if (w->msgId != 0) {
-            args.text = (s32)Cd_GetFileEntry(w->msgId + 0x1FD0000);
+            args.text = (int)Cd_GetFileEntry(w->msgId + 0x1FD0000);
             args.bigFont = 1;
             args.color = 0;
             args.charAdvance = 0;
@@ -329,7 +329,7 @@ void Stg20_ShopListRefresh(Actor *a) {
         }
         Text_Close(&w->text18);
         if (w->promptId != 0) {
-            args.text = (s32)Cd_GetFileEntry(w->promptId + 0x1FD0000);
+            args.text = (int)Cd_GetFileEntry(w->promptId + 0x1FD0000);
             args.bigFont = 1;
             args.color = 0;
             args.charAdvance = 0;
@@ -346,12 +346,12 @@ void Stg20_ShopListRefresh(Actor *a) {
 void Stg20_ShopListUpdate(Actor *a) {
     Stg20ShopListWork *w = (Stg20ShopListWork *)a->work;
     Actor **slot = a->children;
-    s32 id;
-    s32 idx;
+    int id;
+    int idx;
     GameState *g;
     PadState *pad;
-    s32 item;
-    s32 *result;
+    int item;
+    int *result;
 
     switch (a->stateLevel0) {
     case 0:
@@ -511,7 +511,7 @@ void Stg20_ShopListUpdate(Actor *a) {
 }
 
 void Stg20_ShopListDestroy(Actor *a) {
-    Text_CloseArray((s32 *)a->work, 0xF);
+    Text_CloseArray((int *)a->work, 0xF);
     Task_DefaultDestroy(a);
 }
 

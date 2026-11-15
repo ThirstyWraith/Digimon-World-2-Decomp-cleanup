@@ -8,7 +8,7 @@
 void Gfx_TexSlotTaskInit(Actor *arg0);
 void Gfx_TexSlotTaskKill(Actor *arg0);
 /* Image ids Gfx_FindOrLoadImageSlot keeps in the face texture slots, -1 ends the list. */
-s16 Gfx_FaceImageIds[] = {
+short Gfx_FaceImageIds[] = {
     0x003, 0x014, 0x01F, 0x02D, 0x02E, 0x030, 0x075, 0x07C, 0x095, 0x096, 0x097, 0x0D9,
     0x0F7, 0x0F9, 0x0FA, 0x0FB, 0x0FE, 0x194, 0x195, 0x196, 0x197, 0x198, 0x199, 0x19E,
     0x19F, 0x1A2, 0x1A3, 0x1A4, 0x1A5, 0x1A6, 0x1A7, 0x1A8, 0x1A9, 0x1AA, 0x1AB, 0x1AC,
@@ -30,11 +30,11 @@ void Gfx_TexSlotTaskKill(Actor *arg0) {
     Task_DefaultDestroy(arg0);
 }
 
-void Gfx_FindOrLoadImageSlot(s32 id, GfxTexSlot *out, GfxVramPos *pos, GfxVramPos *clut) {
+void Gfx_FindOrLoadImageSlot(int id, GfxTexSlot *out, GfxVramPos *pos, GfxVramPos *clut) {
     GfxImageCache *t;
-    s32 i;
-    s32 k;
-    s32 *p;
+    int i;
+    int k;
+    int *p;
     RECT r;
     RECT r2;
 
@@ -50,8 +50,8 @@ void Gfx_FindOrLoadImageSlot(s32 id, GfxTexSlot *out, GfxVramPos *pos, GfxVramPo
         }
     }
     {
-        s32 m = 0;
-        s32 bi = 0;
+        int m = 0;
+        int bi = 0;
         for (i = 0; i < 18; i++) {
             if (m < t->slot[i].t) {
                 m = t->slot[i].t;
@@ -66,7 +66,7 @@ load:
             break;
         }
     }
-    p = (s32 *)Cd_GetFileEntry(k + 0x3250000);
+    p = (int *)Cd_GetFileEntry(k + 0x3250000);
     p++;
     if (*p++ & 8) {
         r.x = t->sheet->vramX + i / 16 * 16;
@@ -76,7 +76,7 @@ load:
         r.h = 1;
         LoadImage(&r, ((TimBlkData *)p)->data);
     }
-    p = (s32 *)((u8 *)p + *p);
+    p = (int *)((u_char *)p + *p);
     r2.x = t->sheet->vramX + i % 3 * 10;
     r2.y = t->sheet->vramY + i / 3 * 40;
     r2.w = ((TimBlkData *)p)->w;

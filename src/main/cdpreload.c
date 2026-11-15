@@ -4,11 +4,11 @@
 #include "main/cdpreload.h"
 
 /* Required for matching GP-relative accesses; SBSS storage is assembly-owned. */
-s32 Cd_PreloadCount;
+int Cd_PreloadCount;
 
 void Cd_QueueStag4000Files(void) {
-    s32 *p;
-    s32 i;
+    int *p;
+    int i;
 
     p = Cd_PreloadIds;
     Cd_QueueFile(CD_FILE_STAG4000);

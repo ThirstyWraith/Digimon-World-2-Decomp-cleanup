@@ -4,14 +4,14 @@
 #include "stag4000/linkedmodel.h"
 #include "stag4000/floor.h"
 
-u8 Stg40_FloorPrimIdx[] = {
+u_char Stg40_FloorPrimIdx[] = {
     0x04, 0x02, 0x06, 0x03, 0x05, 0x00, 0x01, 0x00, 0x0B, 0x09, 0x0D, 0x0A, 0x0C, 0x07, 0x08, 0x07,
     0x12, 0x10, 0x14, 0x11, 0x13, 0x0E, 0x0F, 0x0E, 0x33, 0x31, 0x35, 0x32, 0x34, 0x2F, 0x30, 0x2F,
     0x33, 0x31, 0x35, 0x32, 0x34, 0x2F, 0x30, 0x2F, 0x3A, 0x38, 0x3C, 0x39, 0x3B, 0x36, 0x37, 0x36,
     0x16, 0x19, 0x15, 0x17, 0x18, 0x3D, 0x3E, 0x3F, 0x40, 0x41,
 };
-u8 Stg40_ShadowPrimIdx = 0x1A;
-u8 Stg40_WallPrimIdx[] = {
+u_char Stg40_ShadowPrimIdx = 0x1A;
+u_char Stg40_WallPrimIdx[] = {
     0x1B, 0x1E, 0x1C, 0x1F, 0x1D, 0x25, 0x28, 0x26, 0x29, 0x27,
     0x20, 0x23, 0x21, 0x24, 0x22, 0x2A, 0x2D, 0x2B, 0x2E, 0x2C,
 };
@@ -29,24 +29,24 @@ const Stg40Quad Stg40_ShadowCorners = { { -0x500, -0x400, 0x500, -0x400, -0x500,
 void Stg40_DrawEntityShadow(Stg40Loc *loc) {
     struct {
         S16Pair xy;
-        u8 _pad4[8];
+        u_char _pad4[8];
     } out[4];
     GfxQuadVert vec;
     Mat1F668 mtx;
     Stg40Quad quad;
-    s32 xoff;
-    s32 zoff;
+    int xoff;
+    int zoff;
     Stg40FloorWork *w;
     Stg40Vtx *a;
     Stg40Vtx *b;
     Stg40FT4 *pkt;
-    s32 row;
-    s32 col;
-    s32 i;
-    s32 count;
-    s32 dz;
-    s32 centerX;
-    s32 centerY;
+    int row;
+    int col;
+    int i;
+    int count;
+    int dz;
+    long centerX;
+    long centerY;
 
     if ((loc->posX & 0x3F) == 0 && (loc->posY & 0x3F) == 0) {
         col = loc->posX / 64 - Stg40_RootState->viewX / 64 + 4;
@@ -66,9 +66,9 @@ void Stg40_DrawEntityShadow(Stg40Loc *loc) {
             pkt->x3 = b[1].s[0].x;
             pkt->y3 = b[1].s[0].y;
             pkt->tag.f.addr = ((Stg40OTag *)Sys_State.otLayers.u[4])->addr;
-            ((Stg40OTag *)Sys_State.otLayers.u[4])->addr = (u32)pkt;
+            ((Stg40OTag *)Sys_State.otLayers.u[4])->addr = (u_int)pkt;
             pkt++;
-            Sys_State.packet.addr = (s32)pkt;
+            Sys_State.packet.addr = (int)pkt;
         }
         return;
     }
@@ -80,7 +80,7 @@ void Stg40_DrawEntityShadow(Stg40Loc *loc) {
     PushMatrix();
     SetRotMatrix(&mtx);
     SetTransMatrix(&mtx);
-    dz = (s32)(((u32)loc->posY - (u32)Stg40_RootState->viewY) << 11);
+    dz = (int)(((u_int)loc->posY - (u_int)Stg40_RootState->viewY) << 11);
     xoff = (loc->posX - Stg40_RootState->viewX) * 40;
     zoff = dz / 64;
     zoff = -zoff;
@@ -90,8 +90,8 @@ void Stg40_DrawEntityShadow(Stg40Loc *loc) {
         vec.vz = quad.v[i * 2 + 1] + zoff;
         RotTransPers(&vec, out[i].xy.values, 0, 0);
         {
-            s32 x = out[i].xy.values[0];
-            s32 y;
+            int x = out[i].xy.values[0];
+            int y;
 
             if (centerX != 0x140) {
                 x >>= 1;
@@ -117,9 +117,9 @@ void Stg40_DrawEntityShadow(Stg40Loc *loc) {
         pkt->x3 = out[3].xy.values[0];
         pkt->y3 = out[3].xy.values[1];
         pkt->tag.f.addr = ((Stg40OTag *)Sys_State.otLayers.u[4])->addr;
-        ((Stg40OTag *)Sys_State.otLayers.u[4])->addr = (u32)pkt;
+        ((Stg40OTag *)Sys_State.otLayers.u[4])->addr = (u_int)pkt;
         pkt++;
-        Sys_State.packet.addr = (s32)pkt;
+        Sys_State.packet.addr = (int)pkt;
     }
     PopMatrix();
 }
@@ -129,7 +129,7 @@ void Stg40_ScrollFollow(Stg40Loc *loc) {
     Task_SetState1(Stg40_FloorTask, 0);
 }
 
-void Stg40_ScrollTo(s32 a0, s32 a1, s32 a2) {
+void Stg40_ScrollTo(int a0, int a1, int a2) {
     Actor *t = Stg40_FloorTask;
     Stg40B60 *b = Stg40_RootState;
     Stg40FloorWork *w = (Stg40FloorWork *)t->work;
@@ -142,7 +142,7 @@ void Stg40_ScrollTo(s32 a0, s32 a1, s32 a2) {
     Task_SetState1(t, 1);
 }
 
-void Stg40_ScrollToFollow(Stg40Loc *loc, s32 a1) {
+void Stg40_ScrollToFollow(Stg40Loc *loc, int a1) {
     Actor *t = Stg40_FloorTask;
     Stg40FloorWork *w = (Stg40FloorWork *)t->work;
     Stg40B60 *b;
@@ -157,9 +157,9 @@ void Stg40_ScrollToFollow(Stg40Loc *loc, s32 a1) {
     Task_SetState1(t, 2);
 }
 
-s32 Stg40_IsScrollDone(void) {
+int Stg40_IsScrollDone(void) {
     Stg40FloorWork *w = (Stg40FloorWork *)Stg40_FloorTask->work;
-    s32 r = 0;
+    int r = 0;
 
     if (Stg40_RootState->viewX == w->scrollGoalX && Stg40_RootState->viewY == w->scrollGoalY) {
         r = -1;
@@ -169,12 +169,12 @@ s32 Stg40_IsScrollDone(void) {
 
 void Stg40_ScrollStep(Actor *a0) {
     Stg40FloorWork *w = (Stg40FloorWork *)a0->work;
-    s32 x0 = w->scrollGoalX;
-    s32 y0 = w->scrollGoalY;
-    s32 n = w->scrollFrames;
-    s32 k = n - a0->stateLevel2;
-    s32 dx = (x0 - w->scrollStartX) * k / n;
-    s32 dy = (y0 - w->scrollStartY) * k / n;
+    int x0 = w->scrollGoalX;
+    int y0 = w->scrollGoalY;
+    int n = w->scrollFrames;
+    int k = n - a0->stateLevel2;
+    int dx = (x0 - w->scrollStartX) * k / n;
+    int dy = (y0 - w->scrollStartY) * k / n;
     Stg40B60 *b = Stg40_RootState;
 
     b->viewX = x0 - dx;
@@ -211,7 +211,7 @@ void Stg40_ScrollUpdate(Actor *a0) {
     }
 }
 
-s32 Stg40_Max4(s32 a, s32 b, s32 c, s32 d) {
+int Stg40_Max4(int a, int b, int c, int d) {
     if (a >= b) {
         b = a;
     }
@@ -226,7 +226,7 @@ s32 Stg40_Max4(s32 a, s32 b, s32 c, s32 d) {
     return d;
 }
 
-s32 Stg40_Min4(s32 a, s32 b, s32 c, s32 d) {
+int Stg40_Min4(int a, int b, int c, int d) {
     if (b >= a) {
         b = a;
     }
@@ -244,23 +244,23 @@ s32 Stg40_Min4(s32 a, s32 b, s32 c, s32 d) {
 void Stg40_ProjectGrid(Stg40FloorWork *w) {
     GfxQuadVert vec;
     Mat1F668 mtx;
-    s32 centerX = Sys_State.centerX.s;
-    s32 centerY = Sys_State.centerY.s;
-    s32 rows;
-    s32 shiftX;
-    s32 shiftY;
-    s32 shiftZ;
-    s32 cols;
-    s32 step;
-    s32 row;
-    s32 col;
-    s32 t;
+    long centerX = Sys_State.centerX.s;
+    long centerY = Sys_State.centerY.s;
+    int rows;
+    int shiftX;
+    int shiftY;
+    int shiftZ;
+    int cols;
+    int step;
+    int row;
+    int col;
+    int t;
     Stg40Vtx *v;
     Stg40Vtx *below;
     Stg40Vtx *p;
     union {
-        s32 s;
-        s16 lo;
+        int s;
+        short lo;
     } n;
 
     mtx = GsWSMATRIX;
@@ -286,7 +286,7 @@ void Stg40_ProjectGrid(Stg40FloorWork *w) {
     if (t < 0) {
         t += 0x3F;
     }
-    vec.vz = ((u32)t >> 6) + 0x2400;
+    vec.vz = ((u_int)t >> 6) + 0x2400;
     step = 0x500;
     if (Dung_StatePtr->floorHdr->field_4 != 0) {
         step = -0x500;
@@ -339,23 +339,23 @@ void Stg40_ProjectGrid(Stg40FloorWork *w) {
 void Stg40_FillTileCache(Stg40FloorWork *arg0)
 {
     Stg40Cell *grid;
-    s32 rowCount;
-    s32 colCount;
-    s32 gridCols;
-    s32 gridRows;
+    int rowCount;
+    int colCount;
+    int gridCols;
+    int gridRows;
     Stg40FloorHeader *e54;
-    s32 mapRow;
-    s32 row;
-    s32 col;
-    s32 mapCol;
+    int mapRow;
+    int row;
+    int col;
+    int mapCol;
     Stg40Tile *tp;
     Stg40Vtx *v0p;
     Stg40Vtx *v1p;
-    s32 r;
-    s32 k;
-    s32 a;
-    s32 lt400;
-    s32 n;
+    int r;
+    int k;
+    int a;
+    int lt400;
+    int n;
 
     e54 = Dung_StatePtr->floorHdr;
     grid = (Stg40Cell *)Dung_StatePtr->cells;
@@ -411,17 +411,17 @@ void Stg40_FillTileCache(Stg40FloorWork *arg0)
                     }
                     tp->primIdx = a;
                     a = tp->primIdx;
-                    if ((u16)r < 0x200) {
+                    if ((u_short)r < 0x200) {
                         a += 8;
                     }
                     tp->primIdx = a;
                     a = tp->primIdx;
-                    if ((u16)r < 0x400) {
+                    if ((u_short)r < 0x400) {
                         a += 8;
                     }
                     tp->primIdx = a;
                     a = tp->primIdx;
-                    if ((u16)r < 0x400) {
+                    if ((u_short)r < 0x400) {
                         a |= 0x80;
                     }
                     tp->primIdx = a;
@@ -429,7 +429,7 @@ void Stg40_FillTileCache(Stg40FloorWork *arg0)
                 default:
                     tp->primIdx = (tp->flags & 0xF) + 0x2D;
                     a = tp->primIdx;
-                    if ((u16)r < 0x400) {
+                    if ((u_short)r < 0x400) {
                         a |= 0x80;
                     }
                     tp->primIdx = a;
@@ -445,33 +445,33 @@ void Stg40_FillTileCache(Stg40FloorWork *arg0)
     }
 }
 
-void Stg40_MapPosToWorld(s32 x, s32 z, s32 y, GfxQuadVert *out) {
+void Stg40_MapPosToWorld(int x, int z, int y, GfxQuadVert *out) {
     Stg40B60 *b = Stg40_RootState;
-    s32 t;
+    int t;
 
-    out->vz = -((s32)(((u32)z - (u32)b->viewY) << 11) / 64);
+    out->vz = -((int)(((u_int)z - (u_int)b->viewY) << 11) / 64);
     t = x - b->viewX;
     out->vy = -y;
     out->vx = t * 40;
 }
 
-s32 Stg40_DrawTileWalls(Stg40FloorWork *w, s32 pkt, s32 x, s32 y)
+int Stg40_DrawTileWalls(Stg40FloorWork *w, int pkt, int x, int y)
 {
     Stg40Tile *tile = &w->tiles[y][x];
     Stg40WallSide *rec;
-    u8 *base;
-    s32 i;
+    u_char *base;
+    int i;
     Stg40Vtx *a;
     Stg40Vtx *b;
-    s32 k;
-    u32 *ot;
-    s32 ax;
-    s32 ay;
-    s32 n;
-    s32 m;
+    int k;
+    u_int *ot;
+    int ax;
+    int ay;
+    int n;
+    int m;
     Stg40FT4 *src;
 
-    base = &Stg40_WallPrimIdx[(u16)Dung_StatePtr->floorHdr->wallStyle * 5];
+    base = &Stg40_WallPrimIdx[(u_short)Dung_StatePtr->floorHdr->wallStyle * 5];
 
     for (i = 0; i < 4; i++) {
         rec = &Stg40_WallSides[i];
@@ -515,12 +515,12 @@ s32 Stg40_DrawTileWalls(Stg40FloorWork *w, s32 pkt, s32 x, s32 y)
     return pkt;
 }
 
-s32 Stg40_DrawTileTop(Stg40FloorWork *w, s32 pkt, s32 x, s32 y) {
+int Stg40_DrawTileTop(Stg40FloorWork *w, int pkt, int x, int y) {
     Stg40Vtx *a = &w->verts[y][x];
     Stg40Vtx *b = &w->verts[y + 1][x];
     Stg40Tile *t = &w->tiles[y][x];
-    s32 k = t->flags == 0;
-    u32 *ot;
+    int k = t->flags == 0;
+    u_int *ot;
 
     if (a[0].s[k].flag + a[1].s[k].flag + b[0].s[k].flag + b[1].s[k].flag == 0) {
         return pkt;
@@ -537,7 +537,7 @@ s32 Stg40_DrawTileTop(Stg40FloorWork *w, s32 pkt, s32 x, s32 y) {
         ((Stg40FT4 *)pkt)->x3 = b[1].s[0].x;
         ((Stg40FT4 *)pkt)->y3 = b[1].s[0].y;
         ((Stg40FT4 *)pkt)->tag.word = (((Stg40FT4 *)pkt)->tag.word & 0xFF000000) | (*ot & 0xFFFFFF);
-        *ot = (*ot & 0xFF000000) | ((u32)pkt & 0xFFFFFF);
+        *ot = (*ot & 0xFF000000) | ((u_int)pkt & 0xFFFFFF);
         pkt += sizeof(Stg40FT4);
     } else {
         ot = &Sys_State.otLayers.u[3][w->tiles[y][x].otz];
@@ -555,18 +555,18 @@ s32 Stg40_DrawTileTop(Stg40FloorWork *w, s32 pkt, s32 x, s32 y) {
         ((Stg40F4 *)pkt)->x3 = b[1].s[1].x;
         ((Stg40F4 *)pkt)->y3 = b[1].s[1].y;
         ((Stg40F4 *)pkt)->tag.word = (((Stg40F4 *)pkt)->tag.word & 0xFF000000) | (*ot & 0xFFFFFF);
-        *ot = (*ot & 0xFF000000) | ((u32)pkt & 0xFFFFFF);
+        *ot = (*ot & 0xFF000000) | ((u_int)pkt & 0xFFFFFF);
         pkt += sizeof(Stg40F4);
     }
     return pkt;
 }
 
 void Stg40_DrawFloorTiles(Stg40FloorWork *w) {
-    s32 rows;
-    s32 cols;
-    s32 y;
-    s32 x;
-    s32 pkt;
+    int rows;
+    int cols;
+    int y;
+    int x;
+    int pkt;
 
     rows = (Stg40_RootState->viewY & 0x3F) ? 10 : 9;
     cols = (Stg40_RootState->viewX & 0x3F) ? 10 : 9;
@@ -582,14 +582,14 @@ void Stg40_DrawFloorTiles(Stg40FloorWork *w) {
     Sys_State.packet.addr = pkt;
 }
 
-void Stg40_FloorInit(Actor *a0, s32 argument) {
-    s32 * ids = (s32 *)argument;
+void Stg40_FloorInit(Actor *a0, int argument) {
+    int * ids = (int *)argument;
     Stg40FloorWork *w = (Stg40FloorWork *)a0->work;
     GfxTexSlot *slot;
     Stg40TexRec *e;
     Stg40FT4 *p;
     Stg40FT4 *q;
-    s32 i;
+    int i;
 
     Stg40_FloorTask = a0;
     Stg40_FloorWork = w;
@@ -656,9 +656,9 @@ void Stg40_FloorUpdate(Actor *a0) {
 
 void Stg40_FloorDraw(Actor *a0) {
     Stg40FloorWork *w = (Stg40FloorWork *)a0->work;
-    s32 f = 1;
-    s32 n = Beetle_GetPart(0x11);
-    s32 *p;
+    int f = 1;
+    int n = Beetle_GetPart(0x11);
+    int *p;
 
     if (n <= 0 || (Dung_StatePtr->dungeonIdx == 0x10 && n == 0x75)) {
         f = 0;

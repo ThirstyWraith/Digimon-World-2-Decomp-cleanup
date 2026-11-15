@@ -12,7 +12,7 @@
 #include "stag0000/groupview.h"
 
 /* Task callbacks of this unit (defined further down; the descriptor comes first). */
-void Stg00_DigiModelInit(Actor *arg0, s32 argument);
+void Stg00_DigiModelInit(Actor *arg0, int argument);
 void Stg00_DigiModelTask(Actor *arg0);
 void Stg00_DigiModelDraw(Actor *arg0);
 
@@ -23,7 +23,7 @@ TaskDesc Stg00_DigiModelDesc = {
     Stg00_DigiModelInit, Stg00_DigiModelTask, Task_DefaultDestroy, Stg00_DigiModelDraw, 0x30, 0x18,
 };
 
-void Stg00_DigiModelInit(Actor *arg0, s32 argument) {
+void Stg00_DigiModelInit(Actor *arg0, int argument) {
     Stg00ModelArg * arg1 = (Stg00ModelArg *)argument;
     Stg00ModelWork *w;
 
@@ -34,16 +34,16 @@ void Stg00_DigiModelInit(Actor *arg0, s32 argument) {
     w->facing = arg1->facing;
 }
 
-void Stg00_SpawnSkillCastFx(Actor *arg0, s32 arg1) {
+void Stg00_SpawnSkillCastFx(Actor *arg0, int arg1) {
     Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg00TaskArgs args;
-    s16 a[3];
-    s16 b[3];
+    short a[3];
+    short b[3];
     Row6 rows[3];
     Stg00TaskArgs3 args2;
     Row6 *r;
-    s32 i;
+    int i;
 
     Skill_GetFxSet(w->skillId, 0, a, b);
     Digi_GetCastFxOffsets(arg0->digiId, rows);
@@ -74,22 +74,22 @@ void Stg00_SpawnSkillCastFx(Actor *arg0, s32 arg1) {
             case 2:
                 break;
             }
-            Task_Create(7, &slot[i + 1], (s32)&args);
+            Task_Create(7, &slot[i + 1], (int)&args);
         }
     }
     args2.field_4 = w->skillId;
     args2.field_0 = 0;
     args2.field_8 = 0;
-    Task_Create(0x10B, &slot[4], (s32)&args2);
+    Task_Create(0x10B, &slot[4], (int)&args2);
 }
 
 void Stg00_SpawnSkillHitFx(Actor *arg0) {
     Stg00ModelWork *w = (Stg00ModelWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg00TaskArgs args;
-    s16 a[3];
-    s16 b[3];
-    s32 i;
+    short a[3];
+    short b[3];
+    int i;
 
     Skill_GetFxSet(w->skillId, 1, a, b);
     for (i = 0; i < 3; i++) {
@@ -111,12 +111,12 @@ void Stg00_SpawnSkillHitFx(Actor *arg0) {
             case 2:
                 break;
             }
-            Task_Create(7, &slot[i + 1], (s32)&args);
+            Task_Create(7, &slot[i + 1], (int)&args);
         }
     }
 }
 
-void Stg00_HitReactUpdate(Actor *arg0, s32 arg1, s32 arg2) {
+void Stg00_HitReactUpdate(Actor *arg0, int arg1, int arg2) {
     ActorTransform *t = arg0->transform;
 
     if (arg0->stateLevel3 == 0 && arg0->stateLevel4 == 0) {
@@ -241,15 +241,15 @@ void Stg00_DigiModelTask(Actor *arg0) {
     Stg00TaskArg1 a1;
     Stg00TaskArgs3 a3;
     SkillShotXa *p;
-    s32 k;
+    int k;
 
     switch (arg0->stateLevel0) {
     case 0:
-        Actor_InitTransform(arg0, (s32 *)&w->homePos, (u16)w->facing);
+        Actor_InitTransform(arg0, (int *)&w->homePos, (u_short)w->facing);
         Gfx_AttachModel(arg0, w->modelFile)->otIndex = 3;
         Anim_SetModelAnim(arg0, 0);
-        a1.owner = (s32)arg0;
-        Task_Create(6, arg0->children, (s32)&a1);
+        a1.owner = (int)arg0;
+        Task_Create(6, arg0->children, (int)&a1);
         w->drawTex = 1;
         w->drawWire = 0;
         Task_NextState0(arg0);
@@ -381,7 +381,7 @@ void Stg00_DigiModelTask(Actor *arg0) {
                     a3.field_0 = p->file;
                     a3.field_4 = p->channel;
                     a3.field_8 = 1;
-                    Task_Create(0x10C, &slot[5], (s32)&a3);
+                    Task_Create(0x10C, &slot[5], (int)&a3);
                     Task_NextState3(arg0);
                 case 1:
                     if (slot[5]->stateLevel0 == 1) {

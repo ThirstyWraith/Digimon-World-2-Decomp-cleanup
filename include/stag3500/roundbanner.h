@@ -2,7 +2,7 @@
 #define STAG3500_ROUNDBANNER_H
 
 /* Functions src/stag3500/roundbanner.c defines. */
-void Stg35_RoundBannerInit(Actor *arg0, s32 arg1);
+void Stg35_RoundBannerInit(Actor *arg0, int arg1);
 void Stg35_RoundBannerTask(Actor *arg0);
 void Stg35_RoundBannerDestroy(Actor *arg0);
 void Stg35_RoundBannerDraw(Actor *arg0);

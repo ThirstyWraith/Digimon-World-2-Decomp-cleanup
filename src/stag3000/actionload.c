@@ -8,16 +8,16 @@ TaskDesc Stg30_ActionLoadDesc = {
     Stg30_ActionLoadInit, Stg30_ActionLoadUpdate, Stg30_ActionLoadDestroy, 0, 0x324, 0,
 };
 
-void Stg30_ActionLoadInit(Actor *a0, s32 argument) {
-    s16 **args = (s16 **)argument;
+void Stg30_ActionLoadInit(Actor *a0, int argument) {
+    short **args = (short **)argument;
     ((Stg30ActionLoadWork *)a0->work)->script = *args;
 }
 
-void Stg30_ActionLoadAddSorted(Actor *a0, s32 file, s32 lba) {
+void Stg30_ActionLoadAddSorted(Actor *a0, int file, int lba) {
     Stg30ActionLoadWork *w = (Stg30ActionLoadWork *)a0->work;
-    s32 found = 0;
-    s32 i;
-    s32 j;
+    int found = 0;
+    int i;
+    int j;
 
     for (i = 0; i < w->count; i++) {
         if (lba < w->lbas[i]) {
@@ -38,13 +38,13 @@ void Stg30_ActionLoadAddSorted(Actor *a0, s32 file, s32 lba) {
 
 void Stg30_ActionLoadUpdate(Actor *a0) {
     Stg30ActionLoadWork *w = (Stg30ActionLoadWork *)a0->work;
-    s16 *p;
-    s32 k;
-    s32 i;
-    s32 j;
+    short *p;
+    int k;
+    int i;
+    int j;
     GfxPart *q;
-    s16 a[4];
-    s16 b[4];
+    short a[4];
+    short b[4];
 
     if (a0->stateLevel0 != 0) {
         return;
@@ -217,7 +217,7 @@ void Stg30_ActionLoadUpdate(Actor *a0) {
 
 void Stg30_ActionLoadDestroy(Actor *a0) {
     Stg30ActionLoadWork *w = (Stg30ActionLoadWork *)a0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < w->tempCount; i++) {
         if (w->tempFiles[i] != 0) {

@@ -4,17 +4,17 @@
 #include "main/game.h"
 
 /* Functions src/main/flagtable.c defines. */
-void Flag_SetTableFile(s32 arg0);
+void Flag_SetTableFile(int arg0);
 Blk18 *Flag_GetEntryCondBlock(FlagEntryIdx *arg0);
-Blk18 *Flag_GetBranchCondBlock(FlagEntryIdx *arg0, s32 arg1);
-Blk18 *Flag_GetBranchSetBlock(FlagEntryIdx *arg0, s32 arg1);
-s32 Flag_NextPassingEntry(void);
+Blk18 *Flag_GetBranchCondBlock(FlagEntryIdx *arg0, int arg1);
+Blk18 *Flag_GetBranchSetBlock(FlagEntryIdx *arg0, int arg1);
+int Flag_NextPassingEntry(void);
 void Flag_FirstPassingEntry(void);
-FlagBranchEntry *Flag_GetEntry(s32 index);
-s32 Flag_SelectBranch(s32 arg0);
-s32 Flag_GetTableBase(void);
-Blk12 *Flag_GetEntryPosList(s32);
-s16 Flag_GetEntryDigiId(s32);
-s16 Flag_GetEntryDir(s32);
+FlagBranchEntry *Flag_GetEntry(int index);
+int Flag_SelectBranch(int arg0);
+int Flag_GetTableBase(void);
+Blk12 *Flag_GetEntryPosList(int);
+short Flag_GetEntryDigiId(int);
+short Flag_GetEntryDir(int);
 
 #endif /* MAIN_FLAGTABLE_H */

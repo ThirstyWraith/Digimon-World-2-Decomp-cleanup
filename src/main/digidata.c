@@ -29,19 +29,19 @@
 #include "main/parts.h"
 #include "main/digibase.h"
 
-s32 Digi_GetDataFileId(s32 arg0) {
+int Digi_GetDataFileId(int arg0) {
     if (arg0 < 0x12C) {
         return CD_FILE_MODELDT0;
     }
-    if ((u32)(arg0 - 0x190) < 0x65) {
+    if ((u_int)(arg0 - 0x190) < 0x65) {
         return CD_FILE_MODELDT2;
     }
     return CD_FILE_MODELDT1;
 }
 
-DigiData *Digi_FindDataById(s32 id) {
+DigiData *Digi_FindDataById(int id) {
     DigiData *e = (DigiData *)Cd_GetFileEntry(Digi_GetDataFileId(id) << 16);
-    s32 k;
+    int k;
 
     while (1) {
         k = (e->u4.packedId >> 1) & 0x7FFF;
@@ -56,60 +56,60 @@ DigiData *Digi_FindDataById(s32 id) {
     return 0;
 }
 
-s32 Digi_GetModelFile(s32 id) {
+int Digi_GetModelFile(int id) {
     return Digi_FindDataById(id)->u4.h4.modelFile;
 }
 
-s32 Digi_GetAnimFile(s32 arg0, s32 arg1) {
+int Digi_GetAnimFile(int arg0, int arg1) {
     return Digi_FindDataById(arg0)->animFiles[arg1];
 }
 
-u8 *Digi_GetDefaultName(s32 id) {
-    s32 v;
+u_char *Digi_GetDefaultName(int id) {
+    int v;
 
     v = Digi_FindDataById(id)->nameOffset;
     v += Cd_GetFileOrNull(Digi_GetDataFileId(id));
-    return (u8 *)v;
+    return (u_char *)v;
 }
 
 /* Unnamed: DigiData field_1E (MODELDTx), subtracted with +0x280 from fx Y, lineup sort key,
  * battle height bucket; values do not track model size (Monzaemon 857, Biyomon 1280), meaning
  * unproven. */
-s32 func_8001E79C(s32 id) {
+int func_8001E79C(int id) {
     return Digi_FindDataById(id)->field_1E;
 }
 
 /* Y offset of hit-fx slot 1 (the *_SpawnSkillHitFx of stag0000/3000/3500). */
-s32 Digi_GetHitFxOffsetY(s32 id) {
+int Digi_GetHitFxOffsetY(int id) {
     return Digi_FindDataById(id)->hitFxOffsetY;
 }
 
-void Digi_GetCastFxOffsets(s32 a0, void *a1) {
-    u8 *base;
+void Digi_GetCastFxOffsets(int a0, void *a1) {
+    u_char *base;
     DigiData *e;
-    base = (u8 *)Cd_GetFileEntry((Digi_GetDataFileId(a0) << 16) | 1);
+    base = (u_char *)Cd_GetFileEntry((Digi_GetDataFileId(a0) << 16) | 1);
     e = Digi_FindDataById(a0);
-    *(Row6 *)((u8 *)a1 + 0) = *(Row6 *)(base + e->castFxRow0 * 6);
+    *(Row6 *)((u_char *)a1 + 0) = *(Row6 *)(base + e->castFxRow0 * 6);
     e = Digi_FindDataById(a0);
-    *(Row6 *)((u8 *)a1 + 6) = *(Row6 *)(base + e->castFxRow1 * 6);
+    *(Row6 *)((u_char *)a1 + 6) = *(Row6 *)(base + e->castFxRow1 * 6);
     e = Digi_FindDataById(a0);
-    *(Row6 *)((u8 *)a1 + 12) = *(Row6 *)(base + e->castFxRow2 * 6);
+    *(Row6 *)((u_char *)a1 + 12) = *(Row6 *)(base + e->castFxRow2 * 6);
 }
 
 /* Unnamed: DigiData packedId bit 0 (set on e.g. Overlord GAIA, C-Seadramon) picks sound 0x204 vs
  * 0x205 in the hit reaction; what the bit means is unproven. */
-s32 func_8001E8D0(s32 id) {
+int func_8001E8D0(int id) {
     return Digi_FindDataById(id)->u4.packedId & 1;
 }
 
-u16 Digi_GetModelListId(s32 idx) {
+u_short Digi_GetModelListId(int idx) {
     DigiData *p = (DigiData *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_MODELDAT, 0x0)) + idx;
     return (p->u4.packedId >> 1) & 0x7FFF;
 }
 
-s32 Digi_GetModelListCount(void) {
+int Digi_GetModelListCount(void) {
     DigiData *p = Cd_GetFileEntry(CD_ENTRY(CD_FILE_MODELDAT, 0x0));
-    s32 i = 0;
+    int i = 0;
     while ((p->u4.packedId >> 1) & 0x7FFF) {
         p++;
         i++;
@@ -117,9 +117,9 @@ s32 Digi_GetModelListCount(void) {
     return i;
 }
 
-s32 Digi_GetExpToNextLevel(s32 lv, s32 max, s32 cur) {
-    s32 x;
-    s32 exp;
+int Digi_GetExpToNextLevel(int lv, int max, int cur) {
+    int x;
+    int exp;
 
     if (lv >= max) {
         return 99999999;
@@ -146,8 +146,8 @@ s32 Digi_GetExpToNextLevel(s32 lv, s32 max, s32 cur) {
     return exp - cur;
 }
 
-s32 Digi_CalcMaxLevel(s32 x) {
-    s32 h = x / 2;
+int Digi_CalcMaxLevel(int x) {
+    int h = x / 2;
 
     if (x < 6) {
         return x / 3 + 13;
@@ -156,7 +156,7 @@ s32 Digi_CalcMaxLevel(s32 x) {
     } else if (x < 28) {
         return h + 17;
     } else {
-        s32 r = Rand_Next() % 3 + 2;
+        int r = Rand_Next() % 3 + 2;
         return x + r;
     }
 }

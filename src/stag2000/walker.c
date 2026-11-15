@@ -5,11 +5,11 @@
 #include "stag2000/areaselect.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
-void Stg20_WalkerInit(Actor *a, s32 argument);
+void Stg20_WalkerInit(Actor *a, int argument);
 void Stg20_WalkerUpdate(Actor *a);
 void Stg20_WalkerDraw(Actor *a);
 
-s16 Stg20_DirAngles[4] = { 0, 1024, 2048, -1024 };
+short Stg20_DirAngles[4] = { 0, 1024, 2048, -1024 };
 TaskDesc Stg20_WalkerDesc = {
     Stg20_WalkerInit, Stg20_WalkerUpdate, Task_DefaultDestroy, Stg20_WalkerDraw, 0x78, 4,
 };
@@ -24,7 +24,7 @@ TaskDesc *Stg20_TaskDescs[] = {
     &Stg20_PartsUpgradeDesc, &Stg20_WarpPadDesc,
 };
 
-Actor *Stg20_FindWalkerByDigiId(s32 id) {
+Actor *Stg20_FindWalkerByDigiId(int id) {
     Actor *e;
 
     for (e = Task_FindFirst(0x302, -1, -1); e != NULL; e = Task_FindNext()) {
@@ -53,11 +53,11 @@ void Stg20_WalkerWarpToCell(Actor *a, Stg20Pos2 *pos) {
     w->index = 0;
 }
 
-s32 Stg20_WalkerIsPathDone(Actor *a) {
+int Stg20_WalkerIsPathDone(Actor *a) {
     return ((Stg20ModelWork *)a->work)->done;
 }
 
-void Stg20_WalkerSetAnim(Actor *a, s32 anim) {
+void Stg20_WalkerSetAnim(Actor *a, int anim) {
     Actor *t = (Actor *)a;
     Stg20ModelWork *w = (Stg20ModelWork *)t->work;
 
@@ -67,10 +67,10 @@ void Stg20_WalkerSetAnim(Actor *a, s32 anim) {
     }
 }
 
-void Stg20_WalkerInit(Actor *a, s32 argument) {
+void Stg20_WalkerInit(Actor *a, int argument) {
     Stg20Spawn * s = (Stg20Spawn *)argument;
     Stg20SpawnWork *w = (Stg20SpawnWork *)a->work;
-    s32 i;
+    int i;
 
     a->digiId = s->id;
     w->facing = s->facing;
@@ -97,7 +97,7 @@ void Stg20_WalkerGetInput(Actor *a)
   Stg20WalkWork *w = (Stg20WalkWork *) a->work;
   Stg20Cell *c;
   Stg20Cell *p;
-  s32 r;
+  int r;
   if ((a->kind == 0) && (Stg20_MenuState.talkActive == 0))
   {
     switch (a->param)
@@ -124,7 +124,7 @@ void Stg20_WalkerGetInput(Actor *a)
     }
     else
     {
- do { c = Stg20_GetActorCell(a); if (((c->x == w->path[w->index].x) && (c->y == w->path[w->index].y)) && (Stg20_IsOnCellCenter(a) != 0)) { w->index++; switch (w->path[w->index].x) { case 1: w->done = 1; case 0: w->index = 0; break; } r = Rand_Next(); w->input = 0; w->wait = ((u16) (((u16) r) % 60)) + 15; } else { p = &w->path[w->index]; if (c->y != p->y) { if (c->y < p->y) { w->input = 0x4000; } else { w->input = 0x1000; } } if (c->x != p->x) { if (c->x < p->x) { w->input = 0x2000; } else { w->input = 0x8000; } } } } while (0);
+ do { c = Stg20_GetActorCell(a); if (((c->x == w->path[w->index].x) && (c->y == w->path[w->index].y)) && (Stg20_IsOnCellCenter(a) != 0)) { w->index++; switch (w->path[w->index].x) { case 1: w->done = 1; case 0: w->index = 0; break; } r = Rand_Next(); w->input = 0; w->wait = ((u_short) (((u_short) r) % 60)) + 15; } else { p = &w->path[w->index]; if (c->y != p->y) { if (c->y < p->y) { w->input = 0x4000; } else { w->input = 0x1000; } } if (c->x != p->x) { if (c->x < p->x) { w->input = 0x2000; } else { w->input = 0x8000; } } } } while (0);
     }
   }
   else
@@ -133,9 +133,9 @@ void Stg20_WalkerGetInput(Actor *a)
   }
 }
 
-s32 Stg20_InputToDir(Actor *a) {
-    u16 m = 0x1000;
-    s32 i;
+int Stg20_InputToDir(Actor *a) {
+    u_short m = 0x1000;
+    int i;
 
     for (i = 0; i < 4; i++) {
         if (((Stg20WalkWork *)a->work)->input & m) {
@@ -146,7 +146,7 @@ s32 Stg20_InputToDir(Actor *a) {
     return -1;
 }
 
-void Stg20_WalkerFaceDir(Actor *a, s32 i) {
+void Stg20_WalkerFaceDir(Actor *a, int i) {
     a->transform->rotY = Stg20_DirAngles[i];
 }
 
@@ -164,21 +164,21 @@ void Stg20_WalkerHalt(Actor *a) {
 
 void Stg20_WalkerUpdate(Actor *a) {
     Stg20NpcWork *w = (Stg20NpcWork *)a->work;
-    s32 pos[3];
+    int pos[3];
     Stg20Cell c;
     Stg20Cell c2;
     Actor *e;
     Actor *p;
     Actor *q;
     Stg20NpcWork *ew;
-    s32 v;
-    s32 dir;
-    s32 d2;
-    s32 idx;
-    s32 mask;
-    s32 found;
-    s32 ok;
-    s32 snd;
+    int v;
+    int dir;
+    int d2;
+    int idx;
+    int mask;
+    int found;
+    int ok;
+    int snd;
     ActorTransform *r;
 
     if (a->kind == 0) {
@@ -189,12 +189,12 @@ void Stg20_WalkerUpdate(Actor *a) {
         pos[0] = (w->blk[0].x - 0xB) * 0x600;
         pos[1] = 0;
         pos[2] = -((w->blk[0].y - 0xB) * 0x600);
-        Actor_InitTransform(a, pos, ((u32)w->facing << 10) & 0xFC00);
+        Actor_InitTransform(a, pos, ((u_int)w->facing << 10) & 0xFC00);
         if (w->visible != 0) {
             w->modelId = Digi_GetModelFile(a->digiId);
             Gfx_AttachModel(a, w->modelId)->otIndex = 3;
             Stg20_WalkerSetAnim(a, 0x1E);
-            Task_Create(0x303, a->children, (s32)a);
+            Task_Create(0x303, a->children, (int)a);
             r = a->transform;
             switch (Sys_State.gameMode) {
             case 0x30F:
@@ -398,8 +398,8 @@ void Stg20_WalkerUpdate(Actor *a) {
                         if (Stg20_GetMapInfo()->stepSndBits != 0) {
                             c = *Stg20_GetActorCell(a);
                             idx = c.y * 3 + c.x / 8;
-                            mask = 1 << (s16)(c.x % 8);
-                            if (((u8 *)Stg20_GetMapInfo()->stepSndBits)[idx] & mask) {
+                            mask = 1 << (short)(c.x % 8);
+                            if (((u_char *)Stg20_GetMapInfo()->stepSndBits)[idx] & mask) {
                                 snd = 0x28;
                             }
                         }

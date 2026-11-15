@@ -4,10 +4,10 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/battle.h"
 
-s16 Stg30_JoinChance[][3] = { { 32, 80, 128 }, { 28, 70, 112 }, { 24, 60, 96 }, { 20, 50, 80 } };
+short Stg30_JoinChance[][3] = { { 32, 80, 128 }, { 28, 70, 112 }, { 24, 60, 96 }, { 20, 50, 80 } };
 TaskDesc Stg30_BattleDesc = { 0, Stg30_BattleUpdate, Stg30_BattleDestroy, 0, 0xC, 0x4C };
 
-void Stg30_SetDigiAction(Actor *a0, s32 a1, s32 a2) {
+void Stg30_SetDigiAction(Actor *a0, int a1, int a2) {
     a0->stateLevel0 = 2;
     a0->stateLevel1 = a1;
     a0->stateLevel2 = 0;
@@ -16,7 +16,7 @@ void Stg30_SetDigiAction(Actor *a0, s32 a1, s32 a2) {
 }
 
 void Stg30_ShowPartyFighters(Actor *a0) {
-    s32 i;
+    int i;
     Stg30BattleChildren *l = a0->children;
 
     for (i = 0; i < 6; i++) {
@@ -32,7 +32,7 @@ void Stg30_ShowPartyFighters(Actor *a0) {
 }
 
 void Stg30_ShowAllFighters(Actor *a0) {
-    s32 i;
+    int i;
     Stg30BattleChildren *l = a0->children;
 
     for (i = 0; i < 6; i++) {
@@ -43,7 +43,7 @@ void Stg30_ShowAllFighters(Actor *a0) {
 }
 
 void Stg30_ResetAllFightersHome(Actor *a0) {
-    s32 i;
+    int i;
     Stg30BattleChildren *l = a0->children;
 
     for (i = 0; i < 6; i++) {
@@ -53,8 +53,8 @@ void Stg30_ResetAllFightersHome(Actor *a0) {
     }
 }
 
-s32 Stg30_HasSkillOrNew(DigiRosterEntry *a0, s16 *a1, u8 id) {
-    s32 i;
+int Stg30_HasSkillOrNew(DigiRosterEntry *a0, short *a1, u_char id) {
+    int i;
 
     for (i = 0; i < 12; i++) {
         if (a0->skills[i] == id) {
@@ -67,7 +67,7 @@ s32 Stg30_HasSkillOrNew(DigiRosterEntry *a0, s16 *a1, u8 id) {
     return 0;
 }
 
-s32 Stg30_RankCanLearnSkill(s32 a0, u8 a1) {
+int Stg30_RankCanLearnSkill(int a0, u_char a1) {
     return a0 >= Skill_GetRank(a1);
 }
 
@@ -75,23 +75,23 @@ void Stg30_BattleWonUpdate(Actor *a0) {
     Stg30BattleChildren *l = a0->children;
     Stg30Pair sum;
     Stg30SkillLearnArgs args;
-    u8 ids[24];
-    u8 idx[24];
-    s32 arg;
-    s32 cnt;
+    u_char ids[24];
+    u_char idx[24];
+    int arg;
+    int cnt;
     DigiRosterEntry *e;
-    s32 flag;
-    s32 i;
-    s32 n;
-    s32 m;
-    s32 stage;
-    s32 f;
-    s32 st;
-    s32 t;
-    s32 k;
-    s32 done;
-    s32 j;
-    s32 stage2;
+    int flag;
+    int i;
+    int n;
+    int m;
+    int stage;
+    int f;
+    int st;
+    int t;
+    int k;
+    int done;
+    int j;
+    int stage2;
 
     switch (a0->stateLevel2) {
     case 0:
@@ -150,7 +150,7 @@ void Stg30_BattleWonUpdate(Actor *a0) {
                     sum.field_0 += Stg30_Battle.digis[t].exp;
                 }
             }
-            Task_Create(0x502, &l->resultTask, (s32)&sum);
+            Task_Create(0x502, &l->resultTask, (int)&sum);
             Task_NextState2(a0);
             break;
         }
@@ -219,7 +219,7 @@ void Stg30_BattleWonUpdate(Actor *a0) {
                     Task_NextState3(a0);
                     break;
                 }
-                Task_Create(0x512, &l->resultTask, (s32)&args);
+                Task_Create(0x512, &l->resultTask, (int)&args);
                 Task_NextState4(a0);
                 break;
             case 1:
@@ -243,7 +243,7 @@ void Stg30_BattleWonUpdate(Actor *a0) {
             stage2 = Digi_GetRank(Stg30_Battle.digis[Stg30_Battle.joinCandidate].digiId);
             if ((Rand_Next() % 128) < Stg30_JoinChance[stage2][st - 1]) {
                 arg = Stg30_Battle.joinCandidate;
-                Task_Create(0x513, &l->resultTask, (s32)&arg);
+                Task_Create(0x513, &l->resultTask, (int)&arg);
             }
         }
         Task_NextState2(a0);
@@ -322,7 +322,7 @@ void Stg30_BattleLostUpdate(Actor *a0) {
 }
 
 void Stg30_ResetPartyStats(void) {
-    s32 i;
+    int i;
 
     for (i = 0; i < 3; i++) {
         if (Stg30_Battle.digis[i].state >= 3) {
@@ -336,24 +336,24 @@ void Stg30_ResetPartyStats(void) {
 void Stg30_BattleUpdate(Actor *a0) {
     Stg30BattleWork *w = (Stg30BattleWork *)a0->work;
     Stg30BattleChildren *l = a0->children;
-    s32 args[3];
+    int args[3];
     EnemySetSummary out;
     Actor *t;
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 m;
-    s32 v;
-    s32 sum;
-    s32 alive;
-    s32 flag;
-    s32 n1;
-    s32 n2;
-    s32 n3;
-    s32 n4;
-    s32 n5;
-    s32 n6;
-    s32 n7;
+    int i;
+    int j;
+    int k;
+    int m;
+    int v;
+    int sum;
+    int alive;
+    int flag;
+    int n1;
+    int n2;
+    int n3;
+    int n4;
+    int n5;
+    int n6;
+    int n7;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -405,7 +405,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                     Stg30_Battle.digis[i] = Save_GameState.elems[i];
                     args[1] = i;
                     args[2] = Stg30_Battle.digis[i].hp == 0;
-                    Task_Create(0x509, &l->actors[i], (s32)args);
+                    Task_Create(0x509, &l->actors[i], (int)args);
                 }
             }
             for (i = 3; i < 6; i++) {
@@ -415,7 +415,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                 if (Stg30_Battle.digis[i].digiId != 0) {
                     args[1] = i;
                     args[2] = 0;
-                    Task_Create(0x509, &l->actors[i], (s32)args);
+                    Task_Create(0x509, &l->actors[i], (int)args);
                 }
             }
             Enemy_GetSetSummary(Sys_State.modeArg, &out);
@@ -473,7 +473,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                     default:
                         out.mapDigiId = 5;
                         out.aiType = 1;
-                        Task_Create(0x50C, &l->bannerTask, (s32)&out);
+                        Task_Create(0x50C, &l->bannerTask, (int)&out);
                         Task_NextState3(a0);
                     case 1:
                         if (l->bannerTask != 0) {
@@ -497,7 +497,7 @@ void Stg30_BattleUpdate(Actor *a0) {
                     default:
                         out.mapDigiId = 5;
                         out.aiType = 0;
-                        Task_Create(0x50C, &l->bannerTask, (s32)&out);
+                        Task_Create(0x50C, &l->bannerTask, (int)&out);
                         Task_NextState3(a0);
                     case 1:
                         if (l->bannerTask != 0) {
@@ -745,7 +745,7 @@ void Stg30_BattleUpdate(Actor *a0) {
 }
 
 void Stg30_BattleDestroy(Actor *a0) {
-    s32 i;
+    int i;
 
     for (i = 0; i < 3; i++) {
         if (Stg30_Battle.digis[i].state >= 3) {

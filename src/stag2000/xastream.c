@@ -3,7 +3,7 @@
 #include "stag2000/xastream.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
-void Stg20_XaStreamInit(Actor *a, s32 argument);
+void Stg20_XaStreamInit(Actor *a, int argument);
 void Stg20_XaStreamUpdate(Actor *a);
 void Stg20_XaStreamDestroy(Actor *a);
 
@@ -11,18 +11,18 @@ TaskDesc Stg20_XaStreamDesc = {
     Stg20_XaStreamInit, Stg20_XaStreamUpdate, Stg20_XaStreamDestroy, 0, 0x14, 0,
 };
 
-void Stg20_XaStreamInit(Actor *a, s32 argument) {
+void Stg20_XaStreamInit(Actor *a, int argument) {
     Stg20Vec3 * v = (Stg20Vec3 *)argument;
     *(Stg20Vec3 *)a->work = *v;
 }
 
 void Stg20_XaStreamUpdate(Actor *a) {
     Stg20XaWork *w = (Stg20XaWork *)a->work;
-    u8 filter[8];
-    u8 mode[8];
-    u8 pos[8];
-    u8 res[8];
-    u8 res2[8];
+    u_char filter[8];
+    u_char mode[8];
+    u_char pos[8];
+    u_char res[8];
+    u_char res2[8];
 
     switch (a->stateLevel0) {
     case 0:

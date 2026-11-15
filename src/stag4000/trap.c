@@ -17,8 +17,8 @@
 #include "stag4000/dungfile.h"
 #include "stag4000/trap.h"
 
-s16 Stg40_TrapPartSlots[] = { 0x0D, 0x0E, 0x0B, 0x0C, 0x08, 0x0A, 0x09, 0x11, 0x12, 0x05, 0x06, 0x0F };
-u8 Stg40_TrapDisarmRanks[][6] = {
+short Stg40_TrapPartSlots[] = { 0x0D, 0x0E, 0x0B, 0x0C, 0x08, 0x0A, 0x09, 0x11, 0x12, 0x05, 0x06, 0x0F };
+u_char Stg40_TrapDisarmRanks[][6] = {
     { 4, 4, 4, 4, 4, 4 },
     { 0, 1, 2, 3, 4, 4 },
     { 0, 0, 1, 2, 3, 4 },
@@ -26,22 +26,22 @@ u8 Stg40_TrapDisarmRanks[][6] = {
     { 0, 0, 0, 0, 1, 2 },
     { 0, 0, 0, 0, 0, 1 },
 };
-s32 Stg40_TrapDisarmChance[] = { 100, 80, 50, 25, 0 };
-u8 Stg40_TrapEffectTable[] = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
-u8 Stg40_RandomPartSlots[] = { 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18 };
+int Stg40_TrapDisarmChance[] = { 100, 80, 50, 25, 0 };
+u_char Stg40_TrapEffectTable[] = { 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 };
+u_char Stg40_RandomPartSlots[] = { 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18 };
 
-s32 Stg40_GetTrapDisarmRank(s32 i) {
-    s32 r = Stg40_GetPartLevel(7);
+int Stg40_GetTrapDisarmRank(int i) {
+    int r = Stg40_GetPartLevel(7);
     r = r < 0 ? 0 : r;
     return Stg40_TrapDisarmRanks[r][i];
 }
 
-s32 Stg40_RollTrapDisarm(s32 i) {
+int Stg40_RollTrapDisarm(int i) {
     return Stg40_RandPercent() < Stg40_TrapDisarmChance[i];
 }
 
-s32 Stg40_RollTrapEffect(void) {
-    s32 r = Stg40_TrapEffectTable[Stg40_RandPercent() / 4];
+int Stg40_RollTrapEffect(void) {
+    int r = Stg40_TrapEffectTable[Stg40_RandPercent() / 4];
 
     if (r >= 4 && r < 16) {
         if (Stg40_GetBeetlePart(Stg40_TrapPartSlots[r - 4]) <= 0) {
@@ -51,18 +51,18 @@ s32 Stg40_RollTrapEffect(void) {
     return r;
 }
 
-void Stg40_ShowTrapEffectMsg(s32 a0, s32 a1) {
-    s32 base = 0x1FD0011;
+void Stg40_ShowTrapEffectMsg(int a0, int a1) {
+    int base = 0x1FD0011;
 
     if (a0 == 0) {
         base = 0x1FD0047;
     }
     switch (a1) {
     case 0:
-        Stg40_MsgWinOpen(1, base, (s32)Save_GameStatePtr->beetleName, (s32)Stg40_NumToDigits(0, Stg40_RootState->damage));
+        Stg40_MsgWinOpen(1, base, (int)Save_GameStatePtr->beetleName, (int)Stg40_NumToDigits(0, Stg40_RootState->damage));
         break;
     case 1:
-        Stg40_MsgWinOpen(1, base + 1, (s32)Stg40_NumToDigits(0, Stg40_RootState->damage), 0);
+        Stg40_MsgWinOpen(1, base + 1, (int)Stg40_NumToDigits(0, Stg40_RootState->damage), 0);
         break;
     case 2:
     case 3:
@@ -73,16 +73,16 @@ void Stg40_ShowTrapEffectMsg(s32 a0, s32 a1) {
         break;
     default:
         {
-            s32 k = Stg40_TrapPartSlots[a1 - 4];
+            int k = Stg40_TrapPartSlots[a1 - 4];
             Stg40_MsgWinOpen(1, base + 4, Item_GetNameText(Save_GameStatePtr->slotItems[k]), 0);
         }
         break;
     }
 }
 
-void Stg40_ApplyTrapEffect(s32 a0, s32 a1) {
-    s32 i;
-    s32 k;
+void Stg40_ApplyTrapEffect(int a0, int a1) {
+    int i;
+    int k;
     DigiRosterEntry *r;
     DungState *g;
 
@@ -96,7 +96,7 @@ void Stg40_ApplyTrapEffect(s32 a0, s32 a1) {
         Stg40_ListPartyDigi(3);
         for (i = 0; i < Stg40_RootState->partyCount; i++) {
             r = &Save_GameStatePtr->elems[Stg40_RootState->partyIdx[i]];
-            r->hp = ((s16)r->hp - Stg40_RootState->damage > 0) ? (u16)r->hp - (u16)Stg40_RootState->damage : 1;
+            r->hp = ((short)r->hp - Stg40_RootState->damage > 0) ? (u_short)r->hp - (u_short)Stg40_RootState->damage : 1;
         }
         break;
     case 2:
@@ -119,8 +119,8 @@ void Stg40_ApplyTrapEffect(s32 a0, s32 a1) {
     }
 }
 
-s32 Stg40_GetPartState(void) {
-    s32 r = Stg40_GetBeetlePart();
+int Stg40_GetPartState(void) {
+    int r = Stg40_GetBeetlePart();
 
     if (r > 0) {
         r = 1;
@@ -128,11 +128,11 @@ s32 Stg40_GetPartState(void) {
     return r;
 }
 
-s32 Stg40_PickRandomPart(void) {
-    u8 buf[16];
-    s32 n = 0;
-    s32 r = -1;
-    u32 i;
+int Stg40_PickRandomPart(void) {
+    u_char buf[16];
+    int n = 0;
+    int r = -1;
+    u_int i;
 
     for (i = 0; i < 12; i++) {
         if (Beetle_GetPart(Stg40_RandomPartSlots[i]) > 0) {

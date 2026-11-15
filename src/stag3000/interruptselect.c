@@ -4,7 +4,7 @@
 #include "stag3000/interruptselect.h"
 
 
-s32 Stg30_InterruptCursorMasks[] = { 2, 4, 8, 0x10, 0x20, 0x40 };
+int Stg30_InterruptCursorMasks[] = { 2, 4, 8, 0x10, 0x20, 0x40 };
 TaskDesc Stg30_InterruptSelectDesc = {
     0, Stg30_InterruptSelectTask, Task_DefaultDestroy, Stg30_InterruptSelectDraw, 0x14, 0,
 };
@@ -190,7 +190,7 @@ void Stg30_InterruptSelectDraw(Actor *a0) {
     GfxPart *p;
     GfxPart *q;
     GfxPart *r;
-    s32 k;
+    int k;
 
     if (a0->stateLevel0 == 1 && a0->stateLevel1 == 0) {
         p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x8));
@@ -204,10 +204,10 @@ void Stg30_InterruptSelectDraw(Actor *a0) {
                     q->visible = 0;
                     break;
                 case 4:
-                    q->visible = ((u32)Sys_State.frameCount >> 1) & 1;
+                    q->visible = ((u_int)Sys_State.frameCount >> 1) & 1;
                     break;
                 case 8:
-                    q->visible = (((u32)Sys_State.frameCount >> 1) ^ 1) & 1;
+                    q->visible = (((u_int)Sys_State.frameCount >> 1) ^ 1) & 1;
                     break;
                 default:
                     q->visible = 1;
@@ -219,10 +219,10 @@ void Stg30_InterruptSelectDraw(Actor *a0) {
                     q->visible = 0;
                     break;
                 case 0x10:
-                    q->visible = ((u32)Sys_State.frameCount >> 1) & 1;
+                    q->visible = ((u_int)Sys_State.frameCount >> 1) & 1;
                     break;
                 case 0x20:
-                    q->visible = (((u32)Sys_State.frameCount >> 1) ^ 1) & 1;
+                    q->visible = (((u_int)Sys_State.frameCount >> 1) ^ 1) & 1;
                     break;
                 default:
                     q->visible = 1;

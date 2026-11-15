@@ -16,18 +16,18 @@
 
 void Gpu_ClearScreens(void) {
     RECT r;
-    s32 i;
+    int i;
 
     for (i = 0; i < 2; i++) {
         r = Sys_State.disp[i].disp;
         ResetGraph(1);
-        ClearImage2((s32)&r, 0, 0, 0);
+        ClearImage2((int)&r, 0, 0, 0);
         DrawSync(0);
     }
 }
 
-void Gpu_SetBgClearColor(s32 a0, s32 a1, s32 a2) {
-    s32 i;
+void Gpu_SetBgClearColor(int a0, int a1, int a2) {
+    int i;
     for (i = 0; i < 2; i++) {
         Sys_State.draw[i].isbg = 1;
         Sys_State.draw[i].r0 = a0;
@@ -41,11 +41,11 @@ void Gpu_DisableBgClear(void) {
     Sys_State.draw[1].isbg = 0;
 }
 
-void Gpu_InitDoubleBuffer(s32 w, s32 h, s32 mode, s32 inter) {
+void Gpu_InitDoubleBuffer(int w, int h, int mode, int inter) {
     SysState *g = &Sys_State;
-    s32 n = 0;
-    s32 hw = w / 2;
-    s32 hh = h / 2;
+    int n = 0;
+    int hw = w / 2;
+    int hh = h / 2;
 
     g->centerX.s = hw;
     g->centerY.s = hh;

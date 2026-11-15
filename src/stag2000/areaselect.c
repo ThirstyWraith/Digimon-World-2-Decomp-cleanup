@@ -30,15 +30,15 @@ Stg20StartBlock Stg20_StartPreset1 = { {
     0, 0, 0x2300, 0x2738, 0x32, 0xFF01, 0, 0, 0, 0, 0,
 } };
 /* "AKAGI", "NAOMI", "DINOGON" in the game's glyph codes (0x0A 'A', 0xFF end). */
-u8 Stg20_PresetDigiNames[3][8] = {
+u_char Stg20_PresetDigiNames[3][8] = {
     { 0x0A, 0x14, 0x0A, 0x10, 0x12, 0xFF },
     { 0x17, 0x0A, 0x18, 0x16, 0x12, 0xFF },
     { 0x0D, 0x12, 0x17, 0x18, 0x10, 0x18, 0x17, 0xFF },
 };
 Stg20Vec3 Stg20_MoveParams[] = { { 0, 0x7AE, 0x2666 }, { 0, 0x170A, 0x828F } };
 Stg20Cell Stg20_DirCellDelta[4] = { { 0, 1 }, { -1, 0 }, { 0, -1 }, { 1, 0 } };
-s32 Stg20_AreaIconHideMasks[] = { 0x1E0, 0x1D0, 0x1B0, 0x170, 0xF0 };
-s32 Stg20_AreaScreenPartsIds[] = { 0x03D80002, 0x0DF50002, 0x0DF70002, 0x0CD90003, 0x05140003 };
+int Stg20_AreaIconHideMasks[] = { 0x1E0, 0x1D0, 0x1B0, 0x170, 0xF0 };
+int Stg20_AreaScreenPartsIds[] = { 0x03D80002, 0x0DF50002, 0x0DF70002, 0x0CD90003, 0x05140003 };
 TaskDesc Stg20_AreaSelectDesc = { 0, Stg20_AreaSelectUpdate, Task_DefaultDestroy, Stg20_AreaSelectDraw, 0x2DC, 0 };
 
 /* Copy only the retail preset span; the rest of the save stays intact. */
@@ -46,9 +46,9 @@ static inline void Stg20_CopyStartPreset(GameState *save, const Stg20StartBlock 
     memcpy(&save->hp, preset, sizeof(*preset));
 }
 
-void Stg20_ApplyStartPreset(s32 arg0) {
-    s32 i;
-    s32 j;
+void Stg20_ApplyStartPreset(int arg0) {
+    int i;
+    int j;
 
     if (arg0 == 0) {
         Stg20_CopyStartPreset(&Save_GameState, &Stg20_StartPreset0);
@@ -72,8 +72,8 @@ void Stg20_ApplyStartPreset(s32 arg0) {
     }
 }
 
-s32 Stg20_OwnsDigi(s32 id) {
-    s32 i;
+int Stg20_OwnsDigi(int id) {
+    int i;
 
     for (i = 0; i < 0x24; i++) {
         if (Save_GameState.elems[i].state >= 2 && Save_GameState.elems[i].digiId == id) {
@@ -83,7 +83,7 @@ s32 Stg20_OwnsDigi(s32 id) {
     return 0;
 }
 
-void Stg20_AddBits(s32 d) {
+void Stg20_AddBits(int d) {
     GameState *g = &Save_GameState;
 
     g->bits += d;
@@ -95,8 +95,8 @@ void Stg20_AddBits(s32 d) {
     }
 }
 
-void Stg20_RemoveOwnedDigi(s32 id) {
-    s32 i;
+void Stg20_RemoveOwnedDigi(int id) {
+    int i;
 
     for (i = 0; i < 0x24; i++) {
         if (Save_GameState.elems[i].state >= 2 && Save_GameState.elems[i].digiId == id) {
@@ -107,11 +107,11 @@ void Stg20_RemoveOwnedDigi(s32 id) {
     Digi_SortRoster();
 }
 
-s32 Stg20_TestSpecialFlag(s32 id) {
-    s32 i;
-    s32 n;
-    s32 free;
-    s32 j;
+int Stg20_TestSpecialFlag(int id) {
+    int i;
+    int n;
+    int free;
+    int j;
 
     switch (id) {
     case 9000:
@@ -223,9 +223,9 @@ s32 Stg20_TestSpecialFlag(s32 id) {
     return 0;
 }
 
-void Stg20_SetSpecialFlag(s32 id, s32 on) {
-    s32 i;
-    s32 j;
+void Stg20_SetSpecialFlag(int id, int on) {
+    int i;
+    int j;
 
     if (on == 0) {
         return;
@@ -421,13 +421,13 @@ void Stg20_SetSpecialFlag(s32 id, s32 on) {
     }
 }
 
-void Stg20_OpenText(void *t, s32 text, s32 id, Stg20Cell *pos, s32 color) {
+void Stg20_OpenText(void *t, int text, int id, Stg20Cell *pos, int color) {
     TextOpenArgs args;
 
     if (id == 0) {
         args.text = text;
     } else {
-        args.text = (s32)Cd_GetFileEntry(id + 0x1FD0000);
+        args.text = (int)Cd_GetFileEntry(id + 0x1FD0000);
     }
     args.bigFont = 0;
     args.color = color;
@@ -446,11 +446,11 @@ Stg20Cell *Stg20_GetActorCell(Actor *a) {
     return &Stg20_CellTmp;
 }
 
-s32 Stg20_IsOnCellCenter(Actor *a) {
+int Stg20_IsOnCellCenter(Actor *a) {
     ActorTransform *t = a->transform;
-    s32 m = 0xE6;
-    s32 r;
-    s32 v;
+    int m = 0xE6;
+    int r;
+    int v;
 
     do {
         v = (t->pos.x + 0x12C73) % 0x600;
@@ -467,7 +467,7 @@ s32 Stg20_IsOnCellCenter(Actor *a) {
     return 0;
 }
 
-void Stg20_SnapToCell(Actor *a, s32 doX, s32 doZ) {
+void Stg20_SnapToCell(Actor *a, int doX, int doZ) {
     ActorTransform *t = a->transform;
 
     if (doX) {
@@ -478,7 +478,7 @@ void Stg20_SnapToCell(Actor *a, s32 doX, s32 doZ) {
     }
 }
 
-void Stg20_SetMoveParams(Actor *a, s32 i) {
+void Stg20_SetMoveParams(Actor *a, int i) {
     AxisMotion *v = &a->transform->axisMotion[2];
 
     if (v->speed == 0) {
@@ -488,7 +488,7 @@ void Stg20_SetMoveParams(Actor *a, s32 i) {
     v->maxSpeed = Stg20_MoveParams[i].field_8;
 }
 
-Stg20Cell *Stg20_GetCellInDir(Actor *a, s32 dir) {
+Stg20Cell *Stg20_GetCellInDir(Actor *a, int dir) {
     Stg20Cell *c = Stg20_GetActorCell(a);
 
     c->x += Stg20_DirCellDelta[dir].x;
@@ -496,8 +496,8 @@ Stg20Cell *Stg20_GetCellInDir(Actor *a, s32 dir) {
     return c;
 }
 
-s32 Stg20_IsCellBlocked(Actor *a, s32 dir) {
-    s32 mask;
+int Stg20_IsCellBlocked(Actor *a, int dir) {
+    int mask;
 
     if (Stg20_MenuState.talkActive != 0) {
         return 0;
@@ -509,9 +509,9 @@ s32 Stg20_IsCellBlocked(Actor *a, s32 dir) {
     return Stg20_GetGridCell(Stg20_GetCellInDir(a, dir)) & mask;
 }
 
-void Stg20_AddOccupantMark(Actor *a, Stg20Marks *m, s32 dir, s32 timer) {
+void Stg20_AddOccupantMark(Actor *a, Stg20Marks *m, int dir, int timer) {
     Stg20Cell *c;
-    s32 i;
+    int i;
 
     if (dir == -1) {
         c = Stg20_GetActorCell(a);
@@ -535,8 +535,8 @@ found:
 }
 
 void Stg20_TickOccupantMarks(Actor *a, Stg20Marks *m) {
-    s32 i;
-    s32 flag = a->kind == 0;
+    int i;
+    int flag = a->kind == 0;
 
     for (i = 0; i < 5; i++) {
         if (m->timer[i] != 0) {
@@ -549,9 +549,9 @@ void Stg20_TickOccupantMarks(Actor *a, Stg20Marks *m) {
     }
 }
 
-s32 Stg20_CellDistWeighted(Stg20Cell *c, s32 x, s32 y, s32 flag) {
-    s32 dx = c->x - x;
-    s32 dy;
+int Stg20_CellDistWeighted(Stg20Cell *c, int x, int y, int flag) {
+    int dx = c->x - x;
+    int dy;
 
     if (dx < 0) {
         dx = -dx;
@@ -568,13 +568,13 @@ s32 Stg20_CellDistWeighted(Stg20Cell *c, s32 x, s32 y, s32 flag) {
     return dx + dy;
 }
 
-s32 Stg20_AreaSelectFindDir(Actor *a, s32 dir) {
+int Stg20_AreaSelectFindDir(Actor *a, int dir) {
     Stg20NavWork *w = (Stg20NavWork *)a->work;
     Stg20Cell c;
-    s32 best;
-    s32 found;
-    s32 i;
-    s32 d;
+    int best;
+    int found;
+    int i;
+    int d;
     Stg20PickRec *r;
 
     c.x = w->recs[w->index].cell.x;
@@ -631,9 +631,9 @@ const Halves Stg20_AreaNamePos = { 0xC6, 0x12 };
 void Stg20_AreaSelectUpdate(Actor *a) {
     Stg20NavWork *w = (Stg20NavWork *)a->work;
     Stg20PickRec *r;
-    s32 i;
-    s32 n;
-    s32 k;
+    int i;
+    int n;
+    int k;
 
     switch (a->stateLevel0) {
     case 0:
@@ -684,7 +684,7 @@ void Stg20_AreaSelectUpdate(Actor *a) {
 
 void Stg20_AreaSelectDraw(Actor *a) {
     Stg20NavWork *w = (Stg20NavWork *)a->work;
-    s32 i;
+    int i;
     GfxPart *p;
     GfxPart *q;
 
@@ -731,7 +731,7 @@ void Stg20_AreaSelectDraw(Actor *a) {
     Gfx_DrawParts(p);
 }
 
-void Stg20_AreaSelectShowName(Actor *a, s32 open) {
+void Stg20_AreaSelectShowName(Actor *a, int open) {
     Stg20PickWork *w = (Stg20PickWork *)a->work;
 
     if (open == 0) {

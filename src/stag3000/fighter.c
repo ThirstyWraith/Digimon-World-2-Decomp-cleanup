@@ -10,7 +10,7 @@ TaskDesc Stg30_FighterDesc = {
     Stg30_FighterInit, Stg30_FighterTask, Stg30_FighterDestroy, Stg30_FighterDraw, 0x3C, 0x14,
 };
 
-void Stg30_FighterSetAnim(Actor *a0, s32 anim) {
+void Stg30_FighterSetAnim(Actor *a0, int anim) {
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
 
     if (w->anim != anim) {
@@ -19,11 +19,11 @@ void Stg30_FighterSetAnim(Actor *a0, s32 anim) {
     }
 }
 
-void Stg30_FighterInit(Actor *a0, s32 argument) {
-    s32 *args = (s32 *)argument;
+void Stg30_FighterInit(Actor *a0, int argument) {
+    int *args = (int *)argument;
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
-    s32 idx = args[1];
-    s32 n;
+    int idx = args[1];
+    int n;
 
     a0->param = idx;
     a0->digiId = Stg30_Battle.digis[idx].digiId;
@@ -40,15 +40,15 @@ void Stg30_FighterInit(Actor *a0, s32 argument) {
     w->startDowned = args[2];
 }
 
-void Stg30_SpawnSkillCastFx(Actor *a0, s32 k) {
+void Stg30_SpawnSkillCastFx(Actor *a0, int k) {
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
     FxModelWork args;
     Actor **slots;
-    s16 a[4];
-    s16 b[4];
+    short a[4];
+    short b[4];
     Row6 rows[4];
     Row6 *r;
-    s32 i;
+    int i;
 
     slots = a0->children;
     Skill_GetFxSet(w->skillId, 0, a, b);
@@ -80,7 +80,7 @@ void Stg30_SpawnSkillCastFx(Actor *a0, s32 k) {
             case 2:
                 break;
             }
-            Task_Create(7, &slots[i + 1], (s32)&args);
+            Task_Create(7, &slots[i + 1], (int)&args);
         }
     }
 }
@@ -89,9 +89,9 @@ void Stg30_SpawnSkillHitFx(Actor *a0) {
     Stg30FighterWork *w = (Stg30FighterWork *)a0->work;
     FxModelWork args;
     Actor **slots;
-    s16 a[4];
-    s16 b[4];
-    s32 i;
+    short a[4];
+    short b[4];
+    int i;
 
     slots = a0->children;
     Skill_GetFxSet(w->skillId, 1, a, b);
@@ -114,7 +114,7 @@ void Stg30_SpawnSkillHitFx(Actor *a0) {
             case 2:
                 break;
             }
-            Task_Create(7, &slots[i + 1], (s32)&args);
+            Task_Create(7, &slots[i + 1], (int)&args);
         }
     }
 }
@@ -123,7 +123,7 @@ void Stg30_PlayHitReactSound(Actor *a0) {
     Snd_PlayById(func_8001E8D0(a0->digiId) == 0 ? 0x204 : 0x205, 0);
 }
 
-void Stg30_HitReactUpdate(Actor *arg0, s32 arg1) {
+void Stg30_HitReactUpdate(Actor *arg0, int arg1) {
     ActorTransform *t = arg0->transform;
 
     if (arg0->stateLevel3 == 0 && arg0->stateLevel4 == 0) {
@@ -230,23 +230,23 @@ void Stg30_HitReactUpdate(Actor *arg0, s32 arg1) {
 void Stg30_FighterTask(Actor *arg0) {
     Stg30FighterWork *w = (Stg30FighterWork *)arg0->work;
     ActorModel *m = arg0->model;
-    s32 shadowArgs[1];
-    s32 a2;
+    int shadowArgs[1];
+    int a2;
     ActorTransform *t;
     ActorModel *m0;
     Actor **ch;
-    s32 k;
+    int k;
 
     switch (arg0->stateLevel0) {
     case 0:
-        Actor_InitTransform(arg0, &w->homeX, (u16)w->facing);
+        Actor_InitTransform(arg0, &w->homeX, (u_short)w->facing);
         Gfx_AttachModel(arg0, w->modelFile)->otIndex = 3;
         w->anim = -1;
         Stg30_FighterSetAnim(arg0, 0);
-        shadowArgs[0] = (s32)arg0;
-        Task_Create(6, &((Actor **)arg0->children)[4], (s32)shadowArgs);
-        a2 = (s32)arg0;
-        Task_Create(0x501, arg0->children, (s32)&a2);
+        shadowArgs[0] = (int)arg0;
+        Task_Create(6, &((Actor **)arg0->children)[4], (int)shadowArgs);
+        a2 = (int)arg0;
+        Task_Create(0x501, arg0->children, (int)&a2);
         m0 = arg0->model;
         w->drawTex = 1;
         w->drawWire = 0;
@@ -495,7 +495,7 @@ void Stg30_FighterDraw(Actor *a0) {
     }
 }
 
-void Stg30_FighterSetVisible(Actor *a0, s32 a1) {
+void Stg30_FighterSetVisible(Actor *a0, int a1) {
     ((Stg30FighterWork *)a0->work)->visible = a1;
     if (a1 != 0) {
         a0->childCount = 5;

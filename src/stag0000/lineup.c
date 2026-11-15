@@ -15,7 +15,7 @@ Stg00Pos Stg00_LineupLayouts[][9] = {
     { { -1280, -5120 }, { -1280, -2560 }, { -1280, 0 }, { -1280, 2560 }, { 1280, -5120 }, { 1280, -2560 }, { 1280, 0 }, { 1280, 2560 }, { 1280, 5120 } },
     { { -3840, -3840 }, { -3840, 0 }, { -3840, 3840 }, { 0, -3840 }, { 0, 0 }, { 0, 3840 }, { 3840, -3840 }, { 3840, 0 }, { 3840, 3840 } },
 };
-s32 Stg00_LineupWinMasks[] = { 6, 2, 4, 0 };
+int Stg00_LineupWinMasks[] = { 6, 2, 4, 0 };
 TaskDesc Stg00_LineupDesc = { 0, Stg00_LineupTask, Task_DefaultDestroy, Stg00_LineupDraw, 0x65C, 0x24 };
 
 void Stg00_LineupSetVideoMode(Actor *arg0) {
@@ -42,7 +42,7 @@ void Stg00_LineupSpawnModels(Actor *arg0) {
     Stg00ListWork *w = (Stg00ListWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg00TaskArgs5 args;
-    s32 i;
+    int i;
 
     for (i = 0; i < 9; i++) {
         Task_Destroy(slot);
@@ -51,18 +51,18 @@ void Stg00_LineupSpawnModels(Actor *arg0) {
         args.posX = Stg00_LineupLayouts[w->layout][i].posX;
         args.posY = 0;
         args.posZ = Stg00_LineupLayouts[w->layout][i].posZ;
-        Task_Create(0x105, slot, (s32)&args);
+        Task_Create(0x105, slot, (int)&args);
         slot++;
     }
 }
 
 void Stg00_LineupBuildList(Actor *arg0) {
     Stg00ListWork *w = (Stg00ListWork *)arg0->work;
-    s32 i;
-    s32 id;
-    s32 v;
-    s32 j;
-    s32 k;
+    int i;
+    int id;
+    int v;
+    int j;
+    int k;
 
     for (i = 0; (id = Digi_GetModelListId(i)) < 0x12D; i++) {
         v = func_8001E79C(id);
@@ -88,8 +88,8 @@ void Stg00_LineupBuildList(Actor *arg0) {
 void Stg00_LineupTask(Actor *arg0) {
     Stg00ListWork *w;
     Actor *cam;
-    s32 i;
-    s32 redraw;
+    int i;
+    int redraw;
 
     switch (arg0->stateLevel0) {
     case 0:

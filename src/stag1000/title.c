@@ -7,12 +7,12 @@
 void Stg10_TitleUpdate(Actor *a0);
 void Stg10_TitleDraw(Actor *a0);
 
-s32 Stg10_AttractCount = 0;
+int Stg10_AttractCount = 0;
 TaskDesc Stg10_TitleDesc = { 0, Stg10_TitleUpdate, Task_DefaultDestroy, Stg10_TitleDraw, 0x14, 0 };
 
 void Stg10_TitleUpdate(Actor *a0) {
     Stg10TitleWork *w = (Stg10TitleWork *)a0->work;
-    s32 v;
+    int v;
 
     switch (a0->stateLevel0) {
     case 0:

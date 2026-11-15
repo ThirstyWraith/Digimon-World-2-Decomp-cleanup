@@ -2,7 +2,7 @@
 #define STAG1100_MODEMENU_H
 
 /* Functions src/stag1100/modemenu.c defines. */
-void Stg11_ModeMenuInit(Actor *arg0, s32 argument);
+void Stg11_ModeMenuInit(Actor *arg0, int argument);
 void Stg11_ModeMenuUpdate(Actor *arg0);
 void Stg11_ModeMenuDraw(Actor *arg0);
 

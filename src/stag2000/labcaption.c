@@ -13,7 +13,7 @@ TaskDesc Stg20_LabCaptionDesc = {
 };
 
 void Stg20_LabCaptionUpdate(Actor *a) {
-    s32 *w = (s32 *)a->work;
+    int *w = (int *)a->work;
 
     switch (a->stateLevel0) {
     case 0:
@@ -47,10 +47,10 @@ void Stg20_LabCaptionDraw(Actor *task) {
                 q->visible = 0;
                 break;
             case 1:
-                q->visible = ((u32)q->groupMask >> 1) & 1;
+                q->visible = ((u_int)q->groupMask >> 1) & 1;
                 break;
             case 2:
-                q->visible = ((u32)q->groupMask >> 2) & 1;
+                q->visible = ((u_int)q->groupMask >> 2) & 1;
                 break;
             }
         }

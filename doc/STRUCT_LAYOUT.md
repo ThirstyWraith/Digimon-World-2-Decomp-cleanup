@@ -350,7 +350,7 @@ Extracted `MODELDAT.BIN` (file ID 0x1F8) contains the same 202 initial records a
 accessed fields. The raw comparison is in ignored
 `.cache/pointer-contract-model-tables.json`.
 
-`CdCacheEntry.data` is `void *`; `CdReadState.dest` is an advancing `u8 *`, and
+`CdCacheEntry.data` is `void *`; `CdReadState.dest` is an advancing `u_char *`, and
 `CdReadState.buf` is the original `void *` used for retries. Their respective
 0x10/0x20 sizes and field offsets remain unchanged on MIPS32. Scratch GCC 16.2
 layout assertions and the retail image comparisons verify those layouts.
@@ -373,7 +373,7 @@ Callers now pass those arrays to text helpers; no pointer to the enclosing
 struct is walked as an array. Individual handle roles are documented at the
 array declaration. Allocation sizes and offsets are unchanged.
 
-`Menu_SetPartsGridPos` takes `const s16 *` cursor coordinates and a
+`Menu_SetPartsGridPos` takes `const short *` cursor coordinates and a
 `const MenuGridLayout *`. It reads named origin/spacing fields instead of
 indexing beyond `gridSize[2]`. Item-use and STAG1100 menus now embed the same
 layout type directly, removing three layout unions and a cast over padding.
@@ -414,10 +414,10 @@ No storage aliases, packing attributes or binary layout changes were introduced.
 callers now store `const void *` arrays. Digimon status uses seven entries:
 species/type/rank/specialty, up to two parents, then NULL. This replaces four
 separate pointer fields followed by a parent array, previously traversed through
-an `s32 *` cast. The status menu's eleven-word text list is also pointer-typed.
+an `int *` cast. The status menu's eleven-word text list is also pointer-typed.
 The helper converts at the remaining integer-address `Text_OpenPacked` boundary.
 
-Sound banks remain their actual variable-length `u32` arrays: VB at index 0,
+Sound banks remain their actual variable-length `u_int` arrays: VB at index 0,
 VH at index 1, then zero-terminated sequence entries. Removed `SndBankDesc`,
 whose one-element sequence tail did not describe these arrays, and all casts of
 bank arrays to it. All 25 banks terminate correctly, reference existing VB/VH
@@ -448,7 +448,7 @@ redundant STAG1100 declaration are removed.
 `Actor.children` at +0x34 is one generic allocation pointer. `Task_Create` and
 `Task_Destroy` operate on `Actor **`; `Task_Run` and `Task_TryRun` return
 `Actor *`. No slot is written through an integer pointer. Initialization arguments
-still carry the original scalar-or-address `s32` value.
+still carry the original scalar-or-address `int` value.
 
 Named battle/script/dungeon child fields and generic child arrays use Actor
 pointers. Gaps in those slot layouts are reserved pointer slots. TextBoxKids's
@@ -505,7 +505,7 @@ panel is initialized to zero and its navigation switches it only between zero
 and one. Indexed operations therefore address these two cursors, not the panel
 and page fields that follow them. Removed `Work65E24Slots`, the overlapping
 four-word/byte view of the struct. The low-byte command argument is an explicit
-`u8` conversion of the selected cursor. Size remains 0x68.
+`u_char` conversion of the selected cursor. Size remains 0x68.
 
 The debug font's textured quad now uses `GfxPartOTag` directly; its separate
 tag-word/byte union, duplicate ordering tag and unused sprite-tag type are gone.
@@ -513,7 +513,7 @@ MIPS layout assertions cover these changes in `.cache/text-position-layout/`.
 
 ## Direction deltas and packed shop positions
 
-Dungeon direction offsets are now a flat `s16[20]` table. Every consumer already
+Dungeon direction offsets are now a flat `short[20]` table. Every consumer already
 uses interleaved halfword indexing, including neighbors and the two wraparound
 pairs. This represents those accesses directly and removes the repeated casts
 from a struct array; the table is still exactly 40 bytes. Unlike the previously

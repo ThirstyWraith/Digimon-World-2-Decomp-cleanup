@@ -14,13 +14,13 @@
 #include "stag0000/digimodel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg00_PopupInit(Actor *arg0, s32 argument);
+void Stg00_PopupInit(Actor *arg0, int argument);
 void Stg00_PopupTask(Actor *arg0);
 void Stg00_PopupDraw(Actor *arg0);
 
-s32 Stg00_PopupItemMasks[] = { 0xB, 0xD, 0xE, 0x7 };
-s32 Stg00_PopupNumMasks[] = { 0x16, 0xD, 0xB };
-s32 Stg00_PopupNumParts[] = { 8, 0x10, 0x10 };
+int Stg00_PopupItemMasks[] = { 0xB, 0xD, 0xE, 0x7 };
+int Stg00_PopupNumMasks[] = { 0x16, 0xD, 0xB };
+int Stg00_PopupNumParts[] = { 8, 0x10, 0x10 };
 TaskDesc Stg00_PopupDesc = {
     Stg00_PopupInit, Stg00_PopupTask, Task_DefaultDestroy, Stg00_PopupDraw, 0x14, 0,
 };
@@ -32,14 +32,14 @@ TaskDesc *Stg00_TaskDescs[] = {
     &Stg00_XaPlayDesc, &Stg00_ScrollViewDesc.task,
 };
 
-void Stg00_PopupInit(Actor *arg0, s32 argument) {
+void Stg00_PopupInit(Actor *arg0, int argument) {
     Stg00Vec3 * arg1 = (Stg00Vec3 *)argument;
     *(Stg00Vec3 *)arg0->work = *arg1;
 }
 
 void Stg00_PopupTask(Actor *arg0) {
     Stg00FadeWork *w = (Stg00FadeWork *)arg0->work;
-    s32 v;
+    int v;
 
     switch (arg0->stateLevel0) {
     case 0:
@@ -86,9 +86,9 @@ void Stg00_PopupTask(Actor *arg0) {
 void Stg00_PopupDraw(Actor *arg0) {
     Stg00PanelWork *w = (Stg00PanelWork *)arg0->work;
     GfxPart *e = NULL;
-    s32 draw = 1;
+    int draw = 1;
     GfxPart *p;
-    s32 id;
+    int id;
 
     switch (w->kind) {
     case 0:
@@ -139,7 +139,7 @@ void Stg00_PopupDraw(Actor *arg0) {
             break;
         }
         e = Cd_GetFileEntry(id);
-        Gfx_HidePartsByMask(e, ~(1 << ((u8)w->subPart - 1)));
+        Gfx_HidePartsByMask(e, ~(1 << ((u_char)w->subPart - 1)));
         for (p = e; p->fileId != 0; p++) {
             if (w->scale != 0x1000) {
                 p->unscaled = 0;

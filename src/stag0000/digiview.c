@@ -11,7 +11,7 @@ void Stg00_DigiViewTask(Actor *arg0);
 void Stg00_DigiViewDraw(Actor *arg0);
 
 /* Skill ids in list order, 0-terminated. */
-u8 Stg00_DigiViewSkills[] = {
+u_char Stg00_DigiViewSkills[] = {
     0x66, 0xA6, 0x31, 0x5B, 0x2C, 0x48, 0x1B, 0x02, 0x06, 0xCA, 0xC8, 0xC9, 0xC7, 0x8A, 0xE3, 0xF7,
     0xC2, 0xD7, 0x0B, 0xA4, 0x0D, 0x40, 0x53, 0x03, 0xB4, 0x87, 0x3F, 0x3A, 0xE6, 0xC5, 0x38, 0x2B,
     0x44, 0xDC, 0xEB, 0xE5, 0x30, 0x72, 0xA3, 0xD0, 0x4E, 0x4A, 0x45, 0x70, 0xE4, 0xF0, 0xA5, 0xD1,
@@ -32,14 +32,14 @@ Stg00DigiViewPage Stg00_DigiViewPages[] = {
     { 0x010B0003, 6 },
     { 0x010B0004, 2 },
 };
-u8 Stg00_DigiViewPage2Anims[][4] = { { 0x28 }, { 0x29 }, { 0x2A }, { 0x2B }, { 0x2C }, { 0x2D }, { 0x2E } };
-u8 Stg00_DigiViewPage3Anims[][4] = { { 0x1E }, { 0x1F }, { 0x20 } };
+u_char Stg00_DigiViewPage2Anims[][4] = { { 0x28 }, { 0x29 }, { 0x2A }, { 0x2B }, { 0x2C }, { 0x2D }, { 0x2E } };
+u_char Stg00_DigiViewPage3Anims[][4] = { { 0x1E }, { 0x1F }, { 0x20 } };
 TaskDesc Stg00_DigiViewDesc = { 0, Stg00_DigiViewTask, Task_DefaultDestroy, Stg00_DigiViewDraw, 0x68, 0x18 };
 
 void Stg00_DigiViewSpawnModel(Actor *arg0) {
     Stg00NameWork *w = (Stg00NameWork *)arg0->work;
     Actor **slot = arg0->children;
-    s32 id;
+    int id;
     Stg00TaskArgs5 args;
     TextOpenArgs t;
 
@@ -52,10 +52,10 @@ void Stg00_DigiViewSpawnModel(Actor *arg0) {
     args.posX = 0;
     args.posY = 0;
     args.posZ = 0;
-    Task_Create(0x105, slot, (s32)&args);
+    Task_Create(0x105, slot, (int)&args);
     Text_Close(&w->nameText);
     Text_Close(&w->nameTextSmall);
-    t.text = (s32)Digi_GetDefaultName(Digi_GetModelListId(w->modelListIdx));
+    t.text = (int)Digi_GetDefaultName(Digi_GetModelListId(w->modelListIdx));
     t.bigFont = 1;
     t.color = 0;
     t.pos.x = 0x10;
@@ -76,12 +76,12 @@ void Stg00_DigiViewTask(Actor *arg0)
   Stg00DigiViewWork *work;
   Actor *cam;
   Actor *s1;
-  s32 i;
-  s32 j;
-  s32 k;
-  s32 count;
-  s32 v0;
-  s32 v1;
+  int i;
+  int j;
+  int k;
+  int count;
+  int v0;
+  int v1;
   work = (Stg00DigiViewWork *) arg0->work;
   if (arg0->stateLevel0 == 1)
   {
@@ -356,7 +356,7 @@ void Stg00_DigiViewTask(Actor *arg0)
           switch (work->page)
           {
             case 0:
-              Task_SetState01(s1, 2, (u8)work->cursors[work->panel]);
+              Task_SetState01(s1, 2, (u_char)work->cursors[work->panel]);
               break;
 
             case 1:
@@ -405,19 +405,19 @@ void Stg00_DigiViewTask(Actor *arg0)
 }
 
 void Stg00_DigiViewDraw(Actor *arg0) {
-    s32 period;
+    int period;
     Stg00DigiViewWork *w = (Stg00DigiViewWork *)arg0->work;
     GfxPart *parts;
     TextOpenArgs args;
-    s32 fp = 0;
-    s32 e;
-    s32 mask;
-    s32 i;
-    s32 s5;
-    s32 s6;
-    s32 s7;
+    int fp = 0;
+    int e;
+    int mask;
+    int i;
+    int s5;
+    int s6;
+    int s7;
     GfxPart *parts2;
-    s32 col;
+    int col;
 
     if (arg0->stateLevel0 == 1 && arg0->stateLevel1 == 0) {
         return;
@@ -457,7 +457,7 @@ void Stg00_DigiViewDraw(Actor *arg0) {
     s6 = w->skillScroll;
     i = 0;
     for (s5 = 0, s7 = 0x10; s5 <= 0; s5++, s7 += 0x6E) {
-        s32 y;
+        int y;
         for (col = 0, y = 0x3A; col < 0xE; col++, y += 9) {
             args.text = Skill_GetNameText(Stg00_DigiViewSkills[s6++]);
             args.bigFont = 0;

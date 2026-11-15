@@ -23,76 +23,76 @@ void Text_LoadFontsTask(Actor *a0);
 void Text_UpdateAllBoxes(Actor *a0);
 
 /* Text dictionary: words the text engine substitutes for codes 6.. (glyph codes, 0xFF ends). */
-u8 Text_Word_Digimon[] = { 0x0D, 0x2C, 0x2A, 0x2C, 0x30, 0x32, 0x31, 0xFF }; /* "Digimon" */
-u8 Text_Word_you[] = { 0x3C, 0x32, 0x38, 0xFF }; /* "you" */
-u8 Text_Word_the[] = { 0x37, 0x2B, 0x28, 0xFF }; /* "the" */
-u8 Text_Word_DigiBeetle[] = { 0x0D, 0x2C, 0x2A, 0x2C, 0x49, 0x0B, 0x28, 0x28, 0x37, 0x2F, 0x28, 0xFF }; /* "Digi-Beetle" */
-u8 Text_Word_Domain[] = { 0x0D, 0x32, 0x30, 0x24, 0x2C, 0x31, 0xFF }; /* "Domain" */
-u8 Text_Word_Guard[] = { 0x10, 0x38, 0x24, 0x35, 0x27, 0xFF }; /* "Guard" */
-u8 Text_Word_Tamer[] = { 0x1D, 0x24, 0x30, 0x28, 0x35, 0xFF }; /* "Tamer" */
-u8 Text_Word_here[] = { 0x2B, 0x28, 0x35, 0x28, 0xFF }; /* "here" */
-u8 Text_Word_have[] = { 0x2B, 0x24, 0x39, 0x28, 0xFF }; /* "have" */
-u8 Text_Word_Knights[] = { 0x14, 0x31, 0x2C, 0x2A, 0x2B, 0x37, 0x36, 0xFF }; /* "Knights" */
-u8 Text_Word_and[] = { 0x24, 0x31, 0x27, 0xFF }; /* "and" */
-u8 Text_Word_thing[] = { 0x37, 0x2B, 0x2C, 0x31, 0x2A, 0xFF }; /* "thing" */
-u8 Text_Word_Security[] = { 0x1C, 0x28, 0x26, 0x38, 0x35, 0x2C, 0x37, 0x3C, 0xFF }; /* "Security" */
-u8 Text_Word_that[] = { 0x37, 0x2B, 0x24, 0x37, 0xFF }; /* "that" */
-u8 Text_Word_Bertran[] = { 0x0B, 0x28, 0x35, 0x37, 0x35, 0x24, 0x31, 0xFF }; /* "Bertran" */
-u8 Text_Word_Tournament[] = { 0x1D, 0x32, 0x38, 0x35, 0x31, 0x24, 0x30, 0x28, 0x31, 0x37, 0xFF }; /* "Tournament" */
-u8 Text_Word_Crimson[] = { 0x0C, 0x35, 0x2C, 0x30, 0x36, 0x32, 0x31, 0xFF }; /* "Crimson" */
-u8 Text_Word_Vendor[] = { 0x1F, 0x28, 0x31, 0x27, 0x32, 0x35, 0xFF }; /* "Vendor" */
-u8 Text_Word_something[] = { 0x36, 0x32, 0x30, 0x28, 0x37, 0x2B, 0x2C, 0x31, 0x2A, 0xFF }; /* "something" */
-u8 Text_Word_Item[] = { 0x12, 0x37, 0x28, 0x30, 0xFF }; /* "Item" */
-u8 Text_Word_Falcon[] = { 0x0F, 0x24, 0x2F, 0x26, 0x32, 0x31, 0xFF }; /* "Falcon" */
-u8 Text_Word_for[] = { 0x29, 0x32, 0x35, 0xFF }; /* "for" */
-u8 Text_Word_Thats[] = { 0x1D, 0x2B, 0x24, 0x37, 0x56, 0x36, 0xFF }; /* "That's" */
-u8 Text_Word_Commander[] = { 0x0C, 0x32, 0x30, 0x30, 0x24, 0x31, 0x27, 0x28, 0x35, 0xFF }; /* "Commander" */
-u8 Text_Word_Blood[] = { 0x0B, 0x2F, 0x32, 0x32, 0x27, 0xFF }; /* "Blood" */
-u8 Text_Word_Leader[] = { 0x15, 0x28, 0x24, 0x27, 0x28, 0x35, 0xFF }; /* "Leader" */
-u8 Text_Word_Attendant[] = { 0x0A, 0x37, 0x37, 0x28, 0x31, 0x27, 0x24, 0x31, 0x37, 0xFF }; /* "Attendant" */
-u8 Text_Word_Cecilia[] = { 0x0C, 0x28, 0x26, 0x2C, 0x2F, 0x2C, 0x24, 0xFF }; /* "Cecilia" */
-u8 Text_Word_all[] = { 0x24, 0x2F, 0x2F, 0xFF }; /* "all" */
-u8 Text_Word_mission[] = { 0x30, 0x2C, 0x36, 0x36, 0x2C, 0x32, 0x31, 0xFF }; /* "mission" */
-u8 Text_Word_this[] = { 0x37, 0x2B, 0x2C, 0x36, 0xFF }; /* "this" */
-u8 Text_Word_MasterTyrannomon[] = { 0x16, 0x24, 0x36, 0x37, 0x28, 0x35, 0x1D, 0x3C, 0x35, 0x24, 0x31, 0x31, 0x32, 0x30, 0x32, 0x31, 0xFF }; /* "MasterTyrannomon" */
-u8 Text_Word_Archive[] = { 0x0A, 0x35, 0x26, 0x2B, 0x2C, 0x39, 0x28, 0xFF }; /* "Archive" */
-u8 Text_Word_Black[] = { 0x0B, 0x2F, 0x24, 0x26, 0x2E, 0xFF }; /* "Black" */
-u8 Text_Word_Ill[] = { 0x12, 0x56, 0x2F, 0x2F, 0xFF }; /* "I'll" */
-u8 Text_Word_are[] = { 0x24, 0x35, 0x28, 0xFF }; /* "are" */
-u8 Text_Word_Sword[] = { 0x1C, 0x3A, 0x32, 0x35, 0x27, 0xFF }; /* "Sword" */
-u8 Text_Word_right[] = { 0x35, 0x2C, 0x2A, 0x2B, 0x37, 0xFF }; /* "right" */
-u8 Text_Word_digivolve[] = { 0x27, 0x2C, 0x2A, 0x2C, 0x39, 0x32, 0x2F, 0x39, 0x28, 0xFF }; /* "digivolve" */
-u8 Text_Word_enter[] = { 0x28, 0x31, 0x37, 0x28, 0x35, 0xFF }; /* "enter" */
-u8 Text_Word_What[] = { 0x20, 0x2B, 0x24, 0x37, 0xFF }; /* "What" */
-u8 Text_Word_will[] = { 0x3A, 0x2C, 0x2F, 0x2F, 0xFF }; /* "will" */
-u8 Text_Word_come[] = { 0x26, 0x32, 0x30, 0x28, 0xFF }; /* "come" */
-u8 Text_Word_You[] = { 0x22, 0x32, 0x38, 0xFF }; /* "You" */
-u8 Text_Word_Coliseum[] = { 0x0C, 0x32, 0x2F, 0x2C, 0x36, 0x28, 0x38, 0x30, 0xFF }; /* "Coliseum" */
-u8 Text_Word_about[] = { 0x24, 0x25, 0x32, 0x38, 0x37, 0xFF }; /* "about" */
-u8 Text_Word_dont[] = { 0x27, 0x32, 0x31, 0x56, 0x37, 0xFF }; /* "don't" */
-u8 Text_Word_anything[] = { 0x24, 0x31, 0x3C, 0x37, 0x2B, 0x2C, 0x31, 0x2A, 0xFF }; /* "anything" */
-u8 Text_Word_Vandar[] = { 0x1F, 0x24, 0x31, 0x27, 0x24, 0x35, 0xFF }; /* "Vandar" */
-u8 Text_Word_Parts[] = { 0x19, 0x24, 0x35, 0x37, 0x36, 0xFF }; /* "Parts" */
-u8 Text_Word_where[] = { 0x3A, 0x2B, 0x28, 0x35, 0x28, 0xFF }; /* "where" */
-u8 Text_Word_The[] = { 0x1D, 0x2B, 0x28, 0xFF }; /* "The" */
-u8 Text_Word_know[] = { 0x2E, 0x31, 0x32, 0x3A, 0xFF }; /* "know" */
-u8 Text_Word_Leomon[] = { 0x15, 0x28, 0x32, 0x30, 0x32, 0x31, 0xFF }; /* "Leomon" */
-u8 Text_Word_want[] = { 0x3A, 0x24, 0x31, 0x37, 0xFF }; /* "want" */
-u8 Text_Word_Oldman[] = { 0x18, 0x2F, 0x27, 0x30, 0x24, 0x31, 0xFF }; /* "Oldman" */
-u8 Text_Word_like[] = { 0x2F, 0x2C, 0x2E, 0x28, 0xFF }; /* "like" */
-u8 Text_Word_need[] = { 0x31, 0x28, 0x28, 0x27, 0xFF }; /* "need" */
-u8 Text_Word_Chief[] = { 0x0C, 0x2B, 0x2C, 0x28, 0x29, 0xFF }; /* "Chief" */
-u8 Text_Word_with[] = { 0x3A, 0x2C, 0x37, 0x2B, 0xFF }; /* "with" */
-u8 Text_Word_Thank[] = { 0x1D, 0x2B, 0x24, 0x31, 0x2E, 0xFF }; /* "Thank" */
-u8 Text_Word_strange[] = { 0x36, 0x37, 0x35, 0x24, 0x31, 0x2A, 0x28, 0xFF }; /* "strange" */
-u8 Text_Word_Island[] = { 0x12, 0x36, 0x2F, 0x24, 0x31, 0x27, 0xFF }; /* "Island" */
-u8 Text_Word_can[] = { 0x26, 0x24, 0x31, 0xFF }; /* "can" */
-u8 Text_Word_really[] = { 0x35, 0x28, 0x24, 0x2F, 0x2F, 0x3C, 0xFF }; /* "really" */
-u8 Text_Word_Blue[] = { 0x0B, 0x2F, 0x38, 0x28, 0xFF }; /* "Blue" */
-u8 Text_Word_time[] = { 0x37, 0x2C, 0x30, 0x28, 0xFF }; /* "time" */
+u_char Text_Word_Digimon[] = { 0x0D, 0x2C, 0x2A, 0x2C, 0x30, 0x32, 0x31, 0xFF }; /* "Digimon" */
+u_char Text_Word_you[] = { 0x3C, 0x32, 0x38, 0xFF }; /* "you" */
+u_char Text_Word_the[] = { 0x37, 0x2B, 0x28, 0xFF }; /* "the" */
+u_char Text_Word_DigiBeetle[] = { 0x0D, 0x2C, 0x2A, 0x2C, 0x49, 0x0B, 0x28, 0x28, 0x37, 0x2F, 0x28, 0xFF }; /* "Digi-Beetle" */
+u_char Text_Word_Domain[] = { 0x0D, 0x32, 0x30, 0x24, 0x2C, 0x31, 0xFF }; /* "Domain" */
+u_char Text_Word_Guard[] = { 0x10, 0x38, 0x24, 0x35, 0x27, 0xFF }; /* "Guard" */
+u_char Text_Word_Tamer[] = { 0x1D, 0x24, 0x30, 0x28, 0x35, 0xFF }; /* "Tamer" */
+u_char Text_Word_here[] = { 0x2B, 0x28, 0x35, 0x28, 0xFF }; /* "here" */
+u_char Text_Word_have[] = { 0x2B, 0x24, 0x39, 0x28, 0xFF }; /* "have" */
+u_char Text_Word_Knights[] = { 0x14, 0x31, 0x2C, 0x2A, 0x2B, 0x37, 0x36, 0xFF }; /* "Knights" */
+u_char Text_Word_and[] = { 0x24, 0x31, 0x27, 0xFF }; /* "and" */
+u_char Text_Word_thing[] = { 0x37, 0x2B, 0x2C, 0x31, 0x2A, 0xFF }; /* "thing" */
+u_char Text_Word_Security[] = { 0x1C, 0x28, 0x26, 0x38, 0x35, 0x2C, 0x37, 0x3C, 0xFF }; /* "Security" */
+u_char Text_Word_that[] = { 0x37, 0x2B, 0x24, 0x37, 0xFF }; /* "that" */
+u_char Text_Word_Bertran[] = { 0x0B, 0x28, 0x35, 0x37, 0x35, 0x24, 0x31, 0xFF }; /* "Bertran" */
+u_char Text_Word_Tournament[] = { 0x1D, 0x32, 0x38, 0x35, 0x31, 0x24, 0x30, 0x28, 0x31, 0x37, 0xFF }; /* "Tournament" */
+u_char Text_Word_Crimson[] = { 0x0C, 0x35, 0x2C, 0x30, 0x36, 0x32, 0x31, 0xFF }; /* "Crimson" */
+u_char Text_Word_Vendor[] = { 0x1F, 0x28, 0x31, 0x27, 0x32, 0x35, 0xFF }; /* "Vendor" */
+u_char Text_Word_something[] = { 0x36, 0x32, 0x30, 0x28, 0x37, 0x2B, 0x2C, 0x31, 0x2A, 0xFF }; /* "something" */
+u_char Text_Word_Item[] = { 0x12, 0x37, 0x28, 0x30, 0xFF }; /* "Item" */
+u_char Text_Word_Falcon[] = { 0x0F, 0x24, 0x2F, 0x26, 0x32, 0x31, 0xFF }; /* "Falcon" */
+u_char Text_Word_for[] = { 0x29, 0x32, 0x35, 0xFF }; /* "for" */
+u_char Text_Word_Thats[] = { 0x1D, 0x2B, 0x24, 0x37, 0x56, 0x36, 0xFF }; /* "That's" */
+u_char Text_Word_Commander[] = { 0x0C, 0x32, 0x30, 0x30, 0x24, 0x31, 0x27, 0x28, 0x35, 0xFF }; /* "Commander" */
+u_char Text_Word_Blood[] = { 0x0B, 0x2F, 0x32, 0x32, 0x27, 0xFF }; /* "Blood" */
+u_char Text_Word_Leader[] = { 0x15, 0x28, 0x24, 0x27, 0x28, 0x35, 0xFF }; /* "Leader" */
+u_char Text_Word_Attendant[] = { 0x0A, 0x37, 0x37, 0x28, 0x31, 0x27, 0x24, 0x31, 0x37, 0xFF }; /* "Attendant" */
+u_char Text_Word_Cecilia[] = { 0x0C, 0x28, 0x26, 0x2C, 0x2F, 0x2C, 0x24, 0xFF }; /* "Cecilia" */
+u_char Text_Word_all[] = { 0x24, 0x2F, 0x2F, 0xFF }; /* "all" */
+u_char Text_Word_mission[] = { 0x30, 0x2C, 0x36, 0x36, 0x2C, 0x32, 0x31, 0xFF }; /* "mission" */
+u_char Text_Word_this[] = { 0x37, 0x2B, 0x2C, 0x36, 0xFF }; /* "this" */
+u_char Text_Word_MasterTyrannomon[] = { 0x16, 0x24, 0x36, 0x37, 0x28, 0x35, 0x1D, 0x3C, 0x35, 0x24, 0x31, 0x31, 0x32, 0x30, 0x32, 0x31, 0xFF }; /* "MasterTyrannomon" */
+u_char Text_Word_Archive[] = { 0x0A, 0x35, 0x26, 0x2B, 0x2C, 0x39, 0x28, 0xFF }; /* "Archive" */
+u_char Text_Word_Black[] = { 0x0B, 0x2F, 0x24, 0x26, 0x2E, 0xFF }; /* "Black" */
+u_char Text_Word_Ill[] = { 0x12, 0x56, 0x2F, 0x2F, 0xFF }; /* "I'll" */
+u_char Text_Word_are[] = { 0x24, 0x35, 0x28, 0xFF }; /* "are" */
+u_char Text_Word_Sword[] = { 0x1C, 0x3A, 0x32, 0x35, 0x27, 0xFF }; /* "Sword" */
+u_char Text_Word_right[] = { 0x35, 0x2C, 0x2A, 0x2B, 0x37, 0xFF }; /* "right" */
+u_char Text_Word_digivolve[] = { 0x27, 0x2C, 0x2A, 0x2C, 0x39, 0x32, 0x2F, 0x39, 0x28, 0xFF }; /* "digivolve" */
+u_char Text_Word_enter[] = { 0x28, 0x31, 0x37, 0x28, 0x35, 0xFF }; /* "enter" */
+u_char Text_Word_What[] = { 0x20, 0x2B, 0x24, 0x37, 0xFF }; /* "What" */
+u_char Text_Word_will[] = { 0x3A, 0x2C, 0x2F, 0x2F, 0xFF }; /* "will" */
+u_char Text_Word_come[] = { 0x26, 0x32, 0x30, 0x28, 0xFF }; /* "come" */
+u_char Text_Word_You[] = { 0x22, 0x32, 0x38, 0xFF }; /* "You" */
+u_char Text_Word_Coliseum[] = { 0x0C, 0x32, 0x2F, 0x2C, 0x36, 0x28, 0x38, 0x30, 0xFF }; /* "Coliseum" */
+u_char Text_Word_about[] = { 0x24, 0x25, 0x32, 0x38, 0x37, 0xFF }; /* "about" */
+u_char Text_Word_dont[] = { 0x27, 0x32, 0x31, 0x56, 0x37, 0xFF }; /* "don't" */
+u_char Text_Word_anything[] = { 0x24, 0x31, 0x3C, 0x37, 0x2B, 0x2C, 0x31, 0x2A, 0xFF }; /* "anything" */
+u_char Text_Word_Vandar[] = { 0x1F, 0x24, 0x31, 0x27, 0x24, 0x35, 0xFF }; /* "Vandar" */
+u_char Text_Word_Parts[] = { 0x19, 0x24, 0x35, 0x37, 0x36, 0xFF }; /* "Parts" */
+u_char Text_Word_where[] = { 0x3A, 0x2B, 0x28, 0x35, 0x28, 0xFF }; /* "where" */
+u_char Text_Word_The[] = { 0x1D, 0x2B, 0x28, 0xFF }; /* "The" */
+u_char Text_Word_know[] = { 0x2E, 0x31, 0x32, 0x3A, 0xFF }; /* "know" */
+u_char Text_Word_Leomon[] = { 0x15, 0x28, 0x32, 0x30, 0x32, 0x31, 0xFF }; /* "Leomon" */
+u_char Text_Word_want[] = { 0x3A, 0x24, 0x31, 0x37, 0xFF }; /* "want" */
+u_char Text_Word_Oldman[] = { 0x18, 0x2F, 0x27, 0x30, 0x24, 0x31, 0xFF }; /* "Oldman" */
+u_char Text_Word_like[] = { 0x2F, 0x2C, 0x2E, 0x28, 0xFF }; /* "like" */
+u_char Text_Word_need[] = { 0x31, 0x28, 0x28, 0x27, 0xFF }; /* "need" */
+u_char Text_Word_Chief[] = { 0x0C, 0x2B, 0x2C, 0x28, 0x29, 0xFF }; /* "Chief" */
+u_char Text_Word_with[] = { 0x3A, 0x2C, 0x37, 0x2B, 0xFF }; /* "with" */
+u_char Text_Word_Thank[] = { 0x1D, 0x2B, 0x24, 0x31, 0x2E, 0xFF }; /* "Thank" */
+u_char Text_Word_strange[] = { 0x36, 0x37, 0x35, 0x24, 0x31, 0x2A, 0x28, 0xFF }; /* "strange" */
+u_char Text_Word_Island[] = { 0x12, 0x36, 0x2F, 0x24, 0x31, 0x27, 0xFF }; /* "Island" */
+u_char Text_Word_can[] = { 0x26, 0x24, 0x31, 0xFF }; /* "can" */
+u_char Text_Word_really[] = { 0x35, 0x28, 0x24, 0x2F, 0x2F, 0x3C, 0xFF }; /* "really" */
+u_char Text_Word_Blue[] = { 0x0B, 0x2F, 0x38, 0x28, 0xFF }; /* "Blue" */
+u_char Text_Word_time[] = { 0x37, 0x2C, 0x30, 0x28, 0xFF }; /* "time" */
 /* Sound effect per text sfx code. */
-s16 Text_SfxIds[] = { 0x19, 0x1A, 0x21, 0x2B, 0x20, 0x2A, 0x1F, 0x17, 0x08 };
-u8 *Text_BuiltinStrings[] = {
+short Text_SfxIds[] = { 0x19, 0x1A, 0x21, 0x2B, 0x20, 0x2A, 0x1F, 0x17, 0x08 };
+u_char *Text_BuiltinStrings[] = {
     Text_Word_Digimon, Text_Word_you, Text_Word_the, Text_Word_DigiBeetle, Text_Word_Domain, Text_Word_Guard,
     Text_Word_Tamer, Text_Word_here, Text_Word_have, Text_Word_Knights, Text_Word_and, Text_Word_thing,
     Text_Word_Security, Text_Word_that, Text_Word_Bertran, Text_Word_Tournament, Text_Word_Crimson, Text_Word_Vendor,
@@ -108,12 +108,12 @@ u8 *Text_BuiltinStrings[] = {
 };
 TaskDesc Text_BoxDesc = { 0, Text_LoadFontsTask, Task_DefaultDestroy, Text_UpdateAllBoxes, 0xA34, 0xD8 };
 
-void Text_PushReturn(s32 arg0) {
+void Text_PushReturn(int arg0) {
     Text_ReturnStack.data[Text_ReturnStack.count] = arg0;
     Text_ReturnStack.count = Text_ReturnStack.count + 1;
 }
 
-s32 Text_PopReturn(void) {
+int Text_PopReturn(void) {
     if (Text_ReturnStack.count == 0) {
         return 0;
     }
@@ -121,7 +121,7 @@ s32 Text_PopReturn(void) {
     return Text_ReturnStack.data[Text_ReturnStack.count];
 }
 
-extern GfxTexSlot *Gfx_FindOrLoadTexSlot(s32);
+extern GfxTexSlot *Gfx_FindOrLoadTexSlot(int);
 
 void Text_LoadFontsTask(Actor *a0) {
     if (a0->stateLevel0 != 0) {
@@ -135,13 +135,13 @@ void Text_LoadFontsTask(Actor *a0) {
     Task_NextState0(a0);
 }
 
-extern GfxTexSlot *Gfx_FindOrLoadTexSlot(s32);
-extern Actor *Stg20_FindWalkerByDigiId(s32);
-extern void Stg20_WalkerWarpToCell(void *, s32 *);
-extern s32 Stg20_WalkerIsPathDone(void *);
-extern void Stg20_WalkerSetAnim(Actor *, s32);
-extern void Stg40_TextObjCommand(s32 *);
-extern s32 Stg40_IsTextObjCmdBusy(void);
+extern GfxTexSlot *Gfx_FindOrLoadTexSlot(int);
+extern Actor *Stg20_FindWalkerByDigiId(int);
+extern void Stg20_WalkerWarpToCell(void *, int *);
+extern int Stg20_WalkerIsPathDone(void *);
+extern void Stg20_WalkerSetAnim(Actor *, int);
+extern void Stg40_TextObjCommand(int *);
+extern int Stg40_IsTextObjCmdBusy(void);
 extern void Stg20_StartBgShake(void);
 
 void Text_UpdateAllBoxes(Actor *a0) {
@@ -149,39 +149,39 @@ void Text_UpdateAllBoxes(Actor *a0) {
     S16Pair glyph;
     S16Pair cell;
     TextPos pos;
-    s32 num[2];
-    s32 nums[3];
+    int num[2];
+    int nums[3];
     TextBoxWork *wk;
     TextBoxKids *slots;
-    s32 row;
+    int row;
     TextGlyphPoly *pkt;
-    s32 *ot;
-    s32 cols;
-    s32 page;
-    s32 nFA;
-    s32 nFB;
-    s32 nF9;
-    s32 nF8;
-    s32 nF6;
-    s32 nF5;
-    s32 nF4b;
-    s32 nF4a;
-    s32 nF4c;
-    u8 nF4d;
-    s32 grew;
+    int *ot;
+    int cols;
+    int page;
+    int nFA;
+    int nFB;
+    int nF9;
+    int nF8;
+    int nF6;
+    int nF5;
+    int nF4b;
+    int nF4a;
+    int nF4c;
+    u_char nF4d;
+    int grew;
     TextBox *r;
-    u8 *s;
-    s32 stop;
-    s32 line;
-    s32 c;
-    s32 vf;
-    u8 k9;
-    s32 k4;
-    u8 k;
-    s32 j;
-    s32 *np;
-    u8 isF6;
-    u8 mode2;
+    u_char *s;
+    int stop;
+    int line;
+    int c;
+    int vf;
+    u_char k9;
+    int k4;
+    u_char k;
+    int j;
+    int *np;
+    u_char isF6;
+    u_char mode2;
     Actor *h;
     PadState *tb;
 
@@ -201,7 +201,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
             nF5 = 0;
             nF4b = 0;
             nF4a = 0;
-            s = (u8 *)r->text;
+            s = (u_char *)r->text;
             nF4c = line = 0;
             pos = r->pos;
             nF4d = 0;
@@ -245,7 +245,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                         stop = 1;
                         break;
                     }
-                    s = (u8 *)vf - 1;
+                    s = (u_char *)vf - 1;
                     line--;
                     break;
                 case 0xFE:
@@ -260,7 +260,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     }
                     break;
                 case 0xFC:
-                    r->text = (s32)(s + 1);
+                    r->text = (int)(s + 1);
                     r->visibleChars = 0;
                     r->cmdFADone = 0;
                     r->cmdFBDone = 0;
@@ -371,7 +371,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                         if (slots->num[num[1]] != 0) {
                             Text_PortraitSetImage(slots->num[num[1]], num[0]);
                         } else {
-                            Task_Create(5, &slots->num[num[1]], (s32)num);
+                            Task_Create(5, &slots->num[num[1]], (int)num);
                         }
                         r->cmdF9Done++;
                         Snd_PlayById(0x39, 0);
@@ -496,7 +496,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     s++;
                     if (k4 < 0x10) {
                         if (r->cmdF4ObjDone == nF4a) {
-                            s32 d0, d1;
+                            int d0, d1;
                             d0 = *s++;
                             d1 = *s++;
                             h = Stg20_FindWalkerByDigiId(d0 * 100 + d1 * 10 + *s);
@@ -510,7 +510,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                         nF4a++;
                     } else if (k4 < 0x20) {
                         if (r->cmdF4TurnDone == nF4b) {
-                            s32 n;
+                            int n;
                             n = *s++ * 100;
                             n += *s++ * 10;
                             do {} while (0);
@@ -531,7 +531,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                             default:
                                 num[0] = k4 & 0xF;
                                 num[1] = 0;
-                                Task_Create(0x16, &slots->task, (s32)num);
+                                Task_Create(0x16, &slots->task, (int)num);
                                 a0->stateLevel1++;
                                 r->waitingInput = 1;
                                 break;
@@ -596,24 +596,24 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     break;
                 case 0xF2:
                     {
-                        s32 n;
+                        int n;
                         s++;
                         n = *s++ * 100;
                         n += *s++ * 10;
                         n += *s;
-                        Text_PushReturn((s32)(s + 1));
+                        Text_PushReturn((int)(s + 1));
                         line--;
-                        s = (u8 *)Item_GetNameText(n) - 1;
+                        s = (u_char *)Item_GetNameText(n) - 1;
                     }
                     break;
                 case 0xF1:
                     {
-                        s32 n;
+                        int n;
                         s++;
                         n = *s++ * 100;
                         n += *s++ * 10;
                         n += *s;
-                        Text_PushReturn((s32)(s + 1));
+                        Text_PushReturn((int)(s + 1));
                         line--;
                         s = Digi_GetDefaultName(n) - 1;
                     }
@@ -621,7 +621,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                 case 0xF0:
                     s++;
                     k = *s;
-                    Text_PushReturn((s32)(s + 1));
+                    Text_PushReturn((int)(s + 1));
                     switch (k) {
                     case 0:
                         s = Save_GameState.playerName - 1; /* text before the player name */
@@ -634,9 +634,9 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     case 3:
                     case 4:
                         {
-                            s32 *args = &r->strArg0;
-                            s32 jj = k - 1;
-                            s = (u8 *)args[jj] - 1;
+                            int *args = &r->strArg0;
+                            int jj = k - 1;
+                            s = (u_char *)args[jj] - 1;
                         }
                         break;
                     default:
@@ -655,7 +655,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     c = *s;
                 draw:
                     if (r->bigFont != 0) {
-                        if ((s16)c >= 0x88) {
+                        if ((short)c >= 0x88) {
                             c -= 0x88;
                             page = 1;
                         } else {
@@ -669,9 +669,9 @@ void Text_UpdateAllBoxes(Actor *a0) {
                     pkt->x1 = pkt->x3 = pkt->x0 + glyph.values[0];
                     pkt->y0 = pkt->y1 = pos.y;
                     pkt->y2 = pkt->y3 = pkt->y0 + glyph.values[1];
-                    pkt->u0 = pkt->u2 = font[page]->uOffset + ((s16)c % cols) * cell.values[0];
+                    pkt->u0 = pkt->u2 = font[page]->uOffset + ((short)c % cols) * cell.values[0];
                     pkt->u1 = pkt->u3 = pkt->u0 + glyph.values[0];
-                    pkt->v0 = pkt->v1 = ((s16)c / cols) * cell.values[1];
+                    pkt->v0 = pkt->v1 = ((short)c / cols) * cell.values[1];
                     pkt->v2 = pkt->v3 = pkt->v0 + glyph.values[1];
                     pkt->clut = ((font[page]->vramY + (r->color + 0xF8)) << 6) | ((font[page]->vramX >> 4) & 0x3F);
                     pkt->tpage = font[page]->tpage;
@@ -688,7 +688,7 @@ void Text_UpdateAllBoxes(Actor *a0) {
                         pkt->y3 *= 2;
                     }
                     pkt->tag.word = (pkt->tag.word & 0xFF000000) | (*ot & 0xFFFFFF);
-                    *ot = (*ot & 0xFF000000) | ((u32)pkt & 0xFFFFFF);
+                    *ot = (*ot & 0xFF000000) | ((u_int)pkt & 0xFFFFFF);
                     pkt++;
                     pos.x += r->charAdvance;
                     if (grew == 0 && line + 1 >= r->visibleChars) {
@@ -705,13 +705,13 @@ void Text_UpdateAllBoxes(Actor *a0) {
             } while (r->charDelay == 0 || ++line < r->visibleChars);
         }
     } while (++row < 0x32);
-    Sys_State.packet.addr = (s32)pkt;
+    Sys_State.packet.addr = (int)pkt;
 }
 
-void Text_Close(s32 *slot) {
+void Text_Close(int *slot) {
     Actor *e;
     Actor *a;
-    s32 i;
+    int i;
     TextBox *r;
     Actor **q;
 
@@ -738,7 +738,7 @@ void Text_Open(void *arg0, TextOpenArgs *arg1) {
     TextBox *base;
     TextBox *p;
     TextBox *rec;
-    s32 i;
+    int i;
 
     r = Task_FindFirst(9, -1, -1);
     if (r == 0) {
@@ -771,20 +771,20 @@ void Text_Open(void *arg0, TextOpenArgs *arg1) {
 
     rec = &base[i];
     rec->inUse = 1;
-    rec->bigFont = (u8)src->bigFont;
-    rec->color = (u8)src->color;
+    rec->bigFont = (u_char)src->bigFont;
+    rec->color = (u_char)src->color;
     rec->text = src->text;
-    rec->pos.x = (u16)src->pos.x - 0xA0;
-    rec->pos.y = (u16)src->pos.y - 0x78;
-    rec->charAdvance = (u8)src->charAdvance;
-    rec->lineAdvance = (u8)src->lineAdvance;
-    rec->charDelay = (u16)src->charDelay;
+    rec->pos.x = (u_short)src->pos.x - 0xA0;
+    rec->pos.y = (u_short)src->pos.y - 0x78;
+    rec->charAdvance = (u_char)src->charAdvance;
+    rec->lineAdvance = (u_char)src->lineAdvance;
+    rec->charDelay = (u_short)src->charDelay;
     rec->strArg0 = src->strArg0;
     rec->strArg1 = src->strArg1;
     rec->strArg2 = src->strArg2;
     rec->strArg3 = src->strArg3;
-    rec->baseColor = (u8)src->color;
-    rec->delayTimer = (u8)src->charDelay;
+    rec->baseColor = (u_char)src->color;
+    rec->delayTimer = (u_char)src->charDelay;
     rec->visibleChars = 0;
     rec->finished = 0;
     rec->cmdFADone = 0;
@@ -802,10 +802,10 @@ void Text_Open(void *arg0, TextOpenArgs *arg1) {
     rec->padIndex = 0;
     rec->otIndex = 0;
 
-    *(s32 *)arg0 = i;
+    *(int *)arg0 = i;
 }
 
-s32 Text_IsFinished(s32 id) {
+int Text_IsFinished(int id) {
     Actor *p;
 
     if (id == -1) {
@@ -819,7 +819,7 @@ s32 Text_IsFinished(s32 id) {
     return 0;
 }
 
-void Text_SetColor(s32 a0, s32 a1) {
+void Text_SetColor(int a0, int a1) {
     Actor *p = Task_FindFirst(9, -1, -1);
     if (a0 != -1 && p != 0) {
         TextBox *r = &((TextBox *)p->work)[a0];
@@ -828,7 +828,7 @@ void Text_SetColor(s32 a0, s32 a1) {
     }
 }
 
-void Text_SetInputPad(s32 a0, s32 a1) {
+void Text_SetInputPad(int a0, int a1) {
     Actor *p = Task_FindFirst(9, -1, -1);
     if (a0 != -1 && p != 0) {
         TextBox *r = &((TextBox *)p->work)[a0];
@@ -836,7 +836,7 @@ void Text_SetInputPad(s32 a0, s32 a1) {
     }
 }
 
-void Text_SetOtLayer(s32 a0, s32 a1) {
+void Text_SetOtLayer(int a0, int a1) {
     Actor *p = Task_FindFirst(9, -1, -1);
     if (a0 != -1 && p != 0) {
         TextBox *r = &((TextBox *)p->work)[a0];
@@ -844,9 +844,9 @@ void Text_SetOtLayer(s32 a0, s32 a1) {
     }
 }
 
-void Text_OpenById(void *a0, s32 a1, s32 a2, Halves a3) {
+void Text_OpenById(void *a0, int a1, int a2, Halves a3) {
     TextOpenArgs local;
-    local.text = (s32)Cd_GetFileEntry(a1 + 0x1FD0000);
+    local.text = (int)Cd_GetFileEntry(a1 + 0x1FD0000);
     local.bigFont = 0;
     local.color = a2;
     local.pos.x = a3.lo;
@@ -857,7 +857,7 @@ void Text_OpenById(void *a0, s32 a1, s32 a2, Halves a3) {
     Text_Open(a0, &local);
 }
 
-void Text_OpenMsgClearChoice(void *arg0, s32 arg1) {
+void Text_OpenMsgClearChoice(void *arg0, int arg1) {
     TextOpenArgs local;
     local.bigFont = 1;
     local.color = 0;
@@ -871,15 +871,15 @@ void Text_OpenMsgClearChoice(void *arg0, s32 arg1) {
     Flag_Set(0x10, 0);
 }
 
-void Mem_FillWordsNeg1(s32 *arg0, s32 arg1) {
-    s32 i;
+void Mem_FillWordsNeg1(int *arg0, int arg1) {
+    int i;
     for (i = 0; i < arg1; i++) {
         *arg0++ = -1;
     }
 }
 
-void Text_CloseArray(s32 *arg0, s32 arg1) {
-    s32 i;
+void Text_CloseArray(int *arg0, int arg1) {
+    int i;
     for (i = 0; i < arg1; i++) {
         Text_Close(arg0);
         arg0++;

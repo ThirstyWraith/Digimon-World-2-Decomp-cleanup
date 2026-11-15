@@ -3,14 +3,14 @@
 
 /* Functions src/stag4000/player.c defines. */
 void Stg40_PlayerBugInvade(Actor *arg0);
-void Stg40_PlayerAnimThenMsg(Actor *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6);
-void Stg40_PlayerShowMsg(Actor *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5);
-s32 Stg40_PlayerCheckEnemyInfo(Actor *a0);
-s32 Stg40_PlayerInteract(Actor *a0);
+void Stg40_PlayerAnimThenMsg(Actor *a0, int a1, int a2, int a3, int a4, int a5, int a6);
+void Stg40_PlayerShowMsg(Actor *a0, int a1, int a2, int a3, int a4, int a5);
+int Stg40_PlayerCheckEnemyInfo(Actor *a0);
+int Stg40_PlayerInteract(Actor *a0);
 Stg40Ent48 *Stg40_FindObjAtSameTile(Stg40Ent48 *a0);
-s32 Stg40_PlayerCheckStepHazard(Actor *task);
-s32 Stg40_PlayerCheckTileEvent(Actor *a0);
-s32 Stg40_PlayerCheckSporeBounce(Actor *a0);
+int Stg40_PlayerCheckStepHazard(Actor *task);
+int Stg40_PlayerCheckTileEvent(Actor *a0);
+int Stg40_PlayerCheckSporeBounce(Actor *a0);
 void Stg40_PlayerWaitTurn(Actor *a0);
 void Stg40_PlayerMoveStep(Actor *a0);
 void Stg40_PlayerMoveEnd(Actor *a0);

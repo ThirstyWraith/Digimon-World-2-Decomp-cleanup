@@ -4,7 +4,7 @@
 #include "stag2000/walker.h"
 
 /* Task callbacks the descriptors below need (defined further down). */
-void Stg20_MapBgInit(Actor *a, s32 v);
+void Stg20_MapBgInit(Actor *a, int v);
 void Stg20_MapBgUpdate(Actor *a);
 void Stg20_MapBgDraw(Actor *a);
 
@@ -14,9 +14,9 @@ TaskDesc Stg20_MapBgDesc = {
 };
 
 void Stg20_BuildMapGrid(Actor *a) {
-    s32 x, y;
-    u8 *p;
-    s32 bit = 0;
+    int x, y;
+    u_char *p;
+    int bit = 0;
     p = Stg20_GetMapInfo()->bits;
     p--;
     for (x = 0; x < 0x18; x++) {
@@ -35,13 +35,13 @@ void Stg20_BuildMapGrid(Actor *a) {
     }
 }
 
-s32 Stg20_GetGridCell(Stg20Cell *c) {
+int Stg20_GetGridCell(Stg20Cell *c) {
     return Stg20_MapGrid[c->x][c->y];
 }
 
-void Stg20_MarkGridOccupant(Stg20Cell *c, s32 set, s32 flag) {
-    s32 bit = 0x40;
-    s32 m;
+void Stg20_MarkGridOccupant(Stg20Cell *c, int set, int flag) {
+    int bit = 0x40;
+    int m;
 
     if (flag) {
         bit = 0x80;
@@ -54,19 +54,19 @@ void Stg20_MarkGridOccupant(Stg20Cell *c, s32 set, s32 flag) {
     }
 }
 
-void Stg20_MapBgInit(Actor *a, s32 v) {
+void Stg20_MapBgInit(Actor *a, int v) {
     ((Stg20Work *)a->work)->field_0 = v;
     Stg20_BuildMapGrid(a);
 }
 
 void Stg20_MapBgUpdate(Actor *a) {
     Stg20LoadWork *w = (Stg20LoadWork *)a->work;
-    s32 *tbl;
-    s32 i;
+    int *tbl;
+    int i;
 
     switch (a->stateLevel0) {
     case 0:
-        tbl = (s32 *)Cd_GetFileOrNull(w->fileId);
+        tbl = (int *)Cd_GetFileOrNull(w->fileId);
         for (i = 0; i < 10; i++) {
             if (tbl[i] != 0) {
                 w->ids[i] = (w->fileId << 16) + i;
@@ -105,8 +105,8 @@ void Stg20_MapBgUpdate(Actor *a) {
 }
 
 void Stg20_MapBgDraw(Actor *a) {
-    s32 gx = 0;
-    s32 gy = 0;
+    int gx = 0;
+    int gy = 0;
     Stg20LoadWork *w = (Stg20LoadWork *)a->work;
     Actor *e;
     ActorTransform *t;
@@ -115,11 +115,11 @@ void Stg20_MapBgDraw(Actor *a) {
     GfxTexSlot *tex;
     GfxPart *parts;
     GfxPart *q;
-    s32 n;
-    s32 j;
-    s32 i;
-    s16 x;
-    s32 sx;
+    int n;
+    int j;
+    int i;
+    short x;
+    int sx;
 
     e = Stg20_FindWalkerByDigiId(0x1F4);
     if (e != 0) {
@@ -133,14 +133,14 @@ void Stg20_MapBgDraw(Actor *a) {
             t = e->transform;
             Actor_ProjectToScreen(e);
             if (t->screenX < -0x18) {
-                w->field_2C += (s16)(-t->screenX - 0x18) >> 3;
+                w->field_2C += (short)(-t->screenX - 0x18) >> 3;
             } else if (t->screenX > 0x18) {
-                w->field_2C -= (s16)(t->screenX - 0x18) >> 3;
+                w->field_2C -= (short)(t->screenX - 0x18) >> 3;
             }
             if (t->screenY < -0x18) {
-                w->geomY += (s16)(-t->screenY - 0x18) >> 3;
+                w->geomY += (short)(-t->screenY - 0x18) >> 3;
             } else if (t->screenY > 0x18) {
-                w->geomY -= (s16)(t->screenY - 0x18) >> 3;
+                w->geomY -= (short)(t->screenY - 0x18) >> 3;
             }
             if (w->geomY > 0x20) {
                 w->geomY = 0x20;
@@ -174,17 +174,17 @@ void Stg20_MapBgDraw(Actor *a) {
                 p->s.h = 0xFF;
                 p->s.clut = (tex->index + 0x1E0) << 6;
                 p->s.tag.addr = ot->addr;
-                ot->addr = (u32)p;
+                ot->addr = (u_int)p;
                 p = (GfxPartPkt *)(&p->s + 1);
                 p->t.tag.len = 1;
                 p->t.code = 0xE1000600 | (tex->tpage & 0x9FF);
                 p->t.tag.addr = ot->addr;
-                ot->addr = (u32)p;
+                ot->addr = (u_int)p;
                 p = (GfxPartPkt *)(&p->t + 1);
             } while (0);
         }
     }
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
     if (Stg20_GetMapInfo()->overlayParts != 0) {
         parts = (GfxPart *)Cd_GetFileEntry(Stg20_GetMapInfo()->overlayParts);
         for (q = parts; q->fileId != 0; q++) {

@@ -2,14 +2,14 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/camera.h"
 
-s16 Stg30_CloseUpRotY[] = { 682, 0, -682, 1365, 2048, 2730 };
-s16 Stg30_CloseUpVpz[] = { 7495, 7595, 8620, 9064, 9944, 11496, 12728, 14424, 17096 };
-s16 Stg30_CloseUpVry[] = { -304, -304, -572, -596, -728, -832, -888, -1008, -1176 };
+short Stg30_CloseUpRotY[] = { 682, 0, -682, 1365, 2048, 2730 };
+short Stg30_CloseUpVpz[] = { 7495, 7595, 8620, 9064, 9944, 11496, 12728, 14424, 17096 };
+short Stg30_CloseUpVry[] = { -304, -304, -572, -596, -728, -832, -888, -1008, -1176 };
 TaskDesc Stg30_CameraDesc = { 0, Stg30_CameraUpdate, Task_DefaultDestroy, Stg30_CameraDraw, 0x84, 0 };
 
-s32 Stg30_CamEaseStep(s32 a, s32 b) {
-    s32 neg = 0;
-    s32 r;
+int Stg30_CamEaseStep(int a, int b) {
+    int neg = 0;
+    int r;
     a -= b;
     if (a == 0) {
         return neg;
@@ -29,7 +29,7 @@ s32 Stg30_CamEaseStep(s32 a, s32 b) {
 }
 
 void Stg30_CamEaseToward(Stg30CamWork *w, Stg30CamGoal *g) {
-    s32 i;
+    int i;
 
     for (i = 0; i < Sys_State.frameDelta; i++) {
         w->rotY += Stg30_CamEaseStep(g->rotY, w->rotY);
@@ -44,8 +44,8 @@ void Stg30_CamEaseToward(Stg30CamWork *w, Stg30CamGoal *g) {
 
 void Stg30_CameraUpdate(Actor *arg0) {
     Stg30CamWork *w = (Stg30CamWork *)arg0->work;
-    s32 i;
-    s32 h;
+    int i;
+    int h;
 
     switch (arg0->stateLevel0) {
     case 0:
@@ -285,10 +285,10 @@ void Stg30_CameraDraw(Actor *a0) {
     GsSetRefView2(&rv);
 }
 
-void Stg30_SetCameraShot(s32 state) {
+void Stg30_SetCameraShot(int state) {
     Actor *t = Task_FindFirst(0x503, -1, -1);
 
     if (t != NULL && t->stateLevel0 == 1) {
-        Task_SetState1(t, (u8)state);
+        Task_SetState1(t, (u_char)state);
     }
 }

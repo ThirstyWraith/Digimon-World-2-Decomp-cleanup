@@ -16,18 +16,18 @@ Stg20Cell Stg20_LabSkillsPositions[14] = {
     { 21, 69 }, { 50, 128 }, { 157, 69 }, { 186, 128 },
     { 18, 24 }, { 204, 24 },
 };
-s32 Stg20_LabSkillsColHideMasks[4] = { 0xAC, 0xCA, 0xB2, 0x12A };
-s32 Stg20_LabSkillsArrowBlinkMasks[4] = { 0xA, 0xA0, 0xA00, 0xA000 };
+int Stg20_LabSkillsColHideMasks[4] = { 0xAC, 0xCA, 0xB2, 0x12A };
+int Stg20_LabSkillsArrowBlinkMasks[4] = { 0xA, 0xA0, 0xA00, 0xA000 };
 TaskDesc Stg20_LabSkillsDesc = { 0, Stg20_LabSkillsUpdate, Task_DefaultDestroy, Stg20_LabSkillsDraw, 0xAC, 0 };
 
 void Stg20_LabSkillsGroup(Actor *a) {
     Stg20SkillWork *w = (Stg20SkillWork *)a->work;
     DigiRosterEntry *e = &Save_GameState.elems[a->param];
-    s32 cnt[4];
-    s32 i;
-    s32 j;
-    s32 s;
-    s32 k;
+    int cnt[4];
+    int i;
+    int j;
+    int s;
+    int k;
 
     for (i = 0; i < 4; i++) {
         cnt[i] = 0;
@@ -52,11 +52,11 @@ void Stg20_LabSkillsGroup(Actor *a) {
 void Stg20_LabSkillsSetText(Actor *a) {
     Stg20SkillWork *w = (Stg20SkillWork *)a->work;
     TextOpenArgs args;
-    s32 i;
-    s32 j;
-    s32 s;
-    u8 *list;
-    s32 top;
+    int i;
+    int j;
+    int s;
+    u_char *list;
+    int top;
 
     for (i = 0; i < 4; i++) {
         list = w->groups[i].list;
@@ -66,8 +66,8 @@ void Stg20_LabSkillsSetText(Actor *a) {
                 args.text = Skill_GetNameText(list[j + top]);
                 args.bigFont = 0;
                 args.color = w->col != i;
-                args.pos.x = (u16)Stg20_LabSkillsPositions[i + 8].x;
-                args.pos.y = (u16)Stg20_LabSkillsPositions[i + 8].y + j * 11;
+                args.pos.x = (u_short)Stg20_LabSkillsPositions[i + 8].x;
+                args.pos.y = (u_short)Stg20_LabSkillsPositions[i + 8].y + j * 11;
                 args.charAdvance = 0;
                 args.lineAdvance = 0;
                 args.charDelay = 0;
@@ -89,11 +89,11 @@ void Stg20_LabSkillsSetText(Actor *a) {
 
 void Stg20_LabSkillsUpdate(Actor *a) {
     Stg20SkillWork *w = (Stg20SkillWork *)a->work;
-    s32 snd;
-    s32 redraw;
-    s32 col;
-    s32 *cur;
-    s32 *top;
+    int snd;
+    int redraw;
+    int col;
+    int *cur;
+    int *top;
 
     switch (a->stateLevel0) {
     case 0:
@@ -108,7 +108,7 @@ void Stg20_LabSkillsUpdate(Actor *a) {
             Stg20_OpenText(&w->texts[1], 0, 0xB, &Stg20_LabSkillsPositions[5], 4);
             Stg20_OpenText(&w->texts[2], 0, 0xC, &Stg20_LabSkillsPositions[6], 4);
             Stg20_OpenText(&w->texts[3], 0, 0xD, &Stg20_LabSkillsPositions[7], 4);
-            Stg20_OpenText(&w->texts[4], (s32)Save_GameState.elems[Stg20_MenuState.skillRosterIndex].name, 0, &Stg20_LabSkillsPositions[12], 0);
+            Stg20_OpenText(&w->texts[4], (int)Save_GameState.elems[Stg20_MenuState.skillRosterIndex].name, 0, &Stg20_LabSkillsPositions[12], 0);
             Stg20_OpenText(&w->texts[5], 0, 0xD1, &Stg20_LabSkillsPositions[13], 0);
             Task_NextState1(a);
         }
@@ -170,17 +170,17 @@ void Stg20_LabSkillsDraw(Actor *a) {
     Stg20SkillWork *w = (Stg20SkillWork *)a->work;
     GfxPart *p;
     GfxPart *q;
-    s32 m;
-    s32 bit;
-    s32 i;
-    s32 m2;
+    int m;
+    int bit;
+    int i;
+    int m2;
 
     p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_JOGGLE00, 0x9));
     for (q = p; q->fileId != 0; q++) {
         q->visible = (q->groupMask & Stg20_LabSkillsColHideMasks[w->col]) == 0;
         if (q->groupMask & 0x4000) {
-            q->x = (u16)Stg20_LabSkillsPositions[w->col].x;
-            q->y = (u16)Stg20_LabSkillsPositions[w->col].y + w->cursor[w->col] * 11;
+            q->x = (u_short)Stg20_LabSkillsPositions[w->col].x;
+            q->y = (u_short)Stg20_LabSkillsPositions[w->col].y + w->cursor[w->col] * 11;
         }
     }
     Gfx_DrawParts(p);

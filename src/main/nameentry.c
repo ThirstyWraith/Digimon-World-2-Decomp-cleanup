@@ -9,22 +9,22 @@
 #include "main/itemeffect.h"
 
 /* Task callbacks the descriptors below name (defined further down). */
-void Menu_NameEntryInit(Actor *a, s32 argument);
+void Menu_NameEntryInit(Actor *a, int argument);
 void Menu_NameEntryTask(Actor *a0);
 void Menu_NameEntryDrawParts(Actor *a);
 
 /* Name entry character grid: row stride and first column of each of the 3 pages. */
-s32 Menu_NameEntryRowStride[] = { 6, 6, 3 };
-s32 Menu_NameEntryPageCol[] = { 0, 5, 10 };
+int Menu_NameEntryRowStride[] = { 6, 6, 3 };
+int Menu_NameEntryPageCol[] = { 0, 5, 10 };
 TaskDesc Menu_NameEntryDesc = {
     Menu_NameEntryInit, Menu_NameEntryTask, Task_DefaultDestroy, Menu_NameEntryDrawParts, 0x30, 0,
 };
 
-u8 Menu_NameEntryGetChar(Actor *a0) {
+u_char Menu_NameEntryGetChar(Actor *a0) {
     MenuNameEntryWork *w;
-    s32 base;
-    s32 k;
-    u8 *p;
+    int base;
+    int k;
+    u_char *p;
 
     w = a0->work;
     base = 0x1FD00D4;
@@ -33,11 +33,11 @@ u8 Menu_NameEntryGetChar(Actor *a0) {
     if (w->cursorX >= 5) {
         k++;
     }
-    p = (u8 *)Cd_GetFileEntry(base + k);
+    p = (u_char *)Cd_GetFileEntry(base + k);
     return p[w->cursorY * Menu_NameEntryRowStride[k] + w->cursorX - Menu_NameEntryPageCol[k]];
 }
 
-void Menu_NameEntryInit(Actor *a, s32 argument) {
+void Menu_NameEntryInit(Actor *a, int argument) {
     MenuNameEntryArg * v = (MenuNameEntryArg *)argument;
     MenuNameEntryWork *w = a->work;
 
@@ -55,17 +55,17 @@ void Menu_NameEntryInit(Actor *a, s32 argument) {
         break;
     }
 }
-extern u8 Menu_NameEntryGetChar(Actor *);
+extern u_char Menu_NameEntryGetChar(Actor *);
 extern void Snd_SaveCurrentId(void);
 extern void Snd_RestoreSavedId(void);
 
 void Menu_NameEntryTask(Actor *a0) {
     MenuNameEntryWork *w = (MenuNameEntryWork *)a0->work;
-    u8 *p;
-    u8 *src;
-    s32 i;
-    s32 j;
-    u16 k;
+    u_char *p;
+    u_char *src;
+    int i;
+    int j;
+    u_short k;
     TextOpenArgs arg;
     TextOpenArgs arg2;
 
@@ -85,7 +85,7 @@ void Menu_NameEntryTask(Actor *a0) {
     case 0:
         Mem_FillWordsNeg1(&w->gridText0, 5);
         {
-            s32 j;
+            int j;
             for (j = 0; j < w->maxLen; j++) {
                 p[j] = 0xFD;
             }
@@ -131,7 +131,7 @@ void Menu_NameEntryTask(Actor *a0) {
             Text_Close(&w->gridText1);
             Text_Close(&w->gridText2);
             Text_Close(&w->nameText);
-            arg.text = (s32)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D4);
+            arg.text = (int)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D4);
             arg.pos.x = 0x28;
             arg.pos.y = 0x42;
             arg.charAdvance = 0x13;
@@ -140,14 +140,14 @@ void Menu_NameEntryTask(Actor *a0) {
             arg.lineAdvance = 0x12;
             arg.charDelay = 0;
             Text_Open(&w->gridText0, &arg);
-            arg.text = (s32)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D5);
+            arg.text = (int)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D5);
             arg.pos.x += 0x65;
             Text_Open(&w->gridText1, &arg);
-            arg.text = (s32)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D6);
+            arg.text = (int)Cd_GetFileEntry(w->charTableOfs + 0x1FD00D6);
             arg.pos.x += 0x65;
             Text_Open(&w->gridText2, &arg);
             arg.pos.x = 0x26;
-            arg.text = (s32)p;
+            arg.text = (int)p;
             arg.pos.y = 0x20;
             arg.charAdvance = 0;
             arg.lineAdvance = 0;
@@ -156,10 +156,10 @@ void Menu_NameEntryTask(Actor *a0) {
             switch (w->mode) {
             default:
             case 0:
-                arg2.text = (s32)Digi_GetDefaultName(Save_GameState.elems[w->rosterIndex].digiId);
+                arg2.text = (int)Digi_GetDefaultName(Save_GameState.elems[w->rosterIndex].digiId);
                 break;
             case 1:
-                arg2.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x74));
+                arg2.text = (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x74));
                 break;
             L34:
                 w->cursorX = 10;
@@ -170,7 +170,7 @@ void Menu_NameEntryTask(Actor *a0) {
                 Snd_PlayById(0x10, 0);
                 goto keys_done;
             case 2:
-                arg2.text = (s32)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x72));
+                arg2.text = (int)Cd_GetFileEntry(CD_ENTRY(CD_FILE_SYS_MESS, 0x72));
                 break;
             }
             arg2.color = 4;
@@ -223,7 +223,7 @@ void Menu_NameEntryTask(Actor *a0) {
                 i = w->namePos;
                 if (i != 0) {
                     do {
-                        s32 n = i - 1;
+                        int n = i - 1;
                         w->namePos = n;
                         p[n] = 0xFD;
                         Snd_PlayById(0xB, 0);
@@ -284,8 +284,8 @@ void Menu_NameEntryDrawParts(Actor *a) {
     MenuNameEntryWork *w = a->work;
     GfxPart *base = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0x18));
     GfxPart *p;
-    s32 v;
-    s32 x;
+    int v;
+    int x;
 
     w->blinkTimer += Sys_State.frameDelta;
     for (p = base; p->fileId != 0; p++) {

@@ -33,19 +33,19 @@ Halves Stg20_UpgradeTextPos[] = {
     { 0x54, 0x39 }, { 0xAF, 0x39 }, { 0x77, 0x17 }, { 0x20, 0x17 }, { 0x54, 0x45 }, { 0x54, 0x51 },
     { 0x54, 0x5D }, { 0x54, 0x69 }, { 0x54, 0x75 }, { 0x54, 0x81 }, { 0x47, 0x9C }, { 0x10, 0xBA },
 };
-s32 Stg20_UpgradeSlots[6] = { 1, 3, 9, 0xA, 0xD, 0xE };
+int Stg20_UpgradeSlots[6] = { 1, 3, 9, 0xA, 0xD, 0xE };
 TaskDesc Stg20_PartsUpgradeDesc = {
     0, Stg20_PartsUpgradeUpdate, Stg20_PartsUpgradeDestroy, Stg20_PartsUpgradeDraw, 0x104, 4,
 };
 
-s32 Stg20_CanUpgradePart(s32 item)
+int Stg20_CanUpgradePart(int item)
 {
     if (item < 0x2F) {
         if (item == 0x2E) return 0;
         if (item == item / 5 * 5) return 0;
     } else if (item < 0x4A) {
         if (item == 0x49) return 0;
-        { s32 n = item - 0x34;
+        { int n = item - 0x34;
         if (n == n / 5 * 5) return 0; }
     } else if (item < 0x63) {
         if (item == 0x62) return 0;
@@ -61,14 +61,14 @@ s32 Stg20_CanUpgradePart(s32 item)
 
 void Stg20_BuildUpgradeList(Actor *a) {
     Stg20ItemWork *w = (Stg20ItemWork *)a->work;
-    u8 digits[5];
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 id;
-    s32 v;
-    s32 lead;
-    u8 *name;
+    u_char digits[5];
+    int i;
+    int j;
+    int k;
+    int id;
+    int v;
+    int lead;
+    u_char *name;
 
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 0x18; j++) {
@@ -83,7 +83,7 @@ void Stg20_BuildUpgradeList(Actor *a) {
         id = Save_GameState.slotItems[Stg20_UpgradeSlots[i]];
         w->recs[i].item = id;
         if (id != 0) {
-            name = (u8 *)Item_GetNameText(id);
+            name = (u_char *)Item_GetNameText(id);
             j = 0;
             while (*name != 0xFF) {
                 w->recs[i].name[j++] = *name++;
@@ -122,12 +122,12 @@ void Stg20_BuildUpgradeList(Actor *a) {
 
 void Stg20_UpgradeListRefresh(Actor *a) {
     Stg20ItemWork *w = (Stg20ItemWork *)a->work;
-    s32 i;
+    int i;
 
     if (w->dirty != 0) {
         w->dirty = 0;
         for (i = 0; i < 6; i++) {
-            Text_OpenPacked(&w->texts[i], (s32)w->recs[i].name, 0, Stg20_UpgradeTextPos[i + 4]);
+            Text_OpenPacked(&w->texts[i], (int)w->recs[i].name, 0, Stg20_UpgradeTextPos[i + 4]);
         }
         Text_Close(&w->descText);
         if (w->recs[w->index].item != 0) {
@@ -138,10 +138,10 @@ void Stg20_UpgradeListRefresh(Actor *a) {
 
 void Stg20_PartsUpgradeUpdate(Actor *task) {
     Stg20ItemWork *w = (Stg20ItemWork *) task->work;
-    s32 state = task->stateLevel0;
+    int state = task->stateLevel0;
     Actor **children = task->children;
-    s32 sub;
-    s32 st2;
+    int sub;
+    int st2;
 
     if (state == 1) {
         goto case1;
@@ -157,7 +157,7 @@ void Stg20_PartsUpgradeUpdate(Actor *task) {
         Text_OpenById(&w->hdr[0], 0x17A, 4, Stg20_UpgradeTextPos[0]);
         Text_OpenById(&w->hdr[1], 0x17B, 4, Stg20_UpgradeTextPos[1]);
         Text_OpenById(&w->hdr[2], 0xDE, 0, Stg20_UpgradeTextPos[2]);
-        Text_OpenPacked(&w->hdr[3], (s32) &Save_GameState.beetleName, 0, Stg20_UpgradeTextPos[3]);
+        Text_OpenPacked(&w->hdr[3], (int) &Save_GameState.beetleName, 0, Stg20_UpgradeTextPos[3]);
         Task_Create(0x30D, children, 0);
         Stg20_BuildUpgradeList(task);
         w->dirty = 1;
@@ -280,7 +280,7 @@ void Stg20_PartsUpgradeUpdate(Actor *task) {
 }
 
 void Stg20_PartsUpgradeDestroy(Actor *a) {
-    Text_CloseArray((s32 *)a->work, 0xC);
+    Text_CloseArray((int *)a->work, 0xC);
     Task_DefaultDestroy(a);
 }
 

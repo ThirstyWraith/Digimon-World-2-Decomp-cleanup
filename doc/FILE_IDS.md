@@ -100,7 +100,7 @@ new technique, teach it to a Digimon, or expand entry tables automatically.
 The original extraction, root build objects and root assets are not overwritten.
 ID zero keeps its retail sentinel behavior. The current positive file-ID limit
 is 0x7FFF because some resource references use signed halfwords; sector counts
-must fit u16. Empty resources are rejected.
+must fit u_short. Empty resources are rejected.
 
 XA/STR overrides and new streaming files are intentionally rejected. Existing
 raw payloads/interleaving remain unchanged. The entire JOG/SHOT run may move

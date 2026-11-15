@@ -3,25 +3,25 @@
 #include "stag3000/xaplay.h"
 
 
-s32 Stg30_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
-s32 Stg30_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x474, 0x528, 0x672 };
+int Stg30_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
+int Stg30_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x474, 0x528, 0x672 };
 TaskDesc Stg30_XaPlayDesc = {
     Stg30_XaPlayInit, Stg30_XaPlayTask, Stg30_XaPlayDestroy, 0, 0x14, 0,
 };
 
-void Stg30_XaPlayInit(Actor *a0, s32 argument) {
+void Stg30_XaPlayInit(Actor *a0, int argument) {
     Stg30XaArgs *args = (Stg30XaArgs *)argument;
     ((Stg30CdWork *)a0->work)->args = *args;
 }
 
 void Stg30_XaPlayTask(Actor *a0) {
     Stg30CdWork *w = (Stg30CdWork *)a0->work;
-    u8 param[8];
-    u8 mode[8];
-    u8 loc[8];
-    u8 res[8];
-    u8 res2[8];
-    s32 lba;
+    u_char param[8];
+    u_char mode[8];
+    u_char loc[8];
+    u_char res[8];
+    u_char res2[8];
+    int lba;
 
     switch (a0->stateLevel0) {
     case 0:

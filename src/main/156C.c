@@ -14,7 +14,7 @@ extern TaskDesc *Stg00_TaskDescs[], *Stg10_TaskDescs[], *Stg11_TaskDescs[], *Stg
 extern TaskDesc *Stg30_TaskDescs[], *Stg35_TaskDescs[], *Stg40_TaskDescs[];
 
 /* Unreferenced. */
-s32 D_80040CF0 = 0;
+int D_80040CF0 = 0;
 /* Task_DescTable[0]: main's task ids 0x000-0x016. */
 TaskDesc *Task_MainDescs[] = {
     0, &Sys_GameModeDesc, 0, &Task_SpawnListDesc, &Text_WinFrameDesc, &Text_PortraitDesc, &Gfx_ShadowDesc, &Fx_ModelDesc,
@@ -31,8 +31,8 @@ INCLUDE_ASM("src/main/asm/crt0", func_80010D6C);
 
 /* Overlay load address: every STAGxxxx.PRO is read to and runs from here. Ovl_LoadArea
  * starts right after main's .bss (the image's bytes there are leftovers, kept as a bin). */
-extern u8 Ovl_LoadArea[];
-u8 *const Ovl_LoadAddr = Ovl_LoadArea;
+extern u_char Ovl_LoadArea[];
+u_char *const Ovl_LoadAddr = Ovl_LoadArea;
 /* Unnamed: empty stub, only caller Sys_Main (first call, before ResetCallback), no table ref;
  * role unknown. */
 void func_80010D74(void) {
@@ -41,9 +41,9 @@ void func_80010D74(void) {
 INCLUDE_ASM("src/main/asm/crt0", Sys_Start);
 
 void Task_RunChildren(Actor *a0) {
-    s32 n = a0->childCount;
+    int n = a0->childCount;
     Actor **arr = a0->children;
-    s32 i;
+    int i;
 
     for (i = 0; i < n; i++) {
         if (arr[i] != 0) {
@@ -101,7 +101,7 @@ Actor *Task_Run(Actor *arg0) {
             }
         }
         if (t->stateLevel0 != 0) {
-            s32 *c = &t->frameCount;
+            int *c = &t->frameCount;
             *c += 1;
             c = &t->elapsed;
             *c += Sys_State.frameDelta;

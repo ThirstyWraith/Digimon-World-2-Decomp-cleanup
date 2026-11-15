@@ -2,13 +2,13 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/itemeffect.h"
 
-s32 Stg30_CalcCannonDamage(s32 idx, s32 id, s32 lvl) {
-    s32 k = (lvl + 1) * 20;
-    s32 pow = Skill_GetPower(id);
-    s32 el = Skill_GetSpecialty(id);
-    s32 def = Stg30_Battle.digis[idx].defense;
-    s32 el2 = Digi_GetSpecialty(Stg30_Battle.digis[idx].digiId);
-    s32 r;
+int Stg30_CalcCannonDamage(int idx, int id, int lvl) {
+    int k = (lvl + 1) * 20;
+    int pow = Skill_GetPower(id);
+    int el = Skill_GetSpecialty(id);
+    int def = Stg30_Battle.digis[idx].defense;
+    int el2 = Digi_GetSpecialty(Stg30_Battle.digis[idx].digiId);
+    int r;
 
     if (Stg30_Battle.turns[idx].turnType == 5) {
         def = FIXED_MUL_7(def, 1.5);
@@ -34,11 +34,11 @@ s32 Stg30_CalcCannonDamage(s32 idx, s32 id, s32 lvl) {
     return r;
 }
 
-s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
+int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
     DigiRosterEntry *d = &Stg30_Battle.digis[target];
-    s32 *st = &Stg30_Battle.statusFlags[target];
-    s32 type = Digi_GetType(d->digiId);
-    s32 dmg;
+    int *st = &Stg30_Battle.statusFlags[target];
+    int type = Digi_GetType(d->digiId);
+    int dmg;
 
     switch (tech) {
     case ITEM_HP_DISK_1:
@@ -316,17 +316,17 @@ s32 Stg30_ApplyItemEffect(s32 target, s32 tech, s16 *p3, s16 *p4) {
 }
 
 void Stg30_BuildItemScript(void) {
-    s16 tgt[8];
-    s32 res[6];
-    s16 kind[8];
-    s16 z[8];
+    short tgt[8];
+    int res[6];
+    short kind[8];
+    short z[8];
     Stg30Turn *act;
-    s16 *out;
-    s32 i;
-    s32 n;
-    s32 mode;
-    s32 cnt;
-    s16 tech;
+    short *out;
+    int i;
+    int n;
+    int mode;
+    int cnt;
+    short tech;
 
     act = &Stg30_Battle.turns[6];
     tech = act->skillId;

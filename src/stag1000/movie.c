@@ -5,12 +5,12 @@
 #include "stag1000/movie.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg10_MovieInit(Actor *arg0, s32 argument);
+void Stg10_MovieInit(Actor *arg0, int argument);
 void Stg10_MovieUpdate(Actor *a0);
 void Stg10_MovieDestroy(Actor *arg0);
 
-s32 Stg10_StrWidth = 0;
-s32 Stg10_StrHeight = 0;
+int Stg10_StrWidth = 0;
+int Stg10_StrHeight = 0;
 RECT Stg10_VramClearRect2 = { 0, 0, 0x400, 0x200 };
 TaskDesc Stg10_MovieDesc = {
     Stg10_MovieInit, Stg10_MovieUpdate, Stg10_MovieDestroy, 0, 0xC, 0,
@@ -18,14 +18,14 @@ TaskDesc Stg10_MovieDesc = {
 /* Task_DescTable[4]: task ids 0x400-0x403. */
 TaskDesc *Stg10_TaskDescs[] = { &Stg10_StageSetupDesc, &Stg10_TitleDesc, &Stg10_MovieDesc, &Stg10_EndScreenDesc };
 
-void Stg10_MovieInit(Actor *arg0, s32 argument) {
-    s32 * arg1 = (s32 *)argument;
+void Stg10_MovieInit(Actor *arg0, int argument) {
+    int * arg1 = (int *)argument;
     Sys_MovieActive = 1;
     Stg10_MovieFileId = arg1[0];
     Stg10_MovieEndFrame = arg1[1];
 }
 
-void Stg10_StrSetDefDecEnv(StrDecEnv *dec, s16 x0, s16 y0, s16 x1, s16 y1) {
+void Stg10_StrSetDefDecEnv(StrDecEnv *dec, short x0, short y0, short x1, short y1) {
     dec->vlcbuf[0] = Stg10_VlcBuf0;
     dec->vlcbuf[1] = Stg10_VlcBuf1;
     dec->vlcid = Sys_State.bufIndex ^ 1;
@@ -43,8 +43,8 @@ void Stg10_StrSetDefDecEnv(StrDecEnv *dec, s16 x0, s16 y0, s16 x1, s16 y1) {
     dec->isdone = 0;
 }
 
-void Stg10_StrKickCd(u8 *arg0) {
-    u8 mode = 0x80;
+void Stg10_StrKickCd(u_char *arg0) {
+    u_char mode = 0x80;
 
     do {
         while (CdControl(2, arg0, 0) == 0) {
@@ -54,7 +54,7 @@ void Stg10_StrKickCd(u8 *arg0) {
     } while (CdRead2(0x1E0) == 0);
 }
 
-void Stg10_StrInit(u8 *arg0, void (*arg1)(void)) {
+void Stg10_StrInit(u_char *arg0, void (*arg1)(void)) {
     DecDCTReset(0);
     DecDCToutCallback(arg1);
     StSetRing(Stg10_StrRingBuf, 0x20);
@@ -62,10 +62,10 @@ void Stg10_StrInit(u8 *arg0, void (*arg1)(void)) {
     Stg10_StrKickCd(arg0);
 }
 
-u32 *Stg10_StrNext(StrDecEnv *dec) {
-    u32 *addr;
+u_int *Stg10_StrNext(StrDecEnv *dec) {
+    u_int *addr;
     StrHeader *sector;
-    s32 cnt = 2000;
+    int cnt = 2000;
 
     while (StGetNext(&addr, &sector) != 0) {
         if (--cnt == 0) {
@@ -86,9 +86,9 @@ u32 *Stg10_StrNext(StrDecEnv *dec) {
     return addr;
 }
 
-s32 Stg10_StrNextVlc(StrDecEnv *dec) {
-    s32 cnt = 2000;
-    u32 *next;
+int Stg10_StrNextVlc(StrDecEnv *dec) {
+    int cnt = 2000;
+    u_int *next;
 
     while ((next = Stg10_StrNext(dec)) == 0) {
         if (--cnt == 0) {
@@ -103,7 +103,7 @@ s32 Stg10_StrNextVlc(StrDecEnv *dec) {
 
 void Stg10_StrCallback(void) {
     RECT snap;
-    s32 id;
+    int id;
 
     if (StCdIntrFlag != 0) {
         StCdInterrupt();
@@ -129,9 +129,9 @@ void Stg10_StrCallback(void) {
     LoadImage(&snap, Stg10_DecEnv.imgbuf[id]);
 }
 
-void Stg10_StrSync(StrDecEnv *dec, s32 mode) {
-    s32 done = dec->isdone;
-    volatile s32 cnt = 0x800000;
+void Stg10_StrSync(StrDecEnv *dec, int mode) {
+    int done = dec->isdone;
+    volatile int cnt = 0x800000;
 
     if (done == 0) {
         do {
@@ -164,7 +164,7 @@ void Stg10_MovieDestroy(Actor *arg0) {
 }
 
 void Stg10_MovieUpdate(Actor *a0) {
-    s32 st = a0->stateLevel0;
+    int st = a0->stateLevel0;
     void *work = a0->work;
 
     switch (st) {

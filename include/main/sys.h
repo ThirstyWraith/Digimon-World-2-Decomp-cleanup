@@ -6,10 +6,10 @@
 /* Functions src/main/sys.c defines. */
 void Sys_VSyncHandler(void);
 void Sys_Main(void);
-void Rand_Seed(s32 a0);
+void Rand_Seed(int a0);
 void Rand_Step(void);
-u16 Rand_Next(void);
-u16 Rand_GetAt(u32 arg0);
+u_short Rand_Next(void);
+u_short Rand_GetAt(u_int arg0);
 void Sys_SetFrameRate60(void);
 void Sys_SetFrameRate30(void);
 void Sys_SetFrameRate20(void);

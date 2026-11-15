@@ -14,10 +14,10 @@
 #include "main/12550.h"
 
 /* Declarations the original file made before this code. */
-extern void Gfx_HidePartsByMask(GfxPart *, s32);
+extern void Gfx_HidePartsByMask(GfxPart *, int);
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Menu_StatusInit(Actor *arg0, s32 argument);
+void Menu_StatusInit(Actor *arg0, int argument);
 void Menu_StatusTask(Actor *a0);
 void Menu_StatusDraw(Actor *actor);
 
@@ -25,18 +25,18 @@ TaskDesc Menu_StatusDesc = {
     Menu_StatusInit, Menu_StatusTask, Task_DefaultDestroy, Menu_StatusDraw, 0xB0, 4,
 };
 
-void Menu_StatusInit(Actor *arg0, s32 argument) {
-    s16 arg1 = (s16)argument;
+void Menu_StatusInit(Actor *arg0, int argument) {
+    short arg1 = (short)argument;
     ((MenuStatusWork *)arg0->work)->mode = arg1;
 }
 
 void Menu_StatusTask(Actor *a0) {
     MenuStatusWork *w = (MenuStatusWork *)a0->work;
-    s32 i;
-    s32 v;
-    s32 id;
+    int i;
+    int v;
+    int id;
     const void **p;
-    s16 *tbl;
+    short *tbl;
     Halves *h;
 
     switch (a0->stateLevel0) {
@@ -55,7 +55,7 @@ void Menu_StatusTask(Actor *a0) {
             }
             Text_PrintIdList(w->texts, (TextIdListEntry *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xB)), 2);
             w->textArgs[0] = Save_GameStatePtr->playerName;
-            tbl = (s16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xF));
+            tbl = (short *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xF));
             w->textArgs[1] = Cd_GetFileEntry(tbl[Save_GameStatePtr->rankTitleSet * 11 + Save_GameStatePtr->rank] + 0x1FD0000);
             w->textArgs[2] = Save_GameStatePtr->beetleName;
             p = &w->textArgs[3];
@@ -70,7 +70,7 @@ void Menu_StatusTask(Actor *a0) {
                     v = (i == 3) ? Bug_GetMaxMemBugLevel() : Dung_StatePtr->status.bugLevels[i];
                     if (v != 0) {
                         id = v + 0x1FD00EC;
-                        Text_OpenPacked(&w->texts[22 + i], (s32)Cd_GetFileEntry(i * 3 + id), 1, h[i]);
+                        Text_OpenPacked(&w->texts[22 + i], (int)Cd_GetFileEntry(i * 3 + id), 1, h[i]);
                     }
                 }
             }
@@ -108,15 +108,15 @@ void Menu_StatusTask(Actor *a0) {
 
 void Menu_StatusDraw(Actor *actor) {
     MenuStatusWork *w = (MenuStatusWork *)actor->work;
-    s32 *p;
-    s32 i;
+    int *p;
+    int i;
     GfxPart *obj;
     DigiRosterEntry *rec;
 
     if (w->scale == 0) {
         return;
     }
-    p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xE));
+    p = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0xE));
     for (i = 0; p[i] != 0; i++) {
         obj = (GfxPart *)Cd_GetFileEntry(p[i]);
         if (i == 0) {

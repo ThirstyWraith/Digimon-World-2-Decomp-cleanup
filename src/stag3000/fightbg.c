@@ -3,9 +3,9 @@
 #include "stag3000/fightbg.h"
 
 
-s32 Stg30_FightBgModels[] = { 0xE2D, 0xE2A, 0xE2C, 0xE29, 0xE2E, 0xE2B };
-s32 Stg30_SpecialFightBgModel = 0xD77;
-s32 Stg30_FightBgByFloorElem[] = { 5, 5, 0, 1, 2, 3, 4 };
+int Stg30_FightBgModels[] = { 0xE2D, 0xE2A, 0xE2C, 0xE29, 0xE2E, 0xE2B };
+int Stg30_SpecialFightBgModel = 0xD77;
+int Stg30_FightBgByFloorElem[] = { 5, 5, 0, 1, 2, 3, 4 };
 TaskDesc Stg30_FightBgDesc = { 0, Stg30_FightBgUpdate, Task_DefaultDestroy, Stg30_FightBgDraw, 0, 0 };
 
 void Stg30_FightBgUpdate(Actor *a0) {

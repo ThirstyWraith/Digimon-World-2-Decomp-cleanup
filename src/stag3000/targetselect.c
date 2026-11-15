@@ -4,9 +4,9 @@
 #include "stag3000/targetselect.h"
 
 
-s32 Stg30_TargetCursorMasks[] = { ~0x2, ~0x4, ~0x8, ~0x10, ~0x20, ~0x40 };
-s32 Stg30_TargetAllEnemiesMask = ~0x70;
-s32 Stg30_TargetAllAlliesMask = ~0xE;
+int Stg30_TargetCursorMasks[] = { ~0x2, ~0x4, ~0x8, ~0x10, ~0x20, ~0x40 };
+int Stg30_TargetAllEnemiesMask = ~0x70;
+int Stg30_TargetAllAlliesMask = ~0xE;
 TaskDesc Stg30_TargetSelectDesc = {
     0, Stg30_TargetSelectUpdate, Task_DefaultDestroy, Stg30_TargetSelectDraw, 0x20, 0,
 };
@@ -14,10 +14,10 @@ TaskDesc Stg30_TargetSelectDesc = {
 void Stg30_TargetSelectUpdate(Actor *a0) {
     Stg30TargetSelectWork *w = (Stg30TargetSelectWork *)a0->work;
     Actor *t;
-    s32 i;
-    s32 old;
-    s32 changed;
-    s32 v;
+    int i;
+    int old;
+    int changed;
+    int v;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -188,7 +188,7 @@ void Stg30_TargetSelectDraw(Actor *a0) {
     Stg30TargetSelectWork *w = (Stg30TargetSelectWork *)a0->work;
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_FIGHT000, 0xA));
     GfxPart *q;
-    s32 m;
+    int m;
 
     switch (w->targetMode) {
     case 0:

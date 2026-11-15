@@ -54,8 +54,8 @@ void Pad_ResetButtons(PadButtons *arg0) {
     arg0->prevHeld = 0;
 }
 
-void Pad_UpdateButtons(PadButtons *p, u8 *buf) {
-    s32 n;
+void Pad_UpdateButtons(PadButtons *p, u_char *buf) {
+    int n;
 
     p->prevHeld = p->held;
     p->held = ((buf[2] << 8) + buf[3]) ^ 0xFFFF;
@@ -81,7 +81,7 @@ void Pad_UpdateButtons(PadButtons *p, u8 *buf) {
     p->repeat = 0;
 }
 
-void Pad_PollPort(PadBuf *a0, s32 i) {
+void Pad_PollPort(PadBuf *a0, int i) {
     switch (PadGetState(i << 4)) {
     case 2:
     case 6:
@@ -92,7 +92,7 @@ void Pad_PollPort(PadBuf *a0, s32 i) {
             Pad_PortButtons[i].initialized = 1;
             break;
         case 1:
-            Pad_UpdateButtons(&Pad_PortButtons[i], (u8 *)a0);
+            Pad_UpdateButtons(&Pad_PortButtons[i], (u_char *)a0);
             break;
         }
         break;
@@ -103,8 +103,8 @@ void Pad_PollPort(PadBuf *a0, s32 i) {
     }
 }
 
-s32 Pad_GetButtonState(s32 arg0, s32 arg1, s32 arg2) {
-    s32 r = 0;
+int Pad_GetButtonState(int arg0, int arg1, int arg2) {
+    int r = 0;
     if (arg0 & arg2) {
         r = 1;
     } else if (arg1 & arg2) {
@@ -114,7 +114,7 @@ s32 Pad_GetButtonState(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void Pad_Update(void) {
-    s32 i;
+    int i;
     PadBuf *a8 = (PadBuf *)Pad_RecvBufs;
 
     for (i = 0; i < 2; i++) {

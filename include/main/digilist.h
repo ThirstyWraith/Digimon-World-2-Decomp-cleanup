@@ -4,27 +4,27 @@
 #include "main/game.h"
 
 /* Functions src/main/digilist.c defines. */
-extern s32 GsSetRefView2(GsRVIEW2 *);
-extern void SsSetTableSize(void *, s16, s16);
-extern void SsSetTickMode(s32);
+extern int GsSetRefView2(GsRVIEW2 *);
+extern void SsSetTableSize(void *, short, short);
+extern void SsSetTickMode(int);
 extern void SsStart2();
-extern void SsSetMVol(s16, s16);
-extern void SsSetSerialAttr(s8, s8, s8);
-extern void SsSetSerialVol(s8, s16, s16);
-extern s16 SsUtSetReverbType(s16);
-extern void SsUtSetReverbDepth(s16, s16);
+extern void SsSetMVol(short, short);
+extern void SsSetSerialAttr(signed char, signed char, signed char);
+extern void SsSetSerialVol(signed char, short, short);
+extern short SsUtSetReverbType(short);
+extern void SsUtSetReverbDepth(short, short);
 extern void SsUtReverbOn();
 extern void Cd_ServiceQueue();
-extern Actor *Stg20_FindWalkerByDigiId(s32);
-extern void Stg20_WalkerWarpToCell(void *, s32 *);
-extern s32 Stg20_WalkerIsPathDone(void *);
-extern void Stg20_WalkerSetAnim(Actor *, s32);
-extern void Stg40_TextObjCommand(s32 *);
-extern s32 Stg40_IsTextObjCmdBusy(void);
+extern Actor *Stg20_FindWalkerByDigiId(int);
+extern void Stg20_WalkerWarpToCell(void *, int *);
+extern int Stg20_WalkerIsPathDone(void *);
+extern void Stg20_WalkerSetAnim(Actor *, int);
+extern void Stg40_TextObjCommand(int *);
+extern int Stg40_IsTextObjCmdBusy(void);
 extern void Stg20_StartBgShake(void);
-extern void ScaleMatrix(void *, s32 *);
-extern void RotMatrixYXZ(s16 *, Mat1F668 *);
-extern void ScaleMatrix(void *, s32 *);
+extern void ScaleMatrix(void *, int *);
+extern void RotMatrixYXZ(short *, Mat1F668 *);
+extern void ScaleMatrix(void *, int *);
 void Menu_DigiTransferPlace(Actor *a0);
 void Menu_DigiTransferPickSrc(Actor *a0);
 void Menu_ConfirmMultiPick(Actor *a0);
@@ -33,8 +33,8 @@ void Menu_UseItemOnDigi(Actor *a0);
 void Menu_PickUseItemDirect(Actor *a0);
 void Menu_ConfirmSinglePick(Actor *a0);
 void Menu_BuildDigiList(MenuDigiListWork *w);
-void Menu_DigiListDrawRows(MenuDigiListWork *a0, s32 a1);
-void Menu_SetDigiListMode(Actor *a, s32 argument);
+void Menu_DigiListDrawRows(MenuDigiListWork *a0, int a1);
+void Menu_SetDigiListMode(Actor *a, int argument);
 void Menu_DigiListTask(Actor *a0);
 void Menu_DigiListDraw(Actor *actor);
 

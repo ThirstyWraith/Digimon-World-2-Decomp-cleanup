@@ -4,7 +4,7 @@
 #include "stag0000/dungsel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg00_DungSelInit(Actor *task, s32 argument);
+void Stg00_DungSelInit(Actor *task, int argument);
 void Stg00_DungSelTask(Actor *arg0);
 void Stg00_DungSelDestroy(Actor *arg0);
 void Stg00_DungSelDraw(Actor *task);
@@ -13,27 +13,27 @@ TaskDesc Stg00_DungSelDesc = {
     Stg00_DungSelInit, Stg00_DungSelTask, Stg00_DungSelDestroy, Stg00_DungSelDraw, 0x94, 0,
 };
 
-void Stg00_RelocPtr(u32 *arg0, u32 arg1) {
+void Stg00_RelocPtr(u_int *arg0, u_int arg1) {
     if (*arg0 < arg1) {
         *arg0 += arg1;
     }
 }
 
-s32 Stg00_RelocDungFile(u32 *arg0) {
-    u32 base = (u32)arg0;
-    s32 n = 0;
+int Stg00_RelocDungFile(u_int *arg0) {
+    u_int base = (u_int)arg0;
+    int n = 0;
 
     while (*arg0 != 0) {
         if (*arg0 < base) {
             Stg00DungFloor *h;
-            s32 i;
+            int i;
 
             *arg0 += base;
             h = (Stg00DungFloor *)*arg0;
             h->name += base;
             for (i = 0; i < 8; i++) {
                 Stg00DungLayout **pe = &h->layouts[i];
-                Stg00DungLayout *e = (Stg00DungLayout *)((u32)*pe + base);
+                Stg00DungLayout *e = (Stg00DungLayout *)((u_int)*pe + base);
                 *pe = e;
                 Stg00_RelocPtr(&e->cellBits, base);
                 Stg00_RelocPtr(&e->spawnPoints, base);
@@ -48,8 +48,8 @@ s32 Stg00_RelocDungFile(u32 *arg0) {
     return n;
 }
 
-void Stg00_LoadDungFile(Actor *arg0, Stg00SelWork *arg1, s32 arg2) {
-    u32 *f = (u32 *)Cd_GetFileOrNull(arg2);
+void Stg00_LoadDungFile(Actor *arg0, Stg00SelWork *arg1, int arg2) {
+    u_int *f = (u_int *)Cd_GetFileOrNull(arg2);
 
     arg1->floorCount = Stg00_RelocDungFile(f);
     arg1->floorTable = f;
@@ -79,9 +79,9 @@ void Stg00_DungSelPickDungeon(Actor *arg0, Stg00SelWork *arg1) {
 }
 
 void Stg00_DungSelPickFloor(Actor *arg0, Stg00SelWork *arg1) {
-    s32 i;
-    s32 j;
-    s32 bit;
+    int i;
+    int j;
+    int bit;
 
     if (Pad_State[0].repeat & 0x8000) {
         if (arg1->floor > 0) {
@@ -242,7 +242,7 @@ void Stg00_DungSelPickFlag(Actor *arg0, Stg00SelWork *arg1) {
     }
 }
 
-void Stg00_DungSelInit(Actor *task, s32 argument) {
+void Stg00_DungSelInit(Actor *task, int argument) {
 }
 
 void Stg00_DungSelTask(Actor *arg0) {
@@ -296,13 +296,13 @@ const Stg00BitTbl Stg00_LayoutMaskBits = {{
     { 0x00000000, 0x20000000, 0x40000000, 0x80000000, 0x80000000, 0x80000000 },
     { 0x00000000, 0x04000000, 0x08000000, 0x10000000, 0x10000000, 0x10000000 },
 }};
-s32 Stg00_CalcLayoutMask(Stg00DungFloor *arg0, s32 arg1) {
-    s32 result = 0;
+int Stg00_CalcLayoutMask(Stg00DungFloor *arg0, int arg1) {
+    int result = 0;
     Stg00BitTbl tbl = Stg00_LayoutMaskBits;
-    s32 i;
-    s32 code;
-    s32 val;
-    s32 n;
+    int i;
+    int code;
+    int val;
+    int n;
     Stg00RelocCmd *cmd;
 
     for (i = 0; i < 8; i++) {
@@ -312,10 +312,10 @@ s32 Stg00_CalcLayoutMask(Stg00DungFloor *arg0, s32 arg1) {
         }
     }
     for (i = 0; i < 5; i++) {
-        u32 chk = arg0->hazardGroups[i].chk;
+        u_int chk = arg0->hazardGroups[i].chk;
         code = (chk & 0xF) + ((chk >> 4) & 0xF) + ((chk >> 8) & 0xF) + ((chk >> 12) & 0xF);
         if (code != 0) {
-            u32 sel = arg0->hazardGroups[i].sel;
+            u_int sel = arg0->hazardGroups[i].sel;
             val = sel & 0xF;
             result |= tbl.bits[i][val];
             val = (sel >> 4) & 0xF;

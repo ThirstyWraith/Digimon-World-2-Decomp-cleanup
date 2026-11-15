@@ -21,14 +21,14 @@
 void Stg35_CameraUpdate(Actor *arg0);
 void Stg35_CameraDraw(Actor *arg0);
 
-s16 Stg35_CloseUpRotY[] = { 682, 0, -682, 1365, 2048, 2730 };
-s16 Stg35_CloseUpVpz[] = { 7495, 7595, 8620, 9064, 9944, 11496, 12728, 14424, 17096 };
-s16 Stg35_CloseUpVry[] = { -304, -304, -572, -596, -728, -832, -888, -1008, -1176 };
+short Stg35_CloseUpRotY[] = { 682, 0, -682, 1365, 2048, 2730 };
+short Stg35_CloseUpVpz[] = { 7495, 7595, 8620, 9064, 9944, 11496, 12728, 14424, 17096 };
+short Stg35_CloseUpVry[] = { -304, -304, -572, -596, -728, -832, -888, -1008, -1176 };
 TaskDesc Stg35_CameraDesc = { 0, Stg35_CameraUpdate, Task_DefaultDestroy, Stg35_CameraDraw, 0x84, 0 };
 
-s32 Stg35_CamEaseStep(s32 arg0, s32 arg1) {
-    s32 neg = 0;
-    s32 r;
+int Stg35_CamEaseStep(int arg0, int arg1) {
+    int neg = 0;
+    int r;
 
     arg0 -= arg1;
     if (arg0 == 0) {
@@ -48,8 +48,8 @@ s32 Stg35_CamEaseStep(s32 arg0, s32 arg1) {
     return r;
 }
 
-void Stg35_CamEaseToward(Stg35CamWork *w, s32 *t) {
-    s32 i;
+void Stg35_CamEaseToward(Stg35CamWork *w, int *t) {
+    int i;
 
     for (i = 0; i < Sys_State.frameDelta; i++) {
         w->rotY += Stg35_CamEaseStep(t[0], w->rotY);
@@ -64,8 +64,8 @@ void Stg35_CamEaseToward(Stg35CamWork *w, s32 *t) {
 
 void Stg35_CameraUpdate(Actor *arg0) {
     Stg35CamWork *w = (Stg35CamWork *)arg0->work;
-    s32 i;
-    s32 h;
+    int i;
+    int h;
 
     switch (arg0->stateLevel0) {
     case 0:
@@ -101,7 +101,7 @@ void Stg35_CameraUpdate(Actor *arg0) {
             break;
         case 1:
             {
-                s32 t[7];
+                int t[7];
 
                 t[2] = -0x169B;
                 t[3] = -0x5366;
@@ -120,7 +120,7 @@ void Stg35_CameraUpdate(Actor *arg0) {
         case 6:
         case 7:
             {
-                s32 t[7];
+                int t[7];
 
                 i = arg0->stateLevel1 - 2;
                 h = func_8001E79C(Stg35_Battle.rec[i].digiId);
@@ -138,7 +138,7 @@ void Stg35_CameraUpdate(Actor *arg0) {
             break;
         case 8:
             {
-                s32 t[7];
+                int t[7];
 
                 t[6] = -0x1400;
                 t[0] = 0x238;
@@ -152,7 +152,7 @@ void Stg35_CameraUpdate(Actor *arg0) {
             break;
         case 9:
             {
-                s32 t[7];
+                int t[7];
 
                 t[6] = 0x1400;
                 t[0] = 0x5C7;
@@ -188,7 +188,7 @@ void Stg35_CameraUpdate(Actor *arg0) {
             break;
         case 24:
             {
-                s32 t[7];
+                int t[7];
 
                 t[0] = -0x400;
                 t[2] = -0x50FB;
@@ -317,10 +317,10 @@ void Stg35_CameraDraw(Actor *arg0) {
     GsSetRefView2(&rv);
 }
 
-void Stg35_SetCameraShot(s32 arg0) {
+void Stg35_SetCameraShot(int arg0) {
     Actor *e = Task_FindFirst(0x706, -1, -1);
 
     if (e != NULL && e->stateLevel0 == 1) {
-        Task_SetState1(e, (u8)arg0);
+        Task_SetState1(e, (u_char)arg0);
     }
 }

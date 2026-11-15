@@ -2,9 +2,9 @@
 #include "stag2000/stag2000.h"
 #include "stag2000/dna.h"
 
-u8 Stg20_DnaTypeIndexTbl[3][3] = { { 0, 0, 2 }, { 0, 1, 1 }, { 2, 1, 2 } };
+u_char Stg20_DnaTypeIndexTbl[3][3] = { { 0, 0, 2 }, { 0, 1, 1 }, { 2, 1, 2 } };
 /* DNA digivolution result digimon ids by parent type pair and parent stages. */
-u8 Stg20_DnaResultTbl[][3][8][8] = {
+u_char Stg20_DnaResultTbl[][3][8][8] = {
     {
         {
             { 0xBC, 0xBC, 0xBC, 0xBF, 0x44, 0x44, 0x12, 0xC5 },
@@ -103,18 +103,18 @@ u8 Stg20_DnaResultTbl[][3][8][8] = {
     },
 };
 
-s32 Stg20_GetDnaTypeIndex(s32 a, s32 b) {
+int Stg20_GetDnaTypeIndex(int a, int b) {
     a = Digi_GetType(a);
     b = Digi_GetType(b);
     return Stg20_DnaTypeIndexTbl[a][b];
 }
 
-u8 Stg20_GetDnaResult(s32 a, s32 b) {
-    s32 s4 = Stg20_GetDnaTypeIndex(a, b);
-    s32 r1 = Digi_GetRank(a);
-    s32 r2 = Digi_GetRank(b);
-    s32 m = (r1 < r2 ? r1 : r2) - 1;
-    s32 r3 = Digi_GetDnaGroup(a);
-    s32 r4 = Digi_GetDnaGroup(b);
+u_char Stg20_GetDnaResult(int a, int b) {
+    int s4 = Stg20_GetDnaTypeIndex(a, b);
+    int r1 = Digi_GetRank(a);
+    int r2 = Digi_GetRank(b);
+    int m = (r1 < r2 ? r1 : r2) - 1;
+    int r3 = Digi_GetDnaGroup(a);
+    int r4 = Digi_GetDnaGroup(b);
     return Stg20_DnaResultTbl[s4][m][r3][r4];
 }

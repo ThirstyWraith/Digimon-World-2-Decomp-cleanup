@@ -12,13 +12,13 @@ Stg20Cell Stg20_LabPairNamePos[2] = { { 18, 24 }, { 213, 24 } };
 TaskDesc Stg20_LabPairDesc = { 0, Stg20_LabPairUpdate, Task_DefaultDestroy, Stg20_LabPairDraw, 8, 0 };
 
 void Stg20_LabPairUpdate(Actor *a) {
-    s32 *w = (s32 *)a->work;
+    int *w = (int *)a->work;
 
     switch (a->stateLevel0) {
     case 0:
         Mem_FillWordsNeg1(w, 2);
-        Stg20_OpenText(w, (s32)Save_GameState.elems[Stg20_MenuState.dnaParent0].name, 0, &Stg20_LabPairNamePos[0], 0);
-        Stg20_OpenText(&w[1], (s32)Save_GameState.elems[Stg20_MenuState.dnaParent1].name, 0, &Stg20_LabPairNamePos[1], 0);
+        Stg20_OpenText(w, (int)Save_GameState.elems[Stg20_MenuState.dnaParent0].name, 0, &Stg20_LabPairNamePos[0], 0);
+        Stg20_OpenText(&w[1], (int)Save_GameState.elems[Stg20_MenuState.dnaParent1].name, 0, &Stg20_LabPairNamePos[1], 0);
         Task_NextState0(a);
         break;
     case 1:

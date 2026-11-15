@@ -15,10 +15,10 @@
 #include "stag4000/enemy.h"
 #include "stag4000/entity.h"
 
-u8 Stg40_EnemyAiTable[] = {
+u_char Stg40_EnemyAiTable[] = {
     0x02, 0x00, 0x02, 0x01, 0x04, 0x02, 0x03, 0x02, 0x07, 0x02, 0x06, 0x02, 0x05, 0x02, 0x02, 0x03,
 };
-u8 Stg40_EnemyPaceTable[] = { 1, 0, 2, 0, 0, 1, 1, 0 };
+u_char Stg40_EnemyPaceTable[] = { 1, 0, 2, 0, 0, 1, 1, 0 };
 /* Task_DescTable[2]: task ids 0x200-0x20D. */
 TaskDesc *Stg40_TaskDescs[] = {
     &Stg40_RootDesc, 0, &Stg40_FloorDesc, &Stg40_CameraDesc, &Stg40_ObjDesc, 0, &Stg40_AutomapDesc,
@@ -26,18 +26,18 @@ TaskDesc *Stg40_TaskDescs[] = {
     &Stg40_EnemyInfoDesc, &Stg40_HudDesc,
 };
 
-s32 Stg40_AddEntity(kind, a1, a2, a3, x, y)
-    s32 kind;
-    s32 a1;
-    s32 a2;
-    s16 a3;
-    s16 x;
-    s16 y;
+int Stg40_AddEntity(kind, a1, a2, a3, x, y)
+    int kind;
+    int a1;
+    int a2;
+    short a3;
+    short x;
+    short y;
 {
     Stg40Ent48 *e;
-    s32 flag = 0;
-    s32 n;
-    s16 h;
+    int flag = 0;
+    int n;
+    short h;
 
     e = &Dung_StatePtr->ents[Dung_StatePtr->entCount];
     if (Dung_StatePtr->entCount >= 41) {
@@ -65,7 +65,7 @@ s32 Stg40_AddEntity(kind, a1, a2, a3, x, y)
     case 0:
         flag = 1;
         e->flags |= flag;
-        e->params = (u8 *)&Dung_StatePtr->status.statusFlags;
+        e->params = (u_char *)&Dung_StatePtr->status.statusFlags;
         Stg40_RootState->playerEnt = e;
         Dung_StatePtr->status.statusFlags = 0;
         Dung_StatePtr->status.confusionTurn = 0;
@@ -109,12 +109,12 @@ void Stg40_SpawnEnemyParties(void) {
     Stg40Drop *r;
     Stg40EnemyParty *s;
     EnemySetSummary out;
-    s32 k;
-    s32 id;
-    s32 i;
-    s16 t;
-    s32 m;
-    s32 c;
+    int k;
+    int id;
+    int i;
+    short t;
+    int m;
+    int c;
     Stg40DungFloor *map;
 
     for (r = Stg40_RootState->layout->enemyParties; r->x != 0xFF; r++) {
@@ -165,7 +165,7 @@ void Stg40_SpawnEnemyParties(void) {
             }
             s->digiCount = 0;
             for (i = 0; i < 3; i++) {
-                if ((s16)out.digiIds[i] == 0) {
+                if ((short)out.digiIds[i] == 0) {
                     break;
                 }
                 s->digiIds[i] = out.digiIds[i];
@@ -179,8 +179,8 @@ void Stg40_SpawnEnemyParties(void) {
 void Stg40_SpawnChests(void) {
     Stg40ChestDef *pos = ((Stg40DungFloor *)Stg40_RootState->floorMap)->chests;
     Stg40Drop *r;
-    s32 k;
-    u8 *d;
+    int k;
+    u_char *d;
 
     for (r = Stg40_RootState->layout->chests; r->x != 0xFF; r++) {
         if (Dung_StatePtr->chestCount >= 12) {
@@ -212,23 +212,23 @@ void Stg40_SpawnChests(void) {
 }
 
 const Stg40Ids4 Stg40_BugModelIds = { { 0x265, 0x268, 0x26B, 0x26E } };
-s32 Stg40_SpawnHazard(a0, a1, a2, a3)
-    s32 a0;
-    s32 a1;
-    s16 a2;
-    s16 a3;
+int Stg40_SpawnHazard(a0, a1, a2, a3)
+    int a0;
+    int a1;
+    short a2;
+    short a3;
 {
     Stg40Ids4 tbl;
-    s32 lvl;
-    s32 t;
-    s32 u;
-    s32 m;
-    s32 kind;
-    s32 model;
-    s32 id;
-    s32 bit;
+    int lvl;
+    int t;
+    int u;
+    int m;
+    int kind;
+    int model;
+    int id;
+    int bit;
     Stg40CellPoint *r;
-    u8 *d;
+    u_char *d;
 
     lvl = a1;
     u = lvl;
@@ -312,8 +312,8 @@ s32 Stg40_SpawnHazard(a0, a1, a2, a3)
 
 void Stg40_SpawnFixedHazards(void) {
     Stg40Spawn *e;
-    s32 kind;
-    s32 val;
+    int kind;
+    int val;
 
     for (e = Stg40_RootState->layout->hazards; e->x != 0xFF; e++) {
         switch (Stg40_RandInt(4)) {
@@ -341,14 +341,14 @@ void Stg40_SpawnFixedHazards(void) {
     }
 }
 
-s32 Stg40_GetRegionCells(u8 (*tbl)[2], s32 v) {
+int Stg40_GetRegionCells(u_char (*tbl)[2], int v) {
     DungState *b = Dung_StatePtr;
     Stg40Cell *cells = (Stg40Cell *)b->cells;
-    s32 h = b->floorHdr->rows;
-    s32 w = b->floorHdr->cols;
-    s32 n = 0;
-    s32 x;
-    s32 y;
+    int h = b->floorHdr->rows;
+    int w = b->floorHdr->cols;
+    int n = 0;
+    int x;
+    int y;
     Stg40Cell *c;
 
     for (y = 0; y < h; y++) {
@@ -364,8 +364,8 @@ s32 Stg40_GetRegionCells(u8 (*tbl)[2], s32 v) {
     return n;
 }
 
-void Stg40_SpawnHazardAtRandom(u8 (*tbl)[2], s32 a1, s32 a2) {
-    s32 n = Stg40_GetRegionCells(tbl, Stg40_RandInt(Stg40_RootState->roomCount));
+void Stg40_SpawnHazardAtRandom(u_char (*tbl)[2], int a1, int a2) {
+    int n = Stg40_GetRegionCells(tbl, Stg40_RandInt(Stg40_RootState->roomCount));
 
     if (n != 0) {
         n = Stg40_RandInt(n);
@@ -378,11 +378,11 @@ void Stg40_SpawnRandomHazards(void) {
     Stg40DungFloor *m = (Stg40DungFloor *)Stg40_RootState->floorMap;
     Stg40Ids5 ids = Stg40_RandomHazardKinds;
     Stg40MapGen *g = m->hazardGroups;
-    u8 (*buf)[2];
-    s32 i;
-    s32 j;
-    s32 n;
-    s32 v;
+    u_char (*buf)[2];
+    int i;
+    int j;
+    int n;
+    int v;
 
     if (Stg40_RootState->roomCount == 0) {
         return;
@@ -426,10 +426,10 @@ void Stg40_SpawnRandomHazards(void) {
     Mem_Free(buf);
 }
 
-Stg40Ent48 *Stg40_FindEntAt(s16 x, s16 y) {
+Stg40Ent48 *Stg40_FindEntAt(short x, short y) {
     Stg40Ent48 *e = Dung_StatePtr->ents;
     Stg40Ent48 *r = NULL;
-    s32 i;
+    int i;
 
     for (i = 0; i < 41; i++, e++) {
         if (e->loc.u0.pair.values[0] == x && e->loc.u0.pair.values[1] == y && (e->flags & 0x8000)) {
@@ -441,7 +441,7 @@ Stg40Ent48 *Stg40_FindEntAt(s16 x, s16 y) {
 }
 
 void Stg40_RevealAllEnts(void) {
-    s32 i;
+    int i;
     Stg40Ent48 *e = Dung_StatePtr->ents;
 
     for (i = 0; i < 41; i++, e++) {
@@ -451,9 +451,9 @@ void Stg40_RevealAllEnts(void) {
     }
 }
 
-s32 Stg40_IsEntAdjacent(Stg40Ent48 *a, Stg40Ent48 *b) {
-    s16 dx;
-    s16 dy;
+int Stg40_IsEntAdjacent(Stg40Ent48 *a, Stg40Ent48 *b) {
+    short dx;
+    short dy;
 
     if (a->loc.u0.pair.values[0] - b->loc.u0.pair.values[0] >= 0) {
         dx = a->loc.u0.pair.values[0] - b->loc.u0.pair.values[0];
@@ -468,11 +468,11 @@ s32 Stg40_IsEntAdjacent(Stg40Ent48 *a, Stg40Ent48 *b) {
     return dx < 2 && dy < 2;
 }
 
-s32 Stg40_CheckEncounter(void) {
+int Stg40_CheckEncounter(void) {
     Stg40EncounterList *l = &Dung_StatePtr->encounterList;
     Stg40Ent48 *e = Dung_StatePtr->ents;
-    s32 i;
-    s32 r;
+    int i;
+    int r;
 
     l->count = 0;
     for (i = 0; i < Dung_StatePtr->entCount; i++, e++) {
@@ -492,10 +492,10 @@ s32 Stg40_CheckEncounter(void) {
     return l->count;
 }
 
-s32 Stg40_DeltaToOctant(s32 dx, s32 dy) {
-    s32 idx = 0;
-    s32 r;
-    s32 v;
+int Stg40_DeltaToOctant(int dx, int dy) {
+    int idx = 0;
+    int r;
+    int v;
 
     if (dx < 0) {
         idx |= 8;
@@ -517,19 +517,19 @@ s32 Stg40_DeltaToOctant(s32 dx, s32 dy) {
 
 void Stg40_ObjSetAnim(a0, a1)
     Actor *a0;
-    s16 a1;
+    short a1;
 {
     ((Stg40ActWork *)a0->work)->pendingAnim = a1;
 }
 
-void Stg40_ObjSetAnimIfNew(Actor *a0, s32 a1) {
+void Stg40_ObjSetAnimIfNew(Actor *a0, int a1) {
     if (((Stg40ActWork *)a0->work)->curAnim != a1) {
         Stg40_ObjSetAnim(a0, a1);
     }
 }
 
-s32 Stg40_ObjWaitAnim(Actor *a0) {
-    s32 r = 0;
+int Stg40_ObjWaitAnim(Actor *a0) {
+    int r = 0;
 
     a0->stateLevel4++;
     if (Stg40_ObjAnimDone(a0) == 1 || a0->stateLevel4 >= 31) {
@@ -538,8 +538,8 @@ s32 Stg40_ObjWaitAnim(Actor *a0) {
     return r;
 }
 
-s32 Stg40_ObjWaitAnimOrSkip(Actor *a0) {
-    s32 r = 0;
+int Stg40_ObjWaitAnimOrSkip(Actor *a0) {
+    int r = 0;
 
     a0->stateLevel4++;
     if (Stg40_ObjAnimDone(a0) == 1 || a0->stateLevel4 >= 31 || (a0->stateLevel4 >= 11 && Pad_State[0].cross != 0)) {
@@ -548,8 +548,8 @@ s32 Stg40_ObjWaitAnimOrSkip(Actor *a0) {
     return r;
 }
 
-void Stg40_LoadEventTiles(s32 a0) {
-    s32 n;
+void Stg40_LoadEventTiles(int a0) {
+    int n;
     Blk12 *e;
     Stg40B60 *b;
 
@@ -567,9 +567,9 @@ void Stg40_LoadEventTiles(s32 a0) {
     }
 }
 
-s32 Stg40_CheckEventTile(void) {
-    u32 i = 0;
-    s32 r = 0;
+int Stg40_CheckEventTile(void) {
+    u_int i = 0;
+    int r = 0;
     Stg40EventTile *e = Stg40_RootState->eventTiles;
 
     for (; i < Stg40_RootState->eventTileCount; e++) {
@@ -587,7 +587,7 @@ s32 Stg40_CheckEventTile(void) {
     return r;
 }
 
-void Stg40_ObjQueueFiles(Stg40ActWork *a0, s32 a1, s32 a2) {
+void Stg40_ObjQueueFiles(Stg40ActWork *a0, int a1, int a2) {
     if (a0->drawn == 0) {
         a0->requeueTimer = 0;
         return;
@@ -604,15 +604,15 @@ void Stg40_ObjQueueFiles(Stg40ActWork *a0, s32 a1, s32 a2) {
     a0->requeueTimer--;
 }
 
-void Stg40_SetBeetlePart(s32 i, s32 item, u8 status) {
+void Stg40_SetBeetlePart(int i, int item, u_char status) {
     GameState *g = Save_GameStatePtr;
 
     g->slotItems[i] = item;
     g->slotStatus[i] = item ? status : 1;
 }
 
-s32 Stg40_GetBeetlePart(i)
-    s32 i;
+int Stg40_GetBeetlePart(i)
+    int i;
 {
     GameState *g = Save_GameStatePtr;
 
@@ -622,9 +622,9 @@ s32 Stg40_GetBeetlePart(i)
     return g->slotItems[i];
 }
 
-s32 Stg40_GetPartLevel(s32 slot) {
+int Stg40_GetPartLevel(int slot) {
     GameState *gs = Save_GameStatePtr;
-    s32 r;
+    int r;
 
     if (gs->slotItems[slot] == 0) {
         return 0;
@@ -637,25 +637,25 @@ s32 Stg40_GetPartLevel(s32 slot) {
     return r;
 }
 
-void Stg40_SetPartBroken(s32 i, u8 status) {
+void Stg40_SetPartBroken(int i, u_char status) {
     GameState *g = Save_GameStatePtr;
 
     g->slotStatus[i] = g->slotItems[i] ? status : 0;
 }
 
-void Stg40_DamageBeetle(s32 n) {
+void Stg40_DamageBeetle(int n) {
     GameState *g = Save_GameStatePtr;
 
     g->hp = (g->hp - n < 0) ? 0 : g->hp - n;
 }
 
-s32 Stg40_ListUsableItems(Stg40ItemReq *a) {
-    s32 ret;
-    s32 j;
-    s32 i;
-    s32 key;
-    u16 *bag;
-    u16 *items;
+int Stg40_ListUsableItems(Stg40ItemReq *a) {
+    int ret;
+    int j;
+    int i;
+    int key;
+    u_short *bag;
+    u_short *items;
 
     Stg40_RootState->itemCount = 0;
     switch (Stg40_GetBeetlePart(a->partSlot)) {
@@ -688,11 +688,11 @@ s32 Stg40_ListUsableItems(Stg40ItemReq *a) {
     return ret;
 }
 
-s32 Stg40_ListPartyDigi(s32 mode) {
+int Stg40_ListPartyDigi(int mode) {
     DigiRosterEntry *e = Save_GameStatePtr->elems;
     Stg40B60 *b;
-    s32 *pi;
-    s32 i;
+    int *pi;
+    int i;
 
     Stg40_RootState->partyCount = 0;
     b = Stg40_RootState;

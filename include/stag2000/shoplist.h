@@ -4,12 +4,12 @@
 /* Functions src/stag2000/shoplist.c defines. */
 void Stg20_LoadShopSellList(Actor *a);
 void Stg20_ShopListUpdate(Actor *a);
-s32 Stg20_ByteListHas(u8 *s, s32 c);
-s32 Stg20_IsPartInstalled(s32 id);
-s32 Stg20_GetPartFitMsg(s32 id);
-s32 Stg20_CountOwnedItem(s32 id);
-void Stg20_FormatPrice(u8 *out, s32 v);
-void Stg20_LoadShopBuyList(Actor *a, s32 id);
+int Stg20_ByteListHas(u_char *s, int c);
+int Stg20_IsPartInstalled(int id);
+int Stg20_GetPartFitMsg(int id);
+int Stg20_CountOwnedItem(int id);
+void Stg20_FormatPrice(u_char *out, int v);
+void Stg20_LoadShopBuyList(Actor *a, int id);
 void Stg20_ShopListRefresh(Actor *a);
 void Stg20_ShopListDestroy(Actor *a);
 void Stg20_ShopListDraw(Actor *a);

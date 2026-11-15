@@ -593,7 +593,7 @@ INCLUDE_ASM("asm/USA/main/nonmatchings/psyq", _SsSndCrescendo);
 
 INCLUDE_ASM("asm/USA/main/nonmatchings/psyq", _SsSndPause);
 
-/* Unnamed: Psy-Q code: libsnd internal: (s16 sep, s16 seq) wrapper of func_80031DA4, called by
+/* Unnamed: Psy-Q code: libsnd internal: (short sep, short seq) wrapper of func_80031DA4, called by
  * SsSeqCalledTbyT for each playing score. */
 INCLUDE_ASM("asm/USA/main/nonmatchings/psyq", func_80031D74);
 

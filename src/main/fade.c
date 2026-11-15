@@ -16,27 +16,27 @@
 
 FadeState Gfx_FadeState = { 1, 0, 0 };
 
-void Gfx_FadeInFromBlack(s32 arg0) {
+void Gfx_FadeInFromBlack(int arg0) {
     Gfx_FadeState.additive = 0;
     Gfx_FadeState.mode = 2;
     Gfx_FadeState.speed = arg0;
     Sys_State.fadeLevel = arg0 + 0xFF;
 }
 
-void Gfx_FadeOutToBlack(s32 arg0) {
+void Gfx_FadeOutToBlack(int arg0) {
     Gfx_FadeState.additive = 0;
     Gfx_FadeState.mode = 3;
     Gfx_FadeState.speed = arg0;
 }
 
-void Gfx_FadeInFromWhite(s32 arg0) {
+void Gfx_FadeInFromWhite(int arg0) {
     Gfx_FadeState.additive = 1;
     Gfx_FadeState.mode = 2;
     Gfx_FadeState.speed = arg0;
     Sys_State.fadeLevel = arg0 + 0xFF;
 }
 
-void Gfx_FadeOutToWhite(s32 arg0) {
+void Gfx_FadeOutToWhite(int arg0) {
     Gfx_FadeState.additive = 1;
     Gfx_FadeState.mode = 3;
     Gfx_FadeState.speed = arg0;
@@ -56,10 +56,10 @@ void Gfx_DrawFade(void) {
     GfxFadePkt *p;
     GfxFadeMode *q;
     GfxPartOTag *ot;
-    s32 w;
-    s32 h;
-    u8 c;
-    s32 abr;
+    int w;
+    int h;
+    u_char c;
+    int abr;
 
     if (Sys_State.packet.ptr == 0) {
         return;
@@ -113,7 +113,7 @@ draw:
     p->y0 = p->y1 = -h;
     p->y2 = p->y3 = h;
     p->t.addr = ot->addr;
-    ot->addr = (u32)p;
+    ot->addr = (u_int)p;
     q = &p->m;
     if (Gfx_FadeState.additive != 0) {
         abr = 1;
@@ -121,7 +121,7 @@ draw:
     q->t.len = 1;
     q->mode = (abr << 5) | 0xE1000400;
     p->m.t.addr = ot->addr;
-    ot->addr = (u32)q;
+    ot->addr = (u_int)q;
     q = (GfxFadeMode *)(p + 1);
     Sys_State.packet.ptr = (void *)q;
 }

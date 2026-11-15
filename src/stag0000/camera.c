@@ -13,7 +13,7 @@
 #include "stag0000/digimodel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg00_CameraInit(Actor *arg0, s32 argument);
+void Stg00_CameraInit(Actor *arg0, int argument);
 void Stg00_CameraTask(Actor *arg0);
 void Stg00_CameraDraw(Actor *arg0);
 
@@ -21,7 +21,7 @@ TaskDesc Stg00_CameraDesc = {
     Stg00_CameraInit, Stg00_CameraTask, Task_DefaultDestroy, Stg00_CameraDraw, 0x88, 0,
 };
 
-void Stg00_CameraInit(Actor *arg0, s32 argument) {
+void Stg00_CameraInit(Actor *arg0, int argument) {
     Stg00CameraArg * arg1 = (Stg00CameraArg *)argument;
     *(Stg00CameraArg *)arg0->work = *arg1;
 }
@@ -60,7 +60,7 @@ Actor *Stg00_FindCamera(void) {
     return Task_FindFirst(0x109, -1, -1);
 }
 
-void Stg00_CamMoveViewPoint(Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Stg00_CamMoveViewPoint(Actor *arg0, int arg1, int arg2, int arg3) {
     if (arg0 != NULL) {
         Stg00CameraWork *w = (Stg00CameraWork *)arg0->work;
         w->dirty = 1;
@@ -70,7 +70,7 @@ void Stg00_CamMoveViewPoint(Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void Stg00_CamMoveRefPoint(Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Stg00_CamMoveRefPoint(Actor *arg0, int arg1, int arg2, int arg3) {
     if (arg0 != NULL) {
         Stg00CameraWork *w = (Stg00CameraWork *)arg0->work;
         w->dirty = 1;
@@ -80,7 +80,7 @@ void Stg00_CamMoveRefPoint(Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void Stg00_CamSetProjection(Actor *arg0, s32 arg1) {
+void Stg00_CamSetProjection(Actor *arg0, int arg1) {
     if (arg0 != NULL) {
         Stg00CameraWork *w = (Stg00CameraWork *)arg0->work;
         w->projection = arg1;
@@ -88,7 +88,7 @@ void Stg00_CamSetProjection(Actor *arg0, s32 arg1) {
     }
 }
 
-void Stg00_CamMoveOrigin(Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Stg00_CamMoveOrigin(Actor *arg0, int arg1, int arg2, int arg3) {
     if (arg0 != NULL) {
         Stg00CameraWork *w = (Stg00CameraWork *)arg0->work;
         w->dirty = 1;
@@ -98,7 +98,7 @@ void Stg00_CamMoveOrigin(Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-void Stg00_CamRotate(Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void Stg00_CamRotate(Actor *arg0, int arg1, int arg2, int arg3) {
     if (arg0 != NULL) {
         Stg00CameraWork *w = (Stg00CameraWork *)arg0->work;
         w->dirty = 1;

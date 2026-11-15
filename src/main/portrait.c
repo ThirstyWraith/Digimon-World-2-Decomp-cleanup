@@ -5,7 +5,7 @@
 #include "main/task.h"
 
 /* Task callbacks the descriptors below name (defined further down). */
-void Text_PortraitInit(Actor *arg0, s32 argument);
+void Text_PortraitInit(Actor *arg0, int argument);
 void Text_PortraitTask(Actor *a0);
 void Text_PortraitDraw(Actor *a0);
 
@@ -19,8 +19,8 @@ TaskDesc Text_PortraitDesc = {
     Text_PortraitInit, Text_PortraitTask, Task_DefaultDestroy, Text_PortraitDraw, 0x18, 0,
 };
 
-void Text_PortraitInit(Actor *arg0, s32 argument) {
-    s32 * arg1 = (s32 *)argument;
+void Text_PortraitInit(Actor *arg0, int argument) {
+    int * arg1 = (int *)argument;
     TextPortraitWork *w = arg0->work;
     w->imageFile = arg1[0];
     w->flipped = arg1[1];
@@ -28,7 +28,7 @@ void Text_PortraitInit(Actor *arg0, s32 argument) {
 
 void Text_PortraitTask(Actor *a0) {
     TextPortraitWork *w = (TextPortraitWork *)a0->work;
-    s32 v;
+    int v;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -103,11 +103,11 @@ void Text_PortraitDraw(Actor *a0) {
     GfxVramPos pos;
     GfxVramPos clut;
     GfxTexSlot tex;
-    s32 s;
-    s32 i;
-    s32 j;
-    u8 u;
-    u8 v;
+    int s;
+    int i;
+    int j;
+    u_char u;
+    u_char v;
 
     Ft4_11854 *p;
 
@@ -117,7 +117,7 @@ void Text_PortraitDraw(Actor *a0) {
             q->visible = 0;
         } else {
             q->visible = 1;
-            q->palette = (u16)w->palette;
+            q->palette = (u_short)w->palette;
             if (w->flipped != 0) {
                 q->scaleX = -0x1000;
                 q->unscaled = 0;
@@ -157,13 +157,13 @@ void Text_PortraitDraw(Actor *a0) {
             p->tpage = tex.tpage;
             p->clut = ((tex.vramY + clut.y) << 6) | (((tex.vramX + clut.x) >> 4) & 0x3F);
             p->tag.addr = ((PTag11854 *)Sys_State.otLayers.s[0])->addr;
-            ((PTag11854 *)Sys_State.otLayers.s[0])->addr = (u32)p;
+            ((PTag11854 *)Sys_State.otLayers.s[0])->addr = (u_int)p;
             p++;
         }
     }
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
 }
 
-void Text_PortraitSetImage(Actor *arg0, s32 arg1) {
+void Text_PortraitSetImage(Actor *arg0, int arg1) {
     ((TextPortraitWork *)arg0->work)->imageFile = arg1;
 }

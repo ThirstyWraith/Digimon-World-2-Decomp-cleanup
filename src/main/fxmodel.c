@@ -46,12 +46,12 @@
 /* The Fx model task: a model played for a fixed time with one animation. */
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Fx_ModelInit(Actor *arg0, s32 argument);
+void Fx_ModelInit(Actor *arg0, int argument);
 void Fx_ModelTask(Actor *arg0);
 void Fx_ModelDraw(Actor *arg0);
 TaskDesc Fx_ModelDesc = { Fx_ModelInit, Fx_ModelTask, Task_DefaultDestroy, Fx_ModelDraw, 0x1C, 0 };
 
-void Fx_ModelInit(Actor *arg0, s32 argument) {
+void Fx_ModelInit(Actor *arg0, int argument) {
     FxModelWork *arg1 = (FxModelWork *)argument;
     *(FxModelWork *)arg0->work = *arg1;
 }
@@ -61,7 +61,7 @@ void Fx_ModelTask(Actor *arg0) {
 
     switch (arg0->stateLevel0) {
     case 0:
-        Actor_InitTransform(arg0, &work->pos.x, (u16)work->facing);
+        Actor_InitTransform(arg0, &work->pos.x, (u_short)work->facing);
         Gfx_AttachModel(arg0, work->modelFile)->otIndex = 3;
         Anim_SetModelAnimFile(arg0, 0, work->animFile);
         Task_NextState0(arg0);

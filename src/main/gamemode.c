@@ -11,13 +11,13 @@
 #include "main/nameentry.h"
 
 /* Small data this file defines (.sdata). Retail reaches it with %gp_rel here. */
-s32 Ovl_CurrentId = -1;
+int Ovl_CurrentId = -1;
 
 /* Task callbacks the descriptors below name (defined further down). */
 void Sys_GameModeTask(Actor *a0);
 void Sys_GameModeDestroy(Actor *arg0);
 /* CD file id of each overlay (Ovl_Load), indexed by overlay id. */
-s32 Ovl_FileIds[] = {
+int Ovl_FileIds[] = {
     CD_FILE_STAG0000,
     CD_FILE_STAG4000,
     CD_FILE_STAG2000,
@@ -31,31 +31,31 @@ TaskDesc Sys_GameModeDesc = { 0, Sys_GameModeTask, Sys_GameModeDestroy, 0, 0, 4 
 /* Ovl_FileIds[id] (Cd file ids, matched by LBA + sector count):
  * 0 STAG0000, 1 STAG4000, 2 STAG2000, 3 STAG1000, 4 STAG3000, 5 STAG1100, 6 STAG3500.
  * Sys_GameModeTask loads id (gameMode >> 8) - 1. */
-void Ovl_Load(s32 id) {
-    s32 *ids;
-    s32 *p;
-    u8 *src;
-    u8 *dst;
+void Ovl_Load(int id) {
+    int *ids;
+    int *p;
+    u_char *src;
+    u_char *dst;
 
     if (Ovl_CurrentId != id) {
         ids = Ovl_FileIds;
         p = &ids[id];
         Ovl_CurrentId = id;
-        src = (u8 *)Cd_GetFileSync(*p);
+        src = (u_char *)Cd_GetFileSync(*p);
         dst = Ovl_LoadAddr;
         memcpy(dst, src, Cd_GetFileSectors(*p) << 11);
     }
 }
 
-s32 Ovl_GetCurrentId(void) {
+int Ovl_GetCurrentId(void) {
     return Ovl_CurrentId;
 }
 
-extern void Ovl_Load(s32);
-extern s32 Snd_AnySlotLoading(void);
+extern void Ovl_Load(int);
+extern int Snd_AnySlotLoading(void);
 
 void Sys_GameModeTask(Actor *a0) {
-    s32 st = a0->stateLevel0;
+    int st = a0->stateLevel0;
     Actor **t = a0->children;
     switch (st) {
     case 0:

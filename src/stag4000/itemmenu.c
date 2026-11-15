@@ -4,15 +4,15 @@
 #include "stag4000/linkedmodel.h"
 #include "stag4000/itemmenu.h"
 
-s32 Stg40_ItemMenuParts[] = { 0x07D40003, 0x07D40007 };
+int Stg40_ItemMenuParts[] = { 0x07D40003, 0x07D40007 };
 TaskDesc Stg40_ItemMenuDesc = {
     Stg40_ItemMenuInit, Stg40_ItemMenuUpdate, Task_DefaultDestroy, Stg40_ItemMenuDraw, 0x48, 0,
 };
 
 void Stg40_ItemMenuSetCursor(a0, a1, a2)
-    u8 a0;
-    u8 a1;
-    u8 a2;
+    u_char a0;
+    u_char a1;
+    u_char a2;
 {
     Stg40ItemMenuWork *w = (Stg40ItemMenuWork *)Stg40_ItemMenuTask->work;
 
@@ -22,12 +22,12 @@ void Stg40_ItemMenuSetCursor(a0, a1, a2)
     w->refresh = -1;
 }
 
-s32 *Stg40_ItemMenuGetTextIds(void) {
+int *Stg40_ItemMenuGetTextIds(void) {
     return ((Stg40ItemMenuWork *)Stg40_ItemMenuTask->work)->rowTextIds;
 }
 
-void Stg40_ItemMenuInit(Actor *a0, s32 argument) {
-    s32 * a1 = (s32 *)argument;
+void Stg40_ItemMenuInit(Actor *a0, int argument) {
+    int * a1 = (int *)argument;
     Stg40ItemMenuWork *w = (Stg40ItemMenuWork *)a0->work;
 
     Stg40_ItemMenuTask = a0;
@@ -37,8 +37,8 @@ void Stg40_ItemMenuInit(Actor *a0, s32 argument) {
 void Stg40_ItemMenuUpdate(Actor *a0) {
     Stg40ItemMenuWork *w = (Stg40ItemMenuWork *)a0->work;
     TextOpenArgs args;
-    s32 n;
-    s32 i;
+    int n;
+    int i;
 
     n = 6;
     if (w->hasDesc != 0) {
@@ -112,9 +112,9 @@ void Stg40_ItemMenuDraw(Actor *a0) {
     Stg40ItemMenuWork *w = (Stg40ItemMenuWork *)a0->work;
     GfxPart *p;
     GfxPart *q;
-    s32 n;
-    s32 i;
-    s32 mask;
+    int n;
+    int i;
+    int mask;
 
     if (w->scale != 0) {
         n = 1;

@@ -2,25 +2,25 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/skilleffect.h"
 
-s32 Stg30_CureStatusMasks[] = {
+int Stg30_CureStatusMasks[] = {
     1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x800, 0x400, 0x100, 0x200, 0x1000, 0x2000, 0x4000, 0x8000, 0x10000,
 };
-s16 Stg30_CureStatusLabels[] = { 2, 4, 6, 0xD, 0, 0, 5, 0x1C, 5, 3, 0x1E, 0x20, 7, 9, 0xB, 0x19, 0, 0 };
-s32 Stg30_RepeatSkillCount = 0;
+short Stg30_CureStatusLabels[] = { 2, 4, 6, 0xD, 0, 0, 5, 0x1C, 5, 3, 0x1E, 0x20, 7, 9, 0xB, 0x19, 0, 0 };
+int Stg30_RepeatSkillCount = 0;
 
 void Stg30_RetargetAction(void) {
-    s32 idx = Stg30_TurnOrderGet(0);
+    int idx = Stg30_TurnOrderGet(0);
     Stg30Turn *e = &Stg30_Battle.turns[idx];
-    s32 fl = func_8001F044(e->skillId);
-    s32 lo;
-    s32 n;
-    s32 i;
-    s32 t;
-    s32 cnt;
-    s32 max;
-    s32 best;
-    s32 list[6];
-    s32 k;
+    int fl = func_8001F044(e->skillId);
+    int lo;
+    int n;
+    int i;
+    int t;
+    int cnt;
+    int max;
+    int best;
+    int list[6];
+    int k;
 
     if ((fl & 2) && e->turnType != 2) {
         lo = 0;
@@ -69,7 +69,7 @@ void Stg30_RetargetAction(void) {
     }
 }
 
-s32 Stg30_CompareSpecialty(s32 a, s32 b) {
+int Stg30_CompareSpecialty(int a, int b) {
     if (a == 5) {
         return 0;
     }
@@ -109,22 +109,22 @@ s32 Stg30_CompareSpecialty(s32 a, s32 b) {
     return 0;
 }
 
-s32 Stg30_GetFloorSpecialty(void) {
+int Stg30_GetFloorSpecialty(void) {
     if (Dung_State.floorSpecialty == 0) {
         return 5;
     }
     return Dung_State.floorSpecialty - 2;
 }
 
-s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5) {
-    s32 revived;
-    s32 flags;
-    u32 already;
-    s32 cure;
-    s32 i;
-    s32 old;
-    s32 mask;
-    s32 hit;
+int Stg30_ApplySkillStatus(int attacker, int target, int tech, short *p4, short *p5) {
+    int revived;
+    int flags;
+    u_int already;
+    int cure;
+    int i;
+    int old;
+    int mask;
+    int hit;
 
     revived = 0;
     flags = Skill_GetStatusFlags(tech);
@@ -149,7 +149,7 @@ s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
             *p5 = 1;
         }
     }
-    already = (u32)Stg30_Battle.statusFlags[target] >> 1;
+    already = (u_int)Stg30_Battle.statusFlags[target] >> 1;
     already &= 1;
     if (flags & 0x10) {
         if ((Rand_Next() % 3) == 0) {
@@ -177,7 +177,7 @@ s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
         }
     }
     if (Stg30_Battle.isBossFight == 0 || target < 3) {
-        already = (u32)Stg30_Battle.statusFlags[target] >> 2;
+        already = (u_int)Stg30_Battle.statusFlags[target] >> 2;
     already &= 1;
         if (flags & 0x100) {
             if ((Rand_Next() % 3) == 0) {
@@ -279,8 +279,8 @@ s32 Stg30_ApplySkillStatus(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
     return revived;
 }
 
-void Stg30_StatDebuff(s16 *max, s16 *b, s16 *c) {
-    s16 half = *max / 2;
+void Stg30_StatDebuff(short *max, short *b, short *c) {
+    short half = *max / 2;
 
     *c = FIXED_MUL_7(*c, 0.7);
     if (*c < half) {
@@ -292,9 +292,9 @@ void Stg30_StatDebuff(s16 *max, s16 *b, s16 *c) {
     }
 }
 
-void Stg30_StatBuff(s16 *max, s16 *b, s16 *c) {
-    s16 lim;
-    s16 t;
+void Stg30_StatBuff(short *max, short *b, short *c) {
+    short lim;
+    short t;
 
     t = *c + *c / 2;
     lim = *max * 2;
@@ -308,29 +308,29 @@ void Stg30_StatBuff(s16 *max, s16 *b, s16 *c) {
     }
 }
 
-s32 Stg30_ApplySkillDamage(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5) {
+int Stg30_ApplySkillDamage(int attacker, int target, int tech, short *p4, short *p5) {
     DigiRosterEntry *a = &Stg30_Battle.digis[attacker];
     DigiRosterEntry *t = &Stg30_Battle.digis[target];
-    s32 type[2];
-    s32 revived;
-    s32 flags1;
-    s32 flags2;
-    s32 buff;
-    s32 prevent;
-    s32 dmg;
-    s32 idx;
-    s32 atk;
-    s32 power;
-    s32 aAtk;
-    s32 def;
-    s32 el;
-    s32 tEl;
-    s32 st;
-    s32 hit;
-    s32 hp;
-    s32 gain;
-    s32 drain;
-    s32 steal;
+    int type[2];
+    int revived;
+    int flags1;
+    int flags2;
+    int buff;
+    int prevent;
+    int dmg;
+    int idx;
+    int atk;
+    int power;
+    int aAtk;
+    int def;
+    int el;
+    int tEl;
+    int st;
+    int hit;
+    int hp;
+    int gain;
+    int drain;
+    int steal;
 
     flags1 = func_8001F0E4(tech);
     flags2 = func_8001F10C(tech);
@@ -626,13 +626,13 @@ s32 Stg30_ApplySkillDamage(s32 attacker, s32 target, s32 tech, s16 *p4, s16 *p5)
     return dmg;
 }
 
-s32 Stg30_SkillHitCheck(s32 idx, s16 *tgt, s32 n, s32 id) {
-    s32 attackerSpeed;
-    s32 min;
-    s32 i;
-    s32 v;
-    s32 chance;
-    s32 t;
+int Stg30_SkillHitCheck(int idx, short *tgt, int n, int id) {
+    int attackerSpeed;
+    int min;
+    int i;
+    int v;
+    int chance;
+    int t;
     attackerSpeed = Stg30_Battle.digis[idx].speed;
     min = 0x270F;
     if ((Stg30_Battle.isBossFight != 0) && (idx < 3)) {
@@ -692,22 +692,22 @@ s32 Stg30_SkillHitCheck(s32 idx, s16 *tgt, s32 n, s32 id) {
     return (Rand_Next() % 128) >= chance;
 }
 
-void Stg30_BuildSkillScript(s32 idx) {
-    s16 kind = 1;
+void Stg30_BuildSkillScript(int idx) {
+    short kind = 1;
     Stg30Turn *rec = &Stg30_Battle.turns[idx];
-    s16 targets[6];
-    s32 results[6];
-    s16 hitKind[6];
-    s16 msg[6];
-    s16 *out = Stg30_BattleScript;
-    s16 id;
-    s32 num;
-    s32 i;
-    s32 n;
-    s32 attr;
-    s32 flags;
-    s32 cost;
-    s16 *mp;
+    short targets[6];
+    int results[6];
+    short hitKind[6];
+    short msg[6];
+    short *out = Stg30_BattleScript;
+    short id;
+    int num;
+    int i;
+    int n;
+    int attr;
+    int flags;
+    int cost;
+    short *mp;
 
     id = rec->skillId;
     Stg30_Battle.actionTaken = 1;
@@ -834,7 +834,7 @@ void Stg30_BuildSkillScript(s32 idx) {
                 }
             }
             if (flags & 4) {
-                s32 slot = Stg30_TurnOrderGet(1);
+                int slot = Stg30_TurnOrderGet(1);
 
                 if (slot != -1) {
                     Stg30_Battle.digis[slot].attack = FIXED_MUL_7(Stg30_Battle.digis[slot].attack, 0.3);
@@ -842,7 +842,7 @@ void Stg30_BuildSkillScript(s32 idx) {
                 }
             }
             if (flags & 8) {
-                s32 slot = Stg30_TurnOrderGet(1);
+                int slot = Stg30_TurnOrderGet(1);
 
                 if (slot != -1) {
                     Stg30_Battle.digis[slot].attack = FIXED_MUL_7(Stg30_Battle.digis[slot].attack, 0.6);
@@ -850,14 +850,14 @@ void Stg30_BuildSkillScript(s32 idx) {
                 }
             }
             if (flags & 0x10) {
-                s32 slot = Stg30_TurnOrderGet(1);
+                int slot = Stg30_TurnOrderGet(1);
 
                 if (slot != -1) {
                     Stg30_Battle.preventFlags[slot] = 0x10;
                 }
             }
             if (flags & 0x40) {
-                s32 slot = Stg30_TurnOrderGet(1);
+                int slot = Stg30_TurnOrderGet(1);
 
                 if (slot != -1) {
                     Stg30_TurnOrderRemove(1);
@@ -979,7 +979,7 @@ void Stg30_BuildSkillScript(s32 idx) {
         return;
     }
     for (i = 0; i < 6; i++) {
-        s32 tgt = targets[i];
+        int tgt = targets[i];
 
         Stg30_Battle.lastTargets[i] = tgt;
         if (tgt != -1) {

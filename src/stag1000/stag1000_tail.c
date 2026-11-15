@@ -5,12 +5,12 @@
 INCLUDE_BIN(Stg10_VlcTablePacked, "assets/stag1000/vlc_table_packed.bin");
 
 void Stg10_BuildVlcTable(void *buffer) {
-    u8 *dst = buffer;
-    u8 *src;
-    u8 *p;
-    s32 back;
-    s32 c; u8 b;
-    s32 i;
+    u_char *dst = buffer;
+    u_char *src;
+    u_char *p;
+    int back;
+    int c; u_char b;
+    int i;
 
     back = 0;
     src = Stg10_VlcTablePacked;
@@ -36,6 +36,6 @@ void Stg10_BuildVlcTable(void *buffer) {
         }
     } while (back != 0xF00);
     for (i = 4; i < 0x8800; i++) {
-        ((u16 *)dst)[i] ^= ((u16 *)dst)[i - 4];
+        ((u_short *)dst)[i] ^= ((u_short *)dst)[i - 4];
     }
 }

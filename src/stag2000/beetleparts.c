@@ -36,9 +36,9 @@ Halves Stg20_BeetlePartsTextPos[] = {
     { 0xD1, 0x4B }, { 0x10, 0xAC }, { 0xD1, 0x29 }, { 0xD1, 0x35 }, { 0xD1, 0x41 }, { 0xD1, 0x4D },
     { 0xD1, 0x59 }, { 0xD1, 0x65 }, { 0xD1, 0x71 }, { 0xD1, 0x7D }, { 0xD1, 0x89 }, { 0xD1, 0x95 },
 };
-s32 Stg20_PartsPageCategory[10] = { 0, 2, 1, 3, 4, 5, 6, 0xC, 0xD, 0xE };
-s32 Stg20_PartsPageSlot[10] = { 1, 3, 2, 4, 5, 6, 7, 0xD, 0xE, 0xF };
-s32 Stg20_BodyDiagramParts[2][3] = {
+int Stg20_PartsPageCategory[10] = { 0, 2, 1, 3, 4, 5, 6, 0xC, 0xD, 0xE };
+int Stg20_PartsPageSlot[10] = { 1, 3, 2, 4, 5, 6, 7, 0xD, 0xE, 0xF };
+int Stg20_BodyDiagramParts[2][3] = {
     { 0x0C930002, 0x0C930003, 0x0C930004 },
     { 0x0C930005, 0x0C930006, 0x0C930007 },
 };
@@ -46,11 +46,11 @@ TaskDesc Stg20_BeetlePartsDesc = {
     0, Stg20_BeetlePartsUpdate, Stg20_BeetlePartsDestroy, Stg20_BeetlePartsDraw, 0x1C8, 4,
 };
 
-void Stg20_OpenMsgOrDesc(void *t, s32 id, Halves pos, s32 arg) {
+void Stg20_OpenMsgOrDesc(void *t, int id, Halves pos, int arg) {
     TextOpenArgs args;
 
     if (id < 1000) {
-        args.text = (s32)Cd_GetFileEntry(id + 0x1FD0000);
+        args.text = (int)Cd_GetFileEntry(id + 0x1FD0000);
     } else {
         args.text = Item_GetDescText(id - 1000);
     }
@@ -67,8 +67,8 @@ void Stg20_OpenMsgOrDesc(void *t, s32 id, Halves pos, s32 arg) {
 
 void Stg20_PartsListToBag(Actor *a) {
     Stg20ListWork *w = (Stg20ListWork *)a->work;
-    s32 i;
-    s32 n;
+    int i;
+    int n;
 
     for (i = 0x2F; i >= 0; i--) {
         Save_GameState.bagItems[i] = 0;
@@ -84,8 +84,8 @@ void Stg20_PartsListToBag(Actor *a) {
 
 void Stg20_GatherPartsList(Actor *a) {
     Stg20ListWork *w = (Stg20ListWork *)a->work;
-    s32 i;
-    s32 n;
+    int i;
+    int n;
 
     n = 0;
     for (i = 0; i < 0x30; i++) {
@@ -104,9 +104,9 @@ void Stg20_GatherPartsList(Actor *a) {
     }
 }
 
-s32 Stg20_PartsListHas(Actor *a, s32 v) {
+int Stg20_PartsListHas(Actor *a, int v) {
     Stg20ListWork *w = (Stg20ListWork *)a->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 0x43; i++) {
         if (w->inv[i] == v) {
@@ -116,9 +116,9 @@ s32 Stg20_PartsListHas(Actor *a, s32 v) {
     return 0;
 }
 
-void Stg20_PartsListRemove(Actor *a, s32 v) {
+void Stg20_PartsListRemove(Actor *a, int v) {
     Stg20ListWork *w = (Stg20ListWork *)a->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 0x43; i++) {
         if (w->inv[i] == v) {
@@ -128,9 +128,9 @@ void Stg20_PartsListRemove(Actor *a, s32 v) {
     }
 }
 
-void Stg20_InsertDescS16(s16 *list, s32 n, s32 v) {
-    s32 i;
-    s32 t;
+void Stg20_InsertDescS16(short *list, int n, int v) {
+    int i;
+    int t;
 
     for (i = 0; i < n; i++) {
         t = list[i];
@@ -142,15 +142,15 @@ void Stg20_InsertDescS16(s16 *list, s32 n, s32 v) {
     list[i] = v;
 }
 
-void Stg20_FilterPartsList(Actor *a, s32 mode) {
+void Stg20_FilterPartsList(Actor *a, int mode) {
     Stg20ItemListWork *w = (Stg20ItemListWork *)a->work;
     GameState *g;
-    s32 i;
-    s32 n;
-    s32 id;
-    s32 ok;
-    s32 mask;
-    s32 cnt;
+    int i;
+    int n;
+    int id;
+    int ok;
+    int mask;
+    int cnt;
 
     for (i = 0; i < 0x43; i++) {
         w->items[i] = 0;
@@ -222,8 +222,8 @@ void Stg20_FilterPartsList(Actor *a, s32 mode) {
 
 void Stg20_PartsListRefresh(Actor *a) {
     Stg20ItemListWork *w = (Stg20ItemListWork *)a->work;
-    s32 i;
-    s32 id;
+    int i;
+    int id;
 
     if (w->dirty != 0) {
         w->dirty = 0;
@@ -248,8 +248,8 @@ void Stg20_PartsListRefresh(Actor *a) {
 
 void Stg20_CalcBeetleHideMasks(Actor *a) {
     Stg20ItemListWork *w = (Stg20ItemListWork *)a->work;
-    s32 mask;
-    s32 shift;
+    int mask;
+    int shift;
 
     w->hideMask0 = 0;
     w->hideMask1 = 0;
@@ -338,17 +338,17 @@ void Stg20_BeetlePartsUpdate(Actor *a) {
     Stg20ItemListWork *w = (Stg20ItemListWork *)a->work;
     Actor **slot = a->children;
     GameState *g;
-    s32 item;
-    s32 i;
-    s32 v;
-    s32 u;
-    s32 cross;
-    s32 k;
+    int item;
+    int i;
+    int v;
+    int u;
+    int cross;
+    int k;
 
     switch (a->stateLevel0) {
     case 0:
         Mem_FillWordsNeg1(w->hdr, 0x12);
-        Text_OpenPacked(&w->hdr[0], (s32)&Save_GameState.beetleName, 0, Stg20_BeetlePartsTextPos[0]);
+        Text_OpenPacked(&w->hdr[0], (int)&Save_GameState.beetleName, 0, Stg20_BeetlePartsTextPos[0]);
         Task_Create(0x30D, slot, 1);
         if (Save_GameState.slotItems[0] == 0xEA) {
             w->bodyType = 0;
@@ -442,8 +442,8 @@ void Stg20_BeetlePartsUpdate(Actor *a) {
         case 9:
         case 10:
         case 11: {
-            s32 st = a->stateLevel1;
-            s32 idx = st - 2;
+            int st = a->stateLevel1;
+            int idx = st - 2;
 
             switch (a->stateLevel2) {
             case 0:
@@ -515,7 +515,7 @@ void Stg20_BeetlePartsUpdate(Actor *a) {
         case 14:
         case 15:
         case 16: {
-            s32 m = a->stateLevel1 - 12;
+            int m = a->stateLevel1 - 12;
 
             switch (a->stateLevel2) {
             case 0:
@@ -627,7 +627,7 @@ void Stg20_BeetlePartsUpdate(Actor *a) {
 }
 
 void Stg20_BeetlePartsDestroy(Actor *a) {
-    Text_CloseArray((s32 *)a->work, 0x12);
+    Text_CloseArray((int *)a->work, 0x12);
     Task_DefaultDestroy(a);
 }
 
@@ -654,7 +654,7 @@ void Stg20_BeetlePartsDraw(Actor *a) {
             q->visible = (q->groupMask & 0x60) == 0;
             break;
         case 4:
-            q->visible = (((u32)q->groupMask >> 6) ^ 1) & 1;
+            q->visible = (((u_int)q->groupMask >> 6) ^ 1) & 1;
             break;
         case 5:
             q->visible = 1;

@@ -182,7 +182,7 @@ Matching fixes:
   consistent integer results. Their underlying narrow data loads remain intact.
   Callers no longer cast these functions to incompatible pointer types.
 - `MemCardInit` declares its existing startup argument; `CdControl` is called
-  directly with its pointer parameters. Menu cursor APIs accept `s16 *` instead
+  directly with its pointer parameters. Menu cursor APIs accept `short *` instead
   of addresses carried as integers or a casted function call.
 - Text descriptors and cursor copies use shared types and `memcpy` where needed.
 - The lab-skill coordinate table is one 14-entry array. The old access to entries
@@ -210,7 +210,7 @@ all eight final retail hashes pass, including after Splat regeneration.
   and the TIM mode query reads its flags word. See [STRUCT_LAYOUT.md](STRUCT_LAYOUT.md).
 - Allocator rounding adds in unsigned arithmetic before shifting. Heap address
   differences use unsigned arithmetic rather than signed subtraction.
-- `Digi_GetDnaGroup` consistently returns `s32`, retaining its byte load.
+- `Digi_GetDnaGroup` consistently returns `int`, retaining its byte load.
 
 The migration is deliberately incomplete: `Cd_GetFileOrNull` and several text
 helpers still carry integer addresses. Task handles are migrated in the later
@@ -262,7 +262,7 @@ accepts its actual pointer, and the VLC-table builder accepts an untyped output
 buffer before writing bytes. CD ready/sync callbacks declare both arguments
 passed by the SDK assembly (event value and result-buffer pointer); callback
 registration and saved callbacks use function-pointer types instead of integers.
-The event remains an `s32`, matching the existing handlers and the SDK assembly's
+The event remains an `int`, matching the existing handlers and the SDK assembly's
 zero-extended byte in the argument register.
 
 Validation: all 165 individual retail-image comparisons and all eight final
@@ -454,7 +454,7 @@ was performed in this pass.
 Task creation/destruction takes `Actor **`; execution returns `Actor *`. Stored
 slots, local arrays, the main-loop handle and named battle/dungeon child slots
 use those types throughout all overlays. The initialization argument remains
-`s32` because its existing contract mixes scalar arguments and encoded addresses.
+`int` because its existing contract mixes scalar arguments and encoded addresses.
 
 `Actor.children` is one `void *` allocation pointer, like `Actor.work`, replacing
 its integer/pointer union. Generic execution/freeing views it as `Actor **`;
@@ -528,7 +528,7 @@ sprites now use their actual shared types (details in STRUCT_LAYOUT.md).
 
 `main/gpu.h` owns the `LoadImage(const RECT *, const void *)` declaration.
 The assembly wrapper checks/copies the rectangle and queues the pixel address;
-it does not require callers to reinterpret their pixel/CLUT arrays as C `u32`
+it does not require callers to reinterpret their pixel/CLUT arrays as C `u_int`
 objects. Its callers now pass pointers directly, preserving the existing DMA
 addresses, buffer layouts and lifetimes. Old conflicting/unprototyped overlay
 declarations are removed; the header depends on shared types rather than game.h.
@@ -555,7 +555,7 @@ performed during this pass.
 
 Replaced the text renderer's coordinate type-pun with a real position member and
 struct assignment. Text style/delay truncation now uses value conversions; the
-old halfword dereference of an `s32` delay is removed. The debug model viewer
+old halfword dereference of an `int` delay is removed. The debug model viewer
 uses a real two-cursor array instead of an overlapping struct/word/byte view,
 and the font uses the shared GPU link type (see STRUCT_LAYOUT.md).
 
@@ -604,3 +604,11 @@ no resource-ID generator or C migration has been added in this pass.
 The full build passes all eight retail hashes (`.cache/resource-names-build.log`).
 The modern disc passes all 3675 LBA/sector-count checks and all eight image checks
 (`.cache/resource-names-disc.log`). No new gameplay testing was performed.
+
+## Integer types
+
+Game code uses `int`, `short`, `char` and the unsigned aliases `u_int`,
+`u_short`, `u_char`. Signed byte data uses `signed char` because the build uses
+`-funsigned-char`. STAG4000's shadow/grid screen-center temporaries and one
+palette expression use `long` to preserve GCC 2.8.1 code generation; both
+`int` and `long` are 32-bit on the PS1 target.

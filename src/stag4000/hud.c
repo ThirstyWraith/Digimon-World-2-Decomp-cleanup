@@ -8,7 +8,7 @@ Stg40TextPos Stg40_HudLabels[] = {
     { 0x76, { 0xC4, 0x16 } },
     { 0x77, { 0xC4, 0x22 } },
 };
-s32 Stg40_HudParts[] = { 0x07D40000, 0x07D40001 };
+int Stg40_HudParts[] = { 0x07D40000, 0x07D40001 };
 TaskDesc Stg40_HudDesc = { 0, Stg40_HudUpdate, Task_DefaultDestroy, Stg40_HudDraw, 0x18, 4 };
 
 void Stg40_HudUpdate(Actor *a0) {
@@ -16,9 +16,9 @@ void Stg40_HudUpdate(Actor *a0) {
     Stg40HudChildren *s3 = a0->children;
     TextOpenArgs args;
     Stg40FloorHeader *fe;
-    s32 n;
-    s32 x = 0x12;
-    s32 sh;
+    int n;
+    int x = 0x12;
+    int sh;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -51,7 +51,7 @@ void Stg40_HudUpdate(Actor *a0) {
                 args.charAdvance = 0;
                 args.lineAdvance = 0xC;
                 args.charDelay = 0;
-                args.text = (s32)fe->name;
+                args.text = (int)fe->name;
                 Text_Open(&w->nameText, &args);
                 Text_SetOtLayer(w->nameText, 2);
                 Text_OpenById(&w->labelText0, Stg40_HudLabels[0].id, 0, Stg40_HudLabels[0].pos);
@@ -63,19 +63,19 @@ void Stg40_HudUpdate(Actor *a0) {
             break;
         case 1:
             if (w->shownHp > Save_GameStatePtr->hp) {
-                w->shownHp = (w->shownHp - 0x21 < Save_GameStatePtr->hp) ? Save_GameStatePtr->hp : (u16)w->shownHp - 0x21;
+                w->shownHp = (w->shownHp - 0x21 < Save_GameStatePtr->hp) ? Save_GameStatePtr->hp : (u_short)w->shownHp - 0x21;
             }
             if (w->shownHp < Save_GameStatePtr->hp) {
-                w->shownHp = (Save_GameStatePtr->hp < w->shownHp + 0x21) ? Save_GameStatePtr->hp : (u16)w->shownHp + 0x21;
+                w->shownHp = (Save_GameStatePtr->hp < w->shownHp + 0x21) ? Save_GameStatePtr->hp : (u_short)w->shownHp + 0x21;
             }
             if (Save_GameStatePtr->hp == 0) {
                 w->shownHp = 0;
             }
             if (w->shownMp > Save_GameStatePtr->mp) {
-                w->shownMp = (w->shownMp - 1 < Save_GameStatePtr->mp) ? Save_GameStatePtr->mp : (u16)w->shownMp - 1;
+                w->shownMp = (w->shownMp - 1 < Save_GameStatePtr->mp) ? Save_GameStatePtr->mp : (u_short)w->shownMp - 1;
             }
             if (w->shownMp < Save_GameStatePtr->mp) {
-                w->shownMp = (Save_GameStatePtr->mp < w->shownMp + 1) ? Save_GameStatePtr->mp : (u16)w->shownMp + 1;
+                w->shownMp = (Save_GameStatePtr->mp < w->shownMp + 1) ? Save_GameStatePtr->mp : (u_short)w->shownMp + 1;
             }
             if (Save_GameStatePtr->mp == 0) {
                 w->shownMp = 0;
@@ -116,7 +116,7 @@ void Stg40_HudUpdate(Actor *a0) {
 void Stg40_HudDraw(Actor *a0) {
     Stg40HudWork *w = (Stg40HudWork *)a0->work;
     GfxPart *p;
-    s32 i;
+    int i;
 
     if (w->scale != 0) {
         for (i = 0; i < 2; i++) {

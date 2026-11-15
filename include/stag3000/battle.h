@@ -3,12 +3,12 @@
 
 /* Functions src/stag3000/battle.c defines. */
 void Stg30_BattleWonUpdate(Actor *a0);
-void Stg30_SetDigiAction(Actor *a0, s32 a1, s32 a2);
+void Stg30_SetDigiAction(Actor *a0, int a1, int a2);
 void Stg30_ShowPartyFighters(Actor *a0);
 void Stg30_ShowAllFighters(Actor *a0);
 void Stg30_ResetAllFightersHome(Actor *a0);
-s32 Stg30_HasSkillOrNew(DigiRosterEntry *a0, s16 *a1, u8 id);
-s32 Stg30_RankCanLearnSkill(s32 a0, u8 a1);
+int Stg30_HasSkillOrNew(DigiRosterEntry *a0, short *a1, u_char id);
+int Stg30_RankCanLearnSkill(int a0, u_char a1);
 void Stg30_BattleLostUpdate(Actor *a0);
 void Stg30_ResetPartyStats(void);
 void Stg30_BattleUpdate(Actor *a0);

@@ -16,10 +16,10 @@
 #include "stag4000/automap.h"
 #include "stag4000/dungfile.h"
 
-void Stg40_LoadDungFile(s32 id) {
-    s32 *p;
+void Stg40_LoadDungFile(int id) {
+    int *p;
 
-    p = (s32 *)Cd_GetFileOrNull(id);
+    p = (int *)Cd_GetFileOrNull(id);
     Stg40_RelocDungFile(p);
     Stg40_RootState->dungFileId = id;
     Stg40_RootState->floorTable = p;
@@ -31,7 +31,7 @@ void Stg40_LoadDungFile(s32 id) {
 }
 
 void Stg40_PickFloorLayout(void) {
-    s32 i;
+    int i;
 
     Dung_StatePtr->floorLayout = Stg40_RandInt(8);
     for (i = 7; i >= 0; i--) {
@@ -43,8 +43,8 @@ void Stg40_ApplyFloorLayout(void) {
     Stg40B60 *b = Stg40_RootState;
     DungState *g = Dung_StatePtr;
     Stg40DungFloor *m = (Stg40DungFloor *)b->floorMap;
-    u8 *src;
-    u8 *dst;
+    u_char *src;
+    u_char *dst;
 
     b->layout = m->layouts[g->floorLayout];
     g->floorHdr->wallStyle = m->wallStyle;
@@ -62,20 +62,20 @@ void Stg40_ApplyFloorLayout(void) {
     }
 }
 
-void Stg40_RelocPtr(u32 *p, u32 n) {
+void Stg40_RelocPtr(u_int *p, u_int n) {
     if (*p < n) {
         *p += n;
     }
 }
 
-s32 Stg40_RelocDungFile(s32 *p) {
-    u32 *tbl = (u32 *)p;
-    u32 base = (u32)p;
-    s32 n = 0;
-    s32 i;
+int Stg40_RelocDungFile(int *p) {
+    u_int *tbl = (u_int *)p;
+    u_int base = (u_int)p;
+    int n = 0;
+    int i;
     Stg40DungFloorRel *m;
     Stg40DungLayoutRel *r;
-    u32 *q;
+    u_int *q;
 
     while (*tbl != 0) {
         if (*tbl < base) {
@@ -99,9 +99,9 @@ s32 Stg40_RelocDungFile(s32 *p) {
     return n;
 }
 
-s32 Stg40_PickRandomPoint(Stg40CellPos *out, Stg40CellPoint *e, u8 key) {
-    s32 r = -1;
-    s32 n = 0;
+int Stg40_PickRandomPoint(Stg40CellPos *out, Stg40CellPoint *e, u_char key) {
+    int r = -1;
+    int n = 0;
 
     for (; e->x != 0xFF; e++) {
         if (e->kind == key) {
@@ -120,7 +120,7 @@ s32 Stg40_PickRandomPoint(Stg40CellPos *out, Stg40CellPoint *e, u8 key) {
 void Stg40_PickSpawnPoints(void) {
     Stg40CellPos buf[20];
     Stg40CellPoint *list = Stg40_RootState->layout->spawnPoints;
-    s32 r;
+    int r;
 
     r = Stg40_PickRandomPoint(buf, list, 0);
     Stg40_RootState->startPos.x = buf[r].x;
@@ -141,10 +141,10 @@ void Stg40_PickSpawnPoints(void) {
     }
 }
 
-s32 Stg40_RandPercent(void) {
+int Stg40_RandPercent(void) {
     return (Rand_Next() % 4096) * 100 / 4096;
 }
 
-s32 Stg40_RandInt(s32 n) {
+int Stg40_RandInt(int n) {
     return (Rand_Next() % 4096) * n / 4096;
 }

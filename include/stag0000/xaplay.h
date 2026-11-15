@@ -2,7 +2,7 @@
 #define STAG0000_XAPLAY_H
 
 /* Functions src/stag0000/xaplay.c defines. */
-void Stg00_XaPlayInit(Actor *arg0, s32 argument);
+void Stg00_XaPlayInit(Actor *arg0, int argument);
 void Stg00_XaPlayTask(Actor *arg0);
 void Stg00_XaPlayDestroy(Actor *arg0);
 

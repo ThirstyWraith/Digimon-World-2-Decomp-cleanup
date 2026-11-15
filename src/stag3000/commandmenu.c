@@ -4,7 +4,7 @@
 #include "stag3000/commandmenu.h"
 
 
-u8 Stg30_CursorBlinkPalettes[] = { 0, 1, 2, 3, 2, 1, 0xFF };
+u_char Stg30_CursorBlinkPalettes[] = { 0, 1, 2, 3, 2, 1, 0xFF };
 TaskDesc Stg30_CommandMenuDesc = {
     0, Stg30_CommandMenuUpdate, Stg30_CommandMenuDestroy, Stg30_CommandMenuDraw, 0x14, 0,
 };
@@ -14,9 +14,9 @@ void Stg30_CommandMenuUpdate(Actor *a0) {
     Stg30CommandMenuWork *w = (Stg30CommandMenuWork *)a0->work;
     Halves pos;
     TextOpenArgs args;
-    s32 i;
-    s32 j;
-    s32 k;
+    int i;
+    int j;
+    int k;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -82,25 +82,25 @@ void Stg30_CommandMenuUpdate(Actor *a0) {
                 }
             } while (0);
             if (Stg30_Battle.inputSlot == 6) {
-                Text_OpenPacked(w->text, (s32)Save_GameState.playerName, 0x10, Stg30_TamerNameTextPos);
+                Text_OpenPacked(w->text, (int)Save_GameState.playerName, 0x10, Stg30_TamerNameTextPos);
                 for (k = 0; k < 3; k++) {
                     if (Stg30_Battle.fromCity != 0 && k != 0) {
-                        s32 *text = &w->text[k + 1];
-                        s32 id = k + 2;
+                        int *text = &w->text[k + 1];
+                        int id = k + 2;
 
                         pos.lo = 0x16;
                         pos.hi = k * 11 + 0x3C;
                         Text_OpenById(text, id, 3, pos);
                     } else if (Stg30_CommandMenuCursor == k) {
-                        s32 *text = &w->text[k + 1];
-                        s32 id = k + 2;
+                        int *text = &w->text[k + 1];
+                        int id = k + 2;
 
                         pos.lo = 0x16;
                         pos.hi = k * 11 + 0x3C;
                         Text_OpenById(text, id, 0, pos);
                     } else {
-                        s32 *text = &w->text[k + 1];
-                        s32 id = k + 2;
+                        int *text = &w->text[k + 1];
+                        int id = k + 2;
 
                         pos.lo = 0x16;
                         pos.hi = k * 11 + 0x3C;
@@ -109,7 +109,7 @@ void Stg30_CommandMenuUpdate(Actor *a0) {
                 }
             } else {
                 if (w->text[0] == -1) {
-                    args.text = (s32)Stg30_Battle.digis[Stg30_Battle.inputSlot].name;
+                    args.text = (int)Stg30_Battle.digis[Stg30_Battle.inputSlot].name;
                     args.color = 4;
                     args.pos.x = 0x16;
                     args.bigFont = 0;
@@ -120,7 +120,7 @@ void Stg30_CommandMenuUpdate(Actor *a0) {
                     Text_Open(w->text, &args);
                 }
                 for (i = 0; i < 2; i++) {
-                    s32 *text = &w->text[i + 1];
+                    int *text = &w->text[i + 1];
 
                     pos.hi = i * 11 + 0x3C;
                     pos.lo = 0x16;

@@ -2,12 +2,12 @@
 #define STAG4000_TRAP_H
 
 /* Functions src/stag4000/trap.c defines. */
-s32 Stg40_GetTrapDisarmRank(s32 i);
-s32 Stg40_RollTrapDisarm(s32 i);
-s32 Stg40_RollTrapEffect(void);
-void Stg40_ShowTrapEffectMsg(s32 a0, s32 a1);
-void Stg40_ApplyTrapEffect(s32 a0, s32 a1);
-s32 Stg40_GetPartState(void);
-s32 Stg40_PickRandomPart(void);
+int Stg40_GetTrapDisarmRank(int i);
+int Stg40_RollTrapDisarm(int i);
+int Stg40_RollTrapEffect(void);
+void Stg40_ShowTrapEffectMsg(int a0, int a1);
+void Stg40_ApplyTrapEffect(int a0, int a1);
+int Stg40_GetPartState(void);
+int Stg40_PickRandomPart(void);
 
 #endif /* STAG4000_TRAP_H */

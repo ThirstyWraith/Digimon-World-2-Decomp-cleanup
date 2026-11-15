@@ -19,7 +19,7 @@
 GpuPacketBuffers Gpu_PrimBufs = { 0 };
 
 /* Unnamed: returns 0, no callers, no table ref. */
-s32 func_8001C92C(void) {
+int func_8001C92C(void) {
     return 0;
 }
 
@@ -38,7 +38,7 @@ void Gpu_ResetPrimBuf(void) {
 }
 
 
-void Gpu_AllocPacketBufs(s32 a0) {
+void Gpu_AllocPacketBufs(int a0) {
     Gpu_PrimBufs.size = a0;
     Gpu_PrimBufs.buffers[0] = Mem_Alloc(a0, 2);
     Gpu_PrimBufs.buffers[1] = Mem_Alloc(a0, 2);

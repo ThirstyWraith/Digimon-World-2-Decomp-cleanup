@@ -38,7 +38,7 @@ PLACEHOLDER = re.compile(r"(func|D|jtbl)_([0-9A-Fa-f]{8})$")
 IDENT = re.compile(r"[A-Za-z_]\w*$")
 C_WORDS = set("""auto break case char const continue default do double else enum extern float for
 goto if int long register return short signed sizeof static struct switch typedef union unsigned
-void volatile while u8 s8 u16 s16 u32 s32 main""".split())
+void volatile while u_char u_short u_int main""".split())
 
 
 UNIT = None  # stage overlay unit for --unit (stag0000 ...), None = main exe

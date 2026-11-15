@@ -16,9 +16,9 @@
 #include "stag4000/automap.h"
 #include "stag4000/textobj.h"
 
-Stg40Ent48 *Stg40_FindEntByDigiId(s32 id) {
+Stg40Ent48 *Stg40_FindEntByDigiId(int id) {
     Stg40Ent48 *e;
-    s32 i;
+    int i;
 
     for (i = 0, e = Dung_StatePtr->ents; i < 41; i++, e++) {
         if (e->flags & 0x8000) {
@@ -30,10 +30,10 @@ Stg40Ent48 *Stg40_FindEntByDigiId(s32 id) {
     return NULL;
 }
 
-void Stg40_TextObjCommand(s32 *arg) {
+void Stg40_TextObjCommand(int *arg) {
     Stg40Ent48 *e;
     Actor *t;
-    s32 st;
+    int st;
 
     st = -1;
     Stg40_RootState->cmdDigiId = *arg++;
@@ -68,7 +68,7 @@ void Stg40_TextObjCommand(s32 *arg) {
             break;
         }
         if (st != -1) {
-            Task_SetState1(t, (u8)st);
+            Task_SetState1(t, (u_char)st);
         }
     }
 }
@@ -77,6 +77,6 @@ void Stg40_EndTextObjCmd(void) {
     Stg40_RootState->cmdBusy = 0;
 }
 
-s16 Stg40_IsTextObjCmdBusy(void) {
+short Stg40_IsTextObjCmdBusy(void) {
     return Stg40_RootState->cmdBusy;
 }

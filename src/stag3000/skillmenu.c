@@ -6,23 +6,23 @@
 
 TextPos Stg30_SkillListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 }, { 185, 108 } };
 Halves Stg30_SkillColumnLabelPos[] = { { 0x15, 0x30 }, { 0x32, 0x61 }, { 0x9C, 0x30 }, { 0xB9, 0x61 } };
-s32 Stg30_SkillMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
+int Stg30_SkillMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
 TextPos Stg30_SkillMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 }, { 18, -3 } };
-s32 Stg30_SkillMenuColHideMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
+int Stg30_SkillMenuColHideMasks[] = { 0xAC, 0xCA, 0xB2, 0x12A };
 TaskDesc Stg30_SkillMenuDesc = { 0, Stg30_SkillMenuUpdate, Task_DefaultDestroy, Stg30_SkillMenuDraw, 0x54, 0 };
 
 void Stg30_SkillMenuBuildLists(void) {
-    s32 cnt[4];
-    s32 a[3];
-    s32 b[3];
+    int cnt[4];
+    int a[3];
+    int b[3];
     DigiRosterEntry *d;
-    s32 i;
-    s32 j;
-    s32 id;
-    s32 k;
-    s32 cost;
-    s32 flag;
-    s32 m;
+    int i;
+    int j;
+    int id;
+    int k;
+    int cost;
+    int flag;
+    int m;
 
     d = &Stg30_Battle.digis[Stg30_Battle.inputSlot];
     for (i = 0; i < 4; i++) {
@@ -92,7 +92,7 @@ void Stg30_SkillMenuBuildLists(void) {
     }
 }
 
-void Stg30_OpenSkillText(void *a0, s32 id, s32 color, TextPos pos, s32 name, s32 delay) {
+void Stg30_OpenSkillText(void *a0, int id, int color, TextPos pos, int name, int delay) {
     TextOpenArgs args;
 
     if (name == 0) {
@@ -113,17 +113,17 @@ void Stg30_OpenSkillText(void *a0, s32 id, s32 color, TextPos pos, s32 name, s32
 const TextPos Stg30_SkillDescTextPos = { 0x45, 0x96 };
 void Stg30_SkillMenuRefreshText(Actor *a0) {
     Stg30SkillMenuWork *w = (Stg30SkillMenuWork *)a0->work;
-    s32 i;
-    s32 j;
-    s32 item;
+    int i;
+    int j;
+    int item;
 
     for (i = 0; i < 4; i++) {
         Stg30SkillList *rec = &Stg30_SkillMenuLists[i];
         for (j = 0; j < 3; j++) {
-            s32 off = j + Stg30_SkillMenuScroll[i];
+            int off = j + Stg30_SkillMenuScroll[i];
             if (rec->skillIds[off] != 0) {
-                s32 k = j + 6;
-                s32 color;
+                int k = j + 6;
+                int color;
                 TextPos pos = Stg30_SkillListTextPos[i];
                 pos.y += j * 0xB;
                 color = (Stg30_SkillMenuColumn ^ i) != 0;
@@ -148,11 +148,11 @@ void Stg30_SkillMenuRefreshText(Actor *a0) {
 const Halves Stg30_SkillMenuTitlePos = { 0x14, 0x96 };
 void Stg30_SkillMenuUpdate(Actor *a0) {
     Stg30SkillMenuWork *w = (Stg30SkillMenuWork *)a0->work;
-    s16 *row;
-    s16 *top;
-    s32 cat;
-    s32 c;
-    s32 i;
+    short *row;
+    short *top;
+    int cat;
+    int c;
+    int i;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -274,10 +274,10 @@ void Stg30_SkillMenuDraw(Actor *a0) {
     Stg30SkillMenuWork *w = (Stg30SkillMenuWork *)a0->work;
     GfxPart *p;
     GfxPart *q;
-    s32 m;
-    s32 bit;
-    s32 i;
-    s32 m2;
+    int m;
+    int bit;
+    int i;
+    int m2;
     GfxPart *p2;
     GfxPart *q2;
 

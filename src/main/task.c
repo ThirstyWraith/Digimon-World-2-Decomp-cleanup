@@ -8,7 +8,7 @@ MemBlock *Mem_HeapStart = (MemBlock *)0x80075000;
 
 /* Defined further down. */
 
-void Task_Create(u32 id, Actor **slot, s32 arg) {
+void Task_Create(u_int id, Actor **slot, int arg) {
     TaskDesc *d;
     Actor *o;
 
@@ -43,7 +43,7 @@ void Task_DefaultDestroy(Actor *arg0) {
 }
 
 void Task_ClearList(void) {
-    s16 i;
+    short i;
     for (i = 0; i < 100; i++) {
         Task_List.entries[i] = 0;
     }
@@ -52,7 +52,7 @@ void Task_ClearList(void) {
 
 Actor *Task_Alloc(void) {
     Actor *s0 = Mem_Alloc(sizeof(Actor), 2);
-    s32 i;
+    int i;
     Mem_Zero(s0, sizeof(Actor));
     for (i = 0; i < 100; i++) {
         if (Task_List.entries[i] == 0) {
@@ -68,9 +68,9 @@ Actor *Task_Alloc(void) {
 
 void Task_Free(Actor *arg0) {
     ActorModel *sub;
-    s32 i;
+    int i;
     Actor **p;
-    s32 j;
+    int j;
 
     if (arg0->childCount != 0) {
         Actor **fp = arg0->children;
@@ -121,7 +121,7 @@ void Task_Free(Actor *arg0) {
     Mem_Free(arg0);
 }
 
-Actor *Task_AllocWithBuffers(s32 a0, s32 a1) {
+Actor *Task_AllocWithBuffers(int a0, int a1) {
     Actor *s0 = Task_Alloc();
     if (a0 != 0) {
         void *x = Mem_Alloc(a0, 2);
@@ -138,7 +138,7 @@ Actor *Task_AllocWithBuffers(s32 a0, s32 a1) {
 }
 
 Actor *Task_FindNext(void) {
-    s32 i;
+    int i;
     Actor *e;
 
     i = Task_FindFilter.nextIndex;
@@ -164,7 +164,7 @@ Actor *Task_FindNext(void) {
     return 0;
 }
 
-Actor *Task_FindFirst(s32 arg0, s32 arg1, s32 arg2) {
+Actor *Task_FindFirst(int arg0, int arg1, int arg2) {
     Task_FindFilter.key0 = arg0;
     Task_FindFilter.key1 = arg1;
     Task_FindFilter.key2 = arg2;
@@ -202,7 +202,7 @@ void Task_NextState4(Actor *arg0) {
     arg0->stateLevel4++;
 }
 
-void Task_SetState0(Actor *arg0, u32 arg1) {
+void Task_SetState0(Actor *arg0, u_int arg1) {
     arg0->stateLevel0 = arg1 & 0xFF;
     arg0->stateLevel4 = 0;
     arg0->stateLevel3 = 0;
@@ -210,14 +210,14 @@ void Task_SetState0(Actor *arg0, u32 arg1) {
     arg0->stateLevel1 = 0;
 }
 
-void Task_SetState1(Actor *arg0, u32 arg1) {
+void Task_SetState1(Actor *arg0, u_int arg1) {
     arg0->stateLevel1 = arg1 & 0xFF;
     arg0->stateLevel4 = 0;
     arg0->stateLevel3 = 0;
     arg0->stateLevel2 = 0;
 }
 
-void Task_SetState01(Actor *arg0, u32 arg1, u32 arg2) {
+void Task_SetState01(Actor *arg0, u_int arg1, u_int arg2) {
     arg0->stateLevel0 = arg1 & 0xFF;
     arg0->stateLevel1 = arg2 & 0xFF;
     arg0->stateLevel4 = 0;
@@ -225,17 +225,17 @@ void Task_SetState01(Actor *arg0, u32 arg1, u32 arg2) {
     arg0->stateLevel2 = 0;
 }
 
-void Task_SetState2(Actor *arg0, u32 arg1) {
+void Task_SetState2(Actor *arg0, u_int arg1) {
     arg0->stateLevel2 = arg1 & 0xFF;
     arg0->stateLevel4 = 0;
     arg0->stateLevel3 = 0;
 }
 
-void Task_SetState3(Actor *arg0, u32 arg1) {
+void Task_SetState3(Actor *arg0, u_int arg1) {
     arg0->stateLevel3 = arg1 & 0xFF;
     arg0->stateLevel4 = 0;
 }
 
-void Task_SetState4(Actor *arg0, u32 arg1) {
+void Task_SetState4(Actor *arg0, u_int arg1) {
     arg0->stateLevel4 = arg1 & 0xFF;
 }

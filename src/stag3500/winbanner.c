@@ -18,7 +18,7 @@
 #include "stag3500/battlescript.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
-void Stg35_WinBannerInit(Actor *arg0, s32 arg1);
+void Stg35_WinBannerInit(Actor *arg0, int arg1);
 void Stg35_WinBannerUpdate(Actor *arg0);
 void Stg35_WinBannerDestroy(Actor *arg0);
 void Stg35_WinBannerDraw(Actor *arg0);
@@ -27,16 +27,16 @@ TaskDesc Stg35_WinBannerDesc = {
     Stg35_WinBannerInit, Stg35_WinBannerUpdate, Stg35_WinBannerDestroy, Stg35_WinBannerDraw, 8, 0,
 };
 /* Unreferenced: the word before .bss (retail .bss starts 8-aligned). */
-s32 D_8006AA54 = 0;
+int D_8006AA54 = 0;
 
-void Stg35_WinBannerInit(Actor *arg0, s32 arg1) {
+void Stg35_WinBannerInit(Actor *arg0, int arg1) {
     arg0->param = arg1;
 }
 
 void Stg35_WinBannerUpdate(Actor *arg0) {
     Stg35PartsHandle *w = (Stg35PartsHandle *)arg0->work;
-    s32 masks[2];
-    s32 i;
+    int masks[2];
+    int i;
 
     switch (arg0->stateLevel0) {
     case 0:
@@ -59,7 +59,7 @@ void Stg35_WinBannerUpdate(Actor *arg0) {
 
 void Stg35_WinBannerDestroy(Actor *arg0) {
     Stg35PartsHandle *w = (Stg35PartsHandle *)arg0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 1; i++) {
         Stg35_PartsFree(&w[i]);
@@ -69,7 +69,7 @@ void Stg35_WinBannerDestroy(Actor *arg0) {
 
 void Stg35_WinBannerDraw(Actor *arg0) {
     Stg35PartsHandle *w = (Stg35PartsHandle *)arg0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 1; i++) {
         Stg35_PartsDraw(&w[i]);

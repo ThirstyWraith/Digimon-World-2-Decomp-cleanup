@@ -15,7 +15,7 @@ TaskDesc Stg20_ItemShopMenuDesc = {
 const Halves Stg20_ShopMenuBuyPos = { 0x1B, 0x17 };
 const Halves Stg20_ShopMenuSellPos = { 0x3F, 0x17 };
 void Stg20_ItemShopMenuUpdate(Actor *a) {
-    s32 *w = (s32 *)a->work;
+    int *w = (int *)a->work;
 
     switch (a->stateLevel0) {
     case 0:
@@ -27,7 +27,7 @@ void Stg20_ItemShopMenuUpdate(Actor *a) {
 
     case 1:
         do {
-            s32 *p = &Stg20_MenuState.menuChoice;
+            int *p = &Stg20_MenuState.menuChoice;
 
             if (Pad_State[0].right > 0) {
                 if (*p == 0) {
@@ -57,7 +57,7 @@ void Stg20_ItemShopMenuUpdate(Actor *a) {
 }
 
 void Stg20_ItemShopMenuDestroy(Actor *a) {
-    Text_CloseArray((s32 *)a->work, 2);
+    Text_CloseArray((int *)a->work, 2);
     Task_DefaultDestroy(a);
 }
 

@@ -238,7 +238,7 @@ def main():
 
     def write_tables(lbas, counts):
         require(len(lbas) == len(counts) == count, 'Wrong generated table length')
-        require(all(0 < n <= 0xFFFF for n in counts), 'Empty file or u16 sector-count overflow')
+        require(all(0 < n <= 0xFFFF for n in counts), 'Empty file or 16-bit sector-count overflow')
         require(all(0 <= n < 0x80000000 for n in lbas), 'Signed LBA overflow')
         (tables / 'cd_file_lba.bin').write_bytes(struct.pack(f'<{count}I', *lbas))
         (tables / 'cd_file_sectors.bin').write_bytes(struct.pack(f'<{count}H', *counts))

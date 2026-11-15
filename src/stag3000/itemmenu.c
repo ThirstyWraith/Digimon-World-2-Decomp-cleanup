@@ -6,8 +6,8 @@
 
 TextPos Stg30_ItemListTextPos[] = { { 21, 59 }, { 50, 108 }, { 156, 59 } };
 Halves Stg30_ItemColumnLabelPos[] = { { 0x15, 0x30 }, { 0x32, 0x61 }, { 0x9C, 0x30 } };
-s32 Stg30_ItemMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
-s32 Stg30_ItemMenuColHideMasks[] = { 0xAC, 0x12A, 0xB2 };
+int Stg30_ItemMenuArrowBlinkMasks[] = { 0xA, 0xA0, 0xA00, 0xA000 };
+int Stg30_ItemMenuColHideMasks[] = { 0xAC, 0x12A, 0xB2 };
 TextPos Stg30_ItemMenuCursorPos[] = { { -147, -52 }, { -118, -3 }, { -11, -52 } };
 TaskDesc Stg30_ItemMenuDesc = {
     Stg30_ItemMenuInit, Stg30_ItemMenuUpdate, Task_DefaultDestroy, Stg30_ItemMenuDraw, 0xF8, 0,
@@ -15,9 +15,9 @@ TaskDesc Stg30_ItemMenuDesc = {
 
 void Stg30_ItemMenuBuildLists(Actor *a0) {
     Stg30ItemMenuWork *w = (Stg30ItemMenuWork *)a0->work;
-    s32 i;
-    s32 n;
-    s32 id;
+    int i;
+    int n;
+    int id;
 
     if (w->columnEnabled[0] != 0 && w->columnBroken[0] == 0) {
         i = 0;
@@ -73,7 +73,7 @@ void Stg30_ItemMenuBuildLists(Actor *a0) {
     }
 }
 
-void Stg30_OpenItemText(void *a0, s32 id, s32 color, TextPos pos, s32 name, s32 delay) {
+void Stg30_OpenItemText(void *a0, int id, int color, TextPos pos, int name, int delay) {
     TextOpenArgs args;
 
     if (name == 0) {
@@ -94,14 +94,14 @@ void Stg30_OpenItemText(void *a0, s32 id, s32 color, TextPos pos, s32 name, s32 
 const TextPos Stg30_ItemDescTextPos = { 0x5D, 0x96 };
 void Stg30_ItemMenuRefreshText(Actor *a0) {
     Stg30ItemMenuWork *w = (Stg30ItemMenuWork *)a0->work;
-    s32 i;
-    s32 j;
-    s32 item;
+    int i;
+    int j;
+    int item;
 
     for (i = 0; i < 3; i++) {
-        u8 *row = w->itemLists[i];
+        u_char *row = w->itemLists[i];
         for (j = 0; j < 3; j++) {
-            u8 *p = &row[j + Stg30_ItemMenuScroll[i]];
+            u_char *p = &row[j + Stg30_ItemMenuScroll[i]];
             if (*p != 0) {
                 TextPos pos = Stg30_ItemListTextPos[i];
                 pos.y += j * 0xB;
@@ -123,7 +123,7 @@ void Stg30_ItemMenuRefreshText(Actor *a0) {
     }
 }
 
-s32 Stg30_ItemToSkillId(s32 c) {
+int Stg30_ItemToSkillId(int c) {
     if (c >= 0xE1) {
         return c + 0x2E;
     }
@@ -139,8 +139,8 @@ s32 Stg30_ItemToSkillId(s32 c) {
     return c + 0x85;
 }
 
-void Stg30_ItemMenuInit(Actor *a0, s32 argument) {
-    s32 *args = (s32 *)argument;
+void Stg30_ItemMenuInit(Actor *a0, int argument) {
+    int *args = (int *)argument;
     ((Stg30ItemMenuWork *)a0->work)->field_0 = args[0];
 }
 
@@ -148,10 +148,10 @@ const Halves Stg30_ItemMenuTitlePos = { 0x14, 0x96 };
 void Stg30_ItemMenuUpdate(Actor *a0) {
     Stg30ItemMenuWork *w = (Stg30ItemMenuWork *)a0->work;
     GameState *g;
-    s32 item;
-    s32 id;
-    s32 i;
-    s32 c;
+    int item;
+    int id;
+    int i;
+    int c;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -199,10 +199,10 @@ void Stg30_ItemMenuUpdate(Actor *a0) {
             break;
         case 1:
             do {
-                s32 cat = Stg30_ItemMenuColumn;
-                s16 *row = &Stg30_ItemMenuRow[cat];
-                s16 *top = &Stg30_ItemMenuScroll[cat];
-                s16 *pc = &Stg30_ItemMenuColumn;
+                int cat = Stg30_ItemMenuColumn;
+                short *row = &Stg30_ItemMenuRow[cat];
+                short *top = &Stg30_ItemMenuScroll[cat];
+                short *pc = &Stg30_ItemMenuColumn;
 
                 if (Pad_State[0].left > 0) {
                     if (cat == 0) break;
@@ -299,10 +299,10 @@ void Stg30_ItemMenuDraw(Actor *a0) {
     GfxPart *q;
     GfxPart *s;
     GfxPart *r;
-    s32 m;
-    s32 bit;
-    s32 i;
-    s32 m2;
+    int m;
+    int bit;
+    int i;
+    int m2;
     GfxPart *p2;
     GfxPart *p3;
 

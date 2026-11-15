@@ -9,21 +9,21 @@
 #include "stag3500/matchup.h"
 #include "stag3500/battle.h"
 
-s32 Stg35_GaugeDefPercent[] = { 25, 22, 20, 18, 16, 15, 14 };
-s32 Stg35_DefaultTargets[] = { 3, 4, 5, 0, 1, 2 };
+int Stg35_GaugeDefPercent[] = { 25, 22, 20, 18, 16, 15, 14 };
+int Stg35_DefaultTargets[] = { 3, 4, 5, 0, 1, 2 };
 
-s32 Stg35_ApplySkillDamage(s32 arg0, s32 arg1, s32 arg2) {
+int Stg35_ApplySkillDamage(int arg0, int arg1, int arg2) {
     DigiRosterEntry *rec0 = &Stg35_Battle.rec[arg0];
     DigiRosterEntry *rec1 = &Stg35_Battle.rec[arg1];
-    s32 a;
-    s32 b;
-    s32 prod;
-    s32 c;
-    s32 d;
-    s32 num;
-    s32 idx;
-    s32 denom;
-    s32 result;
+    int a;
+    int b;
+    int prod;
+    int c;
+    int d;
+    int num;
+    int idx;
+    int denom;
+    int result;
 
     b = Skill_GetPower(arg2);
     a = rec0->attack;
@@ -45,16 +45,16 @@ s32 Stg35_ApplySkillDamage(s32 arg0, s32 arg1, s32 arg2) {
 }
 
 void Stg35_TurnOrderClear(void) {
-    s32 v = -1;
-    s32 i;
+    int v = -1;
+    int i;
 
     for (i = 11; i >= 0; i--) {
         Stg35_TurnOrder[i] = v;
     }
 }
 
-void Stg35_TurnOrderInsert(s32 arg0, s32 arg1) {
-    s32 i;
+void Stg35_TurnOrderInsert(int arg0, int arg1) {
+    int i;
 
     for (i = 10; i >= arg0; i--) {
         Stg35_TurnOrder[i + 1] = Stg35_TurnOrder[i];
@@ -62,14 +62,14 @@ void Stg35_TurnOrderInsert(s32 arg0, s32 arg1) {
     Stg35_TurnOrder[arg0] = arg1;
 }
 
-void Stg35_TurnOrderRemove(s32 arg0) {
+void Stg35_TurnOrderRemove(int arg0) {
     for (; arg0 < 11; arg0++) {
         Stg35_TurnOrder[arg0] = Stg35_TurnOrder[arg0 + 1];
     }
 }
 
-s32 Stg35_TurnOrderFind(s32 arg0) {
-    s32 i;
+int Stg35_TurnOrderFind(int arg0) {
+    int i;
 
     for (i = 0; i < 12; i++) {
         if (arg0 == Stg35_TurnOrder[i]) {
@@ -79,8 +79,8 @@ s32 Stg35_TurnOrderFind(s32 arg0) {
     return -1;
 }
 
-s32 Stg35_TurnOrderFreeIndex(void) {
-    s32 i;
+int Stg35_TurnOrderFreeIndex(void) {
+    int i;
 
     for (i = 0; i < 12; i++) {
         if (Stg35_TurnOrder[i] == -1) {
@@ -90,16 +90,16 @@ s32 Stg35_TurnOrderFreeIndex(void) {
     return i - 1;
 }
 
-s32 Stg35_TurnOrderGet(s32 arg0) {
+int Stg35_TurnOrderGet(int arg0) {
     return Stg35_TurnOrder[arg0];
 }
 
 void Stg35_BuildTurnOrder(void) {
-    s32 v[6];
-    s32 i;
-    s32 j;
-    s32 best;
-    s32 max;
+    int v[6];
+    int i;
+    int j;
+    int best;
+    int max;
 
     for (i = 0; i < 6; i++) {
         if (Stg35_Battle.rec[i].hp != 0) {
@@ -126,11 +126,11 @@ void Stg35_BuildTurnOrder(void) {
     }
 }
 
-void Stg35_SetChosenAction(s32 arg0, s32 arg1) {
+void Stg35_SetChosenAction(int arg0, int arg1) {
     Stg35Action *b = &Stg35_Battle.actions[arg0];
-    s32 t;
-    s32 base;
-    s32 n;
+    int t;
+    int base;
+    int n;
 
     b->actionState = 1;
     b->skillId = b->skills[arg1];

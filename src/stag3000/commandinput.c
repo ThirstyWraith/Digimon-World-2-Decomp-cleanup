@@ -4,8 +4,8 @@
 
 TaskDesc Stg30_CommandInputDesc = { 0, Stg30_CommandInputTask, Task_DefaultDestroy, 0, 4, 4 };
 
-void Stg30_DimFightersExcept(s32 sel, s32 from, s32 to) {
-    s32 i;
+void Stg30_DimFightersExcept(int sel, int from, int to) {
+    int i;
     Actor *t;
 
     for (i = from; i <= to; i++) {
@@ -21,7 +21,7 @@ void Stg30_DimFightersExcept(s32 sel, s32 from, s32 to) {
 }
 
 void Stg30_UndimPartyFighters(void) {
-    s32 i;
+    int i;
     Actor *t;
 
     for (i = 0; i < 3; i++) {
@@ -33,15 +33,15 @@ void Stg30_UndimPartyFighters(void) {
 }
 
 void Stg30_CommandInputTask(Actor *a0) {
-    s32 *slot = a0->work;
+    int *slot = a0->work;
     Actor **p = a0->children;
     Actor *t;
-    s32 i;
-    s32 n;
-    s32 a;
-    s32 b;
-    s32 r;
-    s32 j;
+    int i;
+    int n;
+    int a;
+    int b;
+    int r;
+    int j;
 
     switch (a0->stateLevel0) {
     case 0:

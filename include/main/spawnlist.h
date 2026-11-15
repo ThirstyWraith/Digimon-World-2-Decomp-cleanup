@@ -4,7 +4,7 @@
 #include "main/game.h"
 
 /* Functions src/main/spawnlist.c defines. */
-void Task_SpawnListInit(Actor *arg0, s32 argument);
+void Task_SpawnListInit(Actor *arg0, int argument);
 void Task_SpawnListFromFile(Actor *a0);
 
 #endif /* MAIN_SPAWNLIST_H */

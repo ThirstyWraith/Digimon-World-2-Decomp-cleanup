@@ -26,8 +26,8 @@ void Gfx_DrawPartSprites(GfxPartSprite *s, GfxPartOTag *ot) {
     GfxPartCell *e;
     GfxTexSlot *t;
     GfxPartPkt *p;
-    u16 tpage;
-    s32 y;
+    u_short tpage;
+    int y;
 
     e = (GfxPartCell *)Cd_GetFileEntry(s->fileId);
     t = Gfx_FindOrLoadTexSlot(s->fileId & 0xFFFF0000);
@@ -46,7 +46,7 @@ void Gfx_DrawPartSprites(GfxPartSprite *s, GfxPartOTag *ot) {
             tpage = t->tpage;
         }
         p->s.x0 = e->x + s->x;
-        p->s.u0 = e->u + (u8)t->uOffset;
+        p->s.u0 = e->u + (u_char)t->uOffset;
         p->s.w = e->w;
         p->s.y0 = e->y + s->y;
         p->s.v0 = e->v;
@@ -55,33 +55,33 @@ void Gfx_DrawPartSprites(GfxPartSprite *s, GfxPartOTag *ot) {
             p->s.h--;
         }
         if (t->colorMode != 0) {
-            y = (u16)t->index + 0x1E0;
+            y = (u_short)t->index + 0x1E0;
             p->s.clut = (e->clutRow + y + s->clutRow) << 6;
         } else {
             p->s.clut = ((e->clutY + t->vramY + e->clutRow + s->clutRow) << 6) |
                        (((e->clutX + t->vramX) >> 4) & 0x3F);
         }
         p->s.tag.addr = ot->addr;
-        ot->addr = (u32)p;
+        ot->addr = (u_int)p;
         p = (GfxPartPkt *)(&p->s + 1);
         p->t.tag.len = 1;
         p->t.code = 0xE1000600 | (tpage & 0x9FF);
         p->t.tag.addr = ot->addr;
-        ot->addr = (u32)p;
+        ot->addr = (u_int)p;
         p = (GfxPartPkt *)(&p->t + 1);
     }
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
 }
 
-void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, int arg2, int arg3) {
     GfxPartCell *e;
     GfxTexSlot *t;
     GfxPartPolyFT4 *p;
     GfxQuadVert out;
     GfxQuadVert sv[4];
-    s32 i;
-    s32 u;
-    s32 y;
+    int i;
+    int u;
+    int y;
 
     e = (GfxPartCell *)Cd_GetFileEntry(((GfxPartSprite *)arg0)->fileId);
     t = Gfx_FindOrLoadTexSlot(((GfxPartSprite *)arg0)->fileId & 0xFFFF0000);
@@ -109,7 +109,7 @@ void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
             p->v[i].x = out.vx + ((GfxPartSprite *)arg0)->x;
             p->v[i].y = out.vy + ((GfxPartSprite *)arg0)->y;
         }
-        u = e->u + (u8)t->uOffset;
+        u = e->u + (u_char)t->uOffset;
         p->v[0].u = p->v[2].u = u;
         u += e->w;
         p->v[1].u = p->v[3].u = u;
@@ -129,7 +129,7 @@ void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
             p->v[2].v = p->v[3].v = 0xFF;
         }
         if (t->colorMode != 0) {
-            y = (u16)t->index + 0x1E0;
+            y = (u_short)t->index + 0x1E0;
             p->v[0].extra = (e->clutRow + y + ((GfxPartSprite *)arg0)->clutRow) << 6;
         } else {
             p->v[0].extra = ((e->clutY + t->vramY + e->clutRow + ((GfxPartSprite *)arg0)->clutRow) << 6) |
@@ -148,14 +148,14 @@ void Gfx_DrawPartQuadsRot(void *arg0, void *arg1, s32 arg2, s32 arg3) {
             p->v[3].y *= 2;
         }
         p->tag.addr = ((GfxPartOTag *)arg2)->addr;
-        ((GfxPartOTag *)arg2)->addr = (u32)p;
+        ((GfxPartOTag *)arg2)->addr = (u_int)p;
         p++;
     }
-    Sys_State.packet.addr = (s32)p;
+    Sys_State.packet.addr = (int)p;
 }
 
-void Gfx_HidePartsByMask(GfxPart *p, s32 mask) {
-    s32 i;
+void Gfx_HidePartsByMask(GfxPart *p, int mask) {
+    int i;
 
     for (i = 0; p[i].fileId != 0; i++) {
         if (p[i].groupMask & mask) {
@@ -166,7 +166,7 @@ void Gfx_HidePartsByMask(GfxPart *p, s32 mask) {
     }
 }
 
-void Gfx_SetPartsScale(GfxPart *p, s32 a1, s32 a2) {
+void Gfx_SetPartsScale(GfxPart *p, int a1, int a2) {
     while (p->fileId) {
         if (a1 != 0x1000) {
             p->unscaled = 0;
@@ -184,13 +184,13 @@ void Gfx_SetPartsScale(GfxPart *p, s32 a1, s32 a2) {
     }
 }
 
-void Gfx_SetPartsNumber(GfxPart *p, s32 mask, s32 n, s32 val) {
-    u8 d[8];
+void Gfx_SetPartsNumber(GfxPart *p, int mask, int n, int val) {
+    u_char d[8];
     GfxPart *q;
-    s32 i = 0;
-    s32 lead = 0;
-    s32 k;
-    s32 x;
+    int i = 0;
+    int lead = 0;
+    int k;
+    int x;
 
     if (n < 0) {
         lead = 1;
@@ -215,16 +215,16 @@ void Gfx_SetPartsNumber(GfxPart *p, s32 mask, s32 n, s32 val) {
 }
 /* identity matrix */
 extern void Gfx_DrawPartSprites(GfxPartSprite *, GfxPartOTag *);
-extern void Gfx_DrawPartQuadsRot(void *, void *, s32, s32);
-extern void ScaleMatrix(void *, s32 *);
+extern void Gfx_DrawPartQuadsRot(void *, void *, int, int);
+extern void ScaleMatrix(void *, int *);
 
-void Gfx_DrawPartsEx(void *arg0, s32 arg1) {
+void Gfx_DrawPartsEx(void *arg0, int arg1) {
     GfxPart *s2 = (GfxPart *)arg0;
-    s32 s3 = 0;
-    s32 s4;
+    int s3 = 0;
+    int s4;
 
     if (arg1 != 0) {
-        s32 f114 = Sys_State.centerY.s;
+        int f114 = Sys_State.centerY.s;
         s3 = 0;
         s3 = (Sys_State.centerX.s ^ 0x140) == s3;
         if (f114 == 0xF0) {
@@ -260,7 +260,7 @@ void Gfx_DrawPartsEx(void *arg0, s32 arg1) {
             Gfx_DrawPartQuadsRot(s2, &Gfx_PartRotCache.matrix, s4, s3);
         }
     Ladv:
-        s2 = (GfxPart *)((u8 *)s2 + 0x28);
+        s2 = (GfxPart *)((u_char *)s2 + 0x28);
     }
 }
 

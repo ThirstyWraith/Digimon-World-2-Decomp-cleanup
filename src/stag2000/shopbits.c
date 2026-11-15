@@ -14,7 +14,7 @@ TaskDesc Stg20_ShopBitsDesc = {
 
 const Halves Stg20_BitsLabelPos = { 0xBD, 0x17 };
 void Stg20_ShopBitsUpdate(Actor *a) {
-    s32 *w = (s32 *)a->work;
+    int *w = (int *)a->work;
 
     if (a->stateLevel0 == 0) {
         Mem_FillWordsNeg1(w, 1);
@@ -24,7 +24,7 @@ void Stg20_ShopBitsUpdate(Actor *a) {
 }
 
 void Stg20_ShopBitsDestroy(Actor *a) {
-    Text_CloseArray((s32 *)a->work, 1);
+    Text_CloseArray((int *)a->work, 1);
     Task_DefaultDestroy(a);
 }
 

@@ -4,7 +4,7 @@
 #include "main/game.h"
 
 /* Functions src/main/digistatus.c defines. */
-void Menu_DigiStatusInit(Actor *a0, s32 argument);
+void Menu_DigiStatusInit(Actor *a0, int argument);
 void Menu_DigiStatusTask(Actor *a);
 void Menu_DigiStatusDraw(Actor *actor);
 

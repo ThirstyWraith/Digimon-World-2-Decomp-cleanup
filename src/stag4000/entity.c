@@ -34,9 +34,9 @@ void Stg40_GateUpdate(Actor *a0) {
     }
 }
 
-void Stg40_ChestQueueModel(Stg40ActWork *a0, s32 a1) {
-    s32 x;
-    s32 y;
+void Stg40_ChestQueueModel(Stg40ActWork *a0, int a1) {
+    int x;
+    int y;
 
     switch (a1) {
     case 0:
@@ -64,7 +64,7 @@ void Stg40_ChestQueueModel(Stg40ActWork *a0, s32 a1) {
     Stg40_ObjQueueFiles(a0, x, y);
 }
 
-s32 Stg40_ChestUpdate(Actor *a0) {
+int Stg40_ChestUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
@@ -138,7 +138,7 @@ s32 Stg40_ChestUpdate(Actor *a0) {
     }
 }
 
-s32 Stg40_MineUpdate(Actor *a0) {
+int Stg40_MineUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
@@ -214,7 +214,7 @@ s32 Stg40_MineUpdate(Actor *a0) {
     }
 }
 
-s32 Stg40_SporeUpdate(Actor *a0) {
+int Stg40_SporeUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
     Stg40Cell *c;
@@ -284,7 +284,7 @@ s32 Stg40_SporeUpdate(Actor *a0) {
     }
 }
 
-s32 Stg40_RockUpdate(Actor *a0) {
+int Stg40_RockUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
@@ -331,7 +331,7 @@ s32 Stg40_RockUpdate(Actor *a0) {
     }
 }
 
-s32 Stg40_BugUpdate(Actor *a0) {
+int Stg40_BugUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e = w->ent;
 
@@ -438,7 +438,7 @@ s32 Stg40_BugUpdate(Actor *a0) {
  * nothing, but retail's codegen has it: the compiler merges the two identical arms only
  * after register allocation, and that is what leaves `e` in v1 and the branch deleted the
  * way retail has it. Every form without the test allocates differently (see the learnings). */
-s32 Stg40_FixtureUpdate(Actor *a0) {
+int Stg40_FixtureUpdate(Actor *a0) {
     Stg40ActWork *w = (Stg40ActWork *)a0->work;
     Stg40Ent48 *e;
 
@@ -465,6 +465,6 @@ s32 Stg40_FixtureUpdate(Actor *a0) {
         return Stg40_ChestUpdate(a0);
     case 2:
     case 3:
-        return ((s32 (*)(Actor *))Stg40_GateUpdate)(a0);
+        return ((int (*)(Actor *))Stg40_GateUpdate)(a0);
     }
 }

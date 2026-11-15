@@ -6,7 +6,7 @@
 #include "stag2000/msgwin.h"
 
 /* Task callbacks the descriptors below need (defined further down). Stg20_GetDnaResult (dna.c) is
- * called with no prototype in scope: its u8 one would change that call. */
+ * called with no prototype in scope: its u_char one would change that call. */
 void Stg20_LabInfoUpdate(Actor *a);
 void Stg20_LabInfoDraw(Actor *a);
 
@@ -14,20 +14,20 @@ Stg20Cell Stg20_LabInfoTextPos[13] = {
     { 18, 24 }, { 9, 49 }, { 54, 61 }, { 70, 73 }, { 70, 85 }, { 36, 153 }, { 36, 165 },
     { 9, 61 }, { 212, 49 }, { 212, 129 }, { 9, 141 }, { 204, 24 }, { 275, 49 },
 };
-u8 Stg20_DigivolveRuleTbl[4][4] = { { 0, 0, 0, 2 }, { 1, 0, 0, 2 }, { 1, 1, 0, 2 }, { 1, 1, 1, 2 } };
+u_char Stg20_DigivolveRuleTbl[4][4] = { { 0, 0, 0, 2 }, { 1, 0, 0, 2 }, { 1, 1, 0, 2 }, { 1, 1, 1, 2 } };
 TaskDesc Stg20_LabInfoDesc = { 0, Stg20_LabInfoUpdate, Task_DefaultDestroy, Stg20_LabInfoDraw, 0x60, 0 };
 
 void Stg20_LabInfoUpdate(Actor *a) {
     Stg20InfoWork *w = (Stg20InfoWork *)a->work;
     DigiRosterEntry *d;
-    s32 t;
-    s32 lv;
-    s32 ok;
-    s32 id0;
-    s32 id1;
-    s32 x;
-    s32 y;
-    s32 p;
+    int t;
+    int lv;
+    int ok;
+    int id0;
+    int id1;
+    int x;
+    int y;
+    int p;
 
     switch (a->stateLevel0) {
     case 0:
@@ -39,16 +39,16 @@ void Stg20_LabInfoUpdate(Actor *a) {
         switch (a->stateLevel1) {
         case 0:
         default:
-            Stg20_OpenText(&w->texts[0], (s32)w->digi->name, 0, &Stg20_LabInfoTextPos[0], 0);
-            Stg20_OpenText(&w->texts[1], (s32)Digi_GetDefaultName(w->digi->digiId), 0, &Stg20_LabInfoTextPos[1], 0);
+            Stg20_OpenText(&w->texts[0], (int)w->digi->name, 0, &Stg20_LabInfoTextPos[0], 0);
+            Stg20_OpenText(&w->texts[1], (int)Digi_GetDefaultName(w->digi->digiId), 0, &Stg20_LabInfoTextPos[1], 0);
             Stg20_OpenText(&w->texts[2], 0, Digi_GetType(w->digi->digiId) + 0xC3, &Stg20_LabInfoTextPos[2], 0);
             Stg20_OpenText(&w->texts[3], 0, Digi_GetRank(w->digi->digiId) + 0xC6, &Stg20_LabInfoTextPos[3], 0);
             Stg20_OpenText(&w->texts[4], 0, Digi_GetSpecialty(w->digi->digiId) + 0xCA, &Stg20_LabInfoTextPos[4], 0);
             if (w->digi->parents[0] != 0) {
-                Stg20_OpenText(&w->texts[5], (s32)Digi_GetDefaultName(w->digi->parents[0]), 0, &Stg20_LabInfoTextPos[5], 0);
+                Stg20_OpenText(&w->texts[5], (int)Digi_GetDefaultName(w->digi->parents[0]), 0, &Stg20_LabInfoTextPos[5], 0);
             }
             if (w->digi->parents[1] != 0) {
-                Stg20_OpenText(&w->texts[6], (s32)Digi_GetDefaultName(w->digi->parents[1]), 0, &Stg20_LabInfoTextPos[6], 0);
+                Stg20_OpenText(&w->texts[6], (int)Digi_GetDefaultName(w->digi->parents[1]), 0, &Stg20_LabInfoTextPos[6], 0);
             }
             Stg20_OpenText(&w->texts[7], 0, 0x105, &Stg20_LabInfoTextPos[7], 0);
             Stg20_OpenText(&w->texts[8], 0, 0x106, &Stg20_LabInfoTextPos[8], 0);

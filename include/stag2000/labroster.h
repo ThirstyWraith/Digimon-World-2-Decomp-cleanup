@@ -3,7 +3,7 @@
 
 /* Functions src/stag2000/labroster.c defines. */
 void Stg20_LabRosterDraw(Actor *a);
-void Stg20_LabRosterSetText(Actor *a, s32 i);
+void Stg20_LabRosterSetText(Actor *a, int i);
 void Stg20_LabRosterFillSlots(Actor *a);
 void Stg20_LabRosterUpdate(Actor *a);
 

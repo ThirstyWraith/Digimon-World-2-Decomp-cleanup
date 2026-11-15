@@ -7,15 +7,15 @@ void Stg35_VsMenuUpdate(Actor *arg0);
 void Stg35_VsMenuDestroy(Actor *arg0);
 void Stg35_VsMenuDraw(Actor *arg0);
 
-s32 Stg35_VsMenuPromptMsgs[] = { 0x1B3, 0x1C4, 0x1B4 };
-s32 Stg35_VsMenuPhaseMasks[] = { 0x2C, 0x4A, 0x32 };
+int Stg35_VsMenuPromptMsgs[] = { 0x1B3, 0x1C4, 0x1B4 };
+int Stg35_VsMenuPhaseMasks[] = { 0x2C, 0x4A, 0x32 };
 TaskDesc Stg35_VsMenuDesc = { 0, Stg35_VsMenuUpdate, Stg35_VsMenuDestroy, Stg35_VsMenuDraw, 0x44, 8 };
 
 void Stg35_VsMenuUpdate(Actor *arg0) {
     Stg35VsMenuWork *w = (Stg35VsMenuWork *)arg0->work;
     Actor **slot = arg0->children;
-    s32 i;
-    u16 pad;
+    int i;
+    u_short pad;
     SysState *g;
 
     switch (arg0->stateLevel0) {
@@ -75,35 +75,35 @@ void Stg35_VsMenuUpdate(Actor *arg0) {
             if (w->p1Loaded != 0) {
                 Stg35_PartsSetFile(&w->load[2], 0xD3F0003);
                 Stg35_PartsStartOpen(&w->load[2]);
-                Stg35_PartsSetNumber(&w->load[2], 2, 3, (s16)Save_GameState.elems[0].maxHp);
-                Stg35_PartsSetNumber(&w->load[2], 0x10, 3, (s16)Save_GameState.elems[0].maxMp);
-                Stg35_PartsSetNumber(&w->load[2], 4, 3, (s16)Save_GameState.elems[1].maxHp);
-                Stg35_PartsSetNumber(&w->load[2], 0x20, 3, (s16)Save_GameState.elems[1].maxMp);
-                Stg35_PartsSetNumber(&w->load[2], 8, 3, (s16)Save_GameState.elems[2].maxHp);
-                Stg35_PartsSetNumber(&w->load[2], 0x40, 3, (s16)Save_GameState.elems[2].maxMp);
+                Stg35_PartsSetNumber(&w->load[2], 2, 3, (short)Save_GameState.elems[0].maxHp);
+                Stg35_PartsSetNumber(&w->load[2], 0x10, 3, (short)Save_GameState.elems[0].maxMp);
+                Stg35_PartsSetNumber(&w->load[2], 4, 3, (short)Save_GameState.elems[1].maxHp);
+                Stg35_PartsSetNumber(&w->load[2], 0x20, 3, (short)Save_GameState.elems[1].maxMp);
+                Stg35_PartsSetNumber(&w->load[2], 8, 3, (short)Save_GameState.elems[2].maxHp);
+                Stg35_PartsSetNumber(&w->load[2], 0x40, 3, (short)Save_GameState.elems[2].maxMp);
             }
             if (w->p2Loaded != 0) {
                 Stg35_PartsSetFile(&w->load[3], 0xD3F0004);
                 Stg35_PartsStartOpen(&w->load[3]);
-                Stg35_PartsSetNumber(&w->load[3], 2, 3, (s16)Save_GameState.elems[3].maxHp);
-                Stg35_PartsSetNumber(&w->load[3], 0x10, 3, (s16)Save_GameState.elems[3].maxMp);
-                Stg35_PartsSetNumber(&w->load[3], 4, 3, (s16)Save_GameState.elems[4].maxHp);
-                Stg35_PartsSetNumber(&w->load[3], 0x20, 3, (s16)Save_GameState.elems[4].maxMp);
-                Stg35_PartsSetNumber(&w->load[3], 8, 3, (s16)Save_GameState.elems[5].maxHp);
-                Stg35_PartsSetNumber(&w->load[3], 0x40, 3, (s16)Save_GameState.elems[5].maxMp);
+                Stg35_PartsSetNumber(&w->load[3], 2, 3, (short)Save_GameState.elems[3].maxHp);
+                Stg35_PartsSetNumber(&w->load[3], 0x10, 3, (short)Save_GameState.elems[3].maxMp);
+                Stg35_PartsSetNumber(&w->load[3], 4, 3, (short)Save_GameState.elems[4].maxHp);
+                Stg35_PartsSetNumber(&w->load[3], 0x20, 3, (short)Save_GameState.elems[4].maxMp);
+                Stg35_PartsSetNumber(&w->load[3], 8, 3, (short)Save_GameState.elems[5].maxHp);
+                Stg35_PartsSetNumber(&w->load[3], 0x40, 3, (short)Save_GameState.elems[5].maxMp);
             }
             Stg35_TextSetLayout(&w->text[0], 0x101, 0x10, 0xBA);
             if (w->p1Loaded != 0) {
                 for (i = 0; i < 3; i++) {
                     Stg35_TextSetLayout(&w->text[i + 1], 0, 0x15, i * 0x22 + 0x4E);
-                    Stg35_TextSetString(&w->text[i + 1], (s32)Save_GameState.elems[i].name);
+                    Stg35_TextSetString(&w->text[i + 1], (int)Save_GameState.elems[i].name);
                     Stg35_TextOpen(&w->text[i + 1]);
                 }
             }
             if (w->p2Loaded != 0) {
                 for (i = 0; i < 3; i++) {
                     Stg35_TextSetLayout(&w->text[i + 4], 0, 0xC9, i * 0x22 + 0x4E);
-                    Stg35_TextSetString(&w->text[i + 4], (s32)Save_GameState.elems[i + 3].name);
+                    Stg35_TextSetString(&w->text[i + 4], (int)Save_GameState.elems[i + 3].name);
                     Stg35_TextOpen(&w->text[i + 4]);
                 }
             }
@@ -161,7 +161,7 @@ void Stg35_VsMenuUpdate(Actor *arg0) {
         }
         g = &Sys_State;
         if (g->fadeLevel == 0xFF) {
-            s32 v;
+            int v;
 
             switch (w->phase) {
             case 0:
@@ -183,7 +183,7 @@ void Stg35_VsMenuUpdate(Actor *arg0) {
 
 void Stg35_VsMenuDestroy(Actor *arg0) {
     Stg35VsMenuWork *w = (Stg35VsMenuWork *)arg0->work;
-    s32 i;
+    int i;
 
     for (i = 0; i < 4; i++) {
         Stg35_PartsFree(&w->load[i]);

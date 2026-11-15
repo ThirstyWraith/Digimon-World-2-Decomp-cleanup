@@ -3,12 +3,12 @@
 #include "stag4000/linkedmodel.h"
 
 /* Task callbacks this unit defines further down (the descriptor comes first). */
-void Stg40_LinkedModelInit(Actor *a0, s32 argument);
+void Stg40_LinkedModelInit(Actor *a0, int argument);
 void Stg40_LinkedModelUpdate(Actor *a0);
 void Stg40_LinkedModelDraw(Actor *a0);
 
 /* Unreferenced. */
-u8 *D_800725D4[] = { D_80072AA8, D_80072AC0 };
+u_char *D_800725D4[] = { D_80072AA8, D_80072AC0 };
 Stg40LinkedModelDef Stg40_LinkedModelTable[] = {
     { 0x27E, 0 }, { 0x27F, 0 }, { 0x280, 0 }, { 0x281, 0 }, { 0x282, 0 }, { 0x283, 0 },
     { 0x284, 0 }, { 0x285, 0 }, { 0x27D, 1 }, { 0x27C, 1 }, { 0x27B, 1 },
@@ -17,7 +17,7 @@ TaskDesc Stg40_LinkedModelDesc = {
     Stg40_LinkedModelInit, Stg40_LinkedModelUpdate, Task_DefaultDestroy, Stg40_LinkedModelDraw, 0x2C, 0,
 };
 
-void Stg40_LinkedModelInit(Actor *a0, s32 argument) {
+void Stg40_LinkedModelInit(Actor *a0, int argument) {
     Stg40LinkedModelArg * a1 = (Stg40LinkedModelArg *)argument;
     Stg40LinkedModelWork *w = (Stg40LinkedModelWork *)a0->work;
 
@@ -33,8 +33,8 @@ void Stg40_LinkedModelUpdate(Actor *a0) {
     switch (a0->stateLevel0) {
     case 0:
     default:
-        ent = &Stg40_LinkedModelTable[(s16)w->tableIndex];
-        Actor_InitTransform(a0, w->pos, (u16)w->rotY);
+        ent = &Stg40_LinkedModelTable[(short)w->tableIndex];
+        Actor_InitTransform(a0, w->pos, (u_short)w->rotY);
         w->pos[2] = 0;
         w->pos[1] = 0;
         w->pos[0] = 0;

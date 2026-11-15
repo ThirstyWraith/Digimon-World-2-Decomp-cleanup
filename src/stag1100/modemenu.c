@@ -11,8 +11,8 @@ TaskDesc Stg11_ModeMenuDesc = {
     Stg11_ModeMenuInit, Stg11_ModeMenuUpdate, Task_DefaultDestroy, Stg11_ModeMenuDraw, 0x2C, 4,
 };
 
-void Stg11_ModeMenuInit(Actor *arg0, s32 argument) {
-    s16 arg1 = (s16)argument;
+void Stg11_ModeMenuInit(Actor *arg0, int argument) {
+    short arg1 = (short)argument;
     Stg11ModeMenuWork *w = (Stg11ModeMenuWork *)arg0->work;
     Stg11_LoadDone = 0;
     w->mode = arg1;
@@ -23,7 +23,7 @@ void Stg11_ModeMenuUpdate(Actor *arg0) {
     Stg11ModeMenuWork *w = (Stg11ModeMenuWork *)arg0->work;
     Actor **slot = arg0->children;
     Stg11TaskEntry *tasks;
-    s32 idx;
+    int idx;
 
     switch (arg0->stateLevel0) {
     case 0:
@@ -39,7 +39,7 @@ void Stg11_ModeMenuUpdate(Actor *arg0) {
         default:
             if (Math_RampToOne(arg0, &w->fade) == 0) {
                 Text_PrintIdList(w->texts, Cd_GetFileEntrySubPtr(0xD280001, w->mode - 1), 2);
-                Text_OpenPacked(&w->texts[3], (s32)Cd_GetFileEntry(w->mode + 0x1FD01A2), 0x81, Stg11_ModeHelpPos);
+                Text_OpenPacked(&w->texts[3], (int)Cd_GetFileEntry(w->mode + 0x1FD01A2), 0x81, Stg11_ModeHelpPos);
                 Task_NextState1(arg0);
             }
             break;
@@ -70,7 +70,7 @@ void Stg11_ModeMenuUpdate(Actor *arg0) {
             case 1:
                 if (*slot == 0) {
                     if (Stg11_LoadDone == 0) {
-                        Text_OpenPacked(&w->texts[3], (s32)Cd_GetFileEntry(w->mode + 0x1FD01A2), 0x81, Stg11_ModeHelpPos);
+                        Text_OpenPacked(&w->texts[3], (int)Cd_GetFileEntry(w->mode + 0x1FD01A2), 0x81, Stg11_ModeHelpPos);
                         Task_SetState1(arg0, 1);
                     } else {
                         Task_SetState0(arg0, 2);
@@ -101,17 +101,17 @@ void Stg11_ModeMenuUpdate(Actor *arg0) {
 
 void Stg11_ModeMenuDraw(Actor *arg0) {
     Stg11ModeMenuWork *w = (Stg11ModeMenuWork *)arg0->work;
-    s32 *list;
-    s32 i;
+    int *list;
+    int i;
     GfxPart *parts;
-    s32 *masks;
+    int *masks;
 
     if (w->fade != 0) {
-        list = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x2));
+        list = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x2));
         for (i = 0; list[i] != 0; i++) {
             parts = (GfxPart *)Cd_GetFileEntry(list[i]);
             if (i == 0) {
-                masks = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x4));
+                masks = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_DATA1100, 0x4));
                 Menu_SetPartsGridPos(parts, 0x20, w->cursor, &w->menu);
                 Gfx_SetPartsPalette(parts, 0x20, (arg0->elapsed >> 2) & 3);
                 Gfx_HidePartsByMask((GfxPart *)parts, masks[w->mode - 1]);

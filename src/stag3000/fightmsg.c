@@ -4,7 +4,7 @@
 #include "stag3000/fightmsg.h"
 
 
-s32 Stg30_FightMsgParts[] = {
+int Stg30_FightMsgParts[] = {
     CD_ENTRY(CD_FILE_FIGHT000, 0x2),
     CD_ENTRY(CD_FILE_FIGHT000, 0x3),
     CD_ENTRY(CD_FILE_FIGHT000, 0x4),
@@ -17,15 +17,15 @@ TaskDesc Stg30_FightMsgDesc = {
     8, 0,
 };
 
-void Stg30_FightMsgInit(Actor *a0, s32 argument) {
-    s32 *args = (s32 *)argument;
+void Stg30_FightMsgInit(Actor *a0, int argument) {
+    int *args = (int *)argument;
     a0->param = args[0];
     a0->kind = args[1] ? 2 : 4;
 }
 
 void Stg30_FightMsgUpdate(Actor *a0) {
     Stg30FightMsgWork *w = (Stg30FightMsgWork *)a0->work;
-    s32 snd;
+    int snd;
 
     switch (a0->stateLevel0) {
     case 0:
@@ -93,7 +93,7 @@ void Stg30_FightMsgDraw(Actor *a0) {
     Stg30FightMsgWork *w = (Stg30FightMsgWork *)a0->work;
     GfxPart *p = (GfxPart *)Cd_GetFileEntry(Stg30_FightMsgParts[a0->param]);
     GfxPart *q;
-    s32 vis;
+    int vis;
 
     for (q = p; q->fileId != 0; q++) {
         vis = q->groupMask == a0->kind;

@@ -40,7 +40,7 @@
 GameState *Save_GameStatePtr = (GameState *)&Save_GameState;
 
 /* Digimon a Digi-Beetle can carry, by its part 2 item id - 0x2F (Beetle_GetDigiCapacity). */
-u8 Beetle_PartDigiCapacity[] = { 4, 5, 6, 7, 8, 12 };
+u_char Beetle_PartDigiCapacity[] = { 4, 5, 6, 7, 8, 12 };
 
 void Save_ResetGameState(void) {
     Mem_Zero(Save_GameStatePtr, sizeof(GameState));
@@ -58,14 +58,14 @@ void Save_ResetGameState(void) {
     Save_GameState.playTime = 0;
 }
 
-void Beetle_SetPart(s32 i, s32 v, s32 flag) {
+void Beetle_SetPart(int i, int v, int flag) {
     GameState *p = Save_GameStatePtr;
 
     p->slotItems[i] = v;
     p->slotStatus[i] = (v != 0) ? flag : 1;
 }
 
-s32 Beetle_GetPart(s32 i) {
+int Beetle_GetPart(int i) {
     GameState *p = Save_GameStatePtr;
     if (p->slotStatus[i] == 1) {
         return -1;
@@ -73,25 +73,25 @@ s32 Beetle_GetPart(s32 i) {
     return p->slotItems[i];
 }
 
-void Beetle_SetPartBroken(s32 i, s32 v) {
+void Beetle_SetPartBroken(int i, int v) {
     GameState *p = Save_GameStatePtr;
 
     p->slotStatus[i] = (p->slotItems[i] != 0) ? v : 0;
 }
 
-s32 Beetle_GetDigiCapacity(void) {
-    u8 result = 0;
-    s32 v = Beetle_GetPart(2) - 0x2F;
-    if ((u32)v < 6) {
+int Beetle_GetDigiCapacity(void) {
+    u_char result = 0;
+    int v = Beetle_GetPart(2) - 0x2F;
+    if ((u_int)v < 6) {
         result = Beetle_PartDigiCapacity[v];
     }
     return result;
 }
 
-s32 Item_FindFreeBagSlot(void) {
-    s32 r;
-    s32 n;
-    s32 i;
+int Item_FindFreeBagSlot(void) {
+    int r;
+    int n;
+    int i;
 
     r = -1;
     n = Item_GetBagCapacity();
@@ -106,10 +106,10 @@ done:
 }
 
 void Item_CompactBag(void) {
-    u16 *src;
-    u16 *dst;
-    s32 i;
-    s32 v;
+    u_short *src;
+    u_short *dst;
+    int i;
+    int v;
 
     src = Save_GameStatePtr->bagItems;
     dst = src;
@@ -126,14 +126,14 @@ void Item_CompactBag(void) {
 }
 
 void Item_SortList(void) {
-    u16 *base = Save_GameStatePtr->bagItems;
-    u16 *pi;
-    s32 i;
-    s32 j;
-    s32 best;
-    s32 bestv;
-    s32 v;
-    u16 t;
+    u_short *base = Save_GameStatePtr->bagItems;
+    u_short *pi;
+    int i;
+    int j;
+    int best;
+    int bestv;
+    int v;
+    u_short t;
 
     Item_CompactBag();
     pi = base;
@@ -161,32 +161,32 @@ void Item_SortList(void) {
     }
 }
 
-s32 Item_AddToBag(s32 id) {
-    s32 i = Item_FindFreeBagSlot();
+int Item_AddToBag(int id) {
+    int i = Item_FindFreeBagSlot();
     if (i != -1) {
         Save_GameStatePtr->bagItems[i] = id;
     }
     return i;
 }
 
-void Item_RemoveFromBag(s32 i) {
+void Item_RemoveFromBag(int i) {
     Save_GameStatePtr->bagItems[i] = 0;
     Item_CompactBag();
 }
 
-s32 Item_GetBagCapacity(void) {
-    u16 v = Save_GameStatePtr->slotItems[4];
-    s32 r = v - 0x49;
-    s32 ret = 8;
-    if ((u32)(v - 0x4B) < 5) {
+int Item_GetBagCapacity(void) {
+    u_short v = Save_GameStatePtr->slotItems[4];
+    int r = v - 0x49;
+    int ret = 8;
+    if ((u_int)(v - 0x4B) < 5) {
         ret = r * 8;
     }
     return ret;
 }
 
-s32 Digi_CountByState(s32 mode) {
-    s32 n = 0;
-    s32 i;
+int Digi_CountByState(int mode) {
+    int n = 0;
+    int i;
     DigiRosterEntry *e = Save_GameStatePtr->elems;
 
     for (i = 0; i < 0x24; i++, e++) {
@@ -208,9 +208,9 @@ s32 Digi_CountByState(s32 mode) {
     return n;
 }
 
-s32 Digi_ListByState(s32 mode, DigiRosterEntry **list) {
-    s32 n = 0;
-    s32 i;
+int Digi_ListByState(int mode, DigiRosterEntry **list) {
+    int n = 0;
+    int i;
     DigiRosterEntry *e = Save_GameStatePtr->elems;
 
     for (i = 0; i < 0x24; i++, e++) {
@@ -245,7 +245,7 @@ void Digi_CompactRoster(void) {
     DigiRosterEntry tmp;
     DigiRosterEntry *src;
     DigiRosterEntry *dst;
-    s32 i;
+    int i;
 
     src = Save_GameStatePtr->elems;
     dst = src;
@@ -265,11 +265,11 @@ void Digi_SortRoster(void) {
     DigiSortRank tbl = Digi_StateSortRank[0];
     DigiRosterEntry *base = Save_GameStatePtr->elems;
     DigiRosterEntry tmp;
-    s32 i;
-    s32 j;
-    s32 best;
-    s32 bestk;
-    s32 k;
+    int i;
+    int j;
+    int best;
+    int bestk;
+    int k;
 
     Digi_CompactRoster();
     for (i = 0; i < 0x23; i++) {

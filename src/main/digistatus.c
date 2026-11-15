@@ -17,7 +17,7 @@
 #include "main/digilist.h"
 
 /* Task callbacks the descriptor below names (defined further down). */
-void Menu_DigiStatusInit(Actor *a0, s32 argument);
+void Menu_DigiStatusInit(Actor *a0, int argument);
 void Menu_DigiStatusTask(Actor *a);
 void Menu_DigiStatusDraw(Actor *actor);
 
@@ -26,13 +26,13 @@ TaskDesc Menu_DigiStatusDesc = {
     Menu_DigiStatusInit, Menu_DigiStatusTask, Task_DefaultDestroy, Menu_DigiStatusDraw, 0x150, 4,
 };
 
-void Menu_DigiStatusInit(Actor *a0, s32 argument) {
-    s16 a1 = (s16)argument;
+void Menu_DigiStatusInit(Actor *a0, int argument) {
+    short a1 = (short)argument;
     MenuDigiStatusWork *w;
-    u8 *p;
-    s32 i;
+    u_char *p;
+    int i;
     Blk16 *b;
-    s32 *q;
+    int *q;
 
     w = (MenuDigiStatusWork *)a0->work;
     w->field_7C = a1;
@@ -55,7 +55,7 @@ void Menu_DigiStatusInit(Actor *a0, s32 argument) {
     w->rotSpeed[2] = 0;
     w->rot[0] = -0xE3;
     b = (Blk16 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x1F));
-    q = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x20));
+    q = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x20));
     for (i = 0; i < 3; i++) {
         GsSetFlatLight(i, &b[i]);
     }
@@ -68,10 +68,10 @@ void Menu_DigiStatusTask(Actor *a) {
     Halves *h;
     DigiRosterEntry *r;
     const void **q;
-    s32 i;
+    int i;
     Actor *t[1];
-    s16 *p;
-    s16 *s;
+    short *p;
+    short *s;
     PadState *d;
 
     switch (a->stateLevel0) {
@@ -81,7 +81,7 @@ void Menu_DigiStatusTask(Actor *a) {
         Mem_FillWordsNeg1(w->texts, 0x1B);
         GsSetOffset(-0xA0, 0xB4);
         t[0] = a;
-        Task_Create(6, a->children, (s32)t);
+        Task_Create(6, a->children, (int)t);
         a->childCount = 0;
         Task_NextState0(a);
         break;
@@ -96,7 +96,7 @@ void Menu_DigiStatusTask(Actor *a) {
             }
             Text_PrintIdList(w->texts, Cd_GetFileEntrySubPtr(0x513001D, 0), 1);
             r = w->digimon;
-            Text_OpenPacked(&w->texts[20], (s32)r->name, 0x81, h[0]);
+            Text_OpenPacked(&w->texts[20], (int)r->name, 0x81, h[0]);
             w->textArgs[0] = Digi_GetDefaultName(r->digiId);
             w->textArgs[1] = Cd_GetFileEntry(Digi_GetType(r->digiId) + 0x1FD00C3);
             w->textArgs[2] = Cd_GetFileEntry(Digi_GetRank(r->digiId) + 0x1FD00C6);
@@ -168,20 +168,20 @@ void Menu_DigiStatusTask(Actor *a) {
     }
 }
 
-extern s32 GsSetRefView2(GsRVIEW2 *);
+extern int GsSetRefView2(GsRVIEW2 *);
 
 void Menu_DigiStatusDraw(Actor *actor) {
     MenuDigiStatusWork *work;
     DigiRosterEntry *rec;
     int i;
-    s32 *p;
+    int *p;
     void *obj;
     ActorTransform *node;
     GsRVIEW2 ls;
 
     work = (MenuDigiStatusWork *)actor->work;
     if (work->ramp) {
-        p = (s32 *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x21));
+        p = (int *)Cd_GetFileEntry(CD_ENTRY(CD_FILE_TBL_STAG, 0x21));
         rec = (DigiRosterEntry *)work->digimon;
         for (i = 0; p[i] != 0; i++) {
             obj = Cd_GetFileEntry(p[i]);

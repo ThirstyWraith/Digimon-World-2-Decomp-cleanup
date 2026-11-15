@@ -2,12 +2,12 @@
 #define STAG3000_TURN_H
 
 /* Functions src/stag3000/turn.c defines. */
-s32 Stg30_AiCanUseAction(s32 idx, s32 i, EnemyAi *p);
-s32 Stg30_AiCheckCondition(s32 cond, s32 self);
-s32 Stg30_PickTarget(s32 id, s32 kind, s32 def);
+int Stg30_AiCanUseAction(int idx, int i, EnemyAi *p);
+int Stg30_AiCheckCondition(int cond, int self);
+int Stg30_PickTarget(int id, int kind, int def);
 void Stg30_AiChooseEnemyTurns(void);
 void Stg30_BuildTurnOrder(void);
-s32 Stg30_CompareTypes(s32 a, s32 b);
-s32 Stg30_UpdateTurnStatus(s32 idx);
+int Stg30_CompareTypes(int a, int b);
+int Stg30_UpdateTurnStatus(int idx);
 
 #endif /* STAG3000_TURN_H */

@@ -20,10 +20,10 @@ void Stg20_StageMain(Actor *a) {
     Stg20Spawn sp;
     Stg20Start *st;
     Stg20BytePair *src;
-    s32 id;
-    s32 n;
-    s32 k;
-    s32 task;
+    int id;
+    int n;
+    int k;
+    int task;
 
     switch (a->stateLevel0) {
     case 0:
@@ -48,7 +48,7 @@ void Stg20_StageMain(Actor *a) {
             sp.blk[1].x = 0;
             sp.blk[1].y = 0;
             sp.facing = st->dir;
-            Task_Create(0x302, &slot[4], (s32)&sp);
+            Task_Create(0x302, &slot[4], (int)&sp);
             if (Stg20_GetMapInfo()->flagTableFile != 0) {
                 n = 0;
                 for (id = Flag_FirstPassingEntry(); id != -1; id = Flag_NextPassingEntry()) {
@@ -60,7 +60,7 @@ void Stg20_StageMain(Actor *a) {
                         sp.blk[k].x = src[k].x != 0xFF ? src[k].x : 0;
                         sp.blk[k].y = src[k].y != 0xFF ? src[k].y : 0;
                     }
-                    Task_Create(0x302, &slot[6 + n], (s32)&sp);
+                    Task_Create(0x302, &slot[6 + n], (int)&sp);
                     n++;
                 }
             }
@@ -179,8 +179,8 @@ void Stg20_StageMain(Actor *a) {
 }
 
 Stg20MapFile *Stg20_GetMapInfo(void) {
-    Stg20MapFile *f = (Stg20MapFile *)Cd_GetFileEntry((u8)Sys_State.gameMode + 0x308FFFF);
-    s32 base;
+    Stg20MapFile *f = (Stg20MapFile *)Cd_GetFileEntry((u_char)Sys_State.gameMode + 0x308FFFF);
+    int base;
 
     if (f->loaded == 0) {
         base = Cd_GetFileOrNull(CD_FILE_DATA2000);

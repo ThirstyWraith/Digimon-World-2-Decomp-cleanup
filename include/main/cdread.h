@@ -4,10 +4,10 @@
 #include "main/game.h"
 
 /* Functions src/main/cdread.c defines. */
-s32 Cd_CheckNextSector(void);
-void Cd_ReadSectorCallback(s32 a0, u8 *result);
-void Cd_ReadSyncCallback(s32 ev, u8 *result);
-s32 Cd_PollRead(void);
-void Cd_ReadFileAsync(s32 arg0, void *arg1);
+int Cd_CheckNextSector(void);
+void Cd_ReadSectorCallback(int a0, u_char *result);
+void Cd_ReadSyncCallback(int ev, u_char *result);
+int Cd_PollRead(void);
+void Cd_ReadFileAsync(int arg0, void *arg1);
 
 #endif /* MAIN_CDREAD_H */
