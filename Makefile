@@ -8,6 +8,7 @@
 PYTHON ?= python
 VERIFY ?= 1
 MODERN_GCC ?=
+ASSET_OVERRIDES ?= asset-overrides
 DISC_TABLES ?=
 UNIT ?= stag3000
 OBJDIFF ?= objdiff-cli
@@ -106,8 +107,8 @@ build/USA/image-config.mk: FORCE | build/USA/
 
 # Extraction rules are data declarations, kept separate from compiler flags.
 define extract
-$(1): $(2) configs/USA/assets.mk tools/build_data.py
-	@"$(PYTHON)" tools/build_data.py extract "$$@" "$(2)" $(3) $(4) --tables "$(DISC_TABLES)"
+$(1): FORCE configs/USA/assets.mk tools/build_data.py
+	@"$(PYTHON)" tools/build_data.py extract "$$@" "$(2)" $(3) $(4) --tables "$(DISC_TABLES)" --overrides "$(ASSET_OVERRIDES)"
 ASSETS += $(1)
 endef
 include configs/USA/assets.mk
@@ -154,7 +155,7 @@ build/USA/out/SLUS_011.93: build/USA/game.elf build/USA/game.sym build/USA/image
 	@"$(PYTHON)" tools/build_data.py image main "$@" build/USA/game.sym
 
 define overlay_image
-build/USA/out/$(2).PRO: build/USA/game.elf build/USA/game.sym build/USA/image-config.mk configs/USA/image_bytes.txt tools/build_data.py dumps/disc/AAA/3.PRO/$(2).PRO $(wildcard $(OBJCOPY))
+build/USA/out/$(2).PRO: build/USA/game.elf build/USA/game.sym build/USA/image-config.mk tools/build_data.py $(wildcard $(OBJCOPY))
 	"$(OBJCOPY)" --only-section=.$(1) -O binary "$$<" "$$@"
 	@"$(PYTHON)" tools/build_data.py image $(1) "$$@" build/USA/game.sym $(if $(STRICT),--retail)
 endef

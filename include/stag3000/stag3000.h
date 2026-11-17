@@ -606,20 +606,17 @@ extern TaskDesc *Stg30_TaskDescs[];
  * These declarations do not control allocation order. */
 /* stag3000_100C.c */
 extern int Stg30_CommandMenuCursor;
-extern u_char D_800737E4[4];
 extern short Stg30_ItemMenuColumn;
 extern u_char D_800737EA[6];
 extern short Stg30_ItemMenuRow[3];
 extern u_char D_800737F6[2];
 extern short Stg30_ItemMenuScroll[3];
-extern u_char D_800737FE[2];
 extern short Stg30_TechMenuColumn;
 extern u_char D_80073802[6];
 extern short Stg30_TechMenuRow[4];
 extern short Stg30_TechMenuScroll[4];
 extern u_char D_80073818[8];
 extern Stg30TechList Stg30_TechMenuLists[4];
-extern u_char D_8007388C[4];
 /* stag3000_6A88.c */
 extern short Stg30_BattleScript[0xC8];
 /* stag3000_AF5C.c */

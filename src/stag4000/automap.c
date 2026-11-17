@@ -22,7 +22,41 @@ void Stg40_AutomapDestroy(Actor *a0);
 void Stg40_AutomapDraw(Actor *a0);
 
 int D_80072944 = 0;
-INCLUDE_BIN(Stg40_AutomapClut, "assets/stag4000/automap_clut.bin");
+/* Two 16-color CLUTs, uploaded together as a 16x2 rectangle. */
+u_short Stg40_AutomapClut[32] = {
+    RGB555(0, 0, 7, 1),
+    RGB555(0, 7, 3, 1),
+    RGB555(0, 0, 0, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(31, 31, 31, 1),
+    RGB555(31, 31, 31, 1),
+    RGB555(31, 31, 31, 1),
+    RGB555(31, 31, 31, 1),
+    RGB555(31, 31, 31, 1),
+    RGB555(31, 31, 31, 1),
+    RGB555(0, 0, 0, 1),
+    RGB555(10, 10, 10, 1),
+    RGB555(0, 0, 0, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(7, 7, 7, 1),
+    RGB555(24, 24, 24, 1),
+    RGB555(24, 24, 24, 1),
+    RGB555(24, 24, 24, 1),
+    RGB555(24, 24, 24, 1),
+    RGB555(24, 24, 24, 1),
+    RGB555(24, 24, 24, 1),
+};
 TaskDesc Stg40_AutomapDesc = {
     Stg40_AutomapInit, Stg40_AutomapUpdate, Stg40_AutomapDestroy, Stg40_AutomapDraw, 0xB70, 4,
 };

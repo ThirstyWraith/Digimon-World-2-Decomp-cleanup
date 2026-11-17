@@ -193,12 +193,17 @@ typedef struct {
     u_char _pad118[0x08];
 } Stg11Party;
 
-/* First icon asset: CLUT, TIM image header, then 16x16 pixels. */
+/* Complete 16x16, 4-bit TIM with a 16-color CLUT (0xC0 bytes). */
 typedef struct {
-    /* 0x00 */ Stg11Clut clut;
-    u_char _pad20[0xC];
-    /* 0x2C */ Stg11Icon icon;
-} Stg11IconImage;
+    u_int magic;
+    u_int flags;
+    u_int clutSize;
+    RECT clutRect;
+    Stg11Clut clut;
+    u_int imageSize;
+    RECT imageRect;
+    Stg11Icon icon;
+} Stg11IconTim;
 
 /* PsyQ POLY_G4 packet. */
 typedef struct {
@@ -329,9 +334,9 @@ extern TaskDesc Stg11_CardMenuDesc;
 extern TaskDesc Stg11_VsPartyDesc;
 extern TaskDesc Stg11_CardTaskDesc;
 extern TaskDesc *Stg11_TaskDescs[];
-extern Stg11IconImage Stg11_CardIconImage;
-extern Stg11Icon Stg11_CardIcon2;
-extern Stg11Icon Stg11_CardIcon3;
+extern Stg11IconTim Stg11_CardIconTim1;
+extern Stg11IconTim Stg11_CardIconTim2;
+extern Stg11IconTim Stg11_CardIconTim3;
 extern const u_char Stg11_CardTitle[32];
 extern Halves Stg11_ModeHelpPos;
 extern MenuGridLayout Stg11_VsPartyLayout;

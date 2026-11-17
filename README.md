@@ -8,7 +8,8 @@ See the [brief glossary](doc/GLOSSARY.md) for terminology used in this decomp.
 ## Build
 
 Extract your own USA disc with `dumpsxiso -pt` into `dumps/disc/`. It must contain
-`SLUS_011.93` and `AAA/3.PRO/STAG0000.PRO` through `STAG4000.PRO`.
+`SLUS_011.93` and `AAA/3.PRO/STAG0000.PRO`, `STAG1000.PRO`, and
+`STAG1100.PRO` for the remaining embedded assets.
 The `-pt` option is needed because a normal ISO directory walk misses `AAA`.
 Disc files, extracted assets and build output are gitignored.
 Make extracts the required binary blobs from those eight retail files; an
@@ -69,6 +70,48 @@ Override tool paths in an untracked `local.mk` or on the Make command line,
 e.g. `DW2_BINUTILS ?= /path/to/binutils`. Use `?=` so the container's environment
 can override host-specific defaults. Compiler intermediates (`.i`, `.s`,
 `.expanded.s`, `.filtered.s`) remain beside each object for inspection.
+
+## Embedded asset replacements
+
+Use `assets/` only as generated output. To replace an embedded asset, put its
+source in the default `asset-overrides/` folder with the paths below and build with:
+
+```sh
+make -j4 VERIFY=0
+```
+
+In Docker: `./docker_run.sh make -j4 VERIFY=0`
+(or `docker_run.bat` on Windows). The override folder must be inside the mounted
+checkout, or otherwise accessible to the build environment.
+
+| Path inside the override folder | Required format |
+|---|---|
+| `main/boot.tim` | 320x480, 16-bit TIM |
+| `stag1100/card_icon1.tim`, `card_icon2.tim`, `card_icon3.tim` | Each 16x16, 4-bit TIM with one 16-color palette |
+| `stag0000/font_glyphs.bin` | 512-byte glyph data |
+| `stag1000/vlc_table_packed.bin` | 3600-byte packed VLC data |
+
+The folder structure is included in Git using empty `.gitkeep` files; replacement
+assets are ignored. `main/` holds assets embedded in `SLUS_011.93`; the `stagXXXX/`
+folders hold overlay assets.
+
+An override wins even when older than the generated file. Missing replacements
+fall back to hash-verified vanilla inputs. Adding/removing a replacement is
+noticed on the next build; removing one restores vanilla. An invalid replacement
+fails instead of falling back. Only fallback sources actually used are required.
+TIM headers/dimensions are checked; font/VLC checks cover size, not semantics.
+Save icons share the first frame's palette, so author all three with that palette.
+
+TIMs may have zero padding after their declared blocks. The build strips it;
+nonzero trailing data is rejected. EXE padding is then calculated from the final
+linked file size: `(-size) % 2048` zero bytes, and its header records the padded
+load size. Original boot padding is never reused. Padding in the EXE is not
+part of the TIM, and changes when code/data size changes.
+
+Disc builds automatically use the same `asset-overrides/` folder. This works
+alongside ordinary disc-file `--files` replacements. An absent override folder
+means vanilla assets are used. LBA and sector-count tables come from the disc builder and cannot
+be supplied as embedded asset overrides.
 
 ## Docker build (Linux or Windows)
 

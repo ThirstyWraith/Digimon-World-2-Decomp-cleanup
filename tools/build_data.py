@@ -45,49 +45,79 @@ def write_changed(path, data):
         path.write_bytes(data)
 
 
-def extract(output, source, offset, size, tables):
+def tim_data(data, icon=False):
+    """Validate the fixed formats consumed by the boot/save code; strip zero padding."""
+    if len(data) < 8:
+        raise ValueError('Truncated TIM header')
+    magic, flags = struct.unpack_from('<II', data)
+    if magic != 0x10 or flags != (8 if icon else 2):
+        raise ValueError('Expected a 4-bit paletted icon TIM' if icon else 'Expected a 16-bit boot TIM')
+    at = 8
+    for width, height in ([(16, 1), (4, 16)] if icon else [(320, 480)]):
+        if at + 12 > len(data):
+            raise ValueError('Truncated TIM block header')
+        size, x, y, w, h = struct.unpack_from('<IHHHH', data, at)
+        if (w, h) != (width, height) or size != 12 + w * h * 2 or at + size > len(data):
+            raise ValueError(f'Invalid TIM block: expected {width}x{height} VRAM words')
+        at += size
+    if any(data[at:]):
+        raise ValueError('TIM has nonzero trailing data; only zero padding is allowed')
+    return data[:at]
+
+
+def extract(output, source, offset, size, tables, overrides=''):
     output = Path(output)
-    if tables and output.name in ('cd_file_lba.bin', 'cd_file_sectors.bin'):
+    rel = output.relative_to('assets')
+    is_table = output.name in ('cd_file_lba.bin', 'cd_file_sectors.bin')
+    replacement = None
+    if overrides:
+        directory = Path(overrides)
+        if not directory.is_dir() and (directory.exists() or directory != Path('asset-overrides')):
+            raise ValueError(f'Missing asset override directory: {directory}')
+        replacement = directory / rel
+        if not replacement.exists():
+            replacement = None
+        elif not replacement.is_file():
+            raise ValueError(f'Asset override is not a file: {replacement}')
+    if replacement and is_table:
+        raise ValueError('LBA/sector tables cannot be asset overrides; use DISC_TABLES/disc builder')
+    if tables and is_table:
         data = (Path(tables) / output.name).read_bytes()
         width = 4 if output.name == 'cd_file_lba.bin' else 2
         if len(data) != len(file_ids.load()) * width:
             raise ValueError('Wrong table length: ' + output.name)
+    elif replacement:
+        data = replacement.read_bytes()
+        print(f'Asset override: {rel}')
     else:
-        if output.name in ('cd_file_lba.bin', 'cd_file_sectors.bin') and len(file_ids.load()) != file_ids.RETAIL_COUNT:
+        if is_table and len(file_ids.load()) != file_ids.RETAIL_COUNT:
             raise ValueError('Appended IDs require DISC_TABLES; use the disc builder')
-        with Path(source).open('rb') as stream:
+        source = Path(source)
+        want = retail_hashes().get(source.name)
+        if want is None or sha1(source) != want:
+            raise ValueError(f'{source}: expected verified vanilla input; supply replacements with ASSET_OVERRIDES')
+        with source.open('rb') as stream:
             stream.seek(int(offset, 0))
             data = stream.read(int(size, 0))
         if len(data) != int(size, 0):
             raise ValueError(f'{source}: truncated input for {output}')
-    # Extraction is a Make target: touch unchanged content after a newer input.
+    if output.suffix.lower() == '.tim':
+        data = tim_data(data, icon=output.name.startswith('card_icon'))
+    elif replacement and len(data) != int(size, 0):
+        raise ValueError(f'{replacement}: expected {int(size, 0)} bytes, got {len(data)}')
+    # Recheck source selection every invocation, but rebuild consumers only on byte changes.
     write_changed(output, data)
-    output.touch()
 
 
 def image(unit, path, table, retail):
     values = symbols(table)
     data = bytearray(Path(path).read_bytes())
     if unit == 'main':
+        data.extend(bytes(-len(data) % 2048))
         struct.pack_into('<I', data, 0x10, values['Sys_Start'])
         struct.pack_into('<I', data, 0x18, values['main_VRAM'])
         struct.pack_into('<I', data, 0x1C, len(data) - 0x800)
     else:
-        for line in (ROOT / 'configs/USA/image_bytes.txt').read_text().splitlines():
-            row = line.split('#', 1)[0].split()
-            if not row or row[0] != unit:
-                continue
-            _, name, size, source, offset = row
-            size, offset = int(size, 0), int(offset, 0)
-            at = values[name] - values[unit + '_VRAM']
-            if at < 0 or size < 0 or at + size > len(data) or offset < 0:
-                raise ValueError(f'{unit}: invalid retail padding range: {name}')
-            with (ROOT / source).open('rb') as stream:
-                stream.seek(offset)
-                padding = stream.read(size)
-            if len(padding) != size:
-                raise ValueError(f'{source}: truncated padding: {name}')
-            data[at:at + size] = padding
         size = OVERLAY_SIZES.get(unit) if retail else None
         if size and len(data) > size and not data[size:].strip(b'\0'):
             del data[size:]
@@ -101,10 +131,11 @@ def main():
     ap.add_argument('action', choices=['extract', 'image', 'compare', 'replace', 'commons'])
     ap.add_argument('args', nargs='*')
     ap.add_argument('--tables', default='')
+    ap.add_argument('--overrides', default='')
     ap.add_argument('--retail', action='store_true')
     a = ap.parse_args()
     if a.action == 'extract':
-        extract(*a.args, a.tables)
+        extract(*a.args, a.tables, a.overrides)
     elif a.action == 'image':
         image(*a.args, a.retail)
     elif a.action == 'compare':

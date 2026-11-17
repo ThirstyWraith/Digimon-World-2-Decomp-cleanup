@@ -89,7 +89,15 @@
         stag3000_DATA_END = .;
         stag3000_DATA_SIZE = ABSOLUTE(stag3000_DATA_END - stag3000_DATA_START);
         stag3000_BSS_START = .;
+        /* TODO: Nonzero bytes in what appears to be the bss section.
+           Find a better solution for this eventually */
         build/USA/asm/USA/stag3000/retail_bss.s.o(.bss);
+        LONG(0x49473233);
+        build/USA/asm/USA/stag3000/retail_bss.s.o(.bss.itemmenu);
+        SHORT(0x2036);
+        build/USA/asm/USA/stag3000/retail_bss.s.o(.bss.techmenu);
+        LONG(0x5C203E2D);
+        build/USA/asm/USA/stag3000/retail_bss.s.o(.bss.battle);
         . = ALIGN(., 4);
         stag3000_BSS_END = .;
         stag3000_BSS_SIZE = ABSOLUTE(stag3000_BSS_END - stag3000_BSS_START);

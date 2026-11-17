@@ -104,11 +104,14 @@ def main():
     ap.add_argument('--matching', action='store_true', help='Use the original matching compiler')
     ap.add_argument('--gcc', default=os.environ.get('DW2_GCC'), help='Use a modern MIPS GCC instead')
     ap.add_argument('--files', type=Path, help='Modified/new ordinary files, preserving disc-relative paths')
+    ap.add_argument('--asset-overrides', type=Path, help='Replacement embedded assets (default: asset-overrides/ in the checkout)')
     ap.add_argument('--manifest', type=Path, default=file_ids.MANIFEST)
     ap.add_argument('--output-dir', type=Path, help='Default: build/modern-disc or build/disc')
     ap.add_argument('--dumpsxiso', default=shutil.which('dumpsxiso'))
     ap.add_argument('--mkpsxiso', help='Default: bundled mkpsxiso')
     args = ap.parse_args()
+    if args.asset_overrides is None and (ROOT / 'asset-overrides').exists():
+        args.asset_overrides = ROOT / 'asset-overrides'
     require(bool(args.image) != bool(args.tree), 'Supply either BIN/CUE or --tree with --xml')
     require(not args.tree or args.xml, '--tree requires --xml')
     rows = file_ids.load(args.manifest)
@@ -119,7 +122,7 @@ def main():
     require(args.tree or args.dumpsxiso, 'Install dumpsxiso or supply --dumpsxiso')
     work = (args.output_dir or ROOT / ('build/disc' if gcc is None else 'build/modern-disc')).resolve()
     # Work owns these directories and may delete them. Never accept a source tree here.
-    protected = [ROOT, args.tree, args.files, args.image, args.xml, args.manifest]
+    protected = [ROOT, args.tree, args.files, args.image, args.xml, args.manifest, args.asset_overrides]
     for source in filter(None, protected):
         source = Path(source).resolve()
         require(not source.is_relative_to(work), f'Output directory contains an input: {source}')
@@ -253,7 +256,8 @@ def main():
                                             'MODERN_GCC='], cwd=ROOT, text=True)
         env.update(line.strip().strip('"').split('=', 1) for line in settings.splitlines())
     command = [make, '--no-print-directory', 'all', 'PYTHON=' + sys.executable,
-               'DISC_TABLES=' + str(tables), 'MODERN_GCC=' + (str(gcc) if gcc else ''), 'VERIFY=0']
+               'DISC_TABLES=' + str(tables), 'MODERN_GCC=' + (str(gcc) if gcc else ''), 'VERIFY=0',
+               'ASSET_OVERRIDES=' + (str(args.asset_overrides.resolve()) if args.asset_overrides else '')]
 
     def compile_pass(label):
         run(command, checkout, work / (label + '.log'), env)

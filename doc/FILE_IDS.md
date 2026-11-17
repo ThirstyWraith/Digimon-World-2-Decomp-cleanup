@@ -59,6 +59,10 @@ For modern GCC, add `--gcc /path/to/mipsel-none-elf-gcc`, or continue using
 `tools/build_modern_disc.sh`. The default modern output remains
 `build/modern-disc/DW2-modern.bin` / `.cue`. The same table/layout checks apply.
 
+Embedded assets (boot/save TIMs, font and VLC data) are read automatically from
+`asset-overrides/`, using the same relative paths as the generated `assets/` directory. See the README. Those inputs are linked into the
+EXE/overlays; they are not independent `--files` entries.
+
 ## Add a file
 
 Append a manifest row; do not insert a numeric ID or renumber existing ones:

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "string.h"
 #include "stag1100/stag1100.h"
 #include "stag1100/stag1100_funcs.h"
 #include "stag1100/bg.h"
@@ -6,13 +7,10 @@
 #include "stag1100/cardmenu.h"
 #include "stag1100/card.h"
 
-/* TIM headers followed by their CLUT/image data. Each symbol owns its bytes. */
-INCLUDE_BIN(Stg11_CardIconTim1, "assets/stag1100/card_icon1_header.bin");
-INCLUDE_BIN(Stg11_CardIconImage, "assets/stag1100/card_icon1_body.bin");
-INCLUDE_BIN(Stg11_CardIconTim2, "assets/stag1100/card_icon2_header.bin");
-INCLUDE_BIN(Stg11_CardIcon2, "assets/stag1100/card_icon2_body.bin");
-INCLUDE_BIN(Stg11_CardIconTim3, "assets/stag1100/card_icon3_header.bin");
-INCLUDE_BIN(Stg11_CardIcon3, "assets/stag1100/card_icon3_body.bin");
+
+INCLUDE_BIN(Stg11_CardIconTim1, "assets/stag1100/card_icon1.tim");
+INCLUDE_BIN(Stg11_CardIconTim2, "assets/stag1100/card_icon2.tim");
+INCLUDE_BIN(Stg11_CardIconTim3, "assets/stag1100/card_icon3.tim");
 
 TaskDesc Stg11_CardTaskDesc = {
     Stg11_CardTaskInit, Stg11_CardTaskUpdate, Stg11_CardTaskDestroy, Stg11_CardTaskDraw,
@@ -41,10 +39,10 @@ void Stg11_CardInitHeader(void) {
     h->blocks = 2;
     Stg11_CardSetTitle(Stg11_CardTitle);
     memset(h->reserved, 0, 0x1C);
-    h->clut = Stg11_CardIconImage.clut;
-    h->icons[0] = Stg11_CardIconImage.icon;
-    h2->icons[1] = Stg11_CardIcon2;
-    h2->icons[2] = Stg11_CardIcon3;
+    memcpy(&h->clut, &Stg11_CardIconTim1.clut, sizeof(h->clut));
+    memcpy(&h->icons[0], &Stg11_CardIconTim1.icon, sizeof(h->icons[0]));
+    memcpy(&h2->icons[1], &Stg11_CardIconTim2.icon, sizeof(h2->icons[1]));
+    memcpy(&h2->icons[2], &Stg11_CardIconTim3.icon, sizeof(h2->icons[2]));
     memset(data, 0, 0x3DFC);
     h->version = 0x102;
 }

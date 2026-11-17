@@ -28,3 +28,7 @@ local.mk
 venv*/
 
 configs/USA/generated/
+
+/asset-overrides/**
+!/asset-overrides/**/
+!/asset-overrides/**/.gitkeep

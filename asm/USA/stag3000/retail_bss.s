@@ -5,8 +5,7 @@
 dlabel Stg30_CommandMenuCursor
 /* 800737E0 */ .space 0x4
 
-dlabel D_800737E4
-/* 800737E4 */ .space 0x4
+.section .bss.itemmenu, "aw", @nobits
 
 dlabel Stg30_ItemMenuColumn
 /* 800737E8 */ .space 0x2
@@ -23,8 +22,7 @@ dlabel D_800737F6
 dlabel Stg30_ItemMenuScroll
 /* 800737F8 */ .space 0x6
 
-dlabel D_800737FE
-/* 800737FE */ .space 0x2
+.section .bss.techmenu, "aw", @nobits
 
 dlabel Stg30_TechMenuColumn
 /* 80073800 */ .space 0x2
@@ -44,8 +42,7 @@ dlabel D_80073818
 dlabel Stg30_TechMenuLists
 /* 80073820 */ .space 0x6C
 
-dlabel D_8007388C
-/* 8007388C */ .space 0x4
+.section .bss.battle, "aw", @nobits
 
 dlabel Stg30_BattleScript
 /* 80073890 */ .space 0x190
