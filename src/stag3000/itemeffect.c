@@ -2,36 +2,38 @@
 #include "stag3000/stag3000.h"
 #include "stag3000/itemeffect.h"
 
-int Stg30_CalcCannonDamage(int idx, int id, int lvl) {
-    int k = (lvl + 1) * 20;
+int Stg30_CalcCannonDamage(int idx, int id, int zCannonLvl) {
+    int cannonMultiplier = (zCannonLvl + 1) * 20;
     int pow = Tech_GetPower(id);
-    int el = Tech_GetElement(id);
+    int techElement = Tech_GetElement(id);
     int def = Stg30_Battle.digis[idx].defense;
-    int el2 = Digi_GetElement(Stg30_Battle.digis[idx].digiId);
-    int r;
+    int targetElement = Digi_GetElement(Stg30_Battle.digis[idx].digiId);
+    int finalDmg;
 
+    // Target is guarding: defense * 1.5
     if (Stg30_Battle.turns[idx].turnType == TURN_GUARD) {
         def = FIXED_MUL_7(def, 1.5);
     }
-    switch (Stg30_CompareElement(el, el2)) {
-    case 1:
+    switch (Stg30_CompareElement(techElement, targetElement)) {
+    case ADVANTAGE:
         pow = FIXED_MUL_7(pow, 1.2);
         break;
-    case -1:
+    case DISADVANTAGE:
         pow = FIXED_MUL_7(pow, 0.8);
         break;
     }
-    if (el == Stg30_GetFloorElement()) {
+    if (techElement == Stg30_GetFloorElement()) {
         pow = FIXED_MUL_7(pow, 1.2);
     }
-    if (el2 != ELEMENT_NONE && el2 == Stg30_GetFloorElement()) {
+    if (targetElement != ELEMENT_NONE && targetElement == Stg30_GetFloorElement()) {
         def = FIXED_MUL_7(def, 1.2);
     }
-    r = k * pow / (def * 2);
+    finalDmg = cannonMultiplier * pow / (def * 2);
+    // Constant +10 as poison damage
     if (Stg30_Battle.statusFlags[idx] & STATUS_POISONED) {
-        r += 10;
+        finalDmg += 10;
     }
-    return r;
+    return finalDmg;
 }
 
 int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
