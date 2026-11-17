@@ -72,42 +72,42 @@ void Stg30_RetargetAction(void) {
 
 int Stg30_CompareElement(int a, int b) {
     if (a == ELEMENT_NONE) {
-        return 0;
+        return NEUTRAL;
     }
     if (b == ELEMENT_NONE) {
-        return 0;
+        return NEUTRAL;
     }
     if (a == ELEMENT_WATER && b == ELEMENT_FIRE) {
-        return 1;
+        return ADVANTAGE;
     }
     if (a == ELEMENT_FIRE && b == ELEMENT_NATURE) {
-        return 1;
+        return ADVANTAGE;
     }
     if (a == ELEMENT_NATURE && b == ELEMENT_MACHINE) {
-        return 1;
+        return ADVANTAGE;
     }
     if (a == ELEMENT_MACHINE && b == ELEMENT_DARKNESS) {
-        return 1;
+        return ADVANTAGE;
     }
     if (a == ELEMENT_DARKNESS && b == ELEMENT_WATER) {
-        return 1;
+        return ADVANTAGE;
     }
     if (a == ELEMENT_WATER && b == ELEMENT_NATURE) {
-        return -1;
+        return DISADVANTAGE;
     }
     if (a == ELEMENT_FIRE && b == ELEMENT_MACHINE) {
-        return -1;
+        return DISADVANTAGE;
     }
     if (a == ELEMENT_NATURE && b == ELEMENT_DARKNESS) {
-        return -1;
+        return DISADVANTAGE;
     }
     if (a == ELEMENT_MACHINE && b == ELEMENT_WATER) {
-        return -1;
+        return DISADVANTAGE;
     }
     if (a == ELEMENT_DARKNESS && b == ELEMENT_FIRE) {
-        return -1;
+        return DISADVANTAGE;
     }
-    return 0;
+    return NEUTRAL;
 }
 
 int Stg30_GetFloorElement(void) {
