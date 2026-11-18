@@ -472,7 +472,7 @@ int Stg30_ApplyTechDamage(int attacker, int target, int tech, short *p4, short *
                 break;
             }
             dmg = 0;
-            if (!(Stg30_Battle.preventFlags[target] & STATUS_PARALYZED)) {
+            if (!(Stg30_Battle.preventFlags[target] & CANT_RECOVER_HP)) {
                 t->hp -= atk;
                 if (t->maxHp < t->hp) {
                     t->hp = t->maxHp;
@@ -667,7 +667,7 @@ int Stg30_TechHitCheck(int idx, short *tgt, int n, int id) {
     if (Stg30_Battle.preventFlags[idx] & 0x10) {
         return (Rand_Next() % 4) == 0;
     }
-    if (Stg30_Battle.statusFlags[idx] & 2) {
+    if (Stg30_Battle.statusFlags[idx] & STATUS_PARALYZED) {
         if (Rand_Next() % 2) {
             return 0;
         }
