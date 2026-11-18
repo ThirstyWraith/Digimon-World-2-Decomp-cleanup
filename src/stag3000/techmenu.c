@@ -84,7 +84,7 @@ void Stg30_TechMenuBuildLists(void) {
     if (!flag) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < cnt[i]; j++) {
-                if (Tech_GetTarget(Stg30_TechMenuLists[i].techIds[j]) == 5) {
+                if (Tech_GetTarget(Stg30_TechMenuLists[i].techIds[j]) == TARGET_MODE_SINGLE_ENEMY) {
                     Stg30_TechMenuLists[i].disabled[j] = 2;
                 }
             }

@@ -150,18 +150,21 @@ int Stg30_PickTarget(int id, int kind, int def) {
 
     switch (kind) {
     case 0:
-        x = Tech_GetTarget(id);
-        if (x == 2) goto r8;
-        if (x < 3) return def;
-        if (x == 6) goto r7;
-        if (x == 8) goto r9;
-        return def;
-    r8:
-        return 8;
-    r7:
-        return 7;
-    r9:
-        return 9;
+        switch (Tech_GetTarget(id)) {
+        case TARGET_MODE_ALL_ALLIES:
+            return BATTLE_TARGET_ENEMY_TEAM;
+            break;
+        case TARGET_MODE_ALL_ENEMIES:
+            return BATTLE_TARGET_PLAYER_TEAM;
+            break;
+        case TARGET_MODE_FIELD:
+            return BATTLE_TARGET_BOTH_TEAMS;
+            break;
+        case TARGET_MODE_SELF:
+        default:
+            return def;
+            break;
+        }
     case 1:
         for (i = 0; i < 100; i++) {
             x = Rand_Next() % 3 + 3;
@@ -385,40 +388,37 @@ int Stg30_UpdateTurnStatus(int idx) {
         n = Tech_GetTarget(tech);
         do {
             switch (n) {
-            case 0:
-            case 3:
-            case 4:
-            case 7:
+            case TARGET_MODE_SELF:
             default:
                 t = idx;
                 break;
-            case 1:
-                if (idx < 3) {
+            case TARGET_MODE_SINGLE_ALLY:
+                if (IS_PLAYER_SLOT(idx)) {
                     t = Rand_Next() % 3;
                 } else {
                     t = Rand_Next() % 3 + 3;
                 }
                 break;
-            case 5:
-                if (idx < 3) {
+            case TARGET_MODE_SINGLE_ENEMY:
+                if (IS_PLAYER_SLOT(idx)) {
                     t = Rand_Next() % 3;
                 } else {
                     t = Rand_Next() % 3 + 3;
                 }
                 break;
-            case 2:
-            case 6:
-                if (idx < 3) {
-                    t = 7;
+            case TARGET_MODE_ALL_ALLIES:
+            case TARGET_MODE_ALL_ENEMIES:
+                if (IS_PLAYER_SLOT(idx)) {
+                    t = BATTLE_TARGET_PLAYER_TEAM;
                 } else {
-                    t = 8;
+                    t = BATTLE_TARGET_ENEMY_TEAM;
                 }
                 break;
-            case 8:
-                t = 9;
+            case TARGET_MODE_FIELD:
+                t = BATTLE_TARGET_BOTH_TEAMS;
                 break;
             }
-        } while ((n == 1 || n == 5) && Stg30_Battle.digis[t].hp == 0);
+        } while ((n == TARGET_MODE_SINGLE_ALLY || n == TARGET_MODE_SINGLE_ENEMY) && Stg30_Battle.digis[t].hp == 0);
         Stg30_Battle.turns[idx].turnType = TURN_ATTACK;
         Stg30_Battle.turns[idx].techId = tech;
         Stg30_Battle.turns[idx].target = t;

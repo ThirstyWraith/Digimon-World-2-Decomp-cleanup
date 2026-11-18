@@ -759,6 +759,37 @@ typedef enum {
 } BattleTurnType;
 
 typedef enum {
+    TARGET_MODE_SELF           = 0,
+    
+    TARGET_MODE_SINGLE_ALLY    = 1,
+    TARGET_MODE_ALL_ALLIES     = 2,
+
+    TARGET_MODE_SINGLE_ENEMY   = 5,
+    TARGET_MODE_ALL_ENEMIES    = 6,
+
+    TARGET_MODE_FIELD          = 8,
+
+    // Verify this
+    TARGET_MODE_INTERRUPT_AUTO = 9
+} TechTargetMode;
+
+typedef enum {
+    BATTLE_TARGET_PLAYER_1    = 0,
+    BATTLE_TARGET_PLAYER_2    = 1,
+    BATTLE_TARGET_PLAYER_3    = 2,
+
+    BATTLE_TARGET_ENEMY_1     = 3,
+    BATTLE_TARGET_ENEMY_2     = 4,
+    BATTLE_TARGET_ENEMY_3     = 5,
+
+    BATTLE_TARGET_PLAYER_TEAM = 7,
+    BATTLE_TARGET_ENEMY_TEAM  = 8,
+    BATTLE_TARGET_BOTH_TEAMS  = 9
+} BattleTargetSpecifier;
+
+#define IS_PLAYER_SLOT(slot) ((slot) < BATTLE_TARGET_ENEMY_1)
+
+typedef enum {
     ROOKIE   = 0,
     CHAMPION = 1,
     ULTIMATE = 2,

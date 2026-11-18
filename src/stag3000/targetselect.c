@@ -25,47 +25,44 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
         w->targetMode = Tech_GetTarget(w->techId);
         w->effectKind = Stg30_Battle.turns[Stg30_Battle.inputSlot].effectKind;
         switch (w->targetMode) {
-        case 0:
-        case 3:
-        case 4:
-        case 7:
+        case TARGET_MODE_SELF:
         default:
             v = Stg30_Battle.inputSlot;
             w->target = v;
             w->lastSlot = v;
             w->firstSlot = v;
             break;
-        case 1:
+        case TARGET_MODE_SINGLE_ALLY:
             w->firstSlot = 0;
             w->lastSlot = 2;
             w->team = 0;
             w->target = Stg30_TargetFirst(0, 1, w->effectKind);
             break;
-        case 2:
+        case TARGET_MODE_ALL_ALLIES:
             v = 7;
             w->target = v;
             w->lastSlot = v;
             w->firstSlot = v;
             break;
-        case 5:
+        case TARGET_MODE_SINGLE_ENEMY:
             w->firstSlot = 3;
             w->lastSlot = 5;
             w->team = 1;
             w->target = Stg30_TargetFirst(1, 1, w->effectKind);
             break;
-        case 6:
+        case TARGET_MODE_ALL_ENEMIES:
             v = 8;
             w->target = v;
             w->lastSlot = v;
             w->firstSlot = v;
             break;
-        case 8:
+        case TARGET_MODE_FIELD:
             v = 9;
             w->target = v;
             w->lastSlot = v;
             w->firstSlot = v;
             break;
-        case 9:
+        case TARGET_MODE_INTERRUPT_AUTO:
             Stg30_Battle.chosenTarget = 0;
             Stg30_Battle.cancelled = 0;
             Task_SetState0(a0, 3);
@@ -76,7 +73,7 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
     case 1:
         changed = 0;
         do {
-        if (w->targetMode == 1 || w->targetMode == 5) {
+        if (w->targetMode == TARGET_MODE_SINGLE_ALLY || w->targetMode == TARGET_MODE_SINGLE_ENEMY) {
             if (Pad_State[0].left > 0) {
                 old = w->target;
                 if (w->team != 0) {
@@ -118,8 +115,8 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
         if (changed || w->highlightDone == 0) {
             w->highlightDone = 1;
             switch (w->targetMode) {
-            case 1:
-            case 5:
+            case TARGET_MODE_SINGLE_ALLY:
+            case TARGET_MODE_SINGLE_ENEMY:
                 for (i = w->firstSlot; i <= w->lastSlot; i++) {
                     t = Task_FindFirst(0x509, -1, i);
                     if (t != NULL) {
@@ -131,7 +128,7 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
                     }
                 }
                 break;
-            case 2:
+            case TARGET_MODE_ALL_ALLIES:
                 for (i = 0; i < 3; i++) {
                     t = Task_FindFirst(0x509, -1, i);
                     if (t != NULL && Stg30_Battle.digis[i].hp != 0) {
@@ -141,7 +138,7 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
                     }
                 }
                 break;
-            case 6:
+            case TARGET_MODE_ALL_ENEMIES:
                 for (i = 3; i < 6; i++) {
                     t = Task_FindFirst(0x509, -1, i);
                     if (t != NULL && Stg30_Battle.digis[i].hp != 0) {
@@ -151,7 +148,7 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
                     }
                 }
                 break;
-            case 8:
+            case TARGET_MODE_FIELD:
                 for (i = 0; i < 6; i++) {
                     t = Task_FindFirst(0x509, -1, i);
                     if (t != NULL && Stg30_Battle.digis[i].hp != 0) {
@@ -164,17 +161,17 @@ void Stg30_TargetSelectUpdate(Actor *a0) {
             }
         }
         switch (w->targetMode) {
-        case 1:
-        case 5:
+        case TARGET_MODE_SINGLE_ALLY:
+        case TARGET_MODE_SINGLE_ENEMY:
             Stg30_SetCameraShot(w->target + 2);
             break;
-        case 2:
+        case TARGET_MODE_ALL_ALLIES:
             Stg30_SetCameraShot(8);
             break;
-        case 6:
+        case TARGET_MODE_ALL_ENEMIES:
             Stg30_SetCameraShot(9);
             break;
-        case 8:
+        case TARGET_MODE_FIELD:
             Stg30_SetCameraShot(0x18);
             break;
         }
@@ -191,26 +188,26 @@ void Stg30_TargetSelectDraw(Actor *a0) {
     int m;
 
     switch (w->targetMode) {
-    case 0:
-    case 1:
-    case 5:
+    case TARGET_MODE_SELF:
+    case TARGET_MODE_SINGLE_ALLY:
+    case TARGET_MODE_SINGLE_ENEMY:
         Gfx_HidePartsByMask(p, Stg30_TargetCursorMasks[w->target]);
         break;
-    case 2:
+    case TARGET_MODE_ALL_ALLIES:
         m = Stg30_TargetAllAlliesMask;
         if (Stg30_Battle.digis[2].hp == 0) m |= 8;
         if (Stg30_Battle.digis[1].hp == 0) m |= 4;
         if (Stg30_Battle.digis[0].hp == 0) m |= 2;
         Gfx_HidePartsByMask(p, m);
         break;
-    case 6:
+    case TARGET_MODE_ALL_ENEMIES:
         m = Stg30_TargetAllEnemiesMask;
         if (Stg30_Battle.digis[5].hp == 0) m |= 0x40;
         if (Stg30_Battle.digis[4].hp == 0) m |= 0x20;
         if (Stg30_Battle.digis[3].hp == 0) m |= 0x10;
         Gfx_HidePartsByMask(p, m);
         break;
-    case 8:
+    case TARGET_MODE_FIELD:
         m = -0x7F;
         if (func_8001F0E4(w->techId) & 0x2000) {
             if (Stg30_Battle.digis[0].digiId == 0) m = -0x7D;
