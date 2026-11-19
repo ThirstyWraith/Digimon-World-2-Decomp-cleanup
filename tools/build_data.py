@@ -50,7 +50,8 @@ def tim_data(data, icon=False):
     if len(data) < 8:
         raise ValueError('Truncated TIM header')
     magic, flags = struct.unpack_from('<II', data)
-    if magic != 0x10 or flags != (8 if icon else 2):
+    # Check pixel mode and CLUT presence; ignore unused high flag bits.
+    if magic != 0x10 or (flags & 0xF) != (8 if icon else 2):
         raise ValueError('Expected a 4-bit paletted icon TIM' if icon else 'Expected a 16-bit boot TIM')
     at = 8
     for width, height in ([(16, 1), (4, 16)] if icon else [(320, 480)]):
