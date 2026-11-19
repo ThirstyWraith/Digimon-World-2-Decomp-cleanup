@@ -558,7 +558,7 @@ int Stg30_ApplyTechDamage(int attacker, int target, int tech, short *p4, short *
             def = def * 120 / 100;
         }
         dmg = aAtk * power / (def * 2);
-        if (Stg30_Battle.statusFlags[target] & 1) {
+        if (Stg30_Battle.statusFlags[target] & STATUS_POISONED) {
             dmg += 10;
         }
         if (dmg < t->hp) {
