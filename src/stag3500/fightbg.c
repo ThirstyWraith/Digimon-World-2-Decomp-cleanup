@@ -1,6 +1,7 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
 #include "stag3500/fightbg.h"
+#include "file_ids.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg35_FightBgUpdate(Actor *arg0);
@@ -10,7 +11,7 @@ TaskDesc Stg35_FightBgDesc = { 0, Stg35_FightBgUpdate, Task_DefaultDestroy, Stg3
 
 void Stg35_FightBgUpdate(Actor *arg0) {
     if (arg0->stateLevel0 == 0) {
-        arg0->digiId = 0xD77;
+        arg0->digiId = CD_FILE_FTBG0006;
         Actor_InitTransform(arg0, Gfx_ZeroVector, 0);
         Gfx_AttachModel(arg0, arg0->digiId)->otIndex = 5;
         Gfx_ResetModelBones(arg0);

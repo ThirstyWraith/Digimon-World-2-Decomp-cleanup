@@ -1,10 +1,11 @@
 #include "common.h"
 #include "stag3000/stag3000.h"
 #include "stag3000/fightbg.h"
+#include "file_ids.h"
 
-
-int Stg30_FightBgModels[] = { 0xE2D, 0xE2A, 0xE2C, 0xE29, 0xE2E, 0xE2B };
-int Stg30_SpecialFightBgModel = 0xD77;
+int Stg30_FightBgModels[] = { CD_FILE_FTBG0000, CD_FILE_FTBG0001, CD_FILE_FTBG0002,
+                              CD_FILE_FTBG0003, CD_FILE_FTBG0004, CD_FILE_FTBG0005 };
+int Stg30_SpecialFightBgModel = CD_FILE_FTBG0006;
 int Stg30_FightBgByFloorElem[] = { 5, 5, 0, 1, 2, 3, 4 };
 TaskDesc Stg30_FightBgDesc = { 0, Stg30_FightBgUpdate, Task_DefaultDestroy, Stg30_FightBgDraw, 0, 0 };
 
