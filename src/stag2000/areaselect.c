@@ -254,39 +254,39 @@ void Stg20_SetSpecialFlag(int id, int on) {
         break;
     case 0x2392:
         Stg20_RemoveOwnedDigi(DG_TOYAGUMON);
-        Digi_AddNew(DG_FLORAMON);
+        Digi_AddNew(0xBF);
         break;
     case 0x2393:
         Stg20_RemoveOwnedDigi(DG_CRABMON);
-        Digi_AddNew(DG_DERAMON);
+        Digi_AddNew(0xC0);
         break;
     case 0x2394:
         Stg20_RemoveOwnedDigi(DG_NUMEMON);
-        Digi_AddNew(DG_GRYPHOMON);
+        Digi_AddNew(0xC1);
         break;
     case 0x2395:
         Stg20_RemoveOwnedDigi(DG_GARURUMON);
-        Digi_AddNew(DG_WIZARDMON);
+        Digi_AddNew(0xC2);
         break;
     case 0x2396:
         Stg20_RemoveOwnedDigi(DG_NISEDRIMOGEMON);
-        Digi_AddNew(DG_PRINCEMAMEMON);
+        Digi_AddNew(0xC3);
         break;
     case 0x2397:
         Stg20_RemoveOwnedDigi(DG_DARKTYRANNOMON);
-        Digi_AddNew(DG_METALGARURUMON);
+        Digi_AddNew(0xC4);
         break;
     case 0x2398:
         Stg20_RemoveOwnedDigi(DG_ANGEWOMON);
-        Digi_AddNew(DG_CRABMON);
+        Digi_AddNew(0xC5);
         break;
     case 0x2399:
         Stg20_RemoveOwnedDigi(DG_METALSEADRAMON);
-        Digi_AddNew(DG_KIWIMON);
+        Digi_AddNew(0xC6);
         break;
     case 0x239A:
         Stg20_RemoveOwnedDigi(DG_SKULLGREYMON);
-        Digi_AddNew(DG_STARMON);
+        Digi_AddNew(0xC7);
         break;
     case 0x23AA:
         Stg20_AddBits(-500);

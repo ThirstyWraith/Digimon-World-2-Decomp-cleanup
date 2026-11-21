@@ -160,13 +160,13 @@ void Flag_Set(int id, int val) {
     } else if (id < 4000) {
         switch (id - 3000) {
         case 3:
-            Digi_AddNew(DG_WEREGARURUMON);
+            Digi_AddNew(0xB7);
             break;
         case 31:
-            Digi_AddNew(DG_GOMAMON);
+            Digi_AddNew(0xB6);
             break;
         case 217:
-            Digi_AddNew(DG_TOGEMON);
+            Digi_AddNew(0xB8);
             break;
         }
     } else if (id < 10000) {
