@@ -56,6 +56,6 @@ typedef enum {
     ITEM_HURRICANE = 0x012B,
     ITEM_RUST_STORM = 0x012C,
     ITEM_BLACK_HOLE = 0x012D
-} ItemIDs;
+} BattleItemTechIDs;
 
 #endif /* STAG3000_ITEMEFFECT_H */
