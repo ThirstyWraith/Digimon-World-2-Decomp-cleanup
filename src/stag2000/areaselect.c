@@ -138,11 +138,11 @@ int Stg20_TestSpecialFlag(int id) {
         }
         return n < 12;
     case 9003:
-        return Stg20_OwnsDigi(0xDA);
+        return Stg20_OwnsDigi(DG_SYAKOMON);
     case 9004:
-        return Stg20_OwnsDigi(0xD1);
+        return Stg20_OwnsDigi(DG_IKKAKUMON);
     case 9005:
-        return Stg20_OwnsDigi(0x43);
+        return Stg20_OwnsDigi(DG_YANMAMON);
     case 9023:
         for (n = 0; n < 3; n++) {
             if (Save_GameState.elems[n].state == n + 3
@@ -253,39 +253,39 @@ void Stg20_SetSpecialFlag(int id, int on) {
         Stg20_AddBits(1000);
         break;
     case 0x2392:
-        Stg20_RemoveOwnedDigi(0x54);
+        Stg20_RemoveOwnedDigi(DG_TOYAGUMON);
         Digi_AddNew(0xBF);
         break;
     case 0x2393:
-        Stg20_RemoveOwnedDigi(0xC5);
+        Stg20_RemoveOwnedDigi(DG_CRABMON);
         Digi_AddNew(0xC0);
         break;
     case 0x2394:
-        Stg20_RemoveOwnedDigi(0xB);
+        Stg20_RemoveOwnedDigi(DG_NUMEMON);
         Digi_AddNew(0xC1);
         break;
     case 0x2395:
-        Stg20_RemoveOwnedDigi(0x16);
+        Stg20_RemoveOwnedDigi(DG_GARURUMON);
         Digi_AddNew(0xC2);
         break;
     case 0x2396:
-        Stg20_RemoveOwnedDigi(0x4F);
+        Stg20_RemoveOwnedDigi(DG_NISEDRIMOGEMON);
         Digi_AddNew(0xC3);
         break;
     case 0x2397:
-        Stg20_RemoveOwnedDigi(0x85);
+        Stg20_RemoveOwnedDigi(DG_DARKTYRANNOMON);
         Digi_AddNew(0xC4);
         break;
     case 0x2398:
-        Stg20_RemoveOwnedDigi(0xEA);
+        Stg20_RemoveOwnedDigi(DG_ANGEWOMON);
         Digi_AddNew(0xC5);
         break;
     case 0x2399:
-        Stg20_RemoveOwnedDigi(0xCC);
+        Stg20_RemoveOwnedDigi(DG_METALSEADRAMON);
         Digi_AddNew(0xC6);
         break;
     case 0x239A:
-        Stg20_RemoveOwnedDigi(0x1A);
+        Stg20_RemoveOwnedDigi(DG_SKULLGREYMON);
         Digi_AddNew(0xC7);
         break;
     case 0x23AA:
