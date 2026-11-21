@@ -152,7 +152,7 @@ void Flag_Set(int id, int val) {
         Mem_WriteBit(Save_GameState.eventFlags.flags800, id - 800, val);
     } else if (id < 2000) {
         Save_GameState.eventFlags.progress = id - 1900;
-    } else if (id < 0x8BD) {
+    } else if (id < 2237) {
         Save_GameState.bagItems[0x2F] = id - 2000;
         Item_SortList();
     } else if (id < 3000) {
@@ -160,13 +160,13 @@ void Flag_Set(int id, int val) {
     } else if (id < 4000) {
         switch (id - 3000) {
         case 3:
-            Digi_AddNew(0xB7);
+            Digi_AddNew(DG_WEREGARURUMON);
             break;
         case 31:
-            Digi_AddNew(0xB6);
+            Digi_AddNew(DG_GOMAMON);
             break;
         case 217:
-            Digi_AddNew(0xB8);
+            Digi_AddNew(DG_TOGEMON);
             break;
         }
     } else if (id < 10000) {
