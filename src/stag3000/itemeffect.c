@@ -43,25 +43,25 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
     int dmg;
 
     switch (tech) {
-    case ITEM_HP_DISK_1:
-    case ITEM_MP_DISK_1:
-    case ITEM_HP_DRIVER_1:
-    case ITEM_MP_DRIVER_1:
+    case CANNON_ITEM_HP_DISK_1:
+    case CANNON_ITEM_MP_DISK_1:
+    case CANNON_ITEM_HP_DRIVER_1:
+    case CANNON_ITEM_MP_DRIVER_1:
         dmg = 40;
         break;
-    case ITEM_HP_DISK_2:
-    case ITEM_MP_DISK_2:
-    case ITEM_HP_DRIVER_2:
-    case ITEM_MP_DRIVER_2:
+    case CANNON_ITEM_HP_DISK_2:
+    case CANNON_ITEM_MP_DISK_2:
+    case CANNON_ITEM_HP_DRIVER_2:
+    case CANNON_ITEM_MP_DRIVER_2:
         dmg = 80;
         break;
-    case ITEM_HP_DISK_3:
-    case ITEM_MP_DISK_3:
-    case ITEM_HP_DRIVER_3:
-    case ITEM_MP_DRIVER_3:
+    case CANNON_ITEM_HP_DISK_3:
+    case CANNON_ITEM_MP_DISK_3:
+    case CANNON_ITEM_HP_DRIVER_3:
+    case CANNON_ITEM_MP_DRIVER_3:
         dmg = 160;
         break;
-    case ITEM_DATA_HPROM:
+    case CANNON_ITEM_DATA_HPROM:
         if (type == DIGIMON_TYPE_DATA) {
             dmg = d->maxHp - d->hp;
         } else {
@@ -69,7 +69,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_DATA_MPROM:
+    case CANNON_ITEM_DATA_MPROM:
         if (type == DIGIMON_TYPE_DATA) {
             dmg = d->maxMp - d->mp;
         } else {
@@ -77,7 +77,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_VAC_HPROM:
+    case CANNON_ITEM_VAC_HPROM:
         if (type == DIGIMON_TYPE_VACCINE) {
             dmg = d->maxHp - d->hp;
         } else {
@@ -85,7 +85,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_VAC_MPROM:
+    case CANNON_ITEM_VAC_MPROM:
         if (type == DIGIMON_TYPE_VACCINE) {
             dmg = d->maxMp - d->mp;
         } else {
@@ -93,7 +93,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_VIR_HPROM:
+    case CANNON_ITEM_VIR_HPROM:
         if (type == DIGIMON_TYPE_VIRUS) {
             dmg = d->maxHp - d->hp;
         } else {
@@ -101,7 +101,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_VIR_MPROM:
+    case CANNON_ITEM_VIR_MPROM:
         if (type == DIGIMON_TYPE_VIRUS) {
             dmg = d->maxMp - d->mp;
         } else {
@@ -109,16 +109,16 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_FIRE_BLAST:
-    case ITEM_WATER_ARROW:
-    case ITEM_FLASH_BOLT:
-    case ITEM_IRON_FIST:
-    case ITEM_DARK_FEAR:
-    case ITEM_INFERNO:
-    case ITEM_BLIZZARD:
-    case ITEM_HURRICANE:
-    case ITEM_RUST_STORM:
-    case ITEM_BLACK_HOLE:
+    case CANNON_ITEM_FIRE_BLAST:
+    case CANNON_ITEM_WATER_ARROW:
+    case CANNON_ITEM_FLASH_BOLT:
+    case CANNON_ITEM_IRON_FIST:
+    case CANNON_ITEM_DARK_FEAR:
+    case CANNON_ITEM_INFERNO:
+    case CANNON_ITEM_BLIZZARD:
+    case CANNON_ITEM_HURRICANE:
+    case CANNON_ITEM_RUST_STORM:
+    case CANNON_ITEM_BLACK_HOLE:
         dmg = Stg30_CalcCannonDamage(target, tech, Save_GameState.slotItems[9] - 0x60);
         break;
     default:
@@ -126,62 +126,62 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         break;
     }
     switch (tech) {
-    case ITEM_HP_DISK_1:
-    case ITEM_HP_DISK_2:
-    case ITEM_HP_DISK_3:
-    case ITEM_HP_DRIVER_1:
-    case ITEM_HP_DRIVER_2:
-    case ITEM_HP_DRIVER_3:
-    case ITEM_DATA_HPROM:
-    case ITEM_VAC_HPROM:
-    case ITEM_VIR_HPROM:
+    case CANNON_ITEM_HP_DISK_1:
+    case CANNON_ITEM_HP_DISK_2:
+    case CANNON_ITEM_HP_DISK_3:
+    case CANNON_ITEM_HP_DRIVER_1:
+    case CANNON_ITEM_HP_DRIVER_2:
+    case CANNON_ITEM_HP_DRIVER_3:
+    case CANNON_ITEM_DATA_HPROM:
+    case CANNON_ITEM_VAC_HPROM:
+    case CANNON_ITEM_VIR_HPROM:
         d->hp += dmg;
         if (d->maxHp < d->hp) {
             d->hp = d->maxHp;
         }
         break;
-    case ITEM_MP_DISK_1:
-    case ITEM_MP_DISK_2:
-    case ITEM_MP_DISK_3:
-    case ITEM_MP_DRIVER_1:
-    case ITEM_MP_DRIVER_2:
-    case ITEM_MP_DRIVER_3:
-    case ITEM_DATA_MPROM:
-    case ITEM_VAC_MPROM:
-    case ITEM_VIR_MPROM:
+    case CANNON_ITEM_MP_DISK_1:
+    case CANNON_ITEM_MP_DISK_2:
+    case CANNON_ITEM_MP_DISK_3:
+    case CANNON_ITEM_MP_DRIVER_1:
+    case CANNON_ITEM_MP_DRIVER_2:
+    case CANNON_ITEM_MP_DRIVER_3:
+    case CANNON_ITEM_DATA_MPROM:
+    case CANNON_ITEM_VAC_MPROM:
+    case CANNON_ITEM_VIR_MPROM:
         d->mp += dmg;
         if (d->maxMp < d->mp) {
             d->mp = d->maxMp;
         }
         break;
-    case ITEM_ANTI_DOTE:
+    case CANNON_ITEM_ANTI_DOTE:
         *p3 = 4;
         *p4 = 2;
         *st &= ~STATUS_POISONED;
         break;
-    case ITEM_ANTI_FREEZE:
+    case CANNON_ITEM_ANTI_FREEZE:
         *p3 = 4;
         *p4 = 4;
         *st &= ~STATUS_PARALYZED;
         break;
-    case ITEM_ANTI_MIXUP:
+    case CANNON_ITEM_ANTI_MIXUP:
         *p3 = 4;
         *p4 = 6;
         *st &= ~STATUS_CONFUSED;
         break;
-    case ITEM_POWER_DISK:
-    case ITEM_EX_DRIVER:
+    case CANNON_ITEM_POWER_DISK:
+    case CANNON_ITEM_EX_DRIVER:
         *p3 = 4;
         *p4 = 0x10F;
         *st = 0;
         break;
-    case ITEM_MAX_DRIVER:
+    case CANNON_ITEM_MAX_DRIVER:
         *p3 = 4;
         *p4 = 0x204;
         d->hp = d->maxHp;
         d->mp = d->maxMp;
         break;
-    case ITEM_DATA_RVROM:
+    case CANNON_ITEM_DATA_RVROM:
         if (type == DIGIMON_TYPE_DATA) {
             d->hp = d->maxHp;
             *p4 = 0x18;
@@ -189,7 +189,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_VAC_RVROM:
+    case CANNON_ITEM_VAC_RVROM:
         if (type == DIGIMON_TYPE_VACCINE) {
             d->hp = d->maxHp;
             *p4 = 0x18;
@@ -197,7 +197,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_VIR_RVROM:
+    case CANNON_ITEM_VIR_RVROM:
         if (type == DIGIMON_TYPE_VIRUS) {
             d->hp = d->maxHp;
             *p4 = 0x18;
@@ -205,7 +205,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
             *p3 = 4;
         }
         break;
-    case ITEM_DATA_STEEL:
+    case CANNON_ITEM_DATA_STEEL:
         if (type == DIGIMON_TYPE_DATA) {
             d->defense = d->defense * 120 / 100;
             Stg30_Battle.buffed[target] = TRUE;
@@ -213,7 +213,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_DATA_CANDY:
+    case CANNON_ITEM_DATA_CANDY:
         if (type == DIGIMON_TYPE_DATA) {
             d->defense = d->defense * 80 / 100;
             Stg30_Battle.debuffed[target] = TRUE;
@@ -221,7 +221,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_DATA_MACHO:
+    case CANNON_ITEM_DATA_MACHO:
         if (type == DIGIMON_TYPE_DATA) {
             d->attack = d->attack * 120 / 100;
             Stg30_Battle.buffed[target] = TRUE;
@@ -229,7 +229,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_DATA_WEAK:
+    case CANNON_ITEM_DATA_WEAK:
         if (type == DIGIMON_TYPE_DATA) {
             d->attack = d->attack * 80 / 100;
             Stg30_Battle.debuffed[target] = TRUE;
@@ -237,7 +237,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VAC_STEEL:
+    case CANNON_ITEM_VAC_STEEL:
         if (type == DIGIMON_TYPE_VACCINE) {
             d->defense = d->defense * 120 / 100;
             Stg30_Battle.buffed[target] = TRUE;
@@ -245,7 +245,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VAC_CANDY:
+    case CANNON_ITEM_VAC_CANDY:
         if (type == DIGIMON_TYPE_VACCINE) {
             d->defense = d->defense * 80 / 100;
             Stg30_Battle.debuffed[target] = TRUE;
@@ -253,7 +253,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VAC_MACHO:
+    case CANNON_ITEM_VAC_MACHO:
         if (type == DIGIMON_TYPE_VACCINE) {
             d->attack = d->attack * 120 / 100;
             Stg30_Battle.buffed[target] = TRUE;
@@ -261,7 +261,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VAC_WEAK:
+    case CANNON_ITEM_VAC_WEAK:
         if (type == DIGIMON_TYPE_VACCINE) {
             d->attack = d->attack * 80 / 100;
             Stg30_Battle.debuffed[target] = TRUE;
@@ -269,7 +269,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VIR_STEEL:
+    case CANNON_ITEM_VIR_STEEL:
         if (type == DIGIMON_TYPE_VIRUS) {
             d->defense = d->defense * 120 / 100;
             Stg30_Battle.buffed[target] = TRUE;
@@ -277,7 +277,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VIR_CANDY:
+    case CANNON_ITEM_VIR_CANDY:
         if (type == DIGIMON_TYPE_VIRUS) {
             d->defense = d->defense * 80 / 100;
             Stg30_Battle.debuffed[target] = TRUE;
@@ -285,7 +285,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VIR_MACHO:
+    case CANNON_ITEM_VIR_MACHO:
         if (type == DIGIMON_TYPE_VIRUS) {
             d->attack = d->attack * 120 / 100;
             Stg30_Battle.buffed[target] = TRUE;
@@ -293,7 +293,7 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_VIR_WEAK:
+    case CANNON_ITEM_VIR_WEAK:
         if (type == DIGIMON_TYPE_VIRUS) {
             d->attack = d->attack * 80 / 100;
             Stg30_Battle.debuffed[target] = TRUE;
@@ -301,16 +301,16 @@ int Stg30_ApplyItemEffect(int target, int tech, short *p3, short *p4) {
         }
         *p3 = 4;
         break;
-    case ITEM_FIRE_BLAST:
-    case ITEM_WATER_ARROW:
-    case ITEM_FLASH_BOLT:
-    case ITEM_IRON_FIST:
-    case ITEM_DARK_FEAR:
-    case ITEM_INFERNO:
-    case ITEM_BLIZZARD:
-    case ITEM_HURRICANE:
-    case ITEM_RUST_STORM:
-    case ITEM_BLACK_HOLE:
+    case CANNON_ITEM_FIRE_BLAST:
+    case CANNON_ITEM_WATER_ARROW:
+    case CANNON_ITEM_FLASH_BOLT:
+    case CANNON_ITEM_IRON_FIST:
+    case CANNON_ITEM_DARK_FEAR:
+    case CANNON_ITEM_INFERNO:
+    case CANNON_ITEM_BLIZZARD:
+    case CANNON_ITEM_HURRICANE:
+    case CANNON_ITEM_RUST_STORM:
+    case CANNON_ITEM_BLACK_HOLE:
         d->hp = (d->hp < dmg) ? 0 : d->hp - dmg;
         break;
     }
