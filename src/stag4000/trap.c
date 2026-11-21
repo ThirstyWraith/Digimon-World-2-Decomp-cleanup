@@ -134,7 +134,7 @@ int Stg40_PickRandomPart(void) {
     int r = -1;
     u_int i;
 
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < ARRAY_SIZE(Stg40_RandomPartSlots); i++) {
         if (Beetle_GetPart(Stg40_RandomPartSlots[i]) > 0) {
             buf[n++] = Stg40_RandomPartSlots[i];
         }

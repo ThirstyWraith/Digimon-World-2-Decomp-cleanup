@@ -17,6 +17,8 @@ typedef unsigned int u_int;
 #define MIN(a, b) ((a) > (b) ? (b) : (a))
 #define MAX(a, b) ((a) < (b) ? (b) : (a))
 
+#define ARRAY_SIZE(arr) (sizeof(arr) / sizeof((arr)[0]))
+
 // Factor must be a constant float
 #define FIXED_MUL_7(value, factor) (((value) * (((int)((factor) * 128 + 0.5f)))) / 128)
 
