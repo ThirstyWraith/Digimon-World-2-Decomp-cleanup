@@ -49,38 +49,38 @@ extern int Stg20_TestSpecialFlag(int);
 int Flag_Test(int arg0) {
     int i;
 
-    if (arg0 < 0x258) {
+    if (arg0 < 600) {
         return Mem_TestBit(Save_GameState.eventFlags.flags0, arg0);
     }
-    if (arg0 < 0x2BC) {
-        return Mem_TestBit(Save_GameState.eventFlags.flags600, arg0 - 0x258);
+    if (arg0 < 700) {
+        return Mem_TestBit(Save_GameState.eventFlags.flags600, arg0 - 600);
     }
-    if (arg0 < 0x320) {
-        return Mem_TestBit(Save_GameState.eventFlags.flags700, arg0 - 0x2BC);
+    if (arg0 < 800) {
+        return Mem_TestBit(Save_GameState.eventFlags.flags700, arg0 - 700);
     }
-    if (arg0 < 0x3E8) {
-        return Mem_TestBit(Save_GameState.eventFlags.flags800, arg0 - 0x320);
+    if (arg0 < 1000) {
+        return Mem_TestBit(Save_GameState.eventFlags.flags800, arg0 - 800);
     }
-    if (arg0 < 0x44C) {
-        return Save_GameState.eventFlags.progress >= arg0 - 0x3E8;
+    if (arg0 < 1100) {
+        return Save_GameState.eventFlags.progress >= arg0 - 1000;
     }
-    if (arg0 < 0x640) {
-        return Save_GameState.eventFlags.progress < arg0 - 0x5DC;
+    if (arg0 < 1600) {
+        return Save_GameState.eventFlags.progress < arg0 - 1500;
     }
-    if (arg0 < 0x8BD) {
-        for (i = 0; i < 0x30; i++) {
-            if (Save_GameState.bagItems[i] == arg0 - 0x7D0) {
+    if (arg0 < 2237) {
+        for (i = 0; i < 48; i++) {
+            if (Save_GameState.bagItems[i] == arg0 - 2000) {
                 return 1;
             }
         }
         return 0;
     }
-    if (arg0 < 0xBB8) {
-        return Save_GameState.storageCounts[arg0 - 0x7D0] != 0;
+    if (arg0 < 3000) {
+        return Save_GameState.storageCounts[arg0 - 2000] != 0;
     }
-    if (arg0 < 0xFA0) {
-        int key = arg0 - 0xBB8;
-        for (i = 0; i < 0x24; i++) {
+    if (arg0 < 4000) {
+        int key = arg0 - 3000;
+        for (i = 0; i < 36; i++) {
             if (Save_GameState.elems[i].digiId == key) {
                 if (Save_GameState.elems[i].state >= 2) {
                     return 1;
@@ -125,7 +125,7 @@ void Mem_WriteBit(u_char *arg0, int arg1, int arg2) {
 
 void Digi_AddNew(int arg0) {
     int i;
-    for (i = 0; i < 0x24; i++) {
+    for (i = 0; i < 36; i++) {
         if (Save_GameState.elems[i].state == 0) {
             break;
         }
