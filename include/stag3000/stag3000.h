@@ -432,7 +432,7 @@ extern int CdControlB(int, u_char *, u_char *);
 extern u_char *CdIntToPos(int, u_char *);
 extern int CdSync(int, u_char *);
 extern int CdLastCom(void);
-extern int CdPosToInt(u_char *);
+extern int CdPosToInt(void *);
 extern int Tech_GetPartsEntry(int id);
 extern int func_8001F044(int id);
 extern u_short Rand_Next(void);
