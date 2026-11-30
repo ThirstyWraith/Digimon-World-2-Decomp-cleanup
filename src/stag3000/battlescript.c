@@ -61,7 +61,7 @@ void Stg30_BattleScriptTask(Actor *a0) {
         break;
     case 1:
         cont = 1;
-        do {
+        while (cont) {
             switch (*w->pc) {
             case 0:
                 switch (a0->stateLevel1) {
@@ -270,7 +270,7 @@ void Stg30_BattleScriptTask(Actor *a0) {
                 cont = 0;
                 break;
             }
-        } while (cont);
+        }
         break;
     }
 }

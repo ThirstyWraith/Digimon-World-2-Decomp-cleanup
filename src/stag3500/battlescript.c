@@ -33,7 +33,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
         break;
     case 1:
         cont = 1;
-        do {
+        while (cont) {
             switch (w->script[0]) {
             case 0:
                 switch (arg0->stateLevel1) {
@@ -182,7 +182,7 @@ void Stg35_BattleScriptTask(Actor *arg0) {
                 cont = 0;
                 break;
             }
-        } while (cont);
+        }
         break;
     }
 }
