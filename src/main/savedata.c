@@ -176,9 +176,9 @@ void Item_RemoveFromBag(int i) {
 
 int Item_GetBagCapacity(void) {
     u_short v = Save_GameStatePtr->slotItems[4];
-    int r = v - 0x49;
+    int r = v - 73;
     int ret = 8;
-    if ((u_int)(v - 0x4B) < 5) {
+    if (v > 74 && v < 80) {
         ret = r * 8;
     }
     return ret;
