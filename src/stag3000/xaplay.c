@@ -3,8 +3,8 @@
 #include "stag3000/xaplay.h"
 
 
-int Stg30_XaTrackStart[] = { 0, 0x546, 0xB22, 0x10FE, 0x1770, 0x1F0E };
-int Stg30_XaTrackLength[] = { 0x2EE, 0x3A2, 0x456, 0x474, 0x528, 0x672 };
+int Stg30_XaTrackStart[] = { 0, 1350, 2850, 4350, 6000, 7950 };
+int Stg30_XaTrackLength[] = { 750, 930, 1110, 1140, 1320, 1650 };
 TaskDesc Stg30_XaPlayDesc = {
     Stg30_XaPlayInit, Stg30_XaPlayTask, Stg30_XaPlayDestroy, 0, 0x14, 0,
 };
