@@ -22,6 +22,8 @@ typedef unsigned int u_int;
 // Factor must be a constant float
 #define FIXED_MUL_7(value, factor) (((value) * (((int)((factor) * 128 + 0.5f)))) / 128)
 
+#define SEC_TO_60HZ(sec) ((int)((sec) * 60 + 0.5f))
+
 typedef enum {
     DIGIMON_TYPE_DATA=0,
     DIGIMON_TYPE_VACCINE=1,
