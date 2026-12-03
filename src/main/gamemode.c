@@ -4,10 +4,7 @@
 #include "main/game.h"
 #include "main/gamemode.h"
 #include "main/task.h"
-#include "main/cdpreload.h"
-#include "main/portrait.h"
-#include "main/faceslot.h"
-#include "main/itemeffect.h"
+#include "main/cd.h"
 #include "main/nameentry.h"
 
 /* Small data this file defines (.sdata). Retail reaches it with %gp_rel here. */
@@ -43,7 +40,7 @@ void Ovl_Load(int id) {
         Ovl_CurrentId = id;
         src = (u_char *)Cd_GetFileSync(*p);
         dst = Ovl_LoadAddr;
-        memcpy(dst, src, Cd_GetFileSectors(*p) << 11);
+        memcpy(dst, src, Cd_GetFileSectors(*p) * CD_SECTOR_SIZE_DATA);
     }
 }
 

@@ -1,13 +1,7 @@
 #include "common.h"
 #include "stag3500/stag3500.h"
 #include "stag3500/xaplay.h"
-#include "stag3500/bg.h"
-#include "stag3500/fightbg.h"
-#include "stag3500/actionload.h"
-#include "stag3500/stag3500_funcs.h"
-#include "stag3500/vsmenu.h"
-#include "stag3500/matchup.h"
-#include "stag3500/battle.h"
+#include "main/cd.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg35_XaPlayInit(Actor *arg0, int argument);
@@ -27,7 +21,7 @@ void Stg35_XaPlayInit(Actor *arg0, int argument) {
 
 void Stg35_XaPlayTask(Actor *arg0) {
     Stg35CdWork *w = (Stg35CdWork *)arg0->work;
-    u_char filter[8];
+    CdlFILTER filter;
     u_char mode[8];
     u_char loc[8];
     u_char res[8];
@@ -42,13 +36,13 @@ void Stg35_XaPlayTask(Actor *arg0) {
         default:
             w->start = Cd_GetFileLba(w->fileId) + Stg35_XaTrackStart[w->track - 1];
             w->end = w->start + Stg35_XaTrackLength[w->track - 1];
-            filter[0] = 1;
-            filter[1] = w->channel;
-            CdControl(0xD, filter, 0);
-            mode[0] = 0xC8;
-            CdControlB(0xE, mode, 0);
+            filter.file = 1;
+            filter.chan = w->channel;
+            CdControl(CdlSetfilter, &filter, NULL);
+            mode[0] = CdlModeSpeed | CdlModeRT | CdlModeSF;
+            CdControlB(CdlSetmode, mode, 0);
             CdIntToPos(w->start, loc);
-            CdControlF(0x15, loc);
+            CdControlF(CdlSeekL, loc);
             Task_NextState1(arg0);
             break;
         case 1:
@@ -70,7 +64,7 @@ void Stg35_XaPlayTask(Actor *arg0) {
         case 0:
         default:
             CdIntToPos(w->start, res);
-            if (CdControl(0x1B, res, 0) == 1) {
+            if (CdControl(CdlReadS, res, 0) == 1) {
                 Task_NextState1(arg0);
             }
             break;
@@ -81,10 +75,10 @@ void Stg35_XaPlayTask(Actor *arg0) {
                     Task_SetState0(arg0, 3);
                     break;
                 case 2:
-                    if (CdLastCom() == 0x11 && CdPosToInt(&res2[5]) >= w->end) {
+                    if (CdLastCom() == CdlGetlocP && CdPosToInt(&res2[5]) >= w->end) {
                         Task_SetState0(arg0, 3);
                     } else {
-                        CdControlF(0x11, 0);
+                        CdControlF(CdlGetlocP, 0);
                     }
                     break;
                 }
@@ -96,6 +90,6 @@ void Stg35_XaPlayTask(Actor *arg0) {
 }
 
 void Stg35_XaPlayDestroy(Actor *arg0) {
-    CdControlF(9, 0);
+    CdControlF(CdlPause, 0);
     Task_DefaultDestroy(arg0);
 }

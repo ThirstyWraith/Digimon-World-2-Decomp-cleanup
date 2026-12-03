@@ -376,7 +376,7 @@ extern int Gfx_ZeroVector[];
 
 /* main exe */
 extern void Text_CloseArray(int *arg0, int arg1);
-extern int CdControlF(int, u_char *);
+extern int CdControlF(int, void *);
 extern void Anim_SetModelAnim(Actor *, int);
 extern int func_8001E8D0(int id);
 extern int Tech_GetEvoLvl(int id);
@@ -427,7 +427,7 @@ extern void Text_OpenPacked(void *, int, u_int, Halves);
 extern int Tech_GetElement(int id);
 extern int Digi_GetElement(int id);
 extern int Cd_GetFileLba(int);
-extern int CdControl(int, u_char *, u_char *);
+extern int CdControl(int, void *, void *);
 extern int CdControlB(int, u_char *, u_char *);
 extern u_char *CdIntToPos(int, u_char *);
 extern int CdSync(int, u_char *);

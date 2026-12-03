@@ -377,7 +377,7 @@ TechData *Tech_FindById(int id);
 ItemTableEntry *Item_FindById(int itemId);
 
 void *Cd_GetFileEntry(u_int arg0);
-int Cd_GetFileOrNull(int arg0);
+void *Cd_GetFileOrNull(int arg0);
 int Tech_GetType(int id);
 
 /* SDK ready/sync callbacks receive an event value and a result buffer. */

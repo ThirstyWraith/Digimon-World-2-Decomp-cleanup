@@ -36,7 +36,7 @@ extern u_char Stg00_FontGlyphs[];       /* 1bpp font bits unpacked by Stg00_Font
 
 extern void Gfx_ReleaseTexSlot(GfxTexSlot *arg0);
 extern void Mem_Free(void *arg0);
-extern int CdControlF(int, u_char *);
+extern int CdControlF(int, void *);
 extern ActorModel *Gfx_AttachModel(Actor *, int);
 extern void Actor_UpdateTransform(Actor *);
 extern void Gfx_CalcModelBoneMatrices(Actor *);

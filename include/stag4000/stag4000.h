@@ -471,7 +471,7 @@ extern void Gpu_AllocPacketBufs(int a0);
 extern void Text_Open(void *, TextOpenArgs *);
 extern GfxTexSlot *Gfx_FindOrLoadTexSlot(int);
 extern void Snd_PlayById(int, int);
-extern int Cd_GetFileOrNull(int arg0);
+extern void *Cd_GetFileOrNull(int arg0);
 extern void Flag_SetTableFile(int arg0);
 extern int Flag_FirstPassingEntry(void); /* main defines it void; its tail call leaves Flag_NextPassingEntry's result in v0 */
 extern Blk12 *Flag_GetEntryPosList(int index);

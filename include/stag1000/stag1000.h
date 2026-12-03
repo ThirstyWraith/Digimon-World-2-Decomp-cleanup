@@ -80,7 +80,6 @@ extern void Gfx_FadeClear(void);
 extern void Snd_StopAll(void);
 extern int Cd_GetFileSectors(int arg0);
 extern int Cd_PollRead(void);
-extern void Cd_GetFilePos(int arg0, void *arg1);
 extern int Math_CycleRange(int, int, int, int);
 extern void Gfx_HidePartsByMask(GfxPart *, int);
 extern void ResetCallback(void);

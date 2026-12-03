@@ -1,16 +1,7 @@
 #include "common.h"
+#include "main/cd.h"
 #include "stag0000/stag0000.h"
 #include "stag0000/xaplay.h"
-#include "stag0000/stag0000_funcs.h"
-#include "stag0000/scrollview.h"
-#include "stag0000/dungsel.h"
-#include "stag0000/font.h"
-#include "stag0000/fightbg.h"
-#include "stag0000/digiview.h"
-#include "stag0000/lineup.h"
-#include "stag0000/videomode.h"
-#include "stag0000/groupview.h"
-#include "stag0000/digimodel.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg00_XaPlayInit(Actor *arg0, int argument);
@@ -46,11 +37,11 @@ void Stg00_XaPlayTask(Actor *arg0) {
             w->endSector = w->startSector + Stg00_XaTrackLength[w->track - 1];
             param[0] = 1;
             param[1] = w->xaChannel;
-            CdControl(0xD, param, 0);
-            mode[0] = 0xC8;
-            CdControlB(0xE, mode, 0);
+            CdControl(CdlSetfilter, param, 0);
+            mode[0] = CdlModeSpeed | CdlModeRT | CdlModeSF;
+            CdControlB(CdlSetmode, mode, 0);
             CdIntToPos(w->startSector, loc);
-            CdControlF(0x15, loc);
+            CdControlF(CdlSeekL, loc);
             Task_NextState1(arg0);
             break;
         case 1:
@@ -72,7 +63,7 @@ void Stg00_XaPlayTask(Actor *arg0) {
         case 0:
         default:
             CdIntToPos(w->startSector, res);
-            if (CdControl(0x1B, res, 0) == 1) {
+            if (CdControl(CdlReadS, res, 0) == 1) {
                 Task_NextState1(arg0);
             }
             break;
@@ -83,10 +74,10 @@ void Stg00_XaPlayTask(Actor *arg0) {
                     Task_SetState0(arg0, 3);
                     break;
                 case 2:
-                    if (CdLastCom() == 0x11 && CdPosToInt(&res2[5]) >= w->endSector) {
+                    if (CdLastCom() == CdlGetlocP && CdPosToInt(&res2[5]) >= w->endSector) {
                         Task_SetState0(arg0, 3);
                     } else {
-                        CdControlF(0x11, 0);
+                        CdControlF(CdlGetlocP, 0);
                     }
                     break;
                 }
@@ -98,6 +89,6 @@ void Stg00_XaPlayTask(Actor *arg0) {
 }
 
 void Stg00_XaPlayDestroy(Actor *arg0) {
-    CdControlF(9, 0);
+    CdControlF(CdlPause, 0);
     Task_DefaultDestroy(arg0);
 }

@@ -3,6 +3,7 @@
 #include "main/mem.h"
 #include "stag1000/stag1000.h"
 #include "stag1000/movie.h"
+#include "main/cd.h"
 
 /* Task callbacks this unit defines further down (the descriptors come first). */
 void Stg10_MovieInit(Actor *arg0, int argument);
@@ -44,14 +45,12 @@ void Stg10_StrSetDefDecEnv(StrDecEnv *dec, short x0, short y0, short x1, short y
 }
 
 void Stg10_StrKickCd(u_char *arg0) {
-    u_char mode = 0x80;
+    u_char mode = CdlModeSpeed;
 
     do {
-        while (CdControl(2, arg0, 0) == 0) {
-        }
-        while (CdControl(0xE, &mode, 0) == 0) {
-        }
-    } while (CdRead2(0x1E0) == 0);
+        while (CdControl(CdlSetloc, arg0, 0) == 0) {}
+        while (CdControl(CdlSetmode, &mode, 0) == 0) {}
+    } while (CdRead2(CdlModeStream2 | CdlModeSpeed | CdlModeRT) == 0);
 }
 
 void Stg10_StrInit(u_char *arg0, void (*arg1)(void)) {
@@ -147,7 +146,7 @@ void Stg10_StrSync(StrDecEnv *dec, int mode) {
 }
 
 void Stg10_MovieDestroy(Actor *arg0) {
-    CdControlB(9, 0, 0);
+    CdControlB(CdlPause, 0, 0);
     DecDCToutCallback(0);
     StUnSetRing();
     Mem_Free(Stg10_StrRingBuf);

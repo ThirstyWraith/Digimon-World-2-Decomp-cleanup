@@ -112,7 +112,7 @@ extern u_char Cd_SectorHeader[];
 extern int CdPosToInt(void *);
 extern int CdGetSector(void *, int);
 extern CdCallback CdReadyCallback(CdCallback callback);
-extern int CdControlF(int, u_char *);
+extern int CdControlF(int, void *);
 extern u_char *CdIntToPos(int, u_char *);
 extern CdCallback CdSyncCallback(CdCallback callback);
 extern void Cd_ReadSyncCallback(int ev, u_char *result);

@@ -1,45 +1,6 @@
 #include "common.h"
 #include "main/game.h"
 #include "main/cdread.h"
-#include "main/task.h"
-#include "main/cdpreload.h"
-#include "main/portrait.h"
-#include "main/faceslot.h"
-#include "main/itemeffect.h"
-#include "main/nameentry.h"
-#include "main/gamemode.h"
-#include "main/topmenu.h"
-#include "main/submenu.h"
-#include "main/status.h"
-#include "main/itemuse.h"
-#include "main/itemmenu.h"
-#include "main/digilist.h"
-#include "main/digistatus.h"
-#include "main/techlist.h"
-#include "main/spawnlist.h"
-#include "main/winframe.h"
-#include "main/sound.h"
-#include "main/text.h"
-#include "main/gpu.h"
-#include "main/fade.h"
-#include "main/ot.h"
-#include "main/primbuf.h"
-#include "main/texslot.h"
-#include "main/parts.h"
-#include "main/digibase.h"
-#include "main/gamedata.h"
-#include "main/flagtable.h"
-#include "main/digidata.h"
-#include "main/shadow.h"
-#include "main/tech.h"
-#include "main/anim.h"
-#include "main/model.h"
-#include "main/12550.h"
-#include "main/flags.h"
-#include "main/savedata.h"
-#include "main/mem.h"
-#include "main/pad.h"
-#include "main/sys.h"
 #include "main/cd.h"
 
 /* The asynchronous CD file read. */
@@ -47,35 +8,36 @@
 CdReadState Cd_ReadState = { 0 };
 
 int Cd_CheckNextSector(void) {
-    int x;
+    
     CdGetSector(Cd_SectorHeader, 3);
-    x = CdPosToInt(Cd_SectorHeader);
-    if (x == Cd_ReadState.nextLba) {
-        Cd_ReadState.nextLba = x + 1;
+    if (CdPosToInt(Cd_SectorHeader) == Cd_ReadState.nextLba) {
+        Cd_ReadState.nextLba++;
         return 0;
+    } else {
+        return -1;
     }
-    return -1;
 }
 
 void Cd_ReadSectorCallback(int a0, u_char *result) {
     if (a0 == 1 && Cd_CheckNextSector() == 0) {
-        CdGetSector(Cd_ReadState.dest, 0x200);
-        Cd_ReadState.dest += 0x800;
-        Cd_ReadState.sectorsLeft -= 1;
-        if (Cd_ReadState.sectorsLeft != 0) {
-            return;
+        CdGetSector(Cd_ReadState.dest, CD_SECTOR_SIZE_DATA / 4);
+        Cd_ReadState.dest += CD_SECTOR_SIZE_DATA;
+        Cd_ReadState.sectorsLeft--;
+        if (Cd_ReadState.sectorsLeft == 0) {
+            CdReadyCallback(NULL);
+            CdControlF(CdlPause, NULL);
         }
     } else {
         Cd_ReadState.sectorsLeft = -1;
+        CdReadyCallback(NULL);
+        CdControlF(CdlPause, NULL);
     }
-    CdReadyCallback(0);
-    CdControlF(9, 0);
 }
 
 void Cd_ReadSyncCallback(int ev, u_char *result) {
     if (ev == 5) {
         if (Cd_ReadState.state == 4) {
-            CdControlF(9, 0);
+            CdControlF(CdlPause, NULL);
         } else {
             Cd_ReadState.state = 0;
             Cd_ReadState.sectorsLeft = Cd_ReadState.sectorCount;
@@ -84,13 +46,13 @@ void Cd_ReadSyncCallback(int ev, u_char *result) {
     } else if (ev == 2) {
         switch (Cd_ReadState.state) {
         case 1:
-            Cd_ReadState.cdMode = 0xA0;
-            CdControlF(14, &Cd_ReadState.cdMode);
+            Cd_ReadState.cdMode = CdlModeSpeed | CdlModeSize1;
+            CdControlF(CdlSetmode, &Cd_ReadState.cdMode);
             Cd_ReadState.state++;
             break;
         case 2:
             CdReadyCallback(Cd_ReadSectorCallback);
-            CdControlF(6, 0);
+            CdControlF(CdlReadN, NULL);
             Cd_ReadState.state++;
             break;
         case 3:
@@ -99,7 +61,7 @@ void Cd_ReadSyncCallback(int ev, u_char *result) {
         case 4:
             if (Cd_ReadState.sectorsLeft == 0) {
                 Cd_ReadState.state = 5;
-                CdSyncCallback(0);
+                CdSyncCallback(NULL);
             } else {
                 Cd_ReadState.state = 0;
                 Cd_ReadState.sectorsLeft = Cd_ReadState.sectorCount;
@@ -121,22 +83,20 @@ int Cd_PollRead(void) {
     return 1;
 }
 
-void Cd_ReadFileAsync(int arg0, void *arg1) {
-    u_char sp10[8];
-    int r;
+void Cd_ReadFileAsync(int fileId, void *dest) {
+    CdlLOC pos;
 
     if (Cd_ReadState.state != 0) {
         while (Cd_PollRead() != 0) {}
     }
-    Cd_GetFilePos(arg0, sp10);
-    r = Cd_GetFileSectors(arg0);
-    Cd_ReadState.sectorsLeft = r;
-    Cd_ReadState.dest = arg1;
-    Cd_ReadState.sectorCount = r;
-    Cd_ReadState.fileId = arg0;
-    Cd_ReadState.buf = arg1;
-    Cd_ReadState.nextLba = Cd_GetFileLba(arg0);
+    Cd_GetFilePos(fileId, &pos);
+    Cd_ReadState.sectorsLeft = Cd_GetFileSectors(fileId);
+    Cd_ReadState.dest = dest;
+    Cd_ReadState.sectorCount = Cd_ReadState.sectorsLeft;
+    Cd_ReadState.fileId = fileId;
+    Cd_ReadState.buf = dest;
+    Cd_ReadState.nextLba = Cd_GetFileLba(fileId);
     Cd_ReadState.state += 1;
     CdSyncCallback(Cd_ReadSyncCallback);
-    CdControlF(2, sp10);
+    CdControlF(CdlSetloc, &pos);
 }

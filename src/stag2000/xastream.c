@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/cd.h"
 #include "stag2000/stag2000.h"
 #include "stag2000/xastream.h"
 
@@ -18,9 +19,9 @@ void Stg20_XaStreamInit(Actor *a, int argument) {
 
 void Stg20_XaStreamUpdate(Actor *a) {
     Stg20XaWork *w = (Stg20XaWork *)a->work;
-    u_char filter[8];
+    CdlFILTER filter;
     u_char mode[8];
-    u_char pos[8];
+    CdlLOC pos;
     u_char res[8];
     u_char res2[8];
 
@@ -32,13 +33,13 @@ void Stg20_XaStreamUpdate(Actor *a) {
         default:
             w->start = Cd_GetFileLba(w->fileId);
             w->end = w->start + w->len;
-            filter[0] = 1;
-            filter[1] = w->channel;
-            CdControl(0xD, filter, 0);
-            mode[0] = 0xC8;
-            CdControlB(0xE, mode, 0);
-            CdIntToPos(w->start, pos);
-            CdControlF(0x15, pos);
+            filter.file = 1;
+            filter.chan = w->channel;
+            CdControl(CdlSetfilter, &filter, 0);
+            mode[0] = CdlModeSpeed | CdlModeRT | CdlModeSF;
+            CdControlB(CdlSetmode, mode, 0);
+            CdIntToPos(w->start, &pos);
+            CdControlF(CdlSeekL, &pos);
             Task_NextState1(a);
             break;
         case 1:
@@ -60,7 +61,7 @@ void Stg20_XaStreamUpdate(Actor *a) {
         case 0:
         default:
             CdIntToPos(w->start, res);
-            if (CdControl(0x1B, res, 0) == 1) {
+            if (CdControl(CdlReadS, res, 0) == 1) {
                 Task_NextState1(a);
             }
             break;
@@ -71,10 +72,10 @@ void Stg20_XaStreamUpdate(Actor *a) {
                     Task_SetState0(a, 3);
                     break;
                 case 2:
-                    if (CdLastCom() == 0x11 && CdPosToInt(&res2[5]) >= w->end) {
+                    if (CdLastCom() == CdlGetlocP && CdPosToInt(&res2[5]) >= w->end) {
                         Task_SetState0(a, 3);
                     } else {
-                        CdControlF(0x11, 0);
+                        CdControlF(CdlGetlocP, 0);
                     }
                     break;
                 }
@@ -86,6 +87,6 @@ void Stg20_XaStreamUpdate(Actor *a) {
 }
 
 void Stg20_XaStreamDestroy(Actor *a) {
-    CdControlF(9, 0);
+    CdControlF(CdlPause, 0);
     Task_DefaultDestroy(a);
 }

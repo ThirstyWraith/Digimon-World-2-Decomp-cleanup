@@ -2,43 +2,9 @@
 #include "file_ids.h"
 #include "main/game.h"
 #include "main/cd.h"
-#include "main/task.h"
-#include "main/cdpreload.h"
-#include "main/portrait.h"
-#include "main/faceslot.h"
-#include "main/itemeffect.h"
-#include "main/nameentry.h"
-#include "main/gamemode.h"
-#include "main/topmenu.h"
-#include "main/submenu.h"
-#include "main/status.h"
-#include "main/itemuse.h"
-#include "main/itemmenu.h"
 #include "main/digilist.h"
-#include "main/digistatus.h"
-#include "main/techlist.h"
-#include "main/spawnlist.h"
-#include "main/winframe.h"
-#include "main/sound.h"
-#include "main/text.h"
-#include "main/gpu.h"
-#include "main/fade.h"
-#include "main/ot.h"
-#include "main/primbuf.h"
-#include "main/texslot.h"
-#include "main/parts.h"
-#include "main/digibase.h"
-#include "main/gamedata.h"
-#include "main/flagtable.h"
-#include "main/digidata.h"
-#include "main/shadow.h"
-#include "main/tech.h"
-#include "main/anim.h"
-#include "main/model.h"
-#include "main/12550.h"
-#include "main/flags.h"
-#include "main/savedata.h"
 #include "main/mem.h"
+
 
 int Cd_QueueActive = 0;
 /* Unreferenced: the number of CD files (Cd_FileLba entries). */
@@ -65,17 +31,18 @@ int Mem_GetOffsetEntry(int arg0, int *arg1) {
     return arg1[(u_short)arg0] + (int)arg1;
 }
 
-int Cd_GetFileOrNull(int arg0) {
-    if (arg0 == 0) {
-        return 0;
+void* Cd_GetFileOrNull(int fileId) {
+    if (fileId == 0) {
+        return NULL;
+    } else {
+        return Cd_GetFileSync(fileId);
     }
-    return (int)Cd_GetFileSync(arg0);
 }
 
 void Cd_ClearFileCache(void) {
     int i;
     CdCacheEntry *p = Cd_FileCache;
-    for (i = 0; i < 0x50; i++, p++) {
+    for (i = 0; i < ARRAY_SIZE(Cd_FileCache); i++, p++) {
         p->fileId = 0;
         p->data = 0;
         p->state = 0;
@@ -84,11 +51,11 @@ void Cd_ClearFileCache(void) {
     }
 }
 
-CdCacheEntry *Cd_FindCachedFile(int arg0) {
+CdCacheEntry *Cd_FindCachedFile(int fileId) {
     int i;
     CdCacheEntry *p = Cd_FileCache;
-    for (i = 0; i < 0x50; i++, p++) {
-        if (p->fileId == arg0) return p;
+    for (i = 0; i < ARRAY_SIZE(Cd_FileCache); i++, p++) {
+        if (p->fileId == fileId) return p;
     }
     return NULL;
 }
@@ -96,7 +63,7 @@ CdCacheEntry *Cd_FindCachedFile(int arg0) {
 CdCacheEntry *Cd_FindFreeCacheSlot(void) {
     int i;
     CdCacheEntry *p = Cd_FileCache;
-    for (i = 0; i < 0x50; i++, p++) {
+    for (i = 0; i < ARRAY_SIZE(Cd_FileCache); i++, p++) {
         if (p->fileId == 0) return p;
     }
     return NULL;
@@ -107,7 +74,7 @@ CdCacheEntry *Cd_FindLruCachedFile(void) {
     CdCacheEntry *p = Cd_FileCache;
     CdCacheEntry *best = 0;
     int i;
-    for (i = 0; i < 0x50; i++, p++) {
+    for (i = 0; i < ARRAY_SIZE(Cd_FileCache); i++, p++) {
         if (p->fileId == 0) continue;
         if (p->locked != 0) continue;
         if (p->state != 3) continue;
@@ -118,8 +85,8 @@ CdCacheEntry *Cd_FindLruCachedFile(void) {
     return best;
 }
 
-int Cd_GetFileState(int arg0) {
-    CdCacheEntry *e = Cd_FindCachedFile(arg0);
+int Cd_GetFileState(int fileId) {
+    CdCacheEntry *e = Cd_FindCachedFile(fileId);
 
     if (e != 0) {
         e->lastUsed = Sys_State.frameCount;
@@ -138,19 +105,20 @@ void Cd_EvictLruFile(void) {
     p->locked = 0;
 }
 
-void Cd_QueueFile(int id) {
-    CdCacheEntry *p = Cd_FindCachedFile(id);
+void Cd_QueueFile(int fileId) {
+    CdCacheEntry *p = Cd_FindCachedFile(fileId);
 
     if (p != NULL) {
         p->lastUsed = Sys_State.frameCount;
-        return;
+    } else {
+        p = Cd_FindFreeCacheSlot();
+        p->fileId = fileId;
+        p->data = Mem_Alloc(Cd_GetFileSectors(fileId) * CD_SECTOR_SIZE_DATA, 3);
+        p->state = 1;
+        p->lastUsed = 0;
+        Cd_QueueActive = 1;
     }
-    p = Cd_FindFreeCacheSlot();
-    p->fileId = id;
-    p->data = Mem_Alloc(Cd_GetFileSectors(id) * 2048, 3);
-    p->state = 1;
-    p->lastUsed = 0;
-    Cd_QueueActive = 1;
+
 }
 
 void Cd_ServiceQueue(void) {
@@ -168,7 +136,7 @@ void Cd_ServiceQueue(void) {
     p = Cd_FileCache;
     started = 0;
     busy = 0;
-    for (i = 0; i < 0x50; i++, p++) {
+    for (i = 0; i < ARRAY_SIZE(Cd_FileCache); i++, p++) {
         if (p->fileId == 0) {
             continue;
         }
@@ -193,28 +161,28 @@ void Cd_ServiceQueue(void) {
     }
 }
 
-void Cd_LoadFileSync(int arg0) {
-    Cd_QueueFile(arg0);
+void Cd_LoadFileSync(int fileId) {
+    Cd_QueueFile(fileId);
     do {
         Cd_ServiceQueue();
-    } while (Cd_GetFileState(arg0) != 3);
+    } while (Cd_GetFileState(fileId) != 3);
 }
 
-void *Cd_GetFileSync(int arg0) {
-    CdCacheEntry *p = Cd_FindCachedFile(arg0);
-    if (p != 0 && p->state == 3) {
+void *Cd_GetFileSync(int fileId) {
+    CdCacheEntry *p = Cd_FindCachedFile(fileId);
+    if (p != NULL && p->state == 3) {
         p->lastUsed = Sys_State.frameCount;
     } else {
         while (Cd_PollRead() != 0) {
         }
-        Cd_LoadFileSync(arg0);
+        Cd_LoadFileSync(fileId);
     }
-    return Cd_FindCachedFile(arg0)->data;
+    return Cd_FindCachedFile(fileId)->data;
 }
 
 void Cd_FreeFile(int fileId) {
     CdCacheEntry *p = Cd_FindCachedFile(fileId);
-    if (p != 0) {
+    if (p != NULL) {
         if (p->state == 3) {
             Mem_Free(p->data);
             p->fileId = 0;
@@ -225,18 +193,18 @@ void Cd_FreeFile(int fileId) {
     }
 }
 
-void Cd_LockFile(int a0) {
-    CdCacheEntry *p = Cd_FindCachedFile(a0);
-    if (p != 0) {
+void Cd_LockFile(int fileId) {
+    CdCacheEntry *p = Cd_FindCachedFile(fileId);
+    if (p != NULL) {
         if (p->state == 3) {
             p->locked = 1;
         }
     }
 }
 
-void Cd_UnlockFile(int a0) {
-    CdCacheEntry *p = Cd_FindCachedFile(a0);
-    if (p != 0) {
+void Cd_UnlockFile(fileId) {
+    CdCacheEntry *p = Cd_FindCachedFile(fileId);
+    if (p != NULL) {
         if (p->state == 3) {
             p->locked = 0;
         }
@@ -245,7 +213,7 @@ void Cd_UnlockFile(int a0) {
 
 void Cd_FreeUnlockedFiles(void) {
     int i;
-    for (i = 0; i < 0x50; i++) {
+    for (i = 0; i < ARRAY_SIZE(Cd_FileCache); i++) {
         if (Cd_FileCache[i].fileId != 0 && Cd_FileCache[i].locked == 0) {
             Mem_Free(Cd_FileCache[i].data);
             Cd_FileCache[i].fileId = 0;
@@ -256,18 +224,18 @@ void Cd_FreeUnlockedFiles(void) {
     }
 }
 
-int Cd_IsFileValid(int arg0) {
-    return Cd_FileLba[arg0] != 0;
+int Cd_IsFileValid(int fileId) {
+    return Cd_FileLba[fileId] != 0;
 }
 
-int Cd_GetFileSectors(int arg0) {
-    return Cd_FileSectors[arg0];
+int Cd_GetFileSectors(int fileId) {
+    return Cd_FileSectors[fileId];
 }
 
-int Cd_GetFileLba(int arg0) {
-    return Cd_FileLba[arg0];
+int Cd_GetFileLba(int fileId) {
+    return Cd_FileLba[fileId];
 }
 
-void Cd_GetFilePos(int arg0, void *arg1) {
-    CdIntToPos(Cd_FileLba[arg0], arg1);
+void Cd_GetFilePos(int fileId, CdlLOC *pos) {
+    CdIntToPos(Cd_FileLba[fileId], (u_char *)pos);
 }

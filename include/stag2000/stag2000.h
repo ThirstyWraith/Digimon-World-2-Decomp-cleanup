@@ -3,6 +3,7 @@
 
 #include "common.h"
 #include "main/156C.h"
+#include "main/cd.h"
 #include "main/task.h"
 
 /* STAG2000 (Ovl_FileIds id 2, gameMode 0x3xx). */
@@ -47,7 +48,7 @@ extern u_char Stg20_MapGrid[24][24];
 extern GameState Save_GameState;
 extern void Text_Close(int *);
 extern void Text_CloseArray(int *arg0, int arg1);
-extern int CdControlF(int, u_char *);
+extern int CdControlF(int, void *);
 extern void Gfx_DrawParts(void *parts);
 extern void Gfx_SetPartsNumber(GfxPart *, int, int, int);
 extern void Anim_SetModelAnim(Actor *, int);
@@ -239,7 +240,7 @@ extern u_short Rand_Next();
 extern void Mem_FillWordsNeg1(int *arg0, int arg1);
 extern void Text_OpenById(void *a0, int a1, int a2, Halves a3);
 extern int Actor_ProjectToScreen(Actor *a0);
-extern int Cd_GetFileOrNull(int arg0);
+extern void *Cd_GetFileOrNull(int arg0);
 extern void Item_SortList(void);
 extern void Text_Open(void *arg0, TextOpenArgs *arg1);
 extern void Stg20_MarkGridOccupant(Stg20Cell *c, int set, int flag);
@@ -442,9 +443,9 @@ extern u_char Stg20_PartsNotSteel[];
 extern u_char Stg20_MissileGunAmmo[];
 extern u_char Stg20_RCannonAmmo[];
 extern int Cd_GetFileLba(int arg0);
-extern int CdControl(int, u_char *, u_char *);
+extern int CdControl(int, void *, void *);
 extern int CdControlB(int, u_char *, u_char *);
-extern u_char *CdIntToPos(int, u_char *);
+extern u_char *CdIntToPos(int, CdlLOC *);
 extern int CdPosToInt(void *);
 extern int CdSync(int, u_char *);
 extern int CdLastCom(void);

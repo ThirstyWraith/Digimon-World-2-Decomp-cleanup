@@ -1,40 +1,15 @@
 #include "common.h"
+#include "main/cd.h"
 #include "main/game.h"
 #include "main/sys.h"
 #include "main/task.h"
-#include "main/cdpreload.h"
-#include "main/portrait.h"
-#include "main/faceslot.h"
-#include "main/itemeffect.h"
-#include "main/nameentry.h"
-#include "main/gamemode.h"
-#include "main/topmenu.h"
-#include "main/submenu.h"
-#include "main/status.h"
-#include "main/itemuse.h"
-#include "main/itemmenu.h"
 #include "main/digilist.h"
-#include "main/digistatus.h"
-#include "main/techlist.h"
-#include "main/spawnlist.h"
-#include "main/winframe.h"
 #include "main/sound.h"
-#include "main/text.h"
 #include "main/gpu.h"
 #include "main/fade.h"
 #include "main/ot.h"
 #include "main/primbuf.h"
 #include "main/texslot.h"
-#include "main/parts.h"
-#include "main/digibase.h"
-#include "main/gamedata.h"
-#include "main/flagtable.h"
-#include "main/digidata.h"
-#include "main/shadow.h"
-#include "main/tech.h"
-#include "main/anim.h"
-#include "main/model.h"
-#include "main/12550.h"
 #include "main/flags.h"
 #include "main/savedata.h"
 #include "main/mem.h"
@@ -399,10 +374,10 @@ void Sys_Main(void) {
     MemCardStart();
     Pad_Init();
     buf = 0x80;
-    while (CdControl(0xE, &buf, 0) == 0) {
+    while (CdControl(CdlSetmode, &buf, 0) == 0) {
     }
     VSync(3);
-    CdControlB(9, 0, 0);
+    CdControlB(CdlPause, 0, 0);
     Task_ClearList();
     Gfx_InitTexSlots();
     Gpu_ClearOt(0);
