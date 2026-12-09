@@ -1,32 +1,8 @@
 #include "common.h"
 #include "file_ids.h"
 #include "stag2000/stag2000.h"
-#include "stag2000/mapbg.h"
-#include "stag2000/staticbg.h"
-#include "stag2000/digilab.h"
-#include "stag2000/itemshop.h"
-#include "stag2000/beetleshop.h"
-#include "stag2000/stag2000_funcs.h"
-#include "stag2000/areaselect.h"
-#include "stag2000/labmodesel.h"
-#include "stag2000/labroster.h"
-#include "stag2000/msgwin.h"
-#include "stag2000/labcaption.h"
-#include "stag2000/labinfo.h"
-#include "stag2000/labtechs.h"
-#include "stag2000/labpair.h"
-#include "stag2000/dna.h"
-#include "stag2000/shadow.h"
-#include "stag2000/labjogbg.h"
-#include "stag2000/labdigimodel.h"
-#include "stag2000/mapexit.h"
-#include "stag2000/walker.h"
-#include "stag2000/xastream.h"
-#include "stag2000/shopbg.h"
-#include "stag2000/shopbits.h"
-#include "stag2000/itemshopmenu.h"
-#include "stag2000/beetleshopmenu.h"
 #include "stag2000/shoplist.h"
+#include "stag2000/shopconfig.h"
 
 Halves Stg20_ShopListTextPos[6] = {
     { 0x28, 0x17 }, { 0x82, 0x17 }, { 0xE7, 0x30 }, { 0xD5, 0xA2 }, { 0x10, 0xBA }, { 0x10, 0xCA },
@@ -163,7 +139,7 @@ int Stg20_CountOwnedItem(int id) {
 }
 
 void Stg20_FormatPrice(u_char *out, int v) {
-    u_char d[5];
+    u_char d[SHOP_PRICE_LENGTH];
     int n;
     int i;
     int lead;
@@ -173,13 +149,13 @@ void Stg20_FormatPrice(u_char *out, int v) {
         n /= 2;
     }
     n = n < 0 ? 0 : n;
-    for (i = 4; i != -1; i--) {
+    for (i = SHOP_PRICE_LENGTH - 1; i != -1; i--) {
         d[i] = n % 10;
         n /= 10;
     }
     lead = 1;
-    for (i = 0; i < 5; i++) {
-        if (i == 4 || lead == 0 || d[i] != 0) {
+    for (i = 0; i < SHOP_PRICE_LENGTH; i++) {
+        if (i == SHOP_PRICE_LENGTH - 1 || lead == 0 || d[i] != 0) {
             lead = 0;
             out[i] = d[i];
         }
@@ -196,10 +172,10 @@ void Stg20_LoadShopBuyList(Actor *a, int id) {
     w->count = 0;
     for (i = 0; i < 50; i++) {
         Stg20_ShopItems.items[i] = 0;
-        for (j = 0; j < 25; j++) {
+        for (j = 0; j < SHOP_TOTAL_STRING_LENGTH; j++) {
             Stg20_ShopItems.names[i][j] = 0xFD;
         }
-        Stg20_ShopItems.names[i][24] = 0xFF;
+        Stg20_ShopItems.names[i][SHOP_TOTAL_STRING_LENGTH - 1] = 0xFF;
     }
     for (i = 0; i < 50; i++) {
         if (list[i] == 0) {
@@ -207,17 +183,17 @@ void Stg20_LoadShopBuyList(Actor *a, int id) {
         }
         Stg20_ShopItems.items[i] = list[i];
         name = (u_char *)Item_GetNameText(list[i]);
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < SHOP_ITEM_NAME_LENGTH; j++) {
             if (*name == 0xFF) {
                 break;
             }
             Stg20_ShopItems.names[i][j] = *name++;
         }
-        Stg20_FormatPrice(&Stg20_ShopItems.names[i][14], list[i]);
-        Stg20_ShopItems.names[i][19] = 0xB;
-        Stg20_ShopItems.names[i][20] = 0x12;
-        Stg20_ShopItems.names[i][21] = 0x1D;
-        Stg20_ShopItems.names[i][22] = 0x36;
+        Stg20_FormatPrice(&Stg20_ShopItems.names[i][SHOP_PRICE_OFFSET], list[i]);
+        Stg20_ShopItems.names[i][SHOP_BITS_OFFSET] = 0xB;
+        Stg20_ShopItems.names[i][SHOP_BITS_OFFSET + 1] = 0x12;
+        Stg20_ShopItems.names[i][SHOP_BITS_OFFSET + 2] = 0x1D;
+        Stg20_ShopItems.names[i][SHOP_BITS_OFFSET + 3] = 0x36;
         w->count++;
     }
     w->pages = w->count != 0 ? (w->count - 1) / 8 : 0;
@@ -234,10 +210,10 @@ void Stg20_LoadShopSellList(Actor *a) {
     w->count = 0;
     for (i = 0; i < 50; i++) {
         Stg20_ShopItems.items[i] = 0;
-        for (j = 0; j < 25; j++) {
+        for (j = 0; j < SHOP_TOTAL_STRING_LENGTH; j++) {
             Stg20_ShopItems.names[i][j] = 0xFD;
         }
-        Stg20_ShopItems.names[i][24] = 0xFF;
+        Stg20_ShopItems.names[i][SHOP_TOTAL_STRING_LENGTH - 1] = 0xFF;
     }
     for (i = 0, k = 0; i < 0x30; k++, i++) {
         if (list[i] == 0) {
@@ -245,17 +221,17 @@ void Stg20_LoadShopSellList(Actor *a) {
         }
         Stg20_ShopItems.items[k] = list[i];
         name = (u_char *)Item_GetNameText(list[i]);
-        for (j = 0; j < 10; j++) {
+        for (j = 0; j < SHOP_ITEM_NAME_LENGTH; j++) {
             if (*name == 0xFF) {
                 break;
             }
             Stg20_ShopItems.names[k][j] = *name++;
         }
-        Stg20_FormatPrice(&Stg20_ShopItems.names[k][14], list[i]);
-        Stg20_ShopItems.names[k][19] = 0xB;
-        Stg20_ShopItems.names[k][20] = 0x12;
-        Stg20_ShopItems.names[k][21] = 0x1D;
-        Stg20_ShopItems.names[k][22] = 0x36;
+        Stg20_FormatPrice(&Stg20_ShopItems.names[k][SHOP_PRICE_OFFSET], list[i]);
+        Stg20_ShopItems.names[k][SHOP_BITS_OFFSET] = 0xB;
+        Stg20_ShopItems.names[k][SHOP_BITS_OFFSET + 1] = 0x12;
+        Stg20_ShopItems.names[k][SHOP_BITS_OFFSET + 2] = 0x1D;
+        Stg20_ShopItems.names[k][SHOP_BITS_OFFSET + 3] = 0x36;
         w->count++;
     }
     w->pages = w->count != 0 ? (w->count - 1) / 8 : 0;

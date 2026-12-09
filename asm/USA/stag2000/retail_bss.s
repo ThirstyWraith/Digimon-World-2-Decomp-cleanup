@@ -1,3 +1,4 @@
+#include "stag2000/shopconfig.h"
 .include "macro.inc"
 
 .section .bss
@@ -12,4 +13,5 @@ dlabel Stg20_MenuState
 /* 800709B0 */ .space 0x58
 
 dlabel Stg20_ShopItems
-/* 80070A08 */ .space 0x548
+/* 80070A08 */ .space 2 * 50 + 50 * SHOP_TOTAL_STRING_LENGTH
+.align 2

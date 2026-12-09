@@ -139,7 +139,8 @@ endif
 build/USA/src/%.c.o: build/USA/src/%.c.filtered.s
 	"$(AS)" $(ASFLAGS) -MD "$(@:.o=.a.d)" -o "$@" "$<"
 build/USA/asm/%.s.o: asm/%.s
-	"$(AS)" $(ASFLAGS) -O0 -MD "$(@:.o=.a.d)" -o "$@" "$<"
+	"$(PSX_CPP)" -E -P -undef -nostdinc -x assembler-with-cpp -Iinclude $(DEPFLAGS) -o "$(@:.o=.pp.s)" "$<"
+	"$(AS)" $(ASFLAGS) -O0 -MD "$(@:.o=.a.d)" -o "$@" "$(@:.o=.pp.s)"
 
 # One link resolves main/overlay references together. NOCROSSREFS in game.ld
 # rejects direct references between overlay members. Only the selected sections

@@ -5,6 +5,7 @@
 #include "main/156C.h"
 #include "main/cd.h"
 #include "main/task.h"
+#include "stag2000/shopconfig.h"
 
 /* STAG2000 (Ovl_FileIds id 2, gameMode 0x3xx). */
 
@@ -399,7 +400,7 @@ extern u_char *Digi_GetDefaultName(int);
 /* part 36 salvage */
 typedef struct {
     /* 0x00 */ short items[50];
-    /* 0x64 */ u_char names[50][25];
+    /* 0x64 */ u_char names[50][SHOP_TOTAL_STRING_LENGTH];
 } Stg20ShopList;
 typedef struct {
     /* 0x00 */ int hdr[4];
