@@ -1,33 +1,9 @@
 #include "common.h"
 #include "file_ids.h"
 #include "stag2000/stag2000.h"
-#include "stag2000/mapbg.h"
-#include "stag2000/staticbg.h"
-#include "stag2000/digilab.h"
-#include "stag2000/itemshop.h"
-#include "stag2000/beetleshop.h"
-#include "stag2000/stag2000_funcs.h"
-#include "stag2000/areaselect.h"
-#include "stag2000/labmodesel.h"
-#include "stag2000/labroster.h"
-#include "stag2000/msgwin.h"
-#include "stag2000/labcaption.h"
-#include "stag2000/labinfo.h"
-#include "stag2000/labtechs.h"
-#include "stag2000/labpair.h"
-#include "stag2000/dna.h"
-#include "stag2000/shadow.h"
-#include "stag2000/labjogbg.h"
-#include "stag2000/labdigimodel.h"
-#include "stag2000/mapexit.h"
-#include "stag2000/walker.h"
-#include "stag2000/xastream.h"
-#include "stag2000/shopbg.h"
-#include "stag2000/shopbits.h"
-#include "stag2000/itemshopmenu.h"
-#include "stag2000/beetleshopmenu.h"
 #include "stag2000/beetleparts.h"
 #include "stag2000/partsupgrade.h"
+#include "stag2000/shopconfig.h"
 
 Halves Stg20_UpgradeTextPos[] = {
     { 0x54, 0x39 }, { 0xAF, 0x39 }, { 0x77, 0x17 }, { 0x20, 0x17 }, { 0x54, 0x45 }, { 0x54, 0x51 },
@@ -35,7 +11,7 @@ Halves Stg20_UpgradeTextPos[] = {
 };
 int Stg20_UpgradeSlots[6] = { 1, 3, 9, 0xA, 0xD, 0xE };
 TaskDesc Stg20_PartsUpgradeDesc = {
-    0, Stg20_PartsUpgradeUpdate, Stg20_PartsUpgradeDestroy, Stg20_PartsUpgradeDraw, 0x104, 4,
+    0, Stg20_PartsUpgradeUpdate, Stg20_PartsUpgradeDestroy, Stg20_PartsUpgradeDraw, sizeof(Stg20ItemWork), 4,
 };
 
 int Stg20_CanUpgradePart(int item)
@@ -61,7 +37,7 @@ int Stg20_CanUpgradePart(int item)
 
 void Stg20_BuildUpgradeList(Actor *a) {
     Stg20ItemWork *w = (Stg20ItemWork *)a->work;
-    u_char digits[5];
+    u_char digits[PART_PRICE_LENGTH];
     int i;
     int j;
     int k;
@@ -71,13 +47,14 @@ void Stg20_BuildUpgradeList(Actor *a) {
     u_char *name;
 
     for (i = 0; i < 6; i++) {
-        for (j = 0; j < 0x18; j++) {
+        for (j = 0; j < PART_TOTAL_STRING_LENGTH; j++) {
             w->recs[i].name[j] = 0xFD;
         }
-        w->recs[i].name[0x14] = 0xB;
-        w->recs[i].name[0x15] = 0x12;
-        w->recs[i].name[0x16] = 0x1D;
-        w->recs[i].name[0x17] = 0xFF;
+        // BIT + terminator
+        w->recs[i].name[PART_BIT_OFFSET] = 0xB;
+        w->recs[i].name[PART_BIT_OFFSET + 1] = 0x12;
+        w->recs[i].name[PART_BIT_OFFSET + 2] = 0x1D;
+        w->recs[i].name[PART_BIT_OFFSET + 3] = 0xFF;
     }
     for (i = 0; i < 6; i++) {
         id = Save_GameState.slotItems[Stg20_UpgradeSlots[i]];
@@ -94,27 +71,27 @@ void Stg20_BuildUpgradeList(Actor *a) {
                 w->recs[i].price = 0;
             }
         } else {
-            for (j = 0; j < 10; j++) {
+            for (j = 0; j < PART_EMPTY_NAME_LENGTH; j++) {
                 w->recs[i].name[j] = 0x49;
             }
             w->recs[i].price = 0;
         }
         v = w->recs[i].price;
         if (v != 0) {
-            for (k = 4; k != -1; k--) {
+            for (k = PART_PRICE_LENGTH - 1; k != -1; k--) {
                 digits[k] = v % 10;
                 v /= 10;
             }
             lead = 1;
-            for (k = 0; k < 5; k++) {
+            for (k = 0; k < PART_PRICE_LENGTH; k++) {
                 if (!lead || digits[k] != 0) {
                     lead = 0;
-                    w->recs[i].name[k + 0xF] = digits[k];
+                    w->recs[i].name[k + PART_PRICE_OFFSET] = digits[k];
                 }
             }
         } else {
-            for (k = 0; k < 5; k++) {
-                w->recs[i].name[k + 0xF] = 0x49;
+            for (k = 0; k < PART_PRICE_LENGTH; k++) {
+                w->recs[i].name[k + PART_PRICE_OFFSET] = 0x49;
             }
         }
     }

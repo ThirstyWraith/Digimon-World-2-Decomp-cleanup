@@ -307,7 +307,7 @@ typedef struct {
 
 /* 0x20-byte record at 0x38 of the item list work (Stg20_UpgradeListRefresh). */
 typedef struct {
-    /* 0x00 */ u_char name[0x18];
+    /* 0x00 */ u_char name[PART_TOTAL_STRING_LENGTH];
     /* 0x18 */ int price;
     /* 0x1C */ int item;
 } Stg20ItemRec;
