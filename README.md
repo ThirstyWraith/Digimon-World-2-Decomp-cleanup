@@ -1,3 +1,9 @@
+This repository is a fork of https://github.com/Wyrelade/Digimon-World-2-Decomp/ with many cleanup edits.
+The intent is to make the code less hacky, more plausible and readable, for the purposes
+of documentation and facilitation of modding.
+A lot of cleanup is pending.
+The README is very verbose and should be changed.
+
 # Digimon World 2 decompilation
 
 Matching source for the USA release, `SLUS_011.93`, and its seven `STAG*.PRO` overlays.
